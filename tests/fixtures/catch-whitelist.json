@@ -1478,7 +1478,7 @@
       "category": "guard-clause",
       "lines": [
         129,
-        420
+        434
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmDiagLine === 'function') { aiCmDiagLine('qwen-files-' + t"
     },

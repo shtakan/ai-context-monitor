@@ -206,7 +206,9 @@
 
   // Полный текст документа нужен метрике, но в снапшот/экспорт идёт только
   // метка. Токены считаем один раз при получении тела — до возможного cap —
-  // чтобы документ учитывался в контексте полностью.
+  // чтобы документ учитывался в контексте полностью. Формула — та же
+  // production-модель Tokenizer v3, что в utils/tokenizer.ts: иначе сумма
+  // «метка + attachTokens» не совпадёт с прежним полным текстом.
   function qfCountTokens(text) {
     var t = qfStr(text);
     if (!t) return 0;
@@ -216,8 +218,20 @@
         return window.Tokenizer.countTokens(t);
       }
     } catch (eTk) { qfWarn('qwen:files:tokens', '[qwen-files] tokenizer:', eTk); }
-    var cyr = (t.match(/[\u0400-\u04FF]/g) || []).length;
-    return Math.ceil(cyr / 3.58) + Math.round((t.length - cyr) / 4);
+    var cyr = 0, latin = 0, digit = 0, cjk = 0, punct = 0, other = 0;
+    for (var i = 0; i < t.length; i++) {
+      var ch = t[i];
+      if (/[\u0400-\u04FF]/.test(ch)) cyr++;
+      else if (/[\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/.test(ch)) cjk++;
+      else if (/[A-Za-z]/.test(ch)) latin++;
+      else if (/[0-9]/.test(ch)) digit++;
+      else if (/\s/.test(ch)) continue;
+      else if (/[.,!?;:()\[\]{}"'«»\-—]/.test(ch)) punct++;
+      else other++;
+    }
+    var raw = cyr / 3.58 + latin / 4.611 + digit / 0.8045 +
+      punct * 0.78665 + cjk / 1.8 + other * 1.07511;
+    return Math.max(0, Math.ceil(raw));
   }
 
   // Метка вложения для снапшота: тело документа не включается, но токены

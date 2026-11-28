@@ -20,6 +20,7 @@ const fs = require('fs');
 const { readCore } = require('../helpers/core-src.js');
 const path = require('path');
 const vm = require('vm');
+const Tokenizer = require('../helpers/load-esm.js').loadEsm('utils/tokenizer.ts');
 
 const ROOT = path.join(__dirname, '..', '..');
 const MODULE_SRC = fs.readFileSync(path.join(ROOT, 'core', 'qwen-files.js'), 'utf8');
@@ -397,6 +398,18 @@ describe('R2: жёсткий кап 200 000 символов на файл', fun
 });
 
 describe('R2: маркер в снапшоте + полный счёт токенов', function () {
+  test('countTokens совпадает с production Tokenizer v3', function () {
+    const h = makeHarness();
+    const samples = [
+      'Привет, мир! Hello world 12345',
+      'a'.repeat(250000),
+      'Кириллица и латиница: HTTP/2 — RFC 7540; 200 OK.'
+    ];
+    samples.forEach(function (text) {
+      expect(h.Fn.countTokens(text)).toBe(Tokenizer.countTokens(text));
+    });
+  });
+
   test('markerSectionsFor не отдаёт тело, attachTokensFor считает полное тело', async function () {
     const h = makeHarness();
     h.Fn.enqueueUserFiles(CHAT, 'u-1', [textFile({ id: 'big', name: 'big.txt' })]);
@@ -411,7 +424,7 @@ describe('R2: маркер в снапшоте + полный счёт токе�
     // токены — по ПОЛНОМУ телу (250k), а не по усечённому cap-тексту
     const fullTokens = h.Fn.countTokens('a'.repeat(250000));
     expect(h.Fn.attachTokensFor(CHAT, 'u-1')).toBe(fullTokens);
-    expect(h.Fn.attachTokensFor(CHAT, 'u-1')).toBe(62500);
+    expect(h.Fn.attachTokensFor(CHAT, 'u-1')).toBeGreaterThan(50000);
   });
 
   test('провал загрузки: метка с причиной, токенов нет', async function () {
