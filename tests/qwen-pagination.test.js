@@ -107,6 +107,8 @@ function makeHistoryStore(opts) {
   };
   const FNS = ['contentListOf', 'isHistoryMessageNode', 'walkHistoryMessages', 'historyMessageId',
     'thinkingTextOf', 'historyThinkingOf', 'historyAnswerOf', 'historyUsageOf', 'historyChatIdOf',
+    // BUG-27: веб-панели/bio исключаются из текста хода; MCP — остаются.
+    'isNonDialogPhase', 'isWebToolName', 'extrasContainWebTool', 'dialogToolTextOf',
     'findHistoryChatId', 'historyFilesOf', 'parseQwenHistory', 'composeTurnText', 'recordTurn',
     'buildSignature', 'userTextOf', 'buildSnapshotData', 'emitSnapshot', 'applyHistoryPayload', 'renumberHistoryPage',
     // O-56: полная история — распознавание формы URL, парсер словаря и хронология по parentId.

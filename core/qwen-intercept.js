@@ -551,6 +551,7 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
       existing.answer = s.answer;
       existing.reasoning = s.reasoning;
       existing.text = composeTurnText(s.answer, s.reasoning);
+      existing.fileText = (typeof s.fileText === 'string' && s.fileText !== existing.text) ? s.fileText : undefined;
       existing.userKey = existing.userKey || userKey;
       // v97: вклад extras пересчитывается вместе с текстом (диагностика; на метрику не влияет).
       if (typeof s.toolChars === 'number') existing.toolChars = s.toolChars;
@@ -581,6 +582,7 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
       fileOnly.answer = s.answer || '';
       fileOnly.reasoning = s.reasoning || '';
       fileOnly.text = composeTurnText(fileOnly.answer, fileOnly.reasoning);
+      fileOnly.fileText = (typeof s.fileText === 'string' && s.fileText !== fileOnly.text) ? s.fileText : undefined;
       if (s.pending === true) fileOnly.pending = true; else delete fileOnly.pending;
       fileOnly.filesOnly = (s.filesOnly === true && !s.answer && !s.reasoning && s.pending !== true);
       if (typeof applyRestoredTailToTurn === 'function') applyRestoredTailToTurn(fileOnly);
@@ -612,6 +614,8 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
       answer: s.answer,
       reasoning: s.reasoning,
       text: composeTurnText(s.answer, s.reasoning),
+      // BUG-27: чистый текст для файла (без веб-панелей); метрика читает text.
+      fileText: (typeof s.fileText === 'string' && s.fileText !== composeTurnText(s.answer, s.reasoning)) ? s.fileText : undefined,
       filesOnly: (s.filesOnly === true && s.pending !== true),
       // v97 (диагностика qwen-mcp-diag): 0 — ход собран из SSE (extras там не читаются).
       toolChars: (typeof s.toolChars === 'number') ? s.toolChars : 0
@@ -761,22 +765,67 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
     }
     return parts.join('\n');
   }
+  // BUG-27 (2026-11-29): панели веб-инструментов Qwen (web_search/web_extractor) и
+  // служебные записи bio — не переписка. Живой Qwen-чат «Упаковка Spotify»: 8 ходов
+  // дали 3 397 394 символа tool-выгрузок (84.6% текста), бейдж показывал 118.6%
+  // при окне 1M; нативные экспорт Qwen эти страницы не содержит. MCP-инструменты
+  // (read_text_file и т.п.) остаются: их результат — часть контекста диалога.
+  function isNonDialogPhase(phase) {
+    return phase === 'web_search' || phase === 'web_extractor' || phase === 'bio';
+  }
+  // Имя веб-инструмента во вложенном extras (tool_call.name / function.name / type).
+  function isWebToolName(name) {
+    if (typeof name !== 'string' || !name) return false;
+    return /(?:^|[_\-\s])(?:web[_\-\s]?(?:search\w*|extract\w*|fetch\w*|browse\w*|reader\w*)|browser\w*|search[_\-\s]?(?:web|engine)\w*)(?:$|[_\-\s])/i.test(name);
+  }
+  function extrasContainWebTool(extras, depth) {
+    if (!extras || typeof extras !== 'object' || depth > 3) return false;
+    if (Array.isArray(extras)) {
+      for (var ai = 0; ai < extras.length; ai++) {
+        if (extrasContainWebTool(extras[ai], depth + 1)) return true;
+      }
+      return false;
+    }
+    var nameKeys = ['name', 'tool_name', 'toolName', 'function_name', 'functionName', 'type', 'kind'];
+    for (var nk = 0; nk < nameKeys.length; nk++) {
+      if (isWebToolName(extras[nameKeys[nk]])) return true;
+    }
+    for (var k in extras) {
+      if (!Object.prototype.hasOwnProperty.call(extras, k)) continue;
+      var v = extras[k];
+      if (v && typeof v === 'object' && extrasContainWebTool(v, depth + 1)) return true;
+    }
+    return false;
+  }
+  // Текст tool-вклада элемента/узла с учётом веб-исключений (BUG-27).
+  function dialogToolTextOf(obj) {
+    if (!obj || typeof obj !== 'object') return '';
+    if (isNonDialogPhase(obj.phase)) return '';
+    var extras = obj.extras || obj.extra || null;
+    if (extrasContainWebTool(extras, 0)) return '';
+    return (typeof toolExtrasTextOf === 'function') ? toolExtrasTextOf(obj) : '';
+  }
   // Ответ хода истории: не-thinking элементы content_list клеятся APPEND (как delta.content SSE).
   // stats (опционально, ТОЛЬКО диагностика qwen-mcp-diag): toolChars — сколько символов хода
   // пришло из extras (tool-текст вместе с его внутренними разделителями).
-  function historyAnswerOf(list, stats) {
-    var out = '', fallbackAnswer = '', toolText = '';
+  function historyAnswerOf(list, stats, cleanOnly) {
+    var out = '', fallbackAnswer = '', toolText = '', webSkipped = 0;
     for (var i = 0; i < list.length; i++) {
       var item = list[i];
       if (!item || typeof item !== 'object') continue;
       if (item.phase === PHASE_THINKING || item.phase === 'thinking') continue;
+      // cleanOnly=true — текст ДЛЯ ФАЙЛА: веб-панели и bio не входят.
+      // cleanOnly=false — текст ДЛЯ МЕТРИКИ: входит всё, что видит модель.
+      if (cleanOnly === true && isNonDialogPhase(item.phase)) { webSkipped++; continue; }
       if (typeof item.content === 'string' && item.content) { if (item.phase === 'answer') out += item.content; else fallbackAnswer += item.content; }
       // MCP-синк: tool-call'ы элемента content_list тоже уходят в текст хода.
-      var toolItem = (typeof toolExtrasTextOf === 'function') ? toolExtrasTextOf(item) : '';
+      var toolItem = (cleanOnly === true)
+        ? dialogToolTextOf(item)
+        : ((typeof toolExtrasTextOf === 'function') ? toolExtrasTextOf(item) : '');
       if (toolItem) toolText += (toolText ? '\n' : '') + toolItem;
     }
     var answer = out || fallbackAnswer;
-    if (stats && typeof stats === 'object') stats.toolChars = toolText.length;
+    if (stats && typeof stats === 'object') { stats.toolChars = toolText.length; stats.webSkipped = webSkipped; }
     return answer ? (toolText ? (answer + '\n' + toolText) : answer) : toolText;
   }
   // usage хода истории (спека: usage{input_tokens,output_tokens}) — та же нормализация, что у
@@ -856,6 +905,7 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
   // Нужны, чтобы отличить ОТСУТСТВИЕ tool-текста в сети от его потери при разборе.
   function qwenPayloadShapeOf(nodes) {
     var phases = {}, keysSeen = {}, otherChars = 0, otherItems = 0, extrasNodes = 0, extrasChars = 0;
+    var nonDialogItems = 0, nonDialogChars = 0;
     var samples = [];
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
@@ -870,6 +920,17 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
         if (!item || typeof item !== 'object') continue;
         var ph = (typeof item.phase === 'string' && item.phase) ? item.phase : '(none)';
         phases[ph] = (phases[ph] || 0) + 1;
+        if (isNonDialogPhase(ph)) {
+          // BUG-27: измеряем, сколько текста/панелей веб-инструментов исключено.
+          nonDialogItems++;
+          try {
+            var ndc = item.content;
+            nonDialogChars += (typeof ndc === 'string') ? ndc.length : (ndc && typeof ndc === 'object' ? JSON.stringify(ndc).length : 0);
+            var nde = item.extras || item.extra;
+            nonDialogChars += nde && typeof nde === 'object' ? JSON.stringify(nde).length : 0;
+          } catch (eNd) { swallow(eNd, 'qwen:payload-shape-nondialog'); }
+          continue;
+        }
         if (ph === PHASE_THINKING || ph === 'thinking' || ph === 'answer') continue;
         otherItems++;
         var c = item.content;
@@ -883,7 +944,7 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
       var ex = toolExtrasTextOf(node);
       if (ex) { extrasNodes++; extrasChars += ex.length; }
     }
-    return { phases: phases, keysSeen: keysSeen, otherChars: otherChars, otherItems: otherItems, extrasNodes: extrasNodes, extrasChars: extrasChars, samples: samples };
+    return { phases: phases, keysSeen: keysSeen, otherChars: otherChars, otherItems: otherItems, extrasNodes: extrasNodes, extrasChars: extrasChars, nonDialogItems: nonDialogItems, nonDialogChars: nonDialogChars, samples: samples };
   }
   function parseQwenHistory(payload) {
     var nodes = [], chain = false, chainTruncated = false, fullParsed = (typeof qwenParseFullChain === 'function') ? qwenParseFullChain(payload) : null;
@@ -924,14 +985,29 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
       var text = historyAnswerOf(list, toolStats);
       if (!text && typeof node.content === 'string') text = node.content;
       if (!text && typeof node.text === 'string') text = node.text;
+      // BUG-27: второй, чистый текст — БЕЗ веб-панелей/bio. Идёт только в файл;
+      // метрика (text/base) остаётся полной, как просил владелец («считать всё»).
+      var fileText = historyAnswerOf(list, null, true);
+      if (!fileText && typeof node.content === 'string') fileText = node.content;
+      if (!fileText && typeof node.text === 'string') fileText = node.text;
       // MCP-синк: tool-results УРОВНЯ СООБЩЕНИЯ (extras узла, не content_list). Дубликат
       // (тот же текст уже пришёл из элементов списка) не добавляется повторно.
-      var nodeTools = (typeof toolExtrasTextOf === 'function') ? toolExtrasTextOf(node) : '';
-      if (nodeTools && text.indexOf(nodeTools) === -1) {
+      var nodeToolsFull = (typeof toolExtrasTextOf === 'function') ? toolExtrasTextOf(node) : '';
+      if (nodeToolsFull && text.indexOf(nodeToolsFull) === -1) {
         // '\n' перед вставкой — часть tool-вклада (разделитель extras), тоже считаем.
-        toolStats.toolChars += nodeTools.length + (toolStats.toolChars > 0 ? 1 : 0);
-        text = text ? (text + '\n' + nodeTools) : nodeTools;
+        toolStats.toolChars += nodeToolsFull.length + (toolStats.toolChars > 0 ? 1 : 0);
+        text = text ? (text + '\n' + nodeToolsFull) : nodeToolsFull;
       }
+      // BUG-27: в файл — только диалоговый вклад; веб-инструменты хода исключены.
+      var nodeHasWeb = false;
+      for (var wi = 0; wi < list.length; wi++) {
+        if (isNonDialogPhase(list[wi] && list[wi].phase)) { nodeHasWeb = true; break; }
+      }
+      var nodeToolsFile = nodeHasWeb ? '' : dialogToolTextOf(node);
+      if (nodeToolsFile && nodeToolsFile !== nodeToolsFull && fileText.indexOf(nodeToolsFile) === -1) {
+        fileText = fileText ? (fileText + '\n' + nodeToolsFile) : nodeToolsFile;
+      }
+      if (!fileText) fileText = text;
       var id = historyMessageId(node, role);
       // id узла для parentId-цепочки: платформенный node.id, а не fid/response_id
       // (historyMessageId выбирает ключ хода; parentId всегда ссылается на node.id).
@@ -946,6 +1022,8 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
           parentId: chainParentId,
           role: role,
           text: text,
+          // Текст для файла (без веб-панелей). Нет ключа, если совпадает с text.
+          fileText: (fileText !== text) ? fileText : undefined,
           reasoning: reasoningText,
           hiddenReasoning: reasoningText,
           files: nodeFiles,
@@ -966,6 +1044,7 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
         key: id,
         role: role,
         text: text,
+        fileText: (fileText !== text) ? fileText : undefined,
         reasoning: nodeReasoning || thinking.text,
         usage: historyUsageOf(node),
         model: (typeof node.model === 'string') ? node.model : '',
@@ -991,6 +1070,7 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
         phases: phParts.join(',') || '(none)', keys: keyParts.join('+') || '(none)',
         otherItems: shape.otherItems, otherChars: shape.otherChars,
         extrasNodes: shape.extrasNodes, extrasChars: shape.extrasChars,
+        nonDialogItems: shape.nonDialogItems, nonDialogChars: shape.nonDialogChars,
         samples: (shape.samples.join('|') || '(none)').slice(0, 500)
       });
     } catch (eShape) { swallow(eShape, 'qwen:payload-shape'); }
@@ -1126,6 +1206,8 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
         model: msg.model || '',
         reasoning: msg.reasoning || '',
         answer: msg.text || '',
+        // BUG-27: чистый текст файла; пустая строка → recordTurn возьмёт text.
+        fileText: msg.fileText || '',
         usage: msg.usage || null,
         rawUsage: null,
         usageFrames: msg.usage ? 1 : 0,
@@ -1550,7 +1632,11 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
       if (!t.filesOnly || t.text || t.pending === true) {
         pieces.push(t.text);
         ids.push(t.key);
-        var msg = { role: 'assistant', text: t.text, reasoning: t.reasoning || '' };
+        // BUG-27: в файл — чистый ответ (без веб-панелей), reasoning-секции собираются
+        // тем же composeTurnText, что и полный t.text (разница только в answer).
+        var fileAnswer = (typeof t.fileText === 'string' && t.fileText) ? t.fileText : t.answer;
+        var fileMsgText = composeTurnText(fileAnswer, t.reasoning);
+        var msg = { role: 'assistant', text: fileMsgText, reasoning: t.reasoning || '' };
         // hiddenReasoning — та же пометка, что у DeepSeek: сырой режим экспорта
         // (utils/export-emit-pipeline.ts:includeHiddenExportBlocks) читает её,
         // обычный режим урезает секции до [ANSWER] (stripReasoningSections).
@@ -1615,6 +1701,9 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
           if (Object.prototype.hasOwnProperty.call(nn, nk)) nodeCopy[nk] = nn[nk];
         }
         nodeCopy.text = nodeCopy.text ? (nodeCopy.text + sec) : sec.replace(/^\n\n/, '');
+        if (typeof nodeCopy.fileText === 'string' && nodeCopy.fileText) {
+          nodeCopy.fileText = nodeCopy.fileText + sec;
+        }
         nativeNodes.push(nodeCopy);
       }
       native = {

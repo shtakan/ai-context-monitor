@@ -98,6 +98,46 @@ Evidence: `acceptance/BIG-2026-11/2.4/live-bug25/`, отчёт
 
 ---
 
+## BUG-27 (CLOSED, P1) — Qwen: веб-панели и bio попадают в файл экспорта (и раздувают метрику)
+
+**Обнаружено:** 2026-11-29, сравнение `118,6.md` с нативным экспортом Qwen
+`chat-Упаковка Spotify через Tauri.txt`.
+
+**Симптом.** Наш MD — 3 897 149 символов, нативный TXT — 498 222 при тех же
+268 сообщениях. В MD после ответов вклеены целые страницы документации Tauri
+(URL, заголовок, сниппет, дата), в нативном экспорте их нет. Токены:
+1 186 363 / 1 000 000 (118.6 %), хотя в окно 1M столько не помещается.
+
+**Локализация.** `core/qwen-intercept.js:historyAnswerOf` +
+`toolExtrasTextOf`: рекурсивный сбор tool-extras включал `web_search`/
+`web_extractor` (выгрузки страниц) и `bio` (записи в память). Лог:
+`qwen-mcp-diag msgs=268 turns=134 extrasTurns=8 extrasChars=3397394
+share=84.6 textLen=4014057`.
+
+**Не виновен.** Метрика Qwen (usage), вложения (`core/qwen-files.js`),
+рендер MD/TXT (`utils/export-text-builders.ts`).
+
+**Влияние.** P1: файл содержал не переписку, а служебные панели; метрика
+раздувалась до >100 % на чатах с веб-поиском.
+
+**Закрытие (2026-11-29).** BUG-27:
+- `historyAnswerOf(list, stats, cleanOnly)`: полный текст (метрика) остаётся
+  прежним, чистый (`cleanOnly=true`) исключает `web_search`, `web_extractor`,
+  `bio` и tool-extras веб-инструментов (`dialogToolTextOf` /
+  `extrasContainWebTool`); MCP-инструменты (`read_text_file` и т.п.) остаются;
+- `parseQwenHistory` несёт `fileText` рядом с `text`; `recordTurn`,
+  `buildSnapshotData` и `utils/export/native-chain.ts` используют `fileText`
+  только для файла;
+- `aiCmCollectExportSource` / `aiCmBuildCanonicalBody` при равном числе ходов
+  предпочитают чистый `qSnap.messages` полной базе;
+- диагностика `qwen-payload-shape` получила `nonDialogItems/nonDialogChars`.
+
+Политика: **токены считают всё** (текст, вложения, включения), **файл — только
+переписку**. Регрессии: `tests/adapters/qwen-mcp-sync.test.js` (BUG-27 блок),
+`tests/native-chain-stage6.test.js`.
+
+---
+
 ## BUG-12 (CLOSED, P1 — роли fixed, счёт закрыт через BUG-13) — AI Studio: экспортная проекция теряет ходы и путает роли после `[FILE:]`
 
 **Обнаружено:** 2026-11-20, живая приёмка 2.2 (`acceptance/BIG-2026-11/2.2/`), тред

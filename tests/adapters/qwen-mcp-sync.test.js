@@ -303,8 +303,9 @@ describe('v83: Qwen MCP tool-results — DOM и сеть считают один
     expect(INTERCEPT_SRC).toContain('function toolExtrasTextOf(');
     expect(INTERCEPT_SRC).toContain('function collectToolPayloadText(');
     expect(INTERCEPT_SRC).toContain("'mcp_call'");
-    // historyAnswerOf больше не ограничивается item.content
-    expect(INTERCEPT_SRC).toContain('toolExtrasTextOf(item)');
+    // historyAnswerOf больше не ограничивается item.content; с BUG-27 tool-текст
+    // проходит через dialogToolTextOf (веб-панели исключены, MCP — остаются).
+    expect(INTERCEPT_SRC).toContain('dialogToolTextOf(item)');
 
     expect(QWEN_SRC).toContain('_mcpPanelSelectors');
     expect(QWEN_SRC).toContain('_detachJournal');
@@ -334,5 +335,145 @@ describe('v83: Qwen MCP tool-results — DOM и сеть считают один
     expect(f.lens).toMatch(/^\d+:\d+\+\d+$/);
     const m = f.lens.match(/^(\d+):(\d+)\+(\d+)$/);
     expect(Number(m[3])).toBe(f.extrasChars);
+  });
+});
+
+// =====================================================================================
+// BUG-27 (2026-11-29): веб-панели Qwen — не переписка.
+// Живой чат «Упаковка Spotify»: web_search/web_extractor дали 3 397 394 символа
+// (84.6% текста), экспорт содержал целые страницы документации Tauri, а бейдж
+// показывал 118.6% при окне 1M. Панели и bio-записи исключаются из текста хода;
+// MCP-инструменты (read_text_file и т.п.) остаются частью диалога.
+// =====================================================================================
+describe('BUG-27: web_search/web_extractor/bio исключены из текста хода', function () {
+  const PAGE = 'https://v2.tauri.app/reference/webview/\n' + 'страница документации '.repeat(2000);
+  const BIO = 'memory note: пользователь предпочитает Tauri';
+
+  function payloadWithItems(items) {
+    return {
+      data: {
+        chat_id: CHAT_ID,
+        chat: {
+          history: {
+            messages: [
+              {
+                id: 'msg-u-' + FID, fid: FID, role: 'user',
+                content_list: [{ phase: 'answer', status: 'finished', content: QUESTION }]
+              },
+              {
+                id: 'msg-a-1', response_id: RESPONSE_ID, role: 'assistant', model: MODEL,
+                content_list: items
+              }
+            ]
+          }
+        }
+      }
+    };
+  }
+
+  test('web-tool extras в phase=answer: ответ остаётся, выгрузка страницы исключена', async function () {
+    const net = await networkAssistantText({
+      payload: payloadWithItems([
+        { phase: 'answer', status: 'finished', content: ANSWER },
+        {
+          phase: 'answer', status: 'finished',
+          extras: {
+            tool_call: { name: 'web_extractor', arguments: { url: 'https://v2.tauri.app/' } },
+            tool_result: { status: 'finished', content: PAGE }
+          }
+        }
+      ])
+    });
+    expect(net.text).toContain(ANSWER);
+    expect(net.text).not.toContain('страница документации');
+    // Метрика (base text) обязана видеть всё, что видит модель: страница остаётся.
+    expect(net.detail.text).toContain('страница документации');
+  });
+
+  test('phase=web_extractor с content: страница не попадает даже как fallback-ответ', async function () {
+    const net = await networkAssistantText({
+      payload: payloadWithItems([
+        { phase: 'answer', status: 'finished', content: ANSWER },
+        { phase: 'web_extractor', status: 'finished', content: PAGE }
+      ])
+    });
+    expect(net.text).toBe(ANSWER);
+  });
+
+  test('phase=bio (запись в память) не попадает в текст хода', async function () {
+    const net = await networkAssistantText({
+      payload: payloadWithItems([
+        { phase: 'answer', status: 'finished', content: ANSWER },
+        { phase: 'bio', status: 'finished', content: BIO }
+      ])
+    });
+    expect(net.text).toBe(ANSWER);
+  });
+
+  test('MCP read_text_file по-прежнему в тексте (BUG-27 не режет обычные инструменты)', async function () {
+    const net = await networkAssistantText({
+      payload: payloadWithItems([
+        { phase: 'answer', status: 'finished', content: ANSWER },
+        mcpItem()
+      ])
+    });
+    expect(net.text).toContain(ANSWER);
+    expect(net.text).toContain(TOOL_TEXT);
+  });
+
+  test('qwen-payload-shape измеряет исключённые веб-панели (nonDialogItems/Chars)', async function () {
+    const net = await networkAssistantText({
+      captureDiag: true,
+      payload: payloadWithItems([
+        { phase: 'answer', status: 'finished', content: ANSWER },
+        { phase: 'web_extractor', status: 'finished', content: PAGE }
+      ])
+    });
+    const line = net.diag.filter(function (d) { return d.tag === 'qwen-payload-shape'; }).pop();
+    expect(line).toBeTruthy();
+    expect(line.fields.nonDialogItems).toBe(1);
+    expect(line.fields.nonDialogChars).toBeGreaterThanOrEqual(PAGE.length);
+  });
+});
+
+describe('BUG-27: reasoning-секции в файле сохраняются после очистки', function () {
+  test('clean answer + reasoning → [REASONING]/[ANSWER] без веб-панели', async function () {
+    const net = await networkAssistantText({
+      payload: {
+        data: {
+          chat_id: CHAT_ID,
+          chat: {
+            history: {
+              messages: [
+                {
+                  id: 'msg-u-' + FID, fid: FID, role: 'user',
+                  content_list: [{ phase: 'answer', status: 'finished', content: QUESTION }]
+                },
+                {
+                  id: 'msg-a-1', response_id: RESPONSE_ID, role: 'assistant', model: MODEL,
+                  content_list: [
+                    { phase: 'answer', status: 'finished', content: ANSWER },
+                    {
+                      phase: 'thinking_summary', status: 'finished',
+                      extras: { summary_thought: { content: ['думаю над ответом'] } }
+                    },
+                    {
+                      phase: 'web_extractor', status: 'finished',
+                      extras: { tool_call: { name: 'web_extractor' }, tool_result: { content: 'СТРАНИЦА-ПАНЕЛЬ' } }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    });
+    expect(net.text).toContain('[REASONING]');
+    expect(net.text).toContain('думаю над ответом');
+    expect(net.text).toContain('[ANSWER]');
+    expect(net.text).toContain(ANSWER);
+    expect(net.text).not.toContain('СТРАНИЦА-ПАНЕЛЬ');
+    expect(net.detail.text).toContain('СТРАНИЦА-ПАНЕЛЬ');
   });
 });
