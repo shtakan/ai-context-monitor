@@ -56,6 +56,48 @@ Evidence: `acceptance/BIG-2026-11/2.4/live-bug25/`, отчёт
 
 ---
 
+## BUG-26 (CLOSED, P1) — Qwen: SPA-переход на другой чат даёт чужие проценты и экспорт другого чата
+
+**Обнаружено:** 2026-11-28, live Chrome, чат
+`https://chat.qwen.ai/c/56131c00-7acb-4314-9223-47ba1b9b4ed0`.
+
+**Симптом.** После SPA-перехода с чата A (25 %) на чат B (118.6 %) бейдж
+показывает 118.6 %, попап — 25 % / 249 937, а MD-экспорт из попапа содержит
+29 user + 29 assistant (58 сообщений) чата A.
+
+**Воспроизведение.** Открыть чат A (58 сообщений) → SPA-перейти на чат B
+(268 сообщений) → открыть попап и/или нажать MD. В логе:
+`23:22:01.895 svc-emit-trace msgs=20 domMsgs=20 netMsgs=0 histWritePath=adapter`
+для НОВОГО convId, затем `23:22:10.491 [ctx-snap] …|3761|11797|21|…`;
+правильные 118.6 %/1 186 363 появляются только с сетевой базой в 23:25.
+
+**Локализация.** `core/content.ts:processAndSend` — при `baseSeen=false` и
+`isInitialized=true` адаптерный проход принимал DOM покинутого чата за базу
+нового. `options/options.js:pickExportHistory` — при `snap=null` молча
+возвращал host-level `cachedHistory`, который мог быть другим разговором.
+
+**Не виновен.** Qwen-стрим/usage, `core/qwen-files.js`, floating widget,
+`core/export-text-builders.ts`.
+
+**Влияние.** P1: неверная метрика после SPA (0.4–25 % вместо 118.6 %) и
+экспорт чужой истории под именем текущего чата.
+
+**Закрытие (2026-11-28).** `5b1282a`:
+- `core/content-threshold-policy.ts` — `aiCmMessagesFingerprint` и
+  `resolveQwenDomSettle`;
+- `core/content.ts` — отпечаток DOM снимается ДО `resetConversationState`,
+  при совпадении проход удерживается (`qwen-dom-settle event=hold`,
+  retry 800 мс) и не публикует метрику/историю;
+- `options/options.js` — `pickExportHistory(snap, tab)` сверяет convId кэша
+  с convId из URL чата и блокирует кросс-чат-экспорт.
+Регрессии: `tests/qwen-spa-dom-settle.test.js`,
+`tests/options-export-cross-chat.test.js`. Отчёт:
+`acceptance/BIG-2026-11/2.4/BUG-26-SPA-CHAT-SWITCH.md`.
+Повторная проверка владельцем после перезагрузки: баг не воспроизводится,
+экспорт содержит полную историю нужного чата.
+
+---
+
 ## BUG-12 (CLOSED, P1 — роли fixed, счёт закрыт через BUG-13) — AI Studio: экспортная проекция теряет ходы и путает роли после `[FILE:]`
 
 **Обнаружено:** 2026-11-20, живая приёмка 2.2 (`acceptance/BIG-2026-11/2.2/`), тред

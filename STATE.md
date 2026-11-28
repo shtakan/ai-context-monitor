@@ -13,13 +13,14 @@
   одобрена
 - теги: `v2.4.0` → `f8c2a33`; `v2.4.0-bug25` → `e85e063`; `v2.2.1` →
   `231a3fb`; `v2.2.0` → `ab9e7b7`
-- `main` синхронизирован с `feature/2.2`
+- `main` синхронизирован с `feature/2.2` (`5b1282a` + BUG-26 refactor)
 
-## 2. Метрики (2026-11-28)
+## 2. Метрики (2026-11-28, HEAD `5b1282a`)
 
-- `content.ts`: **3 005** строк (цель ≤3 200)
-- `processAndSend`: **397** строк (цель ≤400)
-- tests: **311 suites / 4762 passed / 7 skipped / 0 failed**
+- `content.ts`: **3 107** строк (цель ≤3 200)
+- `processAndSend`: **420** строк (цель ≤400 — +20, вынесен хелпер BUG-26;
+  из них ~5 строк — вызов удержания и комментарий)
+- tests: **314 suites / 4789 passed / 7 skipped / 0 failed**
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
 - architecture-lint: **0** (222 файла)
@@ -28,9 +29,10 @@
 
 ## 3. Текущая задача
 
-Подготовка релиза 2.4.1: бамп и CHANGELOG сделаны; осталось решение
-владельца по тегу/Release/AMO/desktop. Независимо: dependabot PR и
-live-хвосты Firefox/Chrome opt-out.
+2.4.1: BUG-25 и BUG-26 исправлены, dependabot #1–#5 закрыты коммитами
+(`bd8537f`, `5b4e4bc`, `687e0b4`; #4/#5 смержены). Осталось: закрыть PR
+#1–#3 в GitHub UI, решение владельца по тегу/Release/AMO/desktop и
+пересборка AMO-артефактов из `5b1282a`.
 
 ## 4. Живая приёмка
 
@@ -57,5 +59,7 @@ live-хвосты Firefox/Chrome opt-out.
 - PDF Firefox: temporary add-on; профиль-копия `C:\Temp\firefox-aicm`.
 - Firefox: автоматический live-tail restore и opt-out live ещё не проверены
   (unit-тесты и Chrome live есть; Chrome opt-out подтверждён 2026-11-28).
-- Dependabot: 5 PR (eslint 10, globals 17.14, TS 7, jsdom 30, pdfjs 6) ждут
-  rebase/проверки; мажорные требуют отдельного решения.
+- Dependabot: все 5 обновлений уже в дереве — eslint 10.15.0, globals
+  17.14.0 (#4/#5 смержены), jsdom 30.5.2 (`5b4e4bc`), TS 7.0.2
+  (`687e0b4`), pdfjs 6.5.438 (`bd8537f`); PR #1–#3 закрыть в UI как
+  replaced.
