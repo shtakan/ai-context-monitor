@@ -314,6 +314,12 @@ var aiCmLastSeenConvId: string = getCurrentConvId() || '';
 // разговора. Нужна строке qwen-adapter («сколько прошло от сброса до пересъёма базы»).
 // Ничего кроме собственного числа не хранит и ни на что не влияет.
 var aiCmQwenSpaResetAt = 0;
+// BUG-26 (SPA, 2026-11-28): отпечаток DOM покинутого разговора. После смены convId
+// React ещё удерживает список сообщений прежнего чата; адаптерный проход принимал его
+// за базу нового (ctx-snap 3761 для чата с 1 186 363). Пока отпечаток совпадает,
+// проход не публикует метрику/историю и повторяется по таймеру.
+var aiCmQwenStaleDomFingerprint = '';
+var aiCmQwenStaleDomRetry: any = null;
 window.addEventListener('ai-cm-conversation-changed', function () {
   try {
     var newCid = getCurrentConvId() || '';
@@ -346,6 +352,15 @@ window.addEventListener('ai-cm-conversation-changed', function () {
       }
     } catch (eQspa) { }
     if (newCid !== aiCmLastSeenConvId) {
+      // BUG-26: снимок DOM ДО сброса. Сравнение с ним на ближайших проходах не даст
+      // принять список сообщений покинутого чата за базу нового.
+      try {
+        if (currentAdapter && currentAdapter.siteName === 'qwen' &&
+            typeof currentAdapter.extractMessages === 'function' &&
+            typeof aiCmMessagesFingerprint === 'function') {
+          aiCmQwenStaleDomFingerprint = aiCmMessagesFingerprint(currentAdapter.extractMessages());
+        }
+      } catch (eQwenFp) { swallowSoft(eQwenFp, 'content:qwen-stale-dom-capture'); }
       debugLog('log', '[AI CM][spa] conv-changed old=' + (aiCmLastSeenConvId || '(none)') +
         ' new=' + (newCid || '(none)') + ' (content)');
       // фикс бага A: висящий deferred-таймер старого разговора отменяем ДО его 60с-таймаута,
@@ -1825,7 +1840,48 @@ function processAndSend(): void {
     const isGeminiLike = (svc === 'gemini');
     let messageCount;
     if (!baseSeen) {
-      messageCount = isGeminiLike ? 0 : currentAdapter.extractMessages().length;
+      if (isGeminiLike) {
+        messageCount = 0;
+      } else {
+        var adapterMsgs: any[] = currentAdapter.extractMessages() || [];
+        messageCount = adapterMsgs.length;
+        // BUG-26: сразу после SPA-смены чата адаптер может отдать сообщения ПРЕЖНЕГО
+        // разговора. Пока отпечаток совпадает с зафиксированным до сброса — не публикуем
+        // ни метрику, ни aiCmState/aiCmHistory (иначе попап/файл получают чужой чат),
+        // а повторяем проход, когда React отрисует новый список.
+        if (typeof aiCmQwenStaleDomFingerprint === 'string' && aiCmQwenStaleDomFingerprint &&
+            typeof aiCmMessagesFingerprint === 'function' &&
+            typeof resolveQwenDomSettle === 'function') {
+          var aiCmFpNow = aiCmMessagesFingerprint(adapterMsgs);
+          if (resolveQwenDomSettle({
+            site: svc,
+            baseSeen: false,
+            staleFingerprint: aiCmQwenStaleDomFingerprint,
+            currentFingerprint: aiCmFpNow
+          })) {
+            if (typeof aiCmQwenStaleDomRetry !== 'undefined' && aiCmQwenStaleDomRetry === null) {
+              aiCmQwenStaleDomRetry = setTimeout(function () {
+                aiCmQwenStaleDomRetry = null;
+                processAndSend();
+              }, 800);
+            }
+            try {
+              if (typeof aiCmDiagLine === 'function') {
+                aiCmDiagLine('qwen-dom-settle', {
+                  event: 'hold', msgs: messageCount,
+                  convId: (typeof getCurrentConvId === 'function' ? (getCurrentConvId() || '') : '') || '(none)',
+                  url: String((typeof location !== 'undefined' && location && location.href) || '')
+                });
+              }
+            } catch (eQwenSettle) {
+              swallowSoft(eQwenSettle, 'content:qwen-dom-settle-diag');
+            }
+            return;
+          }
+          // Список изменился — новый чат отрисован, удержание снято.
+          aiCmQwenStaleDomFingerprint = '';
+        }
+      }
       // O-35 (B2, фикс): запоминаем размер DOM-адаптерной базы текущего чата — из него
       // aiCmSourceInfo() отличает живой ярус адаптера от «данных нет совсем». Число уже
       // посчитано строкой выше: лишнего прохода extractMessages() не появляется.

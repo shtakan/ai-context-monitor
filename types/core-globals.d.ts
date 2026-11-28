@@ -192,6 +192,14 @@ declare function resolveAutoExportSchedulePolicy(input: {
 declare function resolveSnapshotPolicy(input: unknown): any;
 declare function resolveBadgePolicy(input: unknown): { draw: boolean; reason: string };
 declare function resolveThresholdPolicy(input: unknown): { send: boolean };
+// BUG-26: отпечаток DOM адаптера и удержание прохода qwen после SPA-смены чата.
+declare function aiCmMessagesFingerprint(messages: Array<{ role?: string; text?: string }> | null | undefined): string;
+declare function resolveQwenDomSettle(input: {
+  site: string;
+  baseSeen: boolean;
+  staleFingerprint: string;
+  currentFingerprint: string;
+}): boolean;
 declare function aiCmHandleManualExport(
   sendResponse: (response?: unknown) => void,
   host: Record<string, any>

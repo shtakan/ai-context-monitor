@@ -467,6 +467,10 @@
     "count": 22,
     "reason": "static-linter"
   },
+  "tests/qwen-spa-dom-settle.test.js": {
+    "count": 5,
+    "reason": "static-linter"
+  },
   "tests/qwen-intercept.test.js": {
     "count": 5,
     "reason": "legacy-pin"

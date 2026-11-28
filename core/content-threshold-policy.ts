@@ -8,6 +8,46 @@
  * content-autoexport.ts.
  */
 
+interface AiCmFingerprintMessage {
+  role?: string;
+  text?: string;
+}
+
+/**
+ * BUG-26 (SPA): отпечаток списка сообщений адаптера.
+ *
+ * После смены convId React какое-то время держит в DOM сообщения покинутого чата.
+ * Отпечаток по числу, суммарной длине и краям текста позволяет отличить «старый
+ * список ещё на экране» от «новый чат отрисовался» без чтения DOM.
+ */
+function aiCmMessagesFingerprint(messages: AiCmFingerprintMessage[] | null | undefined): string {
+  if (!messages || !messages.length) return '';
+  var total = 0;
+  for (var i = 0; i < messages.length; i++) {
+    total += String((messages[i] && messages[i].text) || '').length;
+  }
+  var first = String((messages[0] && messages[0].text) || '');
+  var last = String((messages[messages.length - 1] && messages[messages.length - 1].text) || '');
+  return messages.length + '|' + total + '|' + first.length + '|' + last.length +
+    '|' + first.slice(0, 48) + '|' + last.slice(-48);
+}
+
+interface AiCmQwenDomSettleInput {
+  site: string;
+  baseSeen: boolean;
+  staleFingerprint: string;
+  currentFingerprint: string;
+}
+
+/**
+ * BUG-26: держать ли проход qwen, пока DOM показывает покинутый чат.
+ * Сеть (baseSeen) отменяет удержание: у неё собственная база и приоритет.
+ */
+function resolveQwenDomSettle(input: AiCmQwenDomSettleInput): boolean {
+  return input.site === 'qwen' && input.baseSeen !== true &&
+    !!input.staleFingerprint && input.currentFingerprint === input.staleFingerprint;
+}
+
 interface AiCmBadgePolicyInput {
   badgeSuppressed: boolean;
   baseSeen: boolean;
@@ -78,6 +118,8 @@ function resolveAutoExportSchedulePolicy(input: AiCmAutoExportScheduleInput): Ai
   Api.resolveBadgePolicy = resolveBadgePolicy;
   Api.resolveThresholdPolicy = resolveThresholdPolicy;
   Api.resolveAutoExportSchedulePolicy = resolveAutoExportSchedulePolicy;
+  Api.aiCmMessagesFingerprint = aiCmMessagesFingerprint;
+  Api.resolveQwenDomSettle = resolveQwenDomSettle;
   if (typeof window !== 'undefined') {
     (window as any).AiCmContentThresholdPolicy = Api;
   }

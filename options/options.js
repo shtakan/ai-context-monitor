@@ -1140,40 +1140,59 @@ function getCurrentConvSnapshot(cb) {
   try {
     chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
       var tab = tabs && tabs[0];
-      if (!tab || !tab.id) { cb(null); return; }
+      if (!tab || !tab.id) { cb(null, tab || null); return; }
       try {
         chrome.tabs.sendMessage(tab.id, /** @type {import('../types/messages').AiCmContentRequest} */ ({ type: 'aiCmExportCurrent' }), function (/** @type {import('../types/messages').AiCmExportCurrentResponse | undefined} */ resp) {
-          if (chrome.runtime.lastError || !resp || !resp.data) { cb(null); return; }
-          cb(resp.data);
+          if (chrome.runtime.lastError || !resp || !resp.data) { cb(null, tab); return; }
+          cb(resp.data, tab);
         });
-      } catch (eS) { cb(null); }
+      } catch (eS) { cb(null, tab); }
     });
-  } catch (eQ) { cb(null); }
+  } catch (eQ) { cb(null, null); }
+}
+
+// BUG-26: convId из URL чата (qwen /c/<id>, chatgpt /c/<id>, claude /chat/<id>,
+// deepseek /a/chat/s/<id>). Нужен только для запрета кросс-чат-фолбэка.
+function convIdFromChatUrl(url) {
+  var m = String(url || '').match(/\/(?:c|chat|a\/chat\/s)\/([A-Za-z0-9_-]{8,})/);
+  return m ? m[1] : '';
 }
 
 // v1.13.1: convId известен → экспортируем снимок текущего разговора (даже пустой);
 // convId пуст / content-скрипт недоступен → прежнее host-level поведение (cachedHistory).
-function pickExportHistory(snap) {
+// BUG-26: на странице чата host-level кэш может быть ДРУГИМ разговором — молча экспортировать
+// его нельзя. Фолбэк разрешён только когда convId кэша совпадает с convId из URL.
+function pickExportHistory(snap, tab) {
   // v2.0.34: сетевой снимок с репликами валиден и без convId (адаптеры-заглушки):
   // пустой DOM больше не подменяет свежую сеть старой host-level историей.
   if (snap && (snap.convId || (Array.isArray(snap.messages) && snap.messages.length > 0))) return snap;
+  var tabConv = convIdFromChatUrl(tab && tab.url);
+  if (tabConv) {
+    var cachedConv = (cachedHistory && cachedHistory.convId) ? String(cachedHistory.convId) : '';
+    return (cachedConv && cachedConv === tabConv) ? cachedHistory : null;
+  }
   return cachedHistory;
+}
+
+function aiCmBlockExportCrossChat() {
+  if (!exportHintEl) return;
+  exportHintEl.textContent = aiCmI18nMessage('options_reload_page', 'Обновите страницу');
 }
 
 exportMdBtn && exportMdBtn.addEventListener('click', function () {
   if (exportMdBtn.disabled) return;
-  getCurrentConvSnapshot(function (snap) {
-    var hist = pickExportHistory(snap);
-    if (!hist) return;
+  getCurrentConvSnapshot(function (snap, tab) {
+    var hist = pickExportHistory(snap, tab);
+    if (!hist) { aiCmBlockExportCrossChat(); return; }
     downloadBlob(buildMdText(hist), buildFileName('md', hist), 'text/markdown', 'options-md');
   });
 });
 
 exportJsonBtn && exportJsonBtn.addEventListener('click', function () {
   if (exportJsonBtn.disabled) return;
-  getCurrentConvSnapshot(function (snap) {
-    var hist = pickExportHistory(snap);
-    if (!hist) return;
+  getCurrentConvSnapshot(function (snap, tab) {
+    var hist = pickExportHistory(snap, tab);
+    if (!hist) { aiCmBlockExportCrossChat(); return; }
     downloadBlob(buildJsonText(hist), buildFileName('json', hist), 'application/json', 'options-json');
   });
 });
@@ -1182,9 +1201,9 @@ exportTxtBtn && exportTxtBtn.addEventListener('click', function () {
   if (exportTxtBtn.disabled) return;
   // v54-4: BOM в начале txt — Windows-просмотрщики (Блокнот и др.) читают UTF-8;
   // прочие форматы (md/json/pdf) не меняем.
-  getCurrentConvSnapshot(function (snap) {
-    var hist = pickExportHistory(snap);
-    if (!hist) return;
+  getCurrentConvSnapshot(function (snap, tab) {
+    var hist = pickExportHistory(snap, tab);
+    if (!hist) { aiCmBlockExportCrossChat(); return; }
     var txt = buildTxtText(hist);
     if (txt.charAt(0) !== '\uFEFF') txt = '\uFEFF' + txt;
     downloadBlob(txt, buildFileName('txt', hist), 'text/plain;charset=utf-8', 'options-txt');
