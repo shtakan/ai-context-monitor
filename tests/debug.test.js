@@ -71,8 +71,16 @@ const instrumenter = createInstrumenter({
   autoWrap: true,
   preserveComments: true
 });
-const INSTRUMENTED_SRC = instrumenter.instrumentSync(DEBUG_SRC + EXPORT_TAIL, DEBUG_PATH);
-(0, eval)(INSTRUMENTED_SRC);
+// jsdom 30 сделал window.location non-configurable: Object.defineProperty
+// падает, `delete` невозможен. Поэтому в ТЕСТОВОМ экземпляре исходника
+// идентификатор location заменяется на __aiCmTestLocation (глобальная
+// переменная теста). Продакшн-код и сборка не меняются; var/function
+// по-прежнему исполняются глобально (нужно ring-буферу и swallow-тестам).
+const TEST_LOCATION_NAME = '__aiCmTestLocation';
+const TEST_SRC = DEBUG_SRC.replace(/\blocation\b/g, TEST_LOCATION_NAME);
+const TEST_INSTRUMENTED_SRC = instrumenter.instrumentSync(TEST_SRC + EXPORT_TAIL, DEBUG_PATH);
+globalThis[TEST_LOCATION_NAME] = null;
+(0, eval)(TEST_INSTRUMENTED_SRC);
 
 const Api = globalThis.__aiCmDebugTestApi;
 
@@ -83,28 +91,20 @@ let consoleWarn;
 let consoleError;
 let consoleInfo;
 
-// jsdom-глобал location — accessor без сеттера: обычное присваивание молча теряется
-// (проверено пробой), поэтому подменяем/снимаем его через defineProperty/delete.
 function setLocation(value) {
-  Object.defineProperty(globalThis, 'location', {
-    value: value,
-    configurable: true,
-    writable: true,
-    enumerable: true
-  });
+  globalThis[TEST_LOCATION_NAME] = value;
 }
 
 function dropLocation() {
-  delete globalThis.location;
+  globalThis[TEST_LOCATION_NAME] = null;
 }
 
 function restoreLocation() {
-  if (savedLocation === undefined) dropLocation();
-  else setLocation(savedLocation);
+  globalThis[TEST_LOCATION_NAME] = savedLocation;
 }
 
 beforeAll(() => {
-  savedLocation = globalThis.location;
+  savedLocation = globalThis[TEST_LOCATION_NAME];
   savedTextDecoder = globalThis.TextDecoder;
 });
 
@@ -405,12 +405,9 @@ describe('utils/debug.ts: aiCmDiagOn — гейт aiCmDebug', () => {
 // =====================================================================================
 describe('utils/debug.ts: aiCmDiagDocKind — captcha / chat / search', () => {
   function setLocation(href, hostname) {
-    Object.defineProperty(globalThis, 'location', {
-      value: { href: href, hostname: hostname, host: hostname },
-      configurable: true,
-      writable: true,
-      enumerable: true
-    });
+    globalThis[TEST_LOCATION_NAME] = (typeof href === 'string')
+      ? { href: href, hostname: hostname, host: hostname }
+      : href;
   }
 
   test("location.href содержит '/sorry/' → 'captcha'", () => {
