@@ -3,8 +3,8 @@
  * tools/architecture-lint.mjs — структурный (AST) линтер архитектурных границ.
  *
  * Решение и правила: docs/decisions/architecture-lint.md (ADR-002).
- * Парсер — TypeScript compiler API (уже в devDependencies), без новых пакетов
- * и без исполнения проверяемого кода.
+ * Парсер — Babel (@babel/parser, typescript-плагин): TypeScript 7 больше не
+ * поставляет compiler API, а Babel уже есть в тестовом дереве Jest.
  *
  * Почему AST, а не строки: line-based пины (catch-whitelist, счётчики
  * `baseSeen = true;`) ломаются от любой вставки выше и требуют ручного
@@ -23,7 +23,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
+import { parse as babelParse } from '@babel/parser';
+import babelTypes from '@babel/types';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -62,30 +63,43 @@ function rel(abs) {
   return path.relative(ROOT, abs).split(path.sep).join('/');
 }
 
-function kindOf(file) {
-  return file.endsWith('.ts') ? ts.ScriptKind.TS : ts.ScriptKind.JS;
-}
-
 function parse(file) {
-  return ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, kindOf(file));
+  const source = fs.readFileSync(file, 'utf8');
+  const plugins = file.endsWith('.ts') ? ['typescript'] : [];
+  const ast = babelParse(source, {
+    sourceType: 'module',
+    plugins: plugins,
+    errorRecovery: true,
+    attachComment: false
+  });
+  ast.__source = source;
+  return ast;
 }
 
 function forEachNode(node, visit) {
   visit(node);
-  ts.forEachChild(node, (child) => forEachNode(child, visit));
+  const keys = babelTypes.VISITOR_KEYS[node.type] || [];
+  for (const key of keys) {
+    const child = node[key];
+    if (Array.isArray(child)) {
+      for (const item of child) if (item && item.type) { item.parentNode = node; forEachNode(item, visit); }
+    } else if (child && child.type) {
+      child.parentNode = node;
+      forEachNode(child, visit);
+    }
+  }
 }
 
 function positionOf(sourceFile, node) {
-  const pos = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
-  return { line: pos.line + 1, column: pos.character + 1 };
+  return { line: node.loc.start.line, column: node.loc.start.column + 1 };
 }
 
 function nodeKind(node) {
-  return ts.SyntaxKind[node.kind];
+  return node.type;
 }
 
 function preview(sourceFile, node, limit = 60) {
-  const text = node.getText(sourceFile).replace(/\s+/g, ' ').trim();
+  const text = String(sourceFile.__source || '').slice(node.start, node.end).replace(/\s+/g, ' ').trim();
   return text.length > limit ? text.slice(0, limit - 1) + '…' : text;
 }
 
@@ -95,22 +109,24 @@ function preview(sourceFile, node, limit = 60) {
 
 /** Тело catch, которое считается молчаливым (та же семантика, что catch-hygiene). */
 function isSilentCatch(clause) {
-  const statements = clause.block.statements;
+  const statements = clause.body && clause.body.body;
+  if (!statements) return false;
   if (statements.length === 0) return true;
   if (statements.length !== 1) return false;
   const st = statements[0];
-  if (ts.isEmptyStatement(st)) return true;
-  if (ts.isReturnStatement(st) && !st.expression) return true;
-  if (ts.isContinueStatement(st) || ts.isBreakStatement(st)) return true;
-  if (ts.isExpressionStatement(st) && ts.isVoidExpression(st.expression)) {
-    const expr = st.expression.expression;
-    return ts.isNumericLiteral(expr) && expr.text === '0';
+  if (st.type === 'EmptyStatement') return true;
+  if (st.type === 'ReturnStatement' && !st.argument) return true;
+  if (st.type === 'ContinueStatement' || st.type === 'BreakStatement') return true;
+  if (st.type === 'ExpressionStatement' && st.expression.type === 'UnaryExpression' &&
+      st.expression.operator === 'void' && st.expression.argument.type === 'NumericLiteral' &&
+      st.expression.argument.value === 0) {
+    return true;
   }
   return false;
 }
 
 function isIdentifierNamed(node, name) {
-  return ts.isIdentifier(node) && node.text === name;
+  return node.type === 'Identifier' && node.name === name;
 }
 
 const RULES = [
@@ -120,7 +136,7 @@ const RULES = [
     applies: (file) => SEAM_DIRS.some((dir) => file.startsWith(dir + '/')),
     check(sourceFile, file, report) {
       forEachNode(sourceFile, (node) => {
-        if (!ts.isCatchClause(node)) return;
+        if (node.type !== 'CatchClause') return;
         if (!isSilentCatch(node)) return;
         report({
           file,
@@ -138,13 +154,13 @@ const RULES = [
     applies: (file) => SEAM_DIRS.some((dir) => file.startsWith(dir + '/')),
     check(sourceFile, file, report) {
       forEachNode(sourceFile, (node) => {
-        if (!ts.isIdentifier(node)) return;
-        if (node.text !== 'document' && node.text !== 'chrome') return;
+        if (node.type !== 'Identifier') return;
+        if (node.name !== 'document' && node.name !== 'chrome') return;
         if (isDeclarationName(node)) return;
         report({
           file,
           node,
-          message: `шов не должен обращаться к ${node.text}: побочные эффекты остаются в core/content.ts`,
+          message: `шов не должен обращаться к ${node.name}: побочные эффекты остаются в core/content.ts`,
         });
       });
     },
@@ -171,8 +187,8 @@ const RULES = [
     applies: (file) => MAIN_INTERCEPT_RE.test(file),
     check(sourceFile, file, report) {
       forEachNode(sourceFile, (node) => {
-        if (!ts.isCallExpression(node)) return;
-        if (node.expression.kind !== ts.SyntaxKind.ImportKeyword) return;
+        if (node.type !== 'CallExpression') return;
+        if (!node.callee || node.callee.type !== 'Import') return;
         report({
           file,
           node,
@@ -189,12 +205,12 @@ const RULES = [
     applies: (file) => file.startsWith('core/'),
     check(sourceFile, file, report, ctx) {
       forEachNode(sourceFile, (node) => {
-        if (!ts.isBinaryExpression(node)) return;
-        if (node.operatorToken.kind !== ts.SyntaxKind.EqualsToken) return;
+        if (node.type !== 'AssignmentExpression') return;
+        if (node.operator !== '=') return;
         if (!isIdentifierNamed(node.left, 'baseSeen')) return;
-        if (node.right.kind !== ts.SyntaxKind.TrueKeyword) return;
+        if (node.right.type !== 'BooleanLiteral' || node.right.value !== true) return;
         // Новая точка обязана быть в скобках: baseSeen = (true);
-        if (ts.isParenthesizedExpression(node.right)) return;
+        if (node.right.extra && node.right.extra.parenthesized) return;
         ctx.bareWrites.push({ file, node });
       });
     },
@@ -202,14 +218,17 @@ const RULES = [
 ];
 
 function isPropertyName(node) {
-  const parent = node.parent;
-  return !!parent && ts.isPropertyAccessExpression(parent) && parent.name === node;
+  const parent = node.parentNode;
+  return !!parent && parent.type === 'MemberExpression' && !parent.computed && parent.property === node;
 }
 
 function isDeclarationName(node) {
-  const parent = node.parent;
+  const parent = node.parentNode;
   if (!parent) return false;
-  if ((ts.isVariableDeclaration(parent) || ts.isParameter(parent)) && parent.name === node) return true;
+  if (parent.type === 'VariableDeclarator' && parent.id === node) return true;
+  if (Array.isArray(parent.params) && parent.params.indexOf(node) !== -1) return true;
+  if (parent.type === 'CatchClause' && parent.param === node) return true;
+  if (parent.type === 'AssignmentPattern' && parent.left === node) return true;
   return false;
 }
 

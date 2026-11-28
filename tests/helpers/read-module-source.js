@@ -128,116 +128,96 @@ function stripTypes(source, file) {
   return out + (parts.tail ? '\n' + parts.tail : '');
 }
 
-let typescriptApi = null;
-
-/** Загружает TypeScript один раз (уже в devDependencies — новых зависимостей нет). */
-function loadTypescript() {
-  if (!typescriptApi) typescriptApi = require('typescript');
-  return typescriptApi;
-}
+const parser = require('@babel/parser');
+const babelTypes = require('@babel/types');
 
 /**
  * Снимает TS-типы, СОХРАНЯЯ комментарии и исходную форму кода.
  *
- * Нужен source-level пин-тестам: они ищут в исходнике и код (`let netQwenUsage = null;`),
- * и комментарии («систематичен»), а esbuild комментарии выбрасывает. `ts.transpileModule`
- * с `removeComments: false` оставляет их на месте; аннотации при этом удаляются, поэтому
- * текст остаётся исполняемым в `new Function` и совпадает с прежней (до миграции) формой:
- * `let x: Type = v;` → `let x = v;`, `fn(a: T)` → `fn(a)`, `as T` и `<T>q` — снимаются.
- *
- * Модульный формат не меняется (ESNext): UMD-хвост `module.exports = Api` остаётся как был,
- * а `import`/`export` (если появятся) не превращаются в `require`.
+ * Нужен source-level пин-тестам: они ищут в исходнике и код, и комментарии, а
+ * esbuild комментарии выбрасывает. TypeScript 7 больше не поставляет
+ * compiler API (ts.createSourceFile/ScriptTarget/transpileModule), поэтому
+ * типы вырезаются по диапазонам узлов Babel-парсера: текст не перегенерируется
+ * и остаётся байтово прежним вне вырезанных аннотаций.
  */
 function stripTypesKeepComments(source, file) {
-  const ts = loadTypescript();
-  const sf = ts.createSourceFile(
-    file,
-    source,
-    ts.ScriptTarget.ES2020,
-    true,
-    /\.tsx$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-  );
+  const plugins = ['typescript'];
+  if (/\.tsx$/.test(file)) plugins.push('jsx');
+  const ast = parser.parse(source, {
+    sourceType: 'module',
+    plugins: plugins,
+    errorRecovery: true,
+    attachComment: true
+  });
   const cuts = [];
-  const statements = [];
+  const removals = [];
+
   function cut(start, end) {
     if (end > start) cuts.push([start, end]);
   }
-  function isFunctionWithReturnType(node) {
-    return (
-      ts.isFunctionDeclaration(node) ||
-      ts.isFunctionExpression(node) ||
-      ts.isArrowFunction(node) ||
-      ts.isMethodDeclaration(node) ||
-      ts.isGetAccessorDeclaration(node) ||
-      ts.isSetAccessorDeclaration(node) ||
-      ts.isConstructorDeclaration(node)
-    );
+  function remove(node) {
+    let end = node.end;
+    while (source[end] === '\r' || source[end] === '\n') end += 1;
+    removals.push([node.start, end]);
   }
+  // Выражение в `expr as T` / `expr!` может быть в скобках: Babel expression.end
+  // указывает ДО закрывающей `)`, поэтому сначала пропускаем закрывающие скобки.
+  function afterExpression(node) {
+    let i = node.expression.end;
+    while (source[i] === ')') i += 1;
+    return i;
+  }
+
   function visit(node) {
-    // Ambient-объявления (`declare function ...`) — тоже декларативные блоки: в рантайме
-    // их нет. Без этой ветки `declare` доживал до new Function/eval и давал SyntaxError.
-    if (
-      node.parent === sf &&
-      node.modifiers &&
-      node.modifiers.some(function (m) { return m.kind === ts.SyntaxKind.DeclareKeyword; })
-    ) {
-      let end = node.end;
-      while (source[end] === '\r' || source[end] === '\n') end += 1;
-      statements.push([node.getFullStart(), end]);
-      return;
+    if (!node || typeof node.type !== 'string') return;
+    // declare-объявления (включая `declare global { ... }`) в рантайме отсутствуют.
+    if (node.declare === true) { remove(node); return; }
+    switch (node.type) {
+      case 'TSInterfaceDeclaration':
+      case 'TSTypeAliasDeclaration':
+      case 'TSDeclareFunction':
+      case 'TSDeclareMethod':
+        remove(node);
+        return;
+      case 'TSTypeAnnotation':
+        cut(node.start, node.end);
+        break;
+      case 'TSTypeParameterDeclaration':
+      case 'TSTypeParameterInstantiation':
+        cut(node.start, node.end);
+        break;
+      case 'TSAsExpression':
+      case 'TSSatisfiesExpression':
+        cut(afterExpression(node), node.end);
+        break;
+      case 'TSTypeAssertion':
+        cut(node.start, node.expression.start);
+        break;
+      case 'TSNonNullExpression':
+        cut(afterExpression(node), node.end);
+        break;
+      case 'Identifier':
+        if (node.typeAnnotation && typeof node.name === 'string') {
+          cut(node.start + node.name.length, node.typeAnnotation.end);
+        }
+        break;
+      case 'AssignmentPattern':
+        if (node.left && node.left.typeAnnotation) {
+          cut(node.left.start + String(node.left.name || '').length, node.left.typeAnnotation.end);
+        }
+        break;
     }
-    // Типы/интерфейсы — чисто декларативные блоки: вырезаем целиком вместе с переводом строки.
-    if (ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) {
-      let end = node.end;
-      while (source[end] === '\r' || source[end] === '\n') end += 1;
-      // От fullStart: вместе с JSDoc-комментариями над объявлением (они — trivia).
-      statements.push([node.getFullStart(), end]);
-      return;
+    const keys = babelTypes.VISITOR_KEYS[node.type] || [];
+    for (let i = 0; i < keys.length; i++) {
+      const child = node[keys[i]];
+      if (Array.isArray(child)) {
+        for (let j = 0; j < child.length; j++) visit(child[j]);
+      } else {
+        visit(child);
+      }
     }
-    if (ts.isVariableDeclaration(node) && node.type) {
-      cut(node.name.end, node.type.end);
-    }
-    if (ts.isParameter(node)) {
-      if (node.questionToken) cut(node.name.end, node.type ? node.type.end : node.questionToken.end);
-      else if (node.type) cut(node.name.end, node.type.end);
-    }
-    // Параметры типа (`function f<T extends X>(...)`) — такая же аннотация, как тип
-    // возврата: без этой ветки `<T ...>` доживал до new Function и давал SyntaxError
-    // (нарушение контракта «текст остаётся исполняемым»).
-    if (node.typeParameters && node.typeParameters.length) {
-      const from = node.name ? node.name.end : node.getStart(sf);
-      let listEnd = node.typeParameters.end;
-      if (source[listEnd] === '>') listEnd += 1;
-      cut(from, listEnd);
-    }
-    if (isFunctionWithReturnType(node) && node.type) {
-      // Двоеточие перед типом возврата не входит в узел типа — идём назад до него.
-      let from = node.type.getStart(sf);
-      while (from > 0 && source[from] !== ':') from -= 1;
-      cut(from, node.type.end);
-    }
-    if (ts.isAsExpression(node) || (ts.isSatisfiesExpression && ts.isSatisfiesExpression(node))) {
-      cut(node.expression.end, node.end);
-    }
-    if (ts.isTypeAssertionExpression(node)) {
-      cut(node.getStart(sf), node.expression.getStart(sf));
-    }
-    if (ts.isNonNullExpression(node)) {
-      cut(node.expression.end, node.end);
-    }
-    const typeArgs = node.typeArguments;
-    if (typeArgs && typeArgs.length) {
-      const owner = node.expression || node.tag;
-      let listEnd = typeof typeArgs.end === 'number'
-        ? typeArgs.end
-        : typeArgs[typeArgs.length - 1].end;
-      // Закрывающая `>` в NodeArray.end не входит — снимаем её отдельно.
-      if (source[listEnd] === '>') listEnd += 1;
-      if (owner) cut(owner.end, listEnd);
-    }
-    ts.forEachChild(node, visit);
   }
-  ts.forEachChild(sf, visit);
+  visit(ast.program);
 
   function mergePlain(ranges) {
     ranges.sort(function (a, b) { return a[0] - b[0]; });
@@ -254,7 +234,7 @@ function stripTypesKeepComments(source, file) {
   // чтобы соседние строки не склеились.
   const edits = mergePlain(cuts)
     .map(function (r) { return [r[0], r[1], '']; })
-    .concat(mergePlain(statements).map(function (r) { return [r[0], r[1], '\n']; }));
+    .concat(mergePlain(removals).map(function (r) { return [r[0], r[1], '\n']; }));
   edits.sort(function (a, b) { return b[0] - a[0]; });
   let out = source;
   edits.forEach(function (e) {

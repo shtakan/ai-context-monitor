@@ -17,21 +17,23 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import ts from 'typescript';
+import { parse as babelParse } from '@babel/parser';
 
 export function functionHashes(file) {
   const source = fs.readFileSync(file, 'utf8');
-  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+  const ast = babelParse(source, {
+    sourceType: 'module',
+    plugins: ['typescript'],
+    errorRecovery: true
+  });
   const out = [];
-  for (const st of sf.statements) {
-    if (!ts.isFunctionDeclaration(st) || !st.name || !st.body) continue;
-    const start = sf.getLineAndCharacterOfPosition(st.getStart(sf)).line + 1;
-    const end = sf.getLineAndCharacterOfPosition(st.getEnd()).line + 1;
-    const body = st.body.getText(sf).replace(/\r\n/g, '\n');
+  for (const st of ast.program.body) {
+    if (st.type !== 'FunctionDeclaration' || !st.id || !st.body) continue;
+    const body = source.slice(st.body.start, st.body.end).replace(/\r\n/g, '\n');
     out.push({
-      name: st.name.text,
-      start,
-      end,
+      name: st.id.name,
+      start: st.loc.start.line,
+      end: st.loc.end.line,
       hash: crypto.createHash('sha256').update(body, 'utf8').digest('hex'),
     });
   }
