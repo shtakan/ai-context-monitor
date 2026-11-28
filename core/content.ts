@@ -1288,6 +1288,44 @@ function aiCmQwenTerminalReshoot(): boolean {
   processAndSend();                                 // ровно один проход (гард решает, писать ли базу)
   return true;
 }
+// BUG-26 (SPA): удержание прохода, пока DOM показывает покинутый чат.
+// Возвращает true, если проход надо прервать (вызывающий делает return).
+// Сеть пришла — удержание не нужно; изменившийся отпечаток снимает эталон.
+function aiCmQwenHoldStaleDomPass(svc: string, adapterMsgs: any[], messageCount: number): boolean {
+  if (typeof aiCmQwenStaleDomFingerprint !== 'string' || !aiCmQwenStaleDomFingerprint) return false;
+  if (typeof aiCmMessagesFingerprint !== 'function' || typeof resolveQwenDomSettle !== 'function') return false;
+  var fpNow = aiCmMessagesFingerprint(adapterMsgs);
+  var hold = resolveQwenDomSettle({
+    site: svc,
+    baseSeen: false,
+    staleFingerprint: aiCmQwenStaleDomFingerprint,
+    currentFingerprint: fpNow
+  });
+  if (!hold) {
+    // Список изменился — новый чат отрисован, удержание снято.
+    aiCmQwenStaleDomFingerprint = '';
+    return false;
+  }
+  if (typeof aiCmQwenStaleDomRetry !== 'undefined' && aiCmQwenStaleDomRetry === null) {
+    aiCmQwenStaleDomRetry = setTimeout(function () {
+      aiCmQwenStaleDomRetry = null;
+      processAndSend();
+    }, 800);
+  }
+  try {
+    if (typeof aiCmDiagLine === 'function') {
+      aiCmDiagLine('qwen-dom-settle', {
+        event: 'hold', msgs: messageCount,
+        convId: (typeof getCurrentConvId === 'function' ? (getCurrentConvId() || '') : '') || '(none)',
+        url: String((typeof location !== 'undefined' && location && location.href) || '')
+      });
+    }
+  } catch (eQwenSettle) {
+    swallowSoft(eQwenSettle, 'content:qwen-dom-settle-diag');
+  }
+  return true;
+}
+
 async function initialize(): Promise<void> {
   try {
     aiCmAssignAdapterByHost();
@@ -1849,37 +1887,9 @@ function processAndSend(): void {
         // разговора. Пока отпечаток совпадает с зафиксированным до сброса — не публикуем
         // ни метрику, ни aiCmState/aiCmHistory (иначе попап/файл получают чужой чат),
         // а повторяем проход, когда React отрисует новый список.
-        if (typeof aiCmQwenStaleDomFingerprint === 'string' && aiCmQwenStaleDomFingerprint &&
-            typeof aiCmMessagesFingerprint === 'function' &&
-            typeof resolveQwenDomSettle === 'function') {
-          var aiCmFpNow = aiCmMessagesFingerprint(adapterMsgs);
-          if (resolveQwenDomSettle({
-            site: svc,
-            baseSeen: false,
-            staleFingerprint: aiCmQwenStaleDomFingerprint,
-            currentFingerprint: aiCmFpNow
-          })) {
-            if (typeof aiCmQwenStaleDomRetry !== 'undefined' && aiCmQwenStaleDomRetry === null) {
-              aiCmQwenStaleDomRetry = setTimeout(function () {
-                aiCmQwenStaleDomRetry = null;
-                processAndSend();
-              }, 800);
-            }
-            try {
-              if (typeof aiCmDiagLine === 'function') {
-                aiCmDiagLine('qwen-dom-settle', {
-                  event: 'hold', msgs: messageCount,
-                  convId: (typeof getCurrentConvId === 'function' ? (getCurrentConvId() || '') : '') || '(none)',
-                  url: String((typeof location !== 'undefined' && location && location.href) || '')
-                });
-              }
-            } catch (eQwenSettle) {
-              swallowSoft(eQwenSettle, 'content:qwen-dom-settle-diag');
-            }
-            return;
-          }
-          // Список изменился — новый чат отрисован, удержание снято.
-          aiCmQwenStaleDomFingerprint = '';
+        if (typeof aiCmQwenHoldStaleDomPass === 'function' &&
+            aiCmQwenHoldStaleDomPass(svc, adapterMsgs, messageCount)) {
+          return;
         }
       }
       // O-35 (B2, фикс): запоминаем размер DOM-адаптерной базы текущего чата — из него
