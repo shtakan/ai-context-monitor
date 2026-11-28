@@ -822,7 +822,7 @@ describe('v2.1: дедуп ходов/вложений и метрика без 
     // а внутри неё — единственный вызов хелпера пула: прибавка считается ровно один раз.
     expect([
       (CONTENT_SRC + '\n' + METRICS_SRC).split('aiCmTokenSnapshot(').length - 1,                // объявление + 2 пути
-      METRICS_SRC.split('var attachAdd = aiCmAttachPendingTokens(text, attach, attachBreak);').length - 1
+      METRICS_SRC.split('attachAdd = aiCmAttachPendingTokens(text, attach, attachBreak);').length - 1
     ]).toEqual([2, 1]);
     // прежних двух копий (по одной на путь) больше нет
     expect(

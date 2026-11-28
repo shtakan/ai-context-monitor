@@ -273,6 +273,16 @@ describe('O-23 R: регресс байтов tokens~ (serverTokens = 0)', () =>
     }
   });
 
+  test('R5b: Qwen directAttach — токены документов добавляются к метке напрямую', () => {
+    // 2.4.1: в text только метка вложения, полный текст документа не входит.
+    // attachTokens (посчитанные по полному телу) обязаны добавляться целиком,
+    // а не через aiCmAttachPendingTokens (тот рассчитан на тело в text).
+    expect(METRICS_SRC).toContain('function aiCmTokenSnapshot(baseText, baseCount, attach, attachBreak, directAttach)');
+    expect(METRICS_SRC).toContain('if (directAttach === true)');
+    expect(METRICS_SRC).toContain('if (typeof attach === \'number\' && attach > 0) tokens += attach;');
+    expect(CONTENT_SRC).toContain('aiCmTokenSnapshot(fullText, countForTokens, netAttachTokens, netAttachBreak, svc === \'qwen\')');
+  });
+
   test('R6: production-модель v3 — линейная формула без per-run ceil (source-пин)', () => {
     expect(Tokenizer.CYRILLIC_CHARS_PER_TOKEN).toBe(3.58);
     expect(TOKENIZER_SRC).toMatch(/export const TOKENIZER_V3[\s\S]*CYRILLIC_CHARS_PER_TOKEN: 3\.58/);

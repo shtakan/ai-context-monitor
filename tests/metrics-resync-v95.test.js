@@ -274,7 +274,7 @@ describe('v95 metrics-resync: вызов стоит сразу после deferr
 // =====================================================================================
 // v2.3 (B1): вложения добавляются долей пула через aiCmAttachPendingTokens — теперь это
 // внутренняя точка ЕДИНОГО расчёта (v2.6/R1: aiCmTokenSnapshot), её и исполняет пин.
-const NET_ATTACH_LINE = 'var attachAdd = aiCmAttachPendingTokens(text, attach, attachBreak);';
+const NET_ATTACH_LINE = 'attachAdd = aiCmAttachPendingTokens(text, attach, attachBreak);';
 // Гейт масштаба живёт в ОДНОМ месте: если он появится/пропадёт в одном из путей — расхождение.
 const SCALE_GATE = 'baseComplete === true) && serverTokens === 0';
 
