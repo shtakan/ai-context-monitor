@@ -1571,6 +1571,18 @@ document.addEventListener('DOMContentLoaded', function () {
   aiCmRenderArchiveList();
 });
 
+// BUG-26: попап мог быть открыт ещё до SPA-перехода на другой чат. При возврате
+// фокуса/видимости перечитываем aiCmState и aiCmHistory, чтобы не показывать
+// числа и не предлагать экспорт прошлого разговора.
+function aiCmRefreshOpenPopup() {
+  loadStats();
+  refreshExportState();
+}
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden) aiCmRefreshOpenPopup();
+});
+window.addEventListener('focus', aiCmRefreshOpenPopup);
+
 // Экспорт чистых функций для юнит-тестов (jest). В браузере (MV3, классический
 // скрипт options.html) module не определён — блок не выполняется.
 if (typeof module !== 'undefined' && module.exports) {
