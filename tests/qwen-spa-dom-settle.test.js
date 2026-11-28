@@ -110,9 +110,9 @@ describe('BUG-26: проводка в content.ts', function () {
   });
 
   test('удержание стоит ДО записи aiCmAdapterBaseCount (иначе база чужого чата уже принята)', function () {
-    const guard = CONTENT.indexOf('resolveQwenDomSettle({');
-    const adopt = CONTENT.indexOf('aiCmAdapterBaseCount = messageCount;', guard);
-    expect(guard).toBeGreaterThan(-1);
-    expect(adopt).toBeGreaterThan(guard);
+    const call = CONTENT.indexOf('aiCmQwenHoldStaleDomPass(svc, adapterMsgs, messageCount)');
+    const adopt = CONTENT.indexOf('aiCmAdapterBaseCount = messageCount;', call);
+    expect(call).toBeGreaterThan(-1);
+    expect(adopt).toBeGreaterThan(call);
   });
 });
