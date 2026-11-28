@@ -254,6 +254,9 @@ var GeminiTapeStore = {
 // ===== v2.0 (этап 1/3): state.js ← detectedModelSlug, lastResolvedModelId, lastSnapshotModelName =====
 
 // ===== v2.0 (этап 1/3): state.js ← netAttachTokens, netAttachBreak =====
+// 2.4.1 (Qwen): очередь тел вложений из detail.filesPending. Пока >0, бейдж
+// показывает «…», а не частичный процент.
+var netFilesPending = 0;
 
 // ===== v2.0 (этап 1/3): state.js ← netServerTokens, netEffectiveLen =====
 
@@ -762,6 +765,7 @@ window.addEventListener('ai-cm-full-history', function (/** @type {CustomEvent} 
   detectedModelSlug = detail.modelSlug || '';
   netAttachTokens = detail.attachTokens || 0;
   netAttachBreak = detail.attachBreak || null;
+  netFilesPending = (typeof detail.filesPending === 'number' && detail.filesPending > 0) ? detail.filesPending : 0;
   netServerTokens = detail.serverTokens || 0;
   // O-35 (B1, фикс): серверный usage Qwen (output/reasoning/total) едет отдельным полем
   // (core/qwen-intercept.js:482-488) — тултип показывает reasoning и output РАЗДЕЛЬНО
@@ -2075,6 +2079,7 @@ function processAndSend(): void {
     // нет вовсе, базу пишет history-write source=adapter). Вердикт считается один раз и уходит
     // в ту же диагностику qwen-badge (reason=spa-suppress) — гейт и строка не расходятся.
     var badgeSuppressActive = (badgeSuppressed && !baseSeen && !adapterBaseSeen);
+    var badgePendingDrawn = false;
     // 2.4 Stage 4: порядок веток — чистый предикат в core/content-threshold-policy.ts;
     // здесь остаются только вызовы/log-строки.
     var badgePolicy = resolveBadgePolicy({
@@ -2107,10 +2112,18 @@ function processAndSend(): void {
       // эвристику. Точное значение отрисует ответ countTokens через processAndSend.
       debugLog('log', '[content-trace] byok-hold: точного числа для текста ещё нет — бейдж держим');
     } else if (badgePolicy.draw && badgeData) {
-      // S2.2: единственный источник чисел — снимок; при null-снимке updateWidget не зовём,
-      // чтобы не стереть текущий рендер и не напечатать 0/«0.0 %».
-      updateWidget(badgeData.percentage, badgeData.tokenEstimate, badgeData.effectiveLimit,
-        badgeData.contextLimit, badgeData.displayLimit, badgeData.modelName, badgeData.attachBreak);
+      // 2.4.1 (Qwen): пока очередь тел вложений не пуста, числовой процент
+      // неполный. Показываем «…»/«Загрузка контекста...», финальное число
+      // придёт следующим emit после drain.
+      if (typeof svc !== 'undefined' && svc === 'qwen' && typeof netFilesPending === 'number' && netFilesPending > 0 && typeof setWidgetPending === 'function') {
+        setWidgetPending();
+        badgePendingDrawn = true;
+      } else {
+        // S2.2: единственный источник чисел — снимок; при null-снимке updateWidget не зовём,
+        // чтобы не стереть текущий рендер и не напечатать 0/«0.0 %».
+        updateWidget(badgeData.percentage, badgeData.tokenEstimate, badgeData.effectiveLimit,
+          badgeData.contextLimit, badgeData.displayLimit, badgeData.modelName, badgeData.attachBreak);
+      }
     }
     // O-35 (ДИАГНОСТИКА, только измерение): qwen-badge — вердикт ветви отрисовки бейджа.
     // reason=draw — updateWidget выполнился (процент ушёл в круг/подпись); reason=spa-suppress —
@@ -2121,8 +2134,9 @@ function processAndSend(): void {
         aiCmDiagLine('qwen-badge', {
           ts: Date.now(),
           event: 'badge-update',
-          reason: badgeSuppressActive ? 'spa-suppress' : (aiCmLoaderFreeze ? 'loader-freeze' : 'draw'),
+          reason: badgePendingDrawn ? 'attachments-pending' : (badgeSuppressActive ? 'spa-suppress' : (aiCmLoaderFreeze ? 'loader-freeze' : 'draw')),
           pct: snapshotPercentage, tokens: maxTokenCount, stale: (stale === true) ? 1 : 0,
+          filesPending: (typeof netFilesPending === 'number') ? netFilesPending : 0,
           baseSeen: (baseSeen === true) ? 1 : 0, baseComplete: (baseComplete === true) ? 1 : 0,
           // O-35 (v54): признак «база принята адаптером» — объясняет baseCount=0 в живом
           // логе: baseCount/netBaseMsgs описывают СЕТЕВУЮ базу, адаптерная живёт здесь.

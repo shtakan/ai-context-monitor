@@ -195,7 +195,8 @@ describe('v54 D: гейт badge-suppress — читаемое состояние
     expect((CONTENT_ONLY.match(/adapterBaseSeen = false;/g) || [])).toHaveLength(0);
     // порядок в DRAW: вердикт гейта считается ДО ветвления (одна строка на гейт и диагностику)
     expect(DRAW.indexOf(SUPPRESS_DECL)).toBeLessThan(DRAW.indexOf('var badgePolicy = resolveBadgePolicy({'));
-    expect(DRAW).toContain("reason: badgeSuppressActive ? 'spa-suppress'");
+    expect(DRAW).toContain("reason: badgePendingDrawn ? 'attachments-pending'");
+    expect(DRAW).toContain("(badgeSuppressActive ? 'spa-suppress'");
   });
 
   test('D: baseCount=0 после adapter-записи — счётчик СЕТЕВОЙ базы адаптерный путь не пишет', function () {

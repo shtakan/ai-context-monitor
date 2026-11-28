@@ -602,7 +602,7 @@ describe('O-1 P2a: начальный плейсхолдер виджета — 
     expect(txt).not.toContain('GPT');
     expect(txt).not.toContain('токен');
     // индикатор «загрузка» не новый: прежние ровно два места с прежним ключом
-    expect((WIDGET_SRC.match(/\('content_widget_loading'/g) || []).length).toBe(2);
+    expect((WIDGET_SRC.match(/\('content_widget_loading'/g) || []).length).toBe(3);
     expect(WIDGET_SRC).toContain("content_widget_loading', 'Загрузка контекста...'");
     expect(el.querySelector('.ai-widget-tooltip').textContent).toContain('Загрузка контекста...');
   });

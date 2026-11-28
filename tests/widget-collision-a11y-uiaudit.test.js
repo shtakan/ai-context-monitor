@@ -454,7 +454,7 @@ describe('Critical #1: регрессы (R-пины)', () => {
     expect(WIDGET_SRC).toContain('<button type="button" class="ai-cm-spin-up" tabindex="-1" aria-label="${t(\'content_panel_spin_up\', \'увеличить порог\')}">▲</button>');
     expect(WIDGET_SRC).toContain('<button type="button" class="ai-cm-spin-down" tabindex="-1" aria-label="${t(\'content_panel_spin_down\', \'уменьшить порог\')}">▼</button>');
     expect(WIDGET_SRC).toContain('<div class="ai-widget-text">—</div> <div class="ai-widget-tooltip">');
-    expect((WIDGET_SRC.match(/\('content_widget_loading'/g) || []).length).toBe(2);
+    expect((WIDGET_SRC.match(/\('content_widget_loading'/g) || []).length).toBe(3);
   });
 
   test('R5: круг индикатора — размер, hover и transition прежние; фокус-кольцо добавлено отдельно', () => {
