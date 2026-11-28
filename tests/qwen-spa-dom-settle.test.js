@@ -1,0 +1,118 @@
+'use strict';
+/**
+ * BUG-26 (SPA, 2026-11-28): после смены чата Qwen адаптер мог отдать сообщения
+ * ПРЕЖНЕГО разговора (React ещё не заменил список). Проход принимал их за базу
+ * нового чата: ctx-snap 3761/0.4% для чата с 1 186 363, а ручной экспорт из попапа
+ * мог уйти в host-level кэш другого разговора.
+ *
+ * Здесь: чистые предикаты (отпечаток + удержание) и source-пины проводки.
+ */
+const fs = require('fs');
+const path = require('path');
+const { moduleSource } = require('./helpers/content-source.js');
+
+const ROOT = path.join(__dirname, '..');
+
+function fnDecl(src, name) {
+  const start = src.indexOf('function ' + name + '(');
+  expect(start).toBeGreaterThan(-1);
+  let depth = 0;
+  for (let i = src.indexOf('{', start); i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    else if (src[i] === '}') {
+      depth--;
+      if (depth === 0) return src.slice(start, i + 1);
+    }
+  }
+  throw new Error('unbalanced declaration: ' + name);
+}
+
+const POLICY_SRC = moduleSource('content-threshold-policy.ts');
+const api = new Function('ctx',
+  'with (ctx) { ' + fnDecl(POLICY_SRC, 'aiCmMessagesFingerprint') + '\n' +
+  fnDecl(POLICY_SRC, 'resolveQwenDomSettle') + '\n' +
+  ' return { fp: aiCmMessagesFingerprint, settle: resolveQwenDomSettle }; }'
+)({});
+
+function msgs(count, textLen, first, last) {
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    out.push({ role: i % 2 === 0 ? 'user' : 'assistant', text: 'x'.repeat(textLen) });
+  }
+  if (out.length) {
+    out[0].text = first + 'x'.repeat(Math.max(0, textLen - first.length));
+    out[out.length - 1].text = 'x'.repeat(Math.max(0, textLen - last.length)) + last;
+  }
+  return out;
+}
+
+describe('BUG-26: отпечаток DOM адаптера', function () {
+  test('пустой список — пустой отпечаток (удержание невозможно)', function () {
+    expect(api.fp([])).toBe('');
+    expect(api.fp(null)).toBe('');
+  });
+
+  test('одинаковые списки дают одинаковый отпечаток', function () {
+    expect(api.fp(msgs(3, 20, 'first', 'last'))).toBe(api.fp(msgs(3, 20, 'first', 'last')));
+  });
+
+  test('другой чат отличается числом сообщений', function () {
+    expect(api.fp(msgs(3, 20, 'a', 'b'))).not.toBe(api.fp(msgs(4, 20, 'a', 'b')));
+  });
+
+  test('другой чат отличается краями текста при том же числе', function () {
+    expect(api.fp(msgs(3, 20, 'old-question', 'old-answer')))
+      .not.toBe(api.fp(msgs(3, 20, 'new-question', 'new-answer')));
+  });
+});
+
+describe('BUG-26: resolveQwenDomSettle', function () {
+  const base = { site: 'qwen', baseSeen: false, staleFingerprint: '3|60|10|9|old-last', currentFingerprint: '3|60|10|9|old-last' };
+
+  test('qwen без сети и тот же список — держим', function () {
+    expect(api.settle(base)).toBe(true);
+  });
+
+  test('сеть пришла — не держим (у сети приоритет)', function () {
+    expect(api.settle(Object.assign({}, base, { baseSeen: true }))).toBe(false);
+  });
+
+  test('список изменился — не держим', function () {
+    expect(api.settle(Object.assign({}, base, { currentFingerprint: '4|80|9|8|new-last' }))).toBe(false);
+  });
+
+  test('другой сервис — не держим', function () {
+    expect(api.settle(Object.assign({}, base, { site: 'gemini' }))).toBe(false);
+  });
+
+  test('нет эталона — не держим (обычный F5-путь)', function () {
+    expect(api.settle(Object.assign({}, base, { staleFingerprint: '' }))).toBe(false);
+  });
+});
+
+describe('BUG-26: проводка в content.ts', function () {
+  const CONTENT = fs.readFileSync(path.join(ROOT, 'core', 'content.ts'), 'utf8');
+
+  test('отпечаток снимается ДО resetConversationState в слушателе смены чата', function () {
+    const listener = CONTENT.slice(CONTENT.indexOf("addEventListener('ai-cm-conversation-changed'"));
+    const capture = listener.indexOf('aiCmMessagesFingerprint(currentAdapter.extractMessages())');
+    const reset = listener.indexOf('resetConversationState();');
+    expect(capture).toBeGreaterThan(-1);
+    expect(reset).toBeGreaterThan(-1);
+    expect(capture).toBeLessThan(reset);
+  });
+
+  test('проход удерживается по resolveQwenDomSettle и повторяется по таймеру', function () {
+    expect(CONTENT).toContain('resolveQwenDomSettle({');
+    expect(CONTENT).toContain('aiCmQwenStaleDomRetry = setTimeout');
+    expect(CONTENT).toContain('aiCmQwenStaleDomFingerprint = \'\';');
+    expect(CONTENT).toContain("aiCmDiagLine('qwen-dom-settle'");
+  });
+
+  test('удержание стоит ДО записи aiCmAdapterBaseCount (иначе база чужого чата уже принята)', function () {
+    const guard = CONTENT.indexOf('resolveQwenDomSettle({');
+    const adopt = CONTENT.indexOf('aiCmAdapterBaseCount = messageCount;', guard);
+    expect(guard).toBeGreaterThan(-1);
+    expect(adopt).toBeGreaterThan(guard);
+  });
+});

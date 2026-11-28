@@ -239,7 +239,9 @@ describe('C2: options/options.js — отправители и колбэки', 
   it('aiCmExportCurrent: запрос AiCmContentRequest, ответ AiCmExportCurrentResponse', () => {
     expect(OPTIONS).toContain("({ type: 'aiCmExportCurrent' })");
     expect(OPTIONS).toContain("import('../types/messages').AiCmExportCurrentResponse | undefined");
-    expect(OPTIONS).toContain('if (chrome.runtime.lastError || !resp || !resp.data) { cb(null); return; }');
+    // BUG-26: колбэк получает и вкладку — по её URL проверяется, что host-level
+    // кэш не относится к другому разговору (кросс-чат-фолбэк запрещён).
+    expect(OPTIONS).toContain('if (chrome.runtime.lastError || !resp || !resp.data) { cb(null, tab); return; }');
   });
 
   it('aiCmDiag: запрос AiCmContentRequest, ответ AiCmDiagResponse', () => {
