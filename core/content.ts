@@ -1879,7 +1879,7 @@ function processAndSend(): void {
     // (GET_STATS). Серверный счётчик, эстиматор, масштаб effectiveLen и доля неотрендеренных
     // вложений складываются в одной функции, поэтому бейдж, панель и шапка файла не расходятся.
     // Шаг 3: text передаётся, чтобы точный ответ BYOK для этого текста перебивал эвристику.
-    const tokenSnap = aiCmTokenSnapshot(fullText, countForTokens, netAttachTokens, netAttachBreak);
+    const tokenSnap = aiCmTokenSnapshot(fullText, countForTokens, netAttachTokens, netAttachBreak, svc === 'qwen');
     const metricServerTokens = tokenSnap.serverTokens;
     // Шаг 4 (фикс «скачка» 25.9% → 23.1%): точного числа для ЭТОГО текста ещё нет (кэш не
     // восстановлен / другой чат / ответ API в пути) — эвристике запрещено писать бейдж в этом

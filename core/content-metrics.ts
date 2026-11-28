@@ -97,7 +97,7 @@ function aiCmAttachPendingTokens(fullText: string, attachTokens?: number, attach
 // (81 токен между счётчиком панели файла и бейджем сразу после F5) закрывается на корне, а не
 // подгонкой одного из путей. Функция ЧИСТАЯ: только читает состояние, никуда не пишет; запись
 // снимка (state.js:lastTokensSnapshot) — в точке фиксации maxTokenCount/percentage.
-function aiCmTokenSnapshot(baseText: string, baseCount: number, attach?: number, attachBreak?: any): { tokens: number; percent: number; limit: number; serverTokens: number } {
+function aiCmTokenSnapshot(baseText: string, baseCount: number, attach?: number, attachBreak?: any, directAttach?: boolean): { tokens: number; percent: number; limit: number; serverTokens: number } {
   var text = (typeof baseText === 'string') ? baseText : '';
   var msgs = (typeof baseCount === 'number' && baseCount > 0) ? baseCount : 0;
   // svc — тот же ключ сервиса, что у processAndSend (getServiceKey), а не siteName адаптера:
@@ -117,8 +117,15 @@ function aiCmTokenSnapshot(baseText: string, baseCount: number, attach?: number,
   }
   // v2.3 (B1): секции [FILE: …]/[IMAGE: …] уже посчитаны эстиматором в составе text —
   // добавляется ТОЛЬКО доля пула неотрендеренных вложений (см. aiCmAttachPendingTokens).
-  var attachAdd = aiCmAttachPendingTokens(text, attach, attachBreak);
-  if (attachAdd > 0) tokens += attachAdd;
+  // Qwen 2.4.1 (directAttach): документы в text НЕ входят (там только метка), их токены
+  // приходят отдельным attachTokens и добавляются целиком.
+  var attachAdd = 0;
+  if (directAttach === true) {
+    if (typeof attach === 'number' && attach > 0) tokens += attach;
+  } else {
+    attachAdd = aiCmAttachPendingTokens(text, attach, attachBreak);
+    if (attachAdd > 0) tokens += attachAdd;
+  }
   // v2.0.32: счётчик шапки AI Studio считает промпт целиком (вложения в нём уже есть) —
   // вычитаем ровно ту же добавку, иначе метрика складывала бы их дважды.
   if (svc === 'aistudio' && typeof aiCmAistudioNativePromptTokens === 'function' && aiCmAistudioNativePromptTokens() > 0 && attachAdd > 0) {
