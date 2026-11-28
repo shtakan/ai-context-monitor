@@ -221,7 +221,18 @@ describe('Stage 6 native-chain: выбор источника в export-manager'
     expect(collect).toContain("'qwen-native'");
     expect(canon).toContain('aiCmQwenNativeFileMessages(qCanon)');
     expect(canon.indexOf('aiCmQwenNativeFileMessages(qCanon)'))
-      .toBeLessThan(canon.indexOf('qCanonMsgs.length > list.length'));
+      .toBeLessThan(canon.indexOf('qCanonMsgs.length >= list.length'));
+  });
+
+  test('BUG-27: native-chain предпочитает fileText (файл) полному text (метрика)', () => {
+    const built = N.buildNativeChain({
+      nodes: [
+        { id: 'u1', role: 'user', text: 'вопрос' },
+        { id: 'a1', parentId: 'u1', role: 'assistant', text: 'ответ + веб-панель', fileText: 'ответ' }
+      ],
+      currentId: 'a1'
+    });
+    expect(built.messages.map(function (m) { return m.text; })).toEqual(['вопрос', 'ответ']);
   });
 });
 

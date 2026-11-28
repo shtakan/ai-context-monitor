@@ -20,6 +20,11 @@ export interface NativeChainNode {
   parentId?: string | null;
   role: string;
   text: string;
+  /**
+   * BUG-27: текст для ФАЙЛА без служебных включений (веб-панели/bio). Метрика
+   * считает полный `text`; файл предпочитает `fileText`, если он есть.
+   */
+  fileText?: string;
   reasoning?: string;
   files?: unknown[];
   sources?: unknown[];
@@ -131,9 +136,10 @@ function collectChain(nodes: NativeChainNode[], currentId: string): {
 
 /** Копия узла в сообщение файла; платформенные enrichments переносятся как есть. */
 function toMessage(node: NativeChainNode): ExportMessage {
+  const fileText = (typeof node.fileText === 'string' && node.fileText) ? node.fileText : node.text;
   const msg: ExportMessage = {
     role: roleOf(node.role),
-    text: (typeof node.text === 'string') ? node.text : ''
+    text: (typeof fileText === 'string') ? fileText : ''
   };
   if (node.id) msg.id = node.id;
   if (typeof node.reasoning === 'string' && node.reasoning) msg.reasoning = node.reasoning;
