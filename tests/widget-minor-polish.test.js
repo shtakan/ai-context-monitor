@@ -174,7 +174,7 @@ describe('D#22 — иерархия содержимого тултипа', () =
   });
 
   test('R#22: ни одной новой пользовательской строки — i18n-ключи тултипа на месте', () => {
-    expect(occurrences(WIDGET_SRC, "('content_widget_loading'")).toBe(2);
+    expect(occurrences(WIDGET_SRC, "('content_widget_loading'")).toBe(3);
     expect(occurrences(WIDGET_SRC, 'content_tooltip_model')).toBe(1);
     expect(occurrences(WIDGET_SRC, 'content_tooltip_limit_pct')).toBe(1);
     expect(occurrences(WIDGET_SRC, 'content_tooltip_limit_auto')).toBe(1);

@@ -1485,6 +1485,15 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
     // тексте хода остаётся только метка вложения. Так полный текст не раздувает
     // снапшот/экспорт, но контекст учитывается полностью.
     var attachTokens = 0;
+    // 2.4.1: очередь вложений ещё не пуста — числовой бейдж показывать рано.
+    // qwen-files отвечает 0, когда все fetch завершены (успех или провал).
+    var filesPending = 0;
+    try {
+      if (typeof aiCmQwenFiles !== 'undefined' && aiCmQwenFiles &&
+          typeof aiCmQwenFiles.qfPendingCount === 'function') {
+        filesPending = aiCmQwenFiles.qfPendingCount() || 0;
+      }
+    } catch (eFilesPending) { if (typeof swallow === 'function') swallow(eFilesPending, 'qwen:files-pending'); }
     // BUG-25: последний assistant-ход истории ещё не финализирован. Флаг едет в
     // detail/снимок: файл получает partialReason=history-not-finalized, а не молчит.
     var tailPending = false;
@@ -1558,7 +1567,7 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
       pieces: pieces, messages: messages, reasonings: reasonings, ids: ids,
       reasoningTurns: reasoningTurns, lastModel: lastModel, missingUserBlocks: missingUserBlocks,
       tailPending: tailPending, recoveredLiveTail: recoveredLiveTail, sortedTurns: sortedTurns,
-      attachTokens: attachTokens
+      attachTokens: attachTokens, filesPending: filesPending
     };
   }
 
@@ -1650,6 +1659,7 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
       tailPending: d.tailPending === true,
       recoveredLiveTail: d.recoveredLiveTail === true,
       attachTokens: d.attachTokens || 0,
+      filesPending: d.filesPending || 0,
       native: native
     };
   }
@@ -1695,6 +1705,9 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
       reasoningTexts: reasonings,
       reasoningTurns: reasoningTurns,
       attachTokens: snap.attachTokens || 0,
+      // Qwen: очередь тел вложений ещё не пуста. content.js держит бейдж в
+      // состоянии «загрузка», пока не придёт filesPending=0.
+      filesPending: snap.filesPending || 0,
       // Qwen: документы уже посчитаны в attachTokens и отрендерены метками.
       // Нулевые счётчики не дают aiCmAttachPendingTokens добавить пул повторно.
       attachBreak: { imgTokens: 0, docTokens: 0, imgCount: 0, docCount: 0 },

@@ -1082,7 +1082,42 @@ function aiCmResetWidgetA11yLabel(circleEl: Element | null): void {
   circleEl.setAttribute('aria-label', i18n('content_a11y_circle_initial', 'Открыть панель порога контекста'));
 }
 
-// ========== v2.0 (этап 1/3): UMD-экспорт модуля ==========
+// 2.4.1 (Qwen): пока очередь тел вложений не пуста, числовой процент был бы
+// неполным (5.4/14.6 вместо 22-25). Показываем нейтральное «…» и подсказку
+// «Загрузка контекста...»; после drain приходит обычный updateWidget.
+function setWidgetPending(): void {
+  if (!widgetElement) return;
+  const circle = widgetElement.querySelector<SVGElement>('.ai-widget-fill');
+  const percentText = widgetElement.querySelector('.ai-widget-text');
+  const tooltip = widgetElement.querySelector('.ai-widget-tooltip');
+  if (!circle || !percentText) return;
+  const radius = 43;
+  const circumference = 2 * Math.PI * radius;
+  circle.style.strokeDasharray = String(circumference);
+  circle.style.strokeDashoffset = String(circumference);
+  circle.style.stroke = zoneColor(0);
+  percentText.textContent = '…';
+  const i18n = (typeof aiCmI18nMessage === 'function') ? aiCmI18nMessage : function (key: string, fallback: string) { return fallback; };
+  const loading = i18n('content_widget_loading', 'Загрузка контекста...');
+  try {
+    const circleEl = widgetElement.querySelector('.ai-widget-circle');
+    if (circleEl) circleEl.setAttribute('aria-label', loading);
+  } catch (eA11yPend) {
+    swallowSoft(eA11yPend, 'widget:pending-a11y');
+  }
+  if (tooltip) {
+    while (tooltip.firstChild) tooltip.removeChild(tooltip.firstChild);
+    const row = document.createElement('span');
+    row.className = 'ai-widget-tt-primary';
+    row.textContent = loading;
+    tooltip.appendChild(row);
+  }
+  try { if (typeof aiCmRevealWidget === 'function') aiCmRevealWidget(); } catch (eRevPend) {
+    swallowSoft(eRevPend, 'widget:pending-reveal');
+  }
+  debugLog('log', '[AI CM][trace] badge-pending attachments');
+}
+
 // Паттерн как у utils/export-emit-pipeline.ts: window.<Api> + module.exports.
 // Рабочий путь ничего не импортирует: content-скрипты манифеста делят один
 // глобальный лексический скоуп, поэтому объявления выше видны всем модулям и
@@ -1132,6 +1167,7 @@ function aiCmResetWidgetA11yLabel(circleEl: Element | null): void {
   Api.createWidget = createWidget;
   Api.aiCmRevealWidget = aiCmRevealWidget;
   Api.updateWidget = updateWidget;
+  Api.setWidgetPending = setWidgetPending;
   if (typeof module !== 'undefined' && module.exports) module.exports = Api;
   if (typeof window !== 'undefined') window.AiCmWidget = Api;
 })();
@@ -1196,4 +1232,5 @@ interface AiCmWidgetApi {
   createWidget: typeof createWidget;
   aiCmRevealWidget: typeof aiCmRevealWidget;
   updateWidget: typeof updateWidget;
+  setWidgetPending: typeof setWidgetPending;
 }
