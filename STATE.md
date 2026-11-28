@@ -20,7 +20,7 @@
 - `content.ts`: **3 107** строк (цель ≤3 200)
 - `processAndSend`: **420** строк (цель ≤400 — +20, вынесен хелпер BUG-26;
   из них ~5 строк — вызов удержания и комментарий)
-- tests: **314 suites / 4789 passed / 7 skipped / 0 failed**
+- tests: **314 suites / 4796 passed / 7 skipped / 0 failed**
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
 - architecture-lint: **0** (222 файла)
@@ -29,10 +29,10 @@
 
 ## 3. Текущая задача
 
-2.4.1: BUG-25 и BUG-26 исправлены, dependabot #1–#5 закрыты коммитами
-(`bd8537f`, `5b4e4bc`, `687e0b4`; #4/#5 смержены). Осталось: закрыть PR
-#1–#3 в GitHub UI, решение владельца по тегу/Release/AMO/desktop и
-пересборка AMO-артефактов из `5b1282a`.
+2.4.1: BUG-25, BUG-26 и BUG-27 исправлены, dependabot #1–#5 в дереве
+(`bd8537f`, `5b4e4bc`, `687e0b4`; #4/#5 смержены), PR #1–#3 закрыты
+владельцем. Осталось: решение владельца по тегу/Release/AMO/desktop,
+live-проверка BUG-27 и пересборка AMO-артефактов из текущего HEAD.
 
 ## 4. Живая приёмка
 
@@ -56,6 +56,8 @@
 
 - Qwen history timing: финальный assistant после F5 приходит `done=false`;
   закрыто pending-assistant + live-tail журналом (BUG-25, CLOSED).
+- Qwen web/bio-панели: токены считают всё, файлы — только переписку
+  (BUG-27, CLOSED); live-проверка на чате с веб-поиском ещё нужна.
 - PDF Firefox: temporary add-on; профиль-копия `C:\Temp\firefox-aicm`.
 - Firefox: автоматический live-tail restore и opt-out live ещё не проверены
   (unit-тесты и Chrome live есть; Chrome opt-out подтверждён 2026-11-28).
