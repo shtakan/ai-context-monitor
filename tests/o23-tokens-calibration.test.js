@@ -277,10 +277,12 @@ describe('O-23 R: регресс байтов tokens~ (serverTokens = 0)', () =>
     // 2.4.1: в text только метка вложения, полный текст документа не входит.
     // attachTokens (посчитанные по полному телу) обязаны добавляться целиком,
     // а не через aiCmAttachPendingTokens (тот рассчитан на тело в text).
+    // 2.4.1 (P2): текст метрики выбирает aiCmMetricTextForTokens (Qwen — диалоговый
+    // detail.dialogText без веб-панелей); пятый аргумент directAttach остаётся qwen-гейтом.
     expect(METRICS_SRC).toContain('function aiCmTokenSnapshot(baseText, baseCount, attach, attachBreak, directAttach)');
     expect(METRICS_SRC).toContain('if (directAttach === true)');
     expect(METRICS_SRC).toContain('if (typeof attach === \'number\' && attach > 0) tokens += attach;');
-    expect(CONTENT_SRC).toContain('aiCmTokenSnapshot(fullText, countForTokens, netAttachTokens, netAttachBreak, svc === \'qwen\')');
+    expect(CONTENT_SRC).toContain('aiCmTokenSnapshot(metricTextForTokens, countForTokens, netAttachTokens, netAttachBreak, svc === \'qwen\')');
   });
 
   test('R6: production-модель v3 — линейная формула без per-run ceil (source-пин)', () => {

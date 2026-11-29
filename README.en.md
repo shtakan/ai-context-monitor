@@ -83,6 +83,67 @@ service worker (core/background.js)
 - Platform adapters (`adapters/*`) intercept network responses in the MAIN world and forward full network snapshots via CustomEvents to the ISOLATED content script (`core/content.js`), which maintains state, renders the badge, triggers auto-export and runs the invisible history loader; the service worker handles background tasks.
 - Export text assembly lives in `utils/export-text-builders.js`; reference/context text building in `utils/buildReferenceText.js`.
 
+## Qwen badge: how context is counted
+
+Qwen is the only platform where the provider **compresses** the conversation: the model
+does not receive the whole dialogue but a summary of it. The badge therefore shows the
+conversation volume, next to it the actual model input and the compression ratio. This warns
+about early-context loss without presenting the provider's raw prompt as window usage.
+
+### The three numbers
+
+| Where | Meaning | Source |
+|---|---|---|
+| Ring and "Conversation" line | Messages and attachments without web panels, `bio` and service turns | `detail.dialogText` — clean history text |
+| "Sent to model" line | Full prompt of the last request: system part, MCP, compression | SSE `usage.input_tokens` |
+| "Archive incl. web panels" line | Everything stored in the chat, including search panels and tool output | full snapshot text `detail.text` |
+
+Percentages are relative to the display limit (Qwen "Auto" = 1,000,000 tokens). If
+"Conversation" / "Sent to model" > 3, the ring turns orange and the tooltip shows
+"Qwen compressed the conversation Xx: the model received Y% of its volume".
+
+### Pipeline
+
+1. **History interception.** The MAIN interceptor (`core/qwen-intercept.js`) reads
+   `GET /api/v2/chats/<id>` responses (XHR and fetch). The base page contains the last
+   10 turns; the full history is fetched with cursor pagination. The payload is cached for
+   up to 3 chats and replayed on SPA return when Qwen does not repeat the request.
+2. **Two texts per snapshot.** For every message the interceptor builds:
+   - `text` — full text including `web_search` / `web_extractor`, `bio` and tool extras;
+   - `fileText` — dialogue only; web panels, `bio` and service turns are dropped.
+   The `detail` payload carries `text` (full) and `dialogText` (joined clean texts).
+3. **Metric text.** `aiCmMetricTextForTokens` uses `dialogText` for Qwen and the previous
+   full `fullText` for other platforms. Export is unchanged: it already uses `fileText`.
+4. **Tokens.** `Tokenizer.estimateDialogTokens` — v3 linear calibration: Cyrillic
+   3.58 chars/token, Latin 4, plus 4 tokens per turn. Attachment tokens are added: documents
+   are counted from their full body (`attachTokens`), the text keeps only a `[FILE: …]` label.
+5. **Percent.** `tokens / displayLimit * 100`, rounded to 0.1. The display limit comes from
+   the model catalogue and the user percentage (Qwen default 1,000,000).
+6. **Model input.** The SSE frame `usage.input_tokens` gives the prompt size of the last
+   request. It is stored per conversation in `chrome.storage.local`
+   (`aiCmProviderUsage:qwen:<convId>`, 24 h TTL), so it survives F5 and SPA returns. It is
+   updated from SSE only: the history API has no `usage`.
+7. **Compression.** `ratio = dialogTokens / providerInput`. If `ratio > 3`, warning and orange
+   ring. This is an observed signal, not an exact threshold: Qwen does not publish its
+   compression policy.
+8. **Archive.** The full snapshot text is tokenized lazily (idle) so it does not delay the
+   badge: on a 4M-character chat this takes ~240 ms. The "Archive" line appears when done
+   and keeps the previous 118.6% number available.
+
+### Things to know
+
+- "Sent to model" appears only after a model reply in this browser session: before the first
+  SSE `usage` frame the tooltip shows "— (appears after a model reply)".
+- Until the full history arrives the badge shows "…" and "Loading full history…" (Qwen
+  returns the first page immediately and the full one later). If the endpoint does not reply
+  within 20 s, a partial number with "~" and a "history is still loading" note is shown; it
+  is replaced by the full number once history is applied.
+- Web panels are not sent to the model and are excluded from "Conversation", but included in
+  "Archive"; MCP schemas and tool results are included in "Sent to model" when the provider
+  sends them.
+- Diagnostics: enable "Detailed logs" — the console shows `qwen-badge`, `qwen-history` and
+  `qwen-provider-usage` with numbers and sources.
+
 ## Tests
 
 ```bash

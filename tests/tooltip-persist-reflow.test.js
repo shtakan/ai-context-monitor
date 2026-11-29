@@ -152,7 +152,9 @@ describe('R-пины подбатча: правило тултипа не осл
     const updateSrc = extractFn(WIDGET_SRC, 'updateWidget');
     expect(updateSrc).toContain('tooltip.appendChild(document.createElement(\'br\'));');
     expect(updateSrc).toContain('row.textContent = line;');
-    expect(occurrences(updateSrc, 'textContent = line')).toBe(1);
+    // 2.4.1 (P2): два пути отрисовки (обычный тултип + ранний «Загрузка полной истории…»),
+    // в каждом строка ставится через textContent, а не createTextNode.
+    expect(occurrences(updateSrc, 'textContent = line')).toBe(2);
     expect(occurrences(updateSrc, 'createTextNode')).toBe(0);
   });
 

@@ -68,6 +68,30 @@
   "content_tooltip_window": {
     "message": "Model window: $1"
   },
+  "content_tooltip_dialog": {
+    "message": "Conversation: $1 tokens ($2% of window)"
+  },
+  "content_tooltip_provider_input": {
+    "message": "Sent to model: $1 ($2% of window, via SSE)"
+  },
+  "content_tooltip_provider_unknown": {
+    "message": "Sent to model: — (appears after a model reply)"
+  },
+  "content_tooltip_history_loading": {
+    "message": "Loading full history…"
+  },
+  "content_tooltip_history_loading_count": {
+    "message": "Messages received: $1"
+  },
+  "content_tooltip_history_partial": {
+    "message": "History is still loading: partial estimate ($1 messages)"
+  },
+  "content_tooltip_archive": {
+    "message": "Archive incl. web panels: $1 ($2% of window)"
+  },
+  "content_tooltip_compaction": {
+    "message": "Qwen compressed the conversation $1x: the model received $2% of its volume"
+  },
   "content_tooltip_saturated": {
     "message": "Context full (platform signal)"
   },

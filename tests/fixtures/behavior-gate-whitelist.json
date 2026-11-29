@@ -3,6 +3,10 @@
     "count": 1,
     "reason": "vm-harness"
   },
+  "tests/qwen-dialog-metric.test.js": {
+    "count": 1,
+    "reason": "vm-harness"
+  },
   "tests/a11y-options.test.js": {
     "count": 19,
     "reason": "legacy-pin"

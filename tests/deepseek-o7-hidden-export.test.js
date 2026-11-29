@@ -1358,7 +1358,8 @@ describe('O-7 R5: релиз v2.4.1 — версия во всех точках 
 
   test('верхняя запись CHANGELOG — [2.4.1]; прежние секции не переписаны', () => {
     const top = changelog.split(/\r?\n/).find(function (l) { return l.indexOf('## [') === 0; });
-    expect(top).toBe('## [2.4.1] - 2026-11-28');
+    // Дата обновлена на день выпуска 2.4.1 (P2: метрика Qwen + BUG-28 live).
+    expect(top).toBe('## [2.4.1] - 2026-11-29');
     expect(changelog).not.toContain('aiCmIncludeHiddenInExport');
     expect(changelog).not.toContain('Включать reasoning и инъекции DeepSeek++ в экспорт');
   });

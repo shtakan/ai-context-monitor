@@ -438,7 +438,33 @@ window.addEventListener('ai-cm-conversation-changed', function () {
 window.addEventListener('ai-cm-conversation-changed', function () {
   try {
     if (typeof aiCmLiveTailRestore === 'function') setTimeout(aiCmLiveTailRestore, 0);
+    // 2.4.1 (P2): «в модель сейчас» тоже принадлежит разговору — читаем его при
+    // SPA-переходе, чтобы тултип нового чата не показывал число прошлого.
+    if (typeof aiCmProviderUsageRestore === 'function') setTimeout(aiCmProviderUsageRestore, 0);
   } catch (eLiveTailSpa) { swallowSoft(eLiveTailSpa, 'content:liveTailSpa'); }
+});
+
+// 2.4.1 (P2, метрика Qwen): запись provider input восстановлена из chrome.storage.local
+// (F5/SPA). Число только индикативное — badge/pct не трогаются, но тултип перерисовываем.
+window.addEventListener('ai-cm-qwen-provider-usage', function (/** @type {CustomEvent} */ ev: CustomEvent) {
+  try {
+    var raw = ev ? ev.detail : null;
+    var d = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+    if (!d || typeof d !== 'object') return;
+    var cidNow = (typeof getCurrentConvId === 'function') ? (getCurrentConvId() || '') : '';
+    if (d.chatId && cidNow && String(d.chatId) !== String(cidNow)) return;
+    var n = (typeof d.inputTokens === 'number' && d.inputTokens > 0) ? Math.round(d.inputTokens) : 0;
+    if (!n) return;
+    netQwenProviderInput = n;
+    netQwenProviderSrc = 'cache';
+    if (typeof aiCmDiagLine === 'function') {
+      aiCmDiagLine('qwen-provider-usage', {
+        event: 'restore', chat: String(d.chatId || '').slice(0, 8),
+        input: n, src: 'cache', ageMs: (typeof d.ts === 'number') ? (Date.now() - d.ts) : -1
+      });
+    }
+    if (typeof aiCmWidgetRedraw === 'function') aiCmWidgetRedraw();
+  } catch (eProvRestore) { swallowSoft(eProvRestore, 'content:providerUsage-restore'); }
 });
 
   // v30.8: сигнал лоадера «скроллер скрыт/восстановлен» — для заморозки бейджа
@@ -537,6 +563,47 @@ window.addEventListener('ai-cm-qwen-history-pending', function (/** @type {Custo
     }
   } catch (eQwenPend) { swallowSoft(eQwenPend, 'content:qwen-history-pending'); }
 });
+
+// 2.4.1 (P2, вариант A): отложенный счёт АРХИВА Qwen (полный текст с веб-панелями).
+// Токенизация 4M символов — ~240 мс; на критическом пути отрисовки бейджа это заметно
+// (живой Chrome). Считаем в idle, результат кладём в aiCmQwenArchiveTokens и перерисовываем
+// тултип. Устаревшие задачи отменяются по seq/convId, одинаковый текст не пересчитывается.
+var aiCmQwenArchiveSeq = 0;
+var aiCmQwenArchiveSig = '';
+function aiCmQwenArchiveCancel(): void {
+  aiCmQwenArchiveSeq++;
+  aiCmQwenArchiveTokens = 0;
+  aiCmQwenArchiveSig = '';
+}
+function aiCmQwenArchiveSchedule(text: string, count: number, attach: number, convId: string): void {
+  if (typeof text !== 'string' || !text) return;
+  var sig = text.length + '|' + (count || 0) + '|' + (attach || 0) + '|' + String(convId || '');
+  if (sig === aiCmQwenArchiveSig && aiCmQwenArchiveTokens > 0) return;
+  aiCmQwenArchiveSig = sig;
+  aiCmQwenArchiveTokens = 0;
+  var seq = ++aiCmQwenArchiveSeq;
+  var run = function () {
+    if (seq !== aiCmQwenArchiveSeq) return;
+    try {
+      var n = aiCmCanonicalTokens(text, 0, count || 0) + ((attach > 0) ? attach : 0);
+      if (seq !== aiCmQwenArchiveSeq) return;
+      if (convId) {
+        var cur = (typeof getCurrentConvId === 'function') ? (getCurrentConvId() || '') : '';
+        if (cur && String(convId) !== String(cur)) return;
+      }
+      aiCmQwenArchiveTokens = n;
+      debugLog('log', '[AI CM][qwen] archive tokens=' + n + ' chars=' + text.length);
+      if (typeof aiCmWidgetRedraw === 'function') aiCmWidgetRedraw();
+    } catch (eArch) { swallowSoft(eArch, 'content:qwen-archive-tokens'); }
+  };
+  try {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1500 });
+    else if (typeof setTimeout === 'function') setTimeout(run, 0);
+    else run();
+  } catch (eSch) {
+    try { if (typeof setTimeout === 'function') setTimeout(run, 0); } catch (eSch2) { swallowSoft(eSch2, 'content:qwen-archive-schedule'); }
+  }
+}
 
 window.addEventListener('ai-cm-full-history', function (/** @type {CustomEvent} */ ev: CustomEvent) {
   // O-22 (ИЗМЕРЕНИЕ-2): маркер ПЕРВОЙ строки колбэка слушателя — ДО блока v81 Step1
@@ -723,6 +790,15 @@ window.addEventListener('ai-cm-full-history', function (/** @type {CustomEvent} 
     }
   }
   baseComplete = newBaseComplete;
+  // 2.4.1 (P2): состояние «Загрузка полной истории…» для Qwen. Первая страница
+  // (baseComplete=false) взводит отметку времени; полный снимок её снимает. Окно
+  // ожидания — в core/widget.ts; после него показывается частичное число с «~».
+  if (currentAdapter && currentAdapter.siteName === 'qwen') {
+    if (newBaseComplete === true) aiCmQwenPartialSince = 0;
+    else if (!aiCmQwenPartialSince) aiCmQwenPartialSince = Date.now();
+  } else {
+    aiCmQwenPartialSince = 0;
+  }
   // BUG-H/M: причина вердикта базы — из снимка перехватчика (passive-complete /
   // passive-incomplete:* / missing-user-text). Вердикт не пересчитывается: причина нужна
   // только чтобы честно пометить partialReason в файле истории.
@@ -792,6 +868,35 @@ window.addEventListener('ai-cm-full-history', function (/** @type {CustomEvent} 
   // (core/qwen-intercept.js:482-488) — тултип показывает reasoning и output РАЗДЕЛЬНО
   // (output ВКЛЮЧАЕТ reasoning). Прочие платформы поля не шлют → null → строк нет.
   netQwenUsage = (detail.qwenUsage && typeof detail.qwenUsage === 'object') ? detail.qwenUsage : null;
+  // 2.4.1 (P2, метрика Qwen): диалоговый текст снимка (без веб-панелей/bio) — источник
+  // основного бейджа. Пустая строка у прочих площадок/старых сборок → метрика по baseText.
+  aiCmQwenDialogText = (typeof detail.dialogText === 'string') ? detail.dialogText : '';
+  // 2.4.1 (P2): «в модель сейчас» — usage.input_tokens последнего запроса. Живёт в памяти
+  // текущей сессии и (для F5/SPA) в chrome.storage.local на разговор, TTL 24 ч.
+  var netProviderInputNow = (typeof detail.providerInput === 'number' && detail.providerInput > 0)
+    ? Math.round(detail.providerInput) : 0;
+  // Только SSE-кадр usage описывает промпт ЭТОГО запроса. history-usage (если платформа
+  // когда-нибудь начнёт его отдавать) относится к старому ходу — строку «в модель сейчас»
+  // он бы делал ложной.
+  if (netProviderInputNow > 0 && detail.providerInputSrc === 'sse') {
+    netQwenProviderInput = netProviderInputNow;
+    netQwenProviderSrc = 'sse';
+    if (typeof aiCmProviderUsageSave === 'function') {
+      aiCmProviderUsageSave(detail.chatId || emitConvId || (typeof getCurrentConvId === 'function' ? getCurrentConvId() : ''), netProviderInputNow);
+    }
+  }
+  // 2.4.1 (P2, вариант A): объём АРХИВА с веб-панелями — то самое старое число
+  // (118.6 %), теперь отдельной строкой тултипа. Считается ОТЛОЖЕННО (idle): токенизация
+  // 4M символов занимает ~240 мс и не должна задерживать отрисовку бейджа (заметно в Chrome).
+  if (currentAdapter && currentAdapter.siteName === 'qwen' &&
+      typeof detail.text === 'string' && detail.text && typeof aiCmQwenArchiveSchedule === 'function') {
+    aiCmQwenArchiveSchedule(detail.text,
+      (typeof detail.count === 'number' && detail.count > 0) ? detail.count : 0,
+      (typeof netAttachTokens === 'number' && netAttachTokens > 0) ? netAttachTokens : 0,
+      detail.chatId || emitConvId || '');
+  } else {
+    aiCmQwenArchiveTokens = 0;
+  }
   netEffectiveLen = (typeof detail.effectiveLen === 'number' && detail.effectiveLen > 0) ? detail.effectiveLen : 0;
   baseSeen = true;
   stale = false; // сетевой снимок пришёл — интеграция актуальна
@@ -1050,6 +1155,10 @@ window.addEventListener('ai-cm-full-history', function (/** @type {CustomEvent} 
   try {
     if (typeof aiCmLiveTailRestore === 'function' && typeof setTimeout === 'function') {
       setTimeout(aiCmLiveTailRestore, 0);
+    }
+    // 2.4.1 (P2): история применена — подтягиваем сохранённый provider input этого чата.
+    if (typeof aiCmProviderUsageRestore === 'function' && typeof setTimeout === 'function') {
+      setTimeout(aiCmProviderUsageRestore, 0);
     }
   } catch (eLiveTailHist) { swallowSoft(eLiveTailHist, 'content:liveTailHistory'); }
 });
@@ -1977,8 +2086,13 @@ function processAndSend(): void {
     // v2.6 (R1): число считается ТОЛЬКО через aiCmTokenSnapshot — тот же вызов, что у панели
     // (GET_STATS). Серверный счётчик, эстиматор, масштаб effectiveLen и доля неотрендеренных
     // вложений складываются в одной функции, поэтому бейдж, панель и шапка файла не расходятся.
-    // Шаг 3: text передаётся, чтобы точный ответ BYOK для этого текста перебивал эвристику.
-    const tokenSnap = aiCmTokenSnapshot(fullText, countForTokens, netAttachTokens, netAttachBreak, svc === 'qwen');
+    // 2.4.1 (P2, метрика Qwen): основной бейдж — объём ПЕРЕПИСКИ. Если снимок принёс
+    // диалоговый текст (без веб-панелей/bio/служебных ходов), токены считаются по нему;
+    // иначе (прочие площадки, старые сборки, до первого снимка) — прежний fullText.
+    const metricTextForTokens = (typeof aiCmMetricTextForTokens === 'function')
+      ? aiCmMetricTextForTokens(svc, fullText, (typeof aiCmQwenDialogText === 'string') ? aiCmQwenDialogText : '')
+      : fullText;
+    const tokenSnap = aiCmTokenSnapshot(metricTextForTokens, countForTokens, netAttachTokens, netAttachBreak, svc === 'qwen');
     const metricServerTokens = tokenSnap.serverTokens;
     // Шаг 4 (фикс «скачка» 25.9% → 23.1%): точного числа для ЭТОГО текста ещё нет (кэш не
     // восстановлен / другой чат / ответ API в пути) — эвристике запрещено писать бейдж в этом

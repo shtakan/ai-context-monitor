@@ -1302,10 +1302,17 @@ describe('M-4.4: локализация privacy/privacy.html и docs/index.html'
       //   options_plan_hint (+3, словарь 279).
       // + BIG-02: сигнал платформы «контекст заполнен» — content_tooltip_saturated,
       //   options_context_saturated (+2, словарь 281).
+      // + 2.4.1 (P2, метрика Qwen): content_tooltip_provider_input,
+      //   content_tooltip_compaction (+2, словарь 286).
+      // + 2.4.1 (P2, вариант A): content_tooltip_dialog, content_tooltip_archive
+      //   (+2, словарь 288).
+      // + 2.4.1 (P2, загрузка): content_tooltip_history_loading,
+      //   content_tooltip_history_loading_count, content_tooltip_history_partial,
+      //   content_tooltip_provider_unknown (+4, словарь 292).
       expect(Object.keys(ru).filter(function (k) { return k.indexOf('privacy_') === 0; }).length).toBe(87);
       expect(Object.keys(ru).filter(function (k) { return k.indexOf('docs_') === 0; }).length).toBe(43);
-      expect(Object.keys(ru).length).toBe(284);
-      expect(Object.keys(en).length).toBe(284);
+      expect(Object.keys(ru).length).toBe(292);
+      expect(Object.keys(en).length).toBe(292);
     });
 
     test('ru-значения M-4.4 байтово равны тексту разметки, en — перевод без кириллицы', () => {
