@@ -167,8 +167,16 @@ Live-приёмка: `acceptance/BIG-2026-11/2.4/BUG-27-LIVE.md` (нормали
   невозможен, после срабатывания — `qwen-dom-settle event=release reason=max-hold`;
 - `_visibleMessageNodes`: в живом браузере скрытые узлы (нулевой layout)
   отбрасываются, в jsdom фильтр выключен;
+- follow-up после повторного live-прогона: `aiCmCollectExportSource` больше не
+  принимает пустой `qSnap.messages` (0 ходов) за источник — иначе
+  `buildHistoryMessages()` = [], адаптерная база не принимается и бейдж виснет
+  в `spa-suppress`; пустая история теперь падает в DOM-адаптер;
+- полная история чата кэшируется в MAIN (`historyCache`, до 3 чатов) и
+  переигрывается на SPA-возврате (`qwen-history event=cache-replay`), потому что
+  Qwen в Firefox не повторяет запрос полной истории;
 - тесты: BUG-28-блок в `tests/qwen-spa-dom-settle.test.js` (эталон из прохода,
-  max-hold), поведенческий тест скрытого контейнера в `qwen-mcp-sync`.
+  max-hold, кэш), `tests/qwen-export-empty-snapshot.test.js` (пустой qSnap),
+  поведенческий тест скрытого контейнера в `qwen-mcp-sync`.
 
 Отчёт: `acceptance/BIG-2026-11/2.4/BUG-28-FIREFOX-SPA-BADGE.md`.
 

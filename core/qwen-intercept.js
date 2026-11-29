@@ -231,6 +231,38 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
   // Это не turns: узлы платформы с parentId, включая abandoned (offChain) — файл
   // выбирает активную ветку сам (utils/export/native-chain.ts).
   var lastNativeChain = null;
+  // BUG-28 (Firefox): Qwen при SPA-возврате в чат отдаёт только виртуализированные
+  // 20 сообщений и не повторяет запрос полной истории — бейдж застревал на 0.4 %.
+  // Кэшируем ПОЛНЫЙ payload истории по chatId (до 3 чатов) и переигрываем его
+  // после события смены чата. TTL не нужен: это данные текущей сессии страницы.
+  var historyCache = Object.create(null);
+  var historyCacheOrder = [];
+  var HISTORY_CACHE_MAX = 3;
+  function rememberHistory(chatId, payload) {
+    if (!chatId || !payload) return;
+    var key = String(chatId);
+    historyCache[key] = { payload: payload, savedAt: Date.now() };
+    var idx = historyCacheOrder.indexOf(key);
+    if (idx !== -1) historyCacheOrder.splice(idx, 1);
+    historyCacheOrder.push(key);
+    while (historyCacheOrder.length > HISTORY_CACHE_MAX) {
+      var old = historyCacheOrder.shift();
+      try { delete historyCache[old]; } catch (eDel) { historyCache[old] = null; }
+    }
+  }
+  function replayHistoryCache(chatId) {
+    if (!chatId) return false;
+    var cached = historyCache[String(chatId)];
+    if (!cached || !cached.payload) return false;
+    try {
+      applyHistoryPayload(cached.payload, { chatId: String(chatId), url: 'cache:' + String(chatId), full: true });
+      diagTag('qwen-history', { ts: Date.now(), event: 'cache-replay', chat: String(chatId).slice(0, 8) });
+      return true;
+    } catch (eReplay) {
+      swallow(eReplay, 'qwen:history-cache-replay');
+      return false;
+    }
+  }
   var lastParsedSummary = [];     // BUG-24 (диагностика): последний разбор истории — ключи/роли/длины
   // BUG-25 (follow-up): последний живой ответ, сохранённый в chrome.storage.local
   // до F5. Применяется ТОЛЬКО к пустому pending-ходу с тем же responseId/userKey/
@@ -1366,6 +1398,10 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
       catch (eStart) { swallow(eStart, 'qwen:paginate-start'); } }
     }
     var partialFlag = (m.paginate || paginating || fullPending);
+    // BUG-28: полный payload — в кэш чата (для SPA-возврата, где сеть молчит).
+    if (fullDoc === true && String(m.url || '').indexOf('cache:') !== 0) {
+      rememberHistory(chatId, payload);
+    }
     var emitted = emitSnapshot({
       chatId: chatId,
       url: m.url || '',
@@ -2398,6 +2434,11 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
         window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));
         dispatched = 1;
       } catch (eDispatch) { /* ignore */ }
+      // BUG-28: Qwen не повторяет полную историю при SPA-возврате — отдаём её из
+      // кэша текущей сессии сразу после reset. Без этого бейдж жил на 20 DOM-ходах.
+      if (next) {
+        try { replayHistoryCache(next); } catch (eReplayOuter) { swallow(eReplayOuter, 'qwen:checkChatChange-replay'); }
+      }
       // O-35 (ДИАГНОСТИКА, только измерение): qwen-spa — хук смены разговора в MAIN-мире.
       // dispatched=1 — событие ушло в ISOLATED (ISOLATED-сторона отвечает строками
       // conv-changed-recv / reset-done / reshoot, затем qwen-adapter с sinceSpaResetMs>=0).

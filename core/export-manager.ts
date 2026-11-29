@@ -320,9 +320,11 @@ function aiCmCollectExportSource(): AiCmExportMessage[] {
         return finalizeExport(qNativeMsgs);
       }
       var qMsgs = (qSnap && Array.isArray(qSnap.messages)) ? qSnap.messages : null;
-      // BUG-27: при равном числе ходов предпочитаем qSnap.messages — это чистый текст
-      // файла (без веб-панелей); lastBaseTexts остаётся полным для метрики.
-      if (qMsgs && qMsgs.length >= (Array.isArray(lastBaseTexts) ? lastBaseTexts.length : 0) && qChatOk) {
+      // BUG-28 follow-up: пустой qSnap.messages (MAIN ещё не собрал turns после SPA)
+      // не должен перекрывать DOM-адаптер. Иначе buildHistoryMessages() = [] и база
+      // никогда не принимается → бейдж навсегда в spa-suppress.
+      if (qMsgs && qMsgs.length > 0 &&
+          qMsgs.length >= (Array.isArray(lastBaseTexts) ? lastBaseTexts.length : 0) && qChatOk) {
         if (typeof aiCmLogQwenExportSource === 'function') aiCmLogQwenExportSource(qMsgs, 'qwen-live');
         return finalizeExport(qMsgs);
       }
@@ -2440,7 +2442,8 @@ function aiCmBuildCanonicalBody(convId: string | null): any {
       var qCanonMsgs = (qCanon && Array.isArray(qCanon.messages)) ? qCanon.messages : null;
       if (qCanonNative && qCanonChatOk) {
         list = qCanonNative;
-      } else if (qCanonMsgs && list && qCanonMsgs.length >= list.length && qCanonChatOk) {
+      } else if (qCanonMsgs && qCanonMsgs.length > 0 &&
+                 qCanonMsgs.length >= list.length && qCanonChatOk) {
         list = qCanonMsgs;
       }
     }

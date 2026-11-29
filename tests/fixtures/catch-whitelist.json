@@ -751,7 +751,7 @@
       "file": "core/export-manager.ts",
       "category": "cleanup-guard",
       "lines": [
-        772
+        774
       ],
       "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: if (!aiCmPendingHistWrite) return; if (cid && aiCmPendingHistWrite.convI"
     },
@@ -759,9 +759,9 @@
       "file": "core/export-manager.ts",
       "category": "debug-instrumentation",
       "lines": [
-        367,
-        1267,
-        2197
+        369,
+        1269,
+        2199
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof aiCmDiagLine === 'function' && typeof aiCmDiagOn === 'functio"
     },
@@ -769,8 +769,8 @@
       "file": "core/export-manager.ts",
       "category": "defensive-assignment",
       "lines": [
-        1080,
-        1991
+        1082,
+        1993
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: aiCmIncludeHiddenInExport = !!(data && data.aiCmIncludeHiddenInExport =="
     },
@@ -778,7 +778,7 @@
       "file": "core/export-manager.ts",
       "category": "event-guard",
       "lines": [
-        1185
+        1187
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: var d = ev && (ev as CustomEvent).detail; if (!d) return; aiCmGsaProbeRu"
     },
@@ -786,7 +786,7 @@
       "file": "core/export-manager.ts",
       "category": "feature-detect",
       "lines": [
-        2166
+        2168
       ],
       "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var BdiagDl = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportBu"
     },
@@ -794,11 +794,11 @@
       "file": "core/export-manager.ts",
       "category": "guard-clause",
       "lines": [
-        595,
-        948,
-        1015,
-        1376,
-        1796
+        597,
+        950,
+        1017,
+        1378,
+        1798
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (used && file) used[file] = 1;"
     },
@@ -806,8 +806,8 @@
       "file": "core/export-manager.ts",
       "category": "host-api-guard",
       "lines": [
-        1064,
-        1089
+        1066,
+        1091
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: chrome.storage.onChanged.addListener(function (changes: AiCmStorageChang"
     },
@@ -815,8 +815,8 @@
       "file": "core/export-manager.ts",
       "category": "local-helper-guard",
       "lines": [
-        603,
-        2036
+        605,
+        2038
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmLatchCacheReady();"
     },
@@ -1488,7 +1488,7 @@
       "lines": [
         120,
         209,
-        376
+        408
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: iterator.return();"
     },
@@ -1499,9 +1499,9 @@
         74,
         77,
         144,
-        2315,
-        2347,
-        2362
+        2351,
+        2383,
+        2398
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: for (var i = 0; i < diagRing.length; i++) printDiag(diagRing[i][0], diag"
     },
@@ -1509,8 +1509,8 @@
       "file": "core/qwen-intercept.js",
       "category": "event-guard",
       "lines": [
-        2400,
-        2417
+        2436,
+        2458
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); dis"
     },
@@ -1535,9 +1535,9 @@
       "file": "core/qwen-intercept.js",
       "category": "local-helper-guard",
       "lines": [
-        2425,
-        2429,
-        2430
+        2466,
+        2470,
+        2471
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkChatChange();"
     },

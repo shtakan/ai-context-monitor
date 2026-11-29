@@ -85,6 +85,10 @@ function makeHistoryStore(opts) {
     lastReqChatId: '',
     // O-57: состояние нативной полной истории (chatId → 'pending' | 'done' | 'failed').
     fh: o.fh || {},
+    // BUG-28: кэш полной истории (в боевом коде — модульные переменные).
+    historyCache: {},
+    historyCacheOrder: [],
+    HISTORY_CACHE_MAX: 3,
     dispatchSig: null,
     lastDispatchResult: false,
     dispatched: [],
@@ -110,6 +114,8 @@ function makeHistoryStore(opts) {
     // BUG-27: веб-панели/bio исключаются из текста хода; MCP — остаются.
     'isNonDialogPhase', 'isWebToolName', 'extrasContainWebTool', 'dialogToolTextOf',
     'cleanQwenFileText',
+    // BUG-28: кэш полной истории для SPA-возврата.
+    'rememberHistory', 'replayHistoryCache',
     'findHistoryChatId', 'historyFilesOf', 'parseQwenHistory', 'composeTurnText', 'recordTurn',
     'buildSignature', 'userTextOf', 'buildSnapshotData', 'emitSnapshot', 'applyHistoryPayload', 'renumberHistoryPage',
     // O-56: полная история — распознавание формы URL, парсер словаря и хронология по parentId.
