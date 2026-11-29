@@ -59,7 +59,8 @@ describe('R-1: manifest.version синхронизирован с верхней
     expect(manifest.version).toBe('2.4.1');
     expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(topEntry.version).toBe('2.4.1');
-    expect(topEntry.date).toBe('2026-11-28');
+    // Дата верхней записи — день выпуска 2.4.1 (P2: метрика Qwen + BUG-28 live).
+    expect(topEntry.date).toBe('2026-11-29');
   });
 
   test('версия монотонна: старшая компонента не ниже прежней (1.18.0)', () => {

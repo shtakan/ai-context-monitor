@@ -139,6 +139,17 @@ function aiCmTokenSnapshot(baseText: string, baseCount: number, attach?: number,
   return { tokens: tokens, percent: percent, limit: limit, serverTokens: serverTokens };
 }
 
+// 2.4.1 (P2, метрика Qwen): какой ТЕКСТ идёт в счётчик токенов. Основной бейдж Qwen
+// предупреждает о риске потери раннего контекста, поэтому считает объём ПЕРЕПИСКИ
+// (диалог + вложения), а не полный prompt провайдера с веб-панелями/bio. Перехватчик
+// отдаёт чистый диалоговый текст отдельным полем detail.dialogText; пусто — прежний
+// fullText (прочие площадки и старые сборки не меняются). Экспорт не затрагивается:
+// он и так собирается из fileText (BUG-27).
+function aiCmMetricTextForTokens(svc: string | null, fullText: string, dialogText?: string): string {
+  if (svc === 'qwen' && typeof dialogText === 'string' && dialogText) return dialogText;
+  return (typeof fullText === 'string') ? fullText : '';
+}
+
 // ===== O-47: КАКОЙ серверный счётчик идёт в МЕТРИКУ (badge/pct) =====
 // Корень дефекта: у Qwen netServerTokens — это usage.input из SSE-стрима
 // (core/qwen-intercept.js:emitSnapshot), то есть КУМУЛИРОВАННОЕ сервисом потребление API

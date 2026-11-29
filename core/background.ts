@@ -512,6 +512,7 @@ chrome.runtime.onInstalled.addListener(() => {
   });
   aiCmPruneHistory(); // M-8: TTL per-host истории — чистка при установке/обновлении
   aiCmLiveTailPrune(); // BUG-25: sweep просроченного журнала live-tail
+  aiCmProviderUsagePrune(); // 2.4.1 (P2): sweep просроченного provider input Qwen
   aiCmMigrateByokToSession(); // M-7: plaintext-ключ BYOK из local → session (и стирание с диска)
   ensureInterceptor();
 });
@@ -520,6 +521,7 @@ if (chrome.runtime.onStartup) {
   chrome.runtime.onStartup.addListener(() => {
     aiCmPruneHistory(); // M-8: TTL per-host истории — чистка при старте браузера
     aiCmLiveTailPrune(); // BUG-25: sweep просроченного журнала live-tail
+    aiCmProviderUsagePrune(); // 2.4.1 (P2): sweep просроченного provider input Qwen
     aiCmMigrateByokToSession(); // M-7: plaintext-ключ BYOK из local → session (и стирание с диска)
     ensureInterceptor();
   });
@@ -1232,6 +1234,40 @@ function aiCmLiveTailPrune() {
     });
   } catch (e2) {
     aiCmDiagWarn('background:liveTailPrune', '[AI CM][live-tail] sweep error:', e2);
+  }
+}
+
+// 2.4.1 (P2): sweep provider input Qwen (aiCmProviderUsage:qwen:<convId>).
+// Число пишется на завершённый SSE-ход и читается при открытии чата; записи чатов,
+// которые больше не открывались, чистятся по тому же TTL 24 ч. Форма — только число,
+// без текста/URL, поэтому удаление старой записи ничего не ломает: строка тултипа
+// просто исчезает до следующего хода.
+var AI_CM_PROVIDER_USAGE_KEY_PREFIX = 'aiCmProviderUsage:';
+
+function aiCmProviderUsagePrune() {
+  try {
+    if (!chrome.storage || !chrome.storage.local || typeof chrome.storage.local.get !== 'function') return;
+    chrome.storage.local.get(null, function (all: Record<string, unknown>) {
+      try {
+        var now = Date.now();
+        var stale: string[] = [];
+        var keys = (all && typeof all === 'object') ? Object.keys(all) : [];
+        for (var i = 0; i < keys.length; i++) {
+          var key = keys[i];
+          if (key.indexOf(AI_CM_PROVIDER_USAGE_KEY_PREFIX) !== 0) continue;
+          if (aiCmLiveTailEntryStale(all[key] as Record<string, unknown>, now)) stale.push(key);
+        }
+        if (!stale.length) { console.log('[AI CM][provider-input] sweep removed=0'); return; }
+        if (typeof chrome.storage.local.remove !== 'function') return;
+        chrome.storage.local.remove(stale, function () {
+          console.log('[AI CM][provider-input] sweep removed=' + stale.length);
+        });
+      } catch (e) {
+        aiCmDiagWarn('background:providerUsagePrune', '[AI CM][provider-input] sweep error:', e);
+      }
+    });
+  } catch (e2) {
+    aiCmDiagWarn('background:providerUsagePrune', '[AI CM][provider-input] sweep error:', e2);
   }
 }
 

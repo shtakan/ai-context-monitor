@@ -215,6 +215,14 @@ declare function aiCmH23Site(): boolean;
 declare function aiCmLoadArchiveTier(convId: string, reason: string): void;
 // BUG-25 follow-up: журнал live-tail Qwen (core/content-archive.js).
 declare function aiCmLiveTailRestore(): void;
+// 2.4.1 (P2): provider input Qwen — последний usage.input_tokens на разговор
+// (core/content-archive.js: chrome.storage.local, TTL 24 ч).
+declare function aiCmProviderUsageSave(convId: string, inputTokens: number): void;
+declare function aiCmProviderUsageRestore(): void;
+// 2.4.1 (P2): перерисовка тултипа после асинхронного restore (core/widget.ts).
+declare function aiCmWidgetRedraw(): void;
+// 2.4.1 (P2, вариант A): отмена отложенного счёта архива при смене чата (core/content.ts).
+declare function aiCmQwenArchiveCancel(): void;
 declare function logTextProbe(label: string, text: string): void;
 declare function aiCmBadgeHoldActive(): boolean;
 declare function aiCmDomThreadId(): string | null;

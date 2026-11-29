@@ -208,6 +208,65 @@ function aiCmLiveTailRemove(convId) {
   } catch (eRemove) { swallowSoft(eRemove, 'content:liveTailRemove'); }
 }
 
+// ===== 2.4.1 (P2, метрика Qwen): последний provider input на разговор =====
+// usage.input_tokens из SSE — размер промпта КОНКРЕТНОГО запроса; history API его не
+// содержит (живой замер hasUsage=0). Храним только число: без URL/токенов/текста.
+// TTL 24 ч, как у live-tail; ключ на разговор, чтобы SPA-возврат и F5 показывали
+// «в модель сейчас» без нового хода.
+var AI_CM_PROVIDER_USAGE_PREFIX = 'aiCmProviderUsage:';
+var AI_CM_PROVIDER_USAGE_TTL_MS = 24 * 60 * 60 * 1000;
+
+function aiCmProviderUsageKey(convId) {
+  return AI_CM_PROVIDER_USAGE_PREFIX + 'qwen:' + String(convId || '');
+}
+function aiCmProviderUsageSave(convId, inputTokens) {
+  try {
+    var site = aiCmLiveTailSite();
+    if (site !== 'qwen') return;
+    var cid = String(convId || aiCmLiveTailConvId());
+    var n = (typeof inputTokens === 'number' && inputTokens > 0) ? Math.round(inputTokens) : 0;
+    if (!cid || !n) return;
+    var rec = { v: 1, site: 'qwen', chatId: cid, inputTokens: n, ts: Date.now() };
+    var pair = {};
+    pair[aiCmProviderUsageKey(cid)] = rec;
+    chrome.storage.local.set(pair, function () {
+      try {
+        if (chrome.runtime.lastError) return;
+        debugLog('log', '[AI CM][provider-input] saved convId=' + cid.slice(0, 8) + ' input=' + n);
+      } catch (eCb) { swallowSoft(eCb, 'content:providerUsageSave-cb'); }
+    });
+  } catch (eSave) { swallowSoft(eSave, 'content:providerUsageSave'); }
+}
+function aiCmProviderUsageRestore() {
+  try {
+    var site = aiCmLiveTailSite();
+    if (site !== 'qwen') return;
+    var convId = aiCmLiveTailConvId();
+    if (!convId) return;
+    var key = aiCmProviderUsageKey(convId);
+    chrome.storage.local.get([key], function (data) {
+      try {
+        var rec = data && data[key];
+        if (!rec || String(rec.chatId || '') !== convId) return;
+        if (rec.site && rec.site !== 'qwen') return;
+        if (typeof rec.ts === 'number' && Date.now() - rec.ts > AI_CM_PROVIDER_USAGE_TTL_MS) {
+          chrome.storage.local.remove(key);
+          return;
+        }
+        var n = (typeof rec.inputTokens === 'number' && rec.inputTokens > 0) ? Math.round(rec.inputTokens) : 0;
+        if (!n) return;
+        if (aiCmLiveTailConvId() !== convId) return;
+        // Событие — шов для контент-контура: он обновляет globals и перерисовывает
+        // тултип. MAIN-миру число не нужно (он его и породил).
+        window.dispatchEvent(new CustomEvent('ai-cm-qwen-provider-usage', {
+          detail: JSON.stringify({ chatId: convId, inputTokens: n, ts: rec.ts, src: 'cache' })
+        }));
+        debugLog('log', '[AI CM][provider-input] restore convId=' + convId.slice(0, 8) + ' input=' + n);
+      } catch (eRestoreCb) { swallowSoft(eRestoreCb, 'content:providerUsageRestore-cb'); }
+    });
+  } catch (eRestore) { swallowSoft(eRestore, 'content:providerUsageRestore'); }
+}
+
 try {
   window.addEventListener('ai-cm-qwen-live-tail', function (ev) { aiCmLiveTailSave(ev && ev.detail); });
   window.addEventListener('ai-cm-qwen-live-tail-request', function () { aiCmLiveTailRestore(); });

@@ -160,22 +160,27 @@ describe('D#22 — иерархия содержимого тултипа', () =
     expect(sep).toContain('margin: 4px 0');
   });
 
-  test('D#22: в updateWidget первые три строки получают primary, остальные secondary', () => {
+  test('D#22: в updateWidget primary-блок — первые primaryLineCount строк, остальные secondary', () => {
     const update = extractFn(WIDGET_SRC, 'updateWidget');
-    expect(update).toContain("(i < 3) ? 'ai-widget-tt-primary' : 'ai-widget-tt-secondary'");
+    expect(update).toContain("(i < primaryLineCount) ? 'ai-widget-tt-primary' : 'ai-widget-tt-secondary'");
     expect(update).toContain('row.textContent = line;');
+    // 2.4.1 (P2, Qwen): primaryLineCount = 3 без provider input, 4 с ним (строка
+    // «в модель сейчас» встаёт второй); поведение прочих площадок — прежние три строки.
+    expect(update).toContain('const primaryLineCount = (aiCmProviderInputShown > 0) ? 4 : 3;');
   });
 
-  test('D#22: разделитель вставляется ровно один раз, перед первой вторичной строкой (i === 3)', () => {
+  test('D#22: разделитель вставляется ровно один раз на состояние (normal + loading early path)', () => {
     const update = extractFn(WIDGET_SRC, 'updateWidget');
-    expect(update).toContain('if (i === 3) {');
-    expect(occurrences(update, "'ai-widget-tt-sep'")).toBe(1);
+    expect(update).toContain('if (i === primaryLineCount) {');
+    // 2.4.1 (P2): два пути отрисовки — обычный тултип и ранний «Загрузка полной истории…»;
+    // в каждом разделитель ровно один.
+    expect(occurrences(update, "'ai-widget-tt-sep'")).toBe(2);
     expect(update).toContain("sep.setAttribute('aria-hidden', 'true');");
   });
 
-  test('R#22: ни одной новой пользовательской строки — i18n-ключи тултипа на месте', () => {
+  test('R#22: i18n-ключи тултипа на месте (model: normal + loading)', () => {
     expect(occurrences(WIDGET_SRC, "('content_widget_loading'")).toBe(3);
-    expect(occurrences(WIDGET_SRC, 'content_tooltip_model')).toBe(1);
+    expect(occurrences(WIDGET_SRC, 'content_tooltip_model')).toBe(2);
     expect(occurrences(WIDGET_SRC, 'content_tooltip_limit_pct')).toBe(1);
     expect(occurrences(WIDGET_SRC, 'content_tooltip_limit_auto')).toBe(1);
     expect(occurrences(WIDGET_SRC, 'content_tooltip_window')).toBe(1);

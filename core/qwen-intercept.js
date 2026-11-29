@@ -449,6 +449,10 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
     // BUG-25 (follow-up): живой ход завершён — отдаём ISOLATED-миру последний
     // ответ для журнала chrome.storage.local. Без URL/вложений, только текст.
     if (typeof dispatchLiveTail === 'function') dispatchLiveTail(s);
+    // 2.4.1 (P2, метрика Qwen): помечаем снимок как пришедший из SSE-стрима — только у него
+    // usage.input описывает РАЗМЕР ПРОМПТА ЭТОГО запроса («в модель сейчас»). У истории
+    // usage обычно отсутствует (живой замер: hasUsage=0), поэтому источник важен.
+    s.fromStream = true;
     emitSnapshot(s);
   }
 
@@ -1829,6 +1833,15 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
     var lastModel = snap.lastModel;
     var missingUserBlocks = snap.missingUserBlocks;
     var sortedTurns = snap.sortedTurns;
+    // 2.4.1 (P2, метрика Qwen): ОБЪЁМ ПЕРЕПИСКИ отдельно от полного текста снимка.
+    // pieces несут t.text (включая веб-панели/bio/tool-extras), а snap.messages собраны
+    // из clean fileText (BUG-27) — это и есть диалоговый вклад. Метрика Qwen считает
+    // dialogText, экспорт продолжает жить на pieces/native (не меняется).
+    var dialogPieces = [];
+    for (var dpi = 0; dpi < messages.length; dpi++) {
+      dialogPieces.push(String(messages[dpi] && messages[dpi].text != null ? messages[dpi].text : ''));
+    }
+    var dialogText = dialogPieces.join('\n');
     // BUG-24: разрыв пары отменяет заявку «история полная» — даже если страница/пагинация
     // сама считает себя завершённой. Мягкий финал (partialSoft) сохраняется как есть:
     // это отдельный признак «продолжать нечем», а не подтверждение полноты.
@@ -1842,6 +1855,10 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
       convId: currentChatId || lastReqChatId || '',
       text: text,
       count: pieces.length,
+      // 2.4.1 (P2): диалоговый текст снимка (без веб-панелей/bio) — источник основного
+      // бейджа Qwen. Не заменяет text/messageTexts: экспорт и дедуп работают как раньше.
+      dialogText: dialogText,
+      dialogChars: dialogText.length,
       lastMessageText: pieces.length ? pieces[pieces.length - 1] : '',
       modelSlug: lastModel || '',
       messageTexts: pieces,
@@ -1900,6 +1917,12 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
         reasoningTokens: (typeof usage.reasoning === 'number') ? usage.reasoning : 0,
         cachedTokens: (typeof usage.cached === 'number') ? usage.cached : 0
       },
+      // 2.4.1 (P2): размер промпта последнего запроса («в модель сейчас»). В отличие от
+      // serverTokens (метрика O-47 его игнорирует), это поле — только индикация и
+      // знаменатель риска сжатия; в badge/pct оно не входит. fromStream=true — число
+      // из SSE этого хода; history-usage обычно пуст (живой замер hasUsage=0).
+      providerInput: (typeof usage.input === 'number' && usage.input > 0) ? usage.input : 0,
+      providerInputSrc: (s.fromStream === true) ? 'sse' : 'history',
       responseId: s.responseId || '',
       chatId: s.chatId || ''
     };

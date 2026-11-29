@@ -45,6 +45,30 @@ function zoneColor(p: number): string {
   if (p < bounds[1]) return '#eab308';
   return '#ef4444';
 }
+// 2.4.1 (P2, метрика Qwen): последний набор аргументов отрисовки. Нужен, чтобы тултип
+// перерисовался ПОСЛЕ асинхронного восстановления provider input из chrome.storage.local
+// (F5/SPA): число приходит позже первого badge-update. Числа badge/pct не меняются.
+let aiCmLastWidgetDrawArgs: [number, number, number, number, number, string, AiCmAttachBreak | null | undefined] | null = null;
+// 2.4.1 (P2): сколько ждать полную историю Qwen, прежде чем показать частичное число
+// с «~» вместо «Загрузка полной истории…». Живой замер: endpoint 4 МБ отвечал ~60 с;
+// 20 с — компромисс, чтобы не врать «0.3 %» и не висеть в «…» вечно.
+var AI_CM_QWEN_HISTORY_LOADING_MS = 20000;
+function aiCmWidgetRedraw(): void {
+  if (!aiCmLastWidgetDrawArgs) return;
+  try {
+    updateWidget(...aiCmLastWidgetDrawArgs);
+  } catch (eRedraw) { swallowSoft(eRedraw, 'widget:redraw'); }
+}
+// 2.4.1 (P2): риск сжатия контекста Qwen = во сколько раз архив переписки больше
+// реального промпта последнего запроса (usage.input_tokens). Порог показа — > 3
+// (согласовано с владельцем): Qwen укладывает ранние сообщения в сводку/урезает их.
+// Функция чистая: 0 — числа нет или делить не на что.
+function aiCmQwenCompactionRatio(archiveTokens: number, providerInput: number): number {
+  var a = (typeof archiveTokens === 'number' && archiveTokens > 0) ? archiveTokens : 0;
+  var p = (typeof providerInput === 'number' && providerInput > 0) ? providerInput : 0;
+  if (!a || !p) return 0;
+  return a / p;
+}
 // H19: активный % от Авто. Приоритет: порог виджета (per-service, точнее) →
 // порог попапа (глобальный) → Авто (null). Дефолтный путь (оба null) и поле «100»
 // (по определению = как Авто) — байтово прежние (в т.ч. текст панели/тултипа).
@@ -277,6 +301,15 @@ function resetConversationState(): void {
   netAttachTokens = 0;
   netAttachBreak = null;
   netServerTokens = 0;
+  // 2.4.1 (P2): диалоговый текст и provider input Qwen принадлежат разговору — новый чат
+  // не должен мерить объём прошлого и показывать его «в модель сейчас».
+  aiCmQwenDialogText = '';
+  netQwenProviderInput = 0;
+  netQwenProviderSrc = '';
+  aiCmQwenArchiveTokens = 0;
+  aiCmQwenPartialSince = 0;
+  if (typeof aiCmQwenArchiveCancel === 'function') aiCmQwenArchiveCancel();
+  aiCmLastWidgetDrawArgs = null;
   netEffectiveLen = 0;
   lastCountTokensText = '';
   lastCountTokensCache = 0;
@@ -941,6 +974,18 @@ function createWidget(): void {
 }
 function updateWidget(percentage: number, tokens: number, effectiveLimit: number, contextLimit: number, displayLimit: number, modelName: string, attachBreak?: AiCmAttachBreak | null): void {
   if (!widgetElement) return;
+  // 2.4.1 (P2): запоминаем аргументы — асинхронный restore provider input (F5/SPA)
+  // перерисует тултип теми же числами через aiCmWidgetRedraw.
+  aiCmLastWidgetDrawArgs = [percentage, tokens, effectiveLimit, contextLimit, displayLimit, modelName, attachBreak];
+  // 2.4.1 (P2, вариант A): контекст Qwen для тултипа и цвета кольца.
+  //   aiCmTtIsQwen   — площадка Qwen (прочие не меняются);
+  //   aiCmTtProvider — что реально ушло в модель (SSE usage.input), 0 — неизвестно;
+  //   aiCmTtArchive  — объём архива с веб-панелями (старое число), 0 — нет снимка;
+  //   aiCmTtRatio    — сжатие переписка/провайдер; > 3 — оранжевое кольцо.
+  var aiCmTtIsQwen = !!(typeof currentAdapter !== 'undefined' && currentAdapter && currentAdapter.siteName === 'qwen');
+  var aiCmTtProvider = (aiCmTtIsQwen && typeof netQwenProviderInput !== 'undefined' && netQwenProviderInput > 0) ? netQwenProviderInput : 0;
+  var aiCmTtArchive = (aiCmTtIsQwen && typeof aiCmQwenArchiveTokens !== 'undefined' && aiCmQwenArchiveTokens > 0) ? aiCmQwenArchiveTokens : 0;
+  var aiCmTtRatio = (aiCmTtProvider > 0 && typeof aiCmQwenCompactionRatio === 'function') ? aiCmQwenCompactionRatio(tokens, aiCmTtProvider) : 0;
   // T1 (v1.16): строка источника в панели виджета. Вызов защищён try/catch: updateWidget
   // исполняется и в изолированных песочницах (collapse-guard/тесты темы), где хелпера нет —
   // отрисовка виджета не должна от этого падать.
@@ -955,9 +1000,63 @@ function updateWidget(percentage: number, tokens: number, effectiveLimit: number
   const circumference = 2 * Math.PI * radius;
   const pDraw = Math.min(100, Math.max(0, percentage));
   const offset = circumference - (pDraw / 100) * circumference;
+  // 2.4.1 (P2): Qwen отдаёт первую страницу (20–21 сообщение) сразу, полную историю —
+  // позже (живой замер: endpoint 4 МБ отвечал ~60 с). Пока полной базы нет, честно
+  // показываем «…» и «Загрузка полной истории», а не 0.3 % от первой страницы.
+  // Окно ожидания ограничено 20 с: после него — частичное число с «~», чтобы бейдж
+  // не висел в «…» вечно, если endpoint так и не ответил.
+  var aiCmPartialHistory = !!(aiCmTtIsQwen &&
+    typeof baseSeen !== 'undefined' && baseSeen === true &&
+    typeof baseComplete !== 'undefined' && baseComplete !== true);
+  var aiCmHistoryLoading = !!(aiCmPartialHistory &&
+    typeof aiCmQwenPartialSince === 'number' && aiCmQwenPartialSince > 0 &&
+    (Date.now() - aiCmQwenPartialSince) < AI_CM_QWEN_HISTORY_LOADING_MS);
+  if (aiCmHistoryLoading) {
+    const i18n = (typeof aiCmI18nMessage === 'function') ? aiCmI18nMessage : function (k: string, f: string) { return f; };
+    circle.style.strokeDasharray = String(circumference);
+    circle.style.strokeDashoffset = String(circumference);
+    circle.style.stroke = zoneColor(0);
+    percentText.textContent = '…';
+    const loadingText = i18n('content_tooltip_history_loading', 'Загрузка полной истории…');
+    const gotCount = (typeof baseCount === 'number' && baseCount > 0) ? baseCount : 0;
+    try {
+      const circleEl = widgetElement.querySelector('.ai-widget-circle');
+      if (circleEl) circleEl.setAttribute('aria-label', loadingText);
+    } catch (eA11yLoad) { swallowSoft(eA11yLoad, 'widget:history-loading-a11y'); }
+    if (tooltip) {
+      const loadLines = [
+        i18n('content_tooltip_model', `Модель: ${modelName}`, [String(modelName)]),
+        loadingText
+      ];
+      if (gotCount > 0) loadLines.push(i18n('content_tooltip_history_loading_count', `Получено сообщений: ${gotCount}`, [String(gotCount)]));
+      while (tooltip.firstChild) tooltip.removeChild(tooltip.firstChild);
+      loadLines.forEach(function (line: string, i: number) {
+        if (i > 0) tooltip.appendChild(document.createElement('br'));
+        if (i === 1) {
+          const sep = document.createElement('span');
+          sep.className = 'ai-widget-tt-sep';
+          sep.setAttribute('aria-hidden', 'true');
+          tooltip.appendChild(sep);
+        }
+        const row = document.createElement('span');
+        row.className = (i === 0) ? 'ai-widget-tt-primary' : 'ai-widget-tt-secondary';
+        row.textContent = line;
+        tooltip.appendChild(row);
+      });
+    }
+    debugLog('log', '[AI CM][trace] badge-loading history msgs=' + gotCount);
+    try { if (typeof aiCmRevealWidget === 'function') aiCmRevealWidget(); } catch (eRevLoad) {
+      swallowSoft(eRevLoad, 'widget:history-loading-reveal');
+    }
+    return;
+  }
   circle.style.strokeDasharray = String(circumference);
   circle.style.strokeDashoffset = String(offset);
   circle.style.stroke = zoneColor(percentage);
+  // 2.4.1 (P2, вариант A): при сжатии переписки > 3 кольцо оранжевое — риск потери
+  // раннего контекста виден без наведения на тултип. Строка выше — прежняя точка
+  // зонного цвета (пин ring-color-thresholds-current), поэтому только переопределение.
+  try { if (aiCmTtRatio > 3) circle.style.stroke = '#f59e0b'; } catch (eRingRisk) { swallowSoft(eRingRisk, 'widget:ring-compaction'); }
   // O-35 (D1, фикс): stale («12с без сетевого снимка») — НЕ повод стирать посчитанное число,
   // если база адаптера ЕСТЬ: у qwen после F5/SPA сети нет вовсе, базу снимает DOM-адаптер,
   // и подмена числа на «—» давала картинку «бейдж —, попап 158.8%» (дефект D). Норма stale
@@ -972,7 +1071,9 @@ function updateWidget(percentage: number, tokens: number, effectiveLimit: number
     (typeof lastBaseTexts !== 'undefined' && lastBaseTexts && lastBaseTexts.length > 0) ||
     (typeof adapterBaseSeen !== 'undefined' && adapterBaseSeen === true));
   var aiCmStalePlaceholder = (stale === true) && !aiCmAdapterBasePresent;
-  percentText.textContent = aiCmStalePlaceholder ? '—' : ((typeof lastWidgetData !== 'undefined' && lastWidgetData && (lastWidgetData.readiness === 'provisional' || lastWidgetData.readiness === 'collecting' || lastWidgetData.quality === 'derived' || lastWidgetData.quality === 'floor' || lastWidgetData.quality === 'stale') ? '~' : '') + percentage.toFixed(1) + '%');
+  // 2.4.1 (P2): «~» также для частичной истории Qwen после окна ожидания.
+  var aiCmProvisionalPrefix = !!(typeof lastWidgetData !== 'undefined' && lastWidgetData && (lastWidgetData.readiness === 'provisional' || lastWidgetData.readiness === 'collecting' || lastWidgetData.quality === 'derived' || lastWidgetData.quality === 'floor' || lastWidgetData.quality === 'stale'));
+  percentText.textContent = aiCmStalePlaceholder ? '—' : (((aiCmProvisionalPrefix || aiCmPartialHistory) ? '~' : '') + percentage.toFixed(1) + '%');
   // Critical #2 (п.2.3): доступное имя индикатора — процент и статус зоны, рядом с
   // видимым числом. Вызов защищён try/catch по образцу aiCmUpdateSourceIndicator выше:
   // updateWidget исполняется и в песочницах темы, где a11y-хелпера нет.
@@ -1006,13 +1107,39 @@ function updateWidget(percentage: number, tokens: number, effectiveLimit: number
       : i18n('content_tooltip_limit_auto', `Предел: Авто = ${effectiveLimit.toLocaleString()} ток`, [effectiveLimit.toLocaleString()]);
     // v1.10.x: безопасный рендер тултипа (textContent вместо innerHTML)
     const esc = String;
+    // 2.4.1 (P2, вариант A): для Qwen главная строка называет метрику своим именем —
+    // «Переписка» с процентом окна. Прочие площадки сохраняют прежнюю строку «Токены».
     const lines = [
       i18n('content_tooltip_model', `Модель: ${esc(modelName)}`, [esc(modelName)]),
-      i18n('content_tooltip_tokens', `Токены: ${tokens.toLocaleString()}`, [tokens.toLocaleString()]),
-      limLine,
+      aiCmTtIsQwen
+        ? i18n('content_tooltip_dialog',
+            `Переписка: ${tokens.toLocaleString()} ток. (${percentage.toFixed(1)} % окна)`,
+            [tokens.toLocaleString(), percentage.toFixed(1)])
+        : i18n('content_tooltip_tokens', `Токены: ${tokens.toLocaleString()}`, [tokens.toLocaleString()])
+    ];
+    // 2.4.1 (P2, вариант A): ВТОРАЯ строка — что реально ушло в модель
+    // (usage.input_tokens из SSE), с процентом окна. Основной бейдж показывает
+    // объём переписки; строка объясняет, сколько из неё получила модель.
+    // Числа нет (до первого SSE-кадра usage / прочие площадки) — строки нет,
+    // primary-блок прежний (3 строки).
+    let aiCmProviderInputShown = 0;
+    try {
+      if (aiCmTtProvider > 0) {
+        aiCmProviderInputShown = aiCmTtProvider;
+        const providerPct = (effectiveLimit > 0) ? (Math.round(aiCmProviderInputShown / effectiveLimit * 1000) / 10) : 0;
+        lines.push(i18n('content_tooltip_provider_input',
+          `В модель ушло: ${aiCmProviderInputShown.toLocaleString()} (${providerPct.toFixed(1)} % окна, по SSE)`,
+          [aiCmProviderInputShown.toLocaleString(), providerPct.toFixed(1)]));
+      }
+    } catch (eProvTt) { swallowSoft(eProvTt, 'widget:tooltip-provider-input'); }
+    lines.push(limLine,
       // 2.2/фаза 5: 0 — окно неизвестно (не подставляем 128k и не печатаем «0»).
       i18n('content_tooltip_window', `Окно модели: ${contextLimit > 0 ? contextLimit.toLocaleString() : '—'}`, [contextLimit > 0 ? contextLimit.toLocaleString() : '—'])
-    ];
+    );
+    // Число primary-строк: без provider input — прежние три (модель/токены/предел),
+    // с ним — четыре (provider встаёт второй). Разделитель идёт ровно перед первой
+    // secondary-строкой, поэтому индекс вычисляется, а не зашит.
+    const primaryLineCount = (aiCmProviderInputShown > 0) ? 4 : 3;
     // BIG-02: платформенный баннер «контекст заполнен» — отдельная строка тултипа.
     try {
       if (typeof lastTokensSnapshot !== 'undefined' && lastTokensSnapshot && lastTokensSnapshot.saturated === true) {
@@ -1050,20 +1177,52 @@ function updateWidget(percentage: number, tokens: number, effectiveLimit: number
       if (attachBreak.imgCount > 0) lines.push(i18n('content_tooltip_attach_images', `· картинки: ${attachBreak.imgCount} шт ≈ ${attachBreak.imgTokens.toLocaleString()} (по 2 тайла)`, [String(attachBreak.imgCount), attachBreak.imgTokens.toLocaleString()]));
       if (attachBreak.docCount > 0) lines.push(i18n('content_tooltip_attach_files', `· файлы: ${attachBreak.docCount} шт ≈ ${attachBreak.docTokens.toLocaleString()} (оценочно)`, [String(attachBreak.docCount), attachBreak.docTokens.toLocaleString()]));
     }
+    // 2.4.1 (P2, вариант A): secondary-блок Qwen — сначала состояние истории,
+    // затем предупреждение о сжатии, затем старое число «архив с веб-панелями».
+    // Строки встают сразу под разделителем и не сдвигают primary-блок.
+    try {
+      let secondaryInserted = 0;
+      if (aiCmPartialHistory) {
+        const gotMsgs = (typeof baseCount === 'number' && baseCount > 0) ? baseCount : 0;
+        lines.splice(primaryLineCount, 0, i18n('content_tooltip_history_partial',
+          `История ещё загружается: частичная оценка (${gotMsgs} сообщений)`,
+          [String(gotMsgs)]));
+        secondaryInserted++;
+      } else if (aiCmTtIsQwen && aiCmProviderInputShown === 0) {
+        lines.splice(primaryLineCount, 0, i18n('content_tooltip_provider_unknown',
+          'В модель ушло: — (появится после ответа модели)'));
+        secondaryInserted++;
+      }
+      if (aiCmTtIsQwen && aiCmTtRatio > 3 && aiCmProviderInputShown > 0 && tokens > 0) {
+        const ratioText = String(Math.round(aiCmTtRatio * 10) / 10).replace(/\.0$/, '');
+        const keptPct = Math.round(aiCmProviderInputShown / tokens * 100);
+        lines.splice(primaryLineCount + secondaryInserted, 0, i18n('content_tooltip_compaction',
+          `Qwen сжал переписку в ${ratioText} раз: модель получила ${keptPct} % объёма`,
+          [ratioText, String(keptPct)]));
+        secondaryInserted++;
+      }
+      if (aiCmTtIsQwen && aiCmTtArchive > 0) {
+        const archPct = (effectiveLimit > 0) ? (Math.round(aiCmTtArchive / effectiveLimit * 1000) / 10) : 0;
+        lines.splice(primaryLineCount + secondaryInserted, 0, i18n('content_tooltip_archive',
+          `Архив с веб-панелями: ${aiCmTtArchive.toLocaleString()} (${archPct.toFixed(1)} % окна)`,
+          [aiCmTtArchive.toLocaleString(), archPct.toFixed(1)]));
+      }
+    } catch (eCompTt) { swallowSoft(eCompTt, 'widget:tooltip-compaction'); }
     while (tooltip.firstChild) tooltip.removeChild(tooltip.firstChild);
     lines.forEach((line, i) => {
       if (i > 0) tooltip.appendChild(document.createElement('br'));
       // #22: декоративный разделитель перед первой вторичной ТЕКСТОВОЙ строкой.
-      // Он не входит в lines и в нумерацию i, поэтому i === 3 — это первая
-      // вторичная строка, а линейка встаёт ровно между primary- и secondary-блоком.
-      if (i === 3) {
+      // Он не входит в lines и в нумерацию i, поэтому primaryLineCount — это первая
+      // вторичная строка (3 без provider input, 4 с ним): линейка встаёт ровно между
+      // primary- и secondary-блоком.
+      if (i === primaryLineCount) {
         const sep = document.createElement('span');
         sep.className = 'ai-widget-tt-sep';
         sep.setAttribute('aria-hidden', 'true');
         tooltip.appendChild(sep);
       }
       const row = document.createElement('span');
-      row.className = (i < 3) ? 'ai-widget-tt-primary' : 'ai-widget-tt-secondary';
+      row.className = (i < primaryLineCount) ? 'ai-widget-tt-primary' : 'ai-widget-tt-secondary';
       row.textContent = line;
       tooltip.appendChild(row);
     });
