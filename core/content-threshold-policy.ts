@@ -37,15 +37,31 @@ interface AiCmQwenDomSettleInput {
   baseSeen: boolean;
   staleFingerprint: string;
   currentFingerprint: string;
+  /** Когда началось удержание (мс). 0/undefined — только началось. */
+  holdSince?: number;
+  /** Текущее время (мс). */
+  now?: number;
+  /** Предохранитель: дольше этого не держим (мс). 0/undefined — без лимита. */
+  maxHoldMs?: number;
 }
 
 /**
  * BUG-26: держать ли проход qwen, пока DOM показывает покинутый чат.
  * Сеть (baseSeen) отменяет удержание: у неё собственная база и приоритет.
+ * BUG-28 (Firefox): если событие смены чата пришло ПОСЛЕ подмены DOM, отпечаток
+ * может совпасть с уже новым списком — без предохранителя проход висел бы вечно
+ * (бейдж «—»). maxHoldMs ограничивает удержание.
  */
 function resolveQwenDomSettle(input: AiCmQwenDomSettleInput): boolean {
-  return input.site === 'qwen' && input.baseSeen !== true &&
-    !!input.staleFingerprint && input.currentFingerprint === input.staleFingerprint;
+  if (!(input.site === 'qwen' && input.baseSeen !== true &&
+    !!input.staleFingerprint && input.currentFingerprint === input.staleFingerprint)) {
+    return false;
+  }
+  var since = (typeof input.holdSince === 'number') ? input.holdSince : 0;
+  var now = (typeof input.now === 'number') ? input.now : 0;
+  var max = (typeof input.maxHoldMs === 'number') ? input.maxHoldMs : 0;
+  if (since > 0 && now > 0 && max > 0 && (now - since) > max) return false;
+  return true;
 }
 
 interface AiCmBadgePolicyInput {

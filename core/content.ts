@@ -320,6 +320,11 @@ var aiCmQwenSpaResetAt = 0;
 // проход не публикует метрику/историю и повторяется по таймеру.
 var aiCmQwenStaleDomFingerprint = '';
 var aiCmQwenStaleDomRetry: any = null;
+// BUG-28: отпечаток последнего прохода по DOM — источник «покинутого чата» на смене
+// convId. Снимать DOM прямо в событии нельзя: в Firefox событие приходит ПОСЛЕ
+// подмены списка, и «старым» становится уже новый чат → вечный hold и бейдж «—».
+var aiCmLastAdapterFingerprint = '';
+var aiCmQwenStaleDomSince = 0;
 window.addEventListener('ai-cm-conversation-changed', function () {
   try {
     var newCid = getCurrentConvId() || '';
@@ -352,13 +357,14 @@ window.addEventListener('ai-cm-conversation-changed', function () {
       }
     } catch (eQspa) { }
     if (newCid !== aiCmLastSeenConvId) {
-      // BUG-26: снимок DOM ДО сброса. Сравнение с ним на ближайших проходах не даст
-      // принять список сообщений покинутого чата за базу нового.
+      // BUG-28: «покинутый» отпечаток — из ПОСЛЕДНЕГО прохода, а не из DOM в момент
+      // события. В Firefox событие приходит после подмены списка, поэтому чтение DOM
+      // здесь дало бы отпечаток НОВОГО чата и вечный hold. Нет прошлого прохода
+      // (первый переход с home) — защиты нет, но и старого чата в DOM нет.
       try {
         if (currentAdapter && currentAdapter.siteName === 'qwen' &&
-            typeof currentAdapter.extractMessages === 'function' &&
             typeof aiCmMessagesFingerprint === 'function') {
-          aiCmQwenStaleDomFingerprint = aiCmMessagesFingerprint(currentAdapter.extractMessages());
+          aiCmQwenStaleDomFingerprint = aiCmLastAdapterFingerprint || '';
         }
       } catch (eQwenFp) { swallowSoft(eQwenFp, 'content:qwen-stale-dom-capture'); }
       debugLog('log', '[AI CM][spa] conv-changed old=' + (aiCmLastSeenConvId || '(none)') +
@@ -1295,17 +1301,35 @@ function aiCmQwenHoldStaleDomPass(svc: string, adapterMsgs: any[], messageCount:
   if (typeof aiCmQwenStaleDomFingerprint !== 'string' || !aiCmQwenStaleDomFingerprint) return false;
   if (typeof aiCmMessagesFingerprint !== 'function' || typeof resolveQwenDomSettle !== 'function') return false;
   var fpNow = aiCmMessagesFingerprint(adapterMsgs);
+  var now = Date.now();
   var hold = resolveQwenDomSettle({
     site: svc,
     baseSeen: false,
     staleFingerprint: aiCmQwenStaleDomFingerprint,
-    currentFingerprint: fpNow
+    currentFingerprint: fpNow,
+    holdSince: aiCmQwenStaleDomSince,
+    now: now,
+    // BUG-28: предохранитель от вечного hold (Firefox: событие приходит после DOM).
+    maxHoldMs: 8000
   });
   if (!hold) {
-    // Список изменился — новый чат отрисован, удержание снято.
+    // Список изменился ИЛИ сработал предохранитель — удержание снято.
+    var sameStill = fpNow === aiCmQwenStaleDomFingerprint;
+    if (sameStill && aiCmQwenStaleDomSince > 0) {
+      try {
+        if (typeof aiCmDiagLine === 'function') {
+          aiCmDiagLine('qwen-dom-settle', {
+            event: 'release', reason: 'max-hold', heldMs: now - aiCmQwenStaleDomSince,
+            convId: (typeof getCurrentConvId === 'function' ? (getCurrentConvId() || '') : '') || '(none)'
+          });
+        }
+      } catch (eRelease) { swallowSoft(eRelease, 'content:qwen-dom-settle-release'); }
+    }
     aiCmQwenStaleDomFingerprint = '';
+    aiCmQwenStaleDomSince = 0;
     return false;
   }
+  if (!aiCmQwenStaleDomSince) aiCmQwenStaleDomSince = now;
   if (typeof aiCmQwenStaleDomRetry !== 'undefined' && aiCmQwenStaleDomRetry === null) {
     aiCmQwenStaleDomRetry = setTimeout(function () {
       aiCmQwenStaleDomRetry = null;
@@ -1883,6 +1907,11 @@ function processAndSend(): void {
       } else {
         var adapterMsgs: any[] = currentAdapter.extractMessages() || [];
         messageCount = adapterMsgs.length;
+        // BUG-28: запоминаем отпечаток КАЖДОГО прохода — на следующей смене чата
+        // именно он станет эталоном «покинутого» разговора (DOM в событии читать нельзя).
+        if (svc === 'qwen' && typeof aiCmMessagesFingerprint === 'function') {
+          try { aiCmLastAdapterFingerprint = aiCmMessagesFingerprint(adapterMsgs); } catch (eLastFp) { swallowSoft(eLastFp, 'content:qwen-last-fp'); }
+        }
         // BUG-26: сразу после SPA-смены чата адаптер может отдать сообщения ПРЕЖНЕГО
         // разговора. Пока отпечаток совпадает с зафиксированным до сброса — не публикуем
         // ни метрику, ни aiCmState/aiCmHistory (иначе попап/файл получают чужой чат),

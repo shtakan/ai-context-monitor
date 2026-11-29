@@ -525,3 +525,26 @@ describe('BUG-27 follow-up: цитаты и служебные ходы лими
     expect(net.detail.text).toContain('daily limit');
   });
 });
+
+describe('BUG-28: скрытый контейнер покинутого чата не становится базой', function () {
+  test('в живом layout скрытые узлы отброшены, видимые — остаются', function () {
+    document.body.innerHTML =
+      '<div class="chat-messages-container" id="old">' +
+      '<div class="qwen-chat-message qwen-chat-message-user">OLD-CHAT</div>' +
+      '</div>' +
+      '<div class="chat-messages-container" id="new">' +
+      '<div class="qwen-chat-message qwen-chat-message-user">NEW-CHAT</div>' +
+      '</div>';
+    // jsdom не считает layout: включаем «живой браузер» точечно.
+    const oldEl = document.querySelector('#old .qwen-chat-message');
+    const newEl = document.querySelector('#new .qwen-chat-message');
+    document.body.getBoundingClientRect = function () { return { width: 800, height: 600, top: 0, left: 0, right: 800, bottom: 600 }; };
+    oldEl.getBoundingClientRect = function () { return { width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0 }; };
+    newEl.getBoundingClientRect = function () { return { width: 800, height: 100, top: 0, left: 0, right: 800, bottom: 100 }; };
+    const adapter = loadAdapter();
+    const messages = adapter.extractMessages();
+    expect(messages).toHaveLength(1);
+    expect(messages[0].content).toContain('NEW-CHAT');
+    expect(messages[0].content).not.toContain('OLD-CHAT');
+  });
+});
