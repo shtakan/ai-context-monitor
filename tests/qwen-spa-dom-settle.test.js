@@ -97,6 +97,7 @@ describe('BUG-26: resolveQwenDomSettle', function () {
 
 describe('BUG-26: проводка в content.ts', function () {
   const CONTENT = fs.readFileSync(path.join(ROOT, 'core', 'content.ts'), 'utf8');
+const INTERCEPT = fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.js'), 'utf8');
 
   test('эталон назначается ДО resetConversationState и не читает DOM события', function () {
     const listener = CONTENT.slice(CONTENT.indexOf("addEventListener('ai-cm-conversation-changed'"));
@@ -118,6 +119,12 @@ describe('BUG-26: проводка в content.ts', function () {
     // Предохранитель от вечного hold.
     expect(CONTENT).toContain('maxHoldMs: 8000');
     expect(CONTENT).toContain("event: 'release', reason: 'max-hold'");
+  });
+
+  test('BUG-28: полная история кэшируется и переигрывается на SPA-возврате', function () {
+    expect(INTERCEPT).toContain('rememberHistory(chatId, payload)');
+    expect(INTERCEPT).toContain('replayHistoryCache(next)');
+    expect(INTERCEPT).toContain("event: 'cache-replay'");
   });
 
   test('проход удерживается по resolveQwenDomSettle и повторяется по таймеру', function () {
