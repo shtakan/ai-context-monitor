@@ -109,6 +109,7 @@ function makeHistoryStore(opts) {
     'thinkingTextOf', 'historyThinkingOf', 'historyAnswerOf', 'historyUsageOf', 'historyChatIdOf',
     // BUG-27: веб-панели/bio исключаются из текста хода; MCP — остаются.
     'isNonDialogPhase', 'isWebToolName', 'extrasContainWebTool', 'dialogToolTextOf',
+    'cleanQwenFileText',
     'findHistoryChatId', 'historyFilesOf', 'parseQwenHistory', 'composeTurnText', 'recordTurn',
     'buildSignature', 'userTextOf', 'buildSnapshotData', 'emitSnapshot', 'applyHistoryPayload', 'renumberHistoryPage',
     // O-56: полная история — распознавание формы URL, парсер словаря и хронология по parentId.

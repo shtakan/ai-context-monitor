@@ -477,3 +477,51 @@ describe('BUG-27: reasoning-секции в файле сохраняются п
     expect(net.detail.text).toContain('СТРАНИЦА-ПАНЕЛЬ');
   });
 });
+
+describe('BUG-27 follow-up: цитаты и служебные ходы лимита', function () {
+  function payloadWithAnswer(answer) {
+    return {
+      data: {
+        chat_id: CHAT_ID,
+        chat: {
+          history: {
+            messages: [
+              {
+                id: 'msg-u-' + FID, fid: FID, role: 'user',
+                content_list: [{ phase: 'answer', status: 'finished', content: QUESTION }]
+              },
+              {
+                id: 'msg-a-1', response_id: RESPONSE_ID, role: 'assistant', model: MODEL,
+                content_list: [{ phase: 'answer', status: 'finished', content: answer }]
+              }
+            ]
+          }
+        }
+      }
+    };
+  }
+
+  test('ссылки-цитаты [[n]] вырезаны из файла, но остаются в метрике', async function () {
+    const net = await networkAssistantText({
+      payload: payloadWithAnswer(ANSWER + ' Подробнее [[1]] и [[22]].')
+    });
+    expect(net.text).toContain(ANSWER);
+    expect(net.text).not.toContain('[[1]]');
+    expect(net.text).not.toContain('[[22]]');
+    expect(net.detail.text).toContain('[[1]]');
+  });
+
+  test('служебный ход «дневной лимит» — пустой assistant в файле, notice в метрике', async function () {
+    const notice = 'Вы достигли дневного лимита для Qwen3.8-Max. Обновите подписку или выберите другую модель выше, чтобы продолжить.';
+    const net = await networkAssistantText({ payload: payloadWithAnswer(notice) });
+    expect(net.text).toBe('');
+    expect(net.detail.text).toContain('дневного лимита');
+  });
+
+  test('служебный ход на английском тоже исключён из файла', async function () {
+    const notice = "You've reached the daily limit for Qwen3.8-Max. Upgrade your plan or choose another model.";
+    const net = await networkAssistantText({ payload: payloadWithAnswer(notice) });
+    expect(net.text).toBe('');
+    expect(net.detail.text).toContain('daily limit');
+  });
+});
