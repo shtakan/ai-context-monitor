@@ -130,11 +130,15 @@ share=84.6 textLen=4014057`.
   только для файла;
 - `aiCmCollectExportSource` / `aiCmBuildCanonicalBody` при равном числе ходов
   предпочитают чистый `qSnap.messages` полной базе;
-- диагностика `qwen-payload-shape` получила `nonDialogItems/nonDialogChars`.
+- диагностика `qwen-payload-shape` получила `nonDialogItems/nonDialogChars`;
+- follow-up: `cleanQwenFileText` вырезает из файла цитаты `[[n]]` и служебные
+  ходы «дневной лимит» (в нативном экспорте они пустые); метрика их считает.
 
 Политика: **токены считают всё** (текст, вложения, включения), **файл — только
 переписку**. Регрессии: `tests/adapters/qwen-mcp-sync.test.js` (BUG-27 блок),
-`tests/native-chain-stage6.test.js`.
+`tests/native-chain-stage6.test.js`, `tests/qwen-compare-export.test.js`.
+Live-приёмка: `acceptance/BIG-2026-11/2.4/BUG-27-LIVE.md` (нормализованные
+тела MD↔TXT и JSON↔JSON совпали до символа).
 
 ---
 

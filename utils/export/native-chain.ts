@@ -136,7 +136,7 @@ function collectChain(nodes: NativeChainNode[], currentId: string): {
 
 /** Копия узла в сообщение файла; платформенные enrichments переносятся как есть. */
 function toMessage(node: NativeChainNode): ExportMessage {
-  const fileText = (typeof node.fileText === 'string' && node.fileText) ? node.fileText : node.text;
+  const fileText = (typeof node.fileText === 'string') ? node.fileText : node.text;
   const msg: ExportMessage = {
     role: roleOf(node.role),
     text: (typeof fileText === 'string') ? fileText : ''

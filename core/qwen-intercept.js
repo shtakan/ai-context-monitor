@@ -805,6 +805,18 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
     if (extrasContainWebTool(extras, 0)) return '';
     return (typeof toolExtrasTextOf === 'function') ? toolExtrasTextOf(obj) : '';
   }
+  // BUG-27 follow-up (2026-11-29): служебные ходы Qwen и цитаты — не переписка.
+  // «Вы достигли дневного лимита…» нативный экспорт отдаёт пустым assistant;
+  // ссылки [[1]]…[[n]] без списка источников тоже не нужны. Чистим ТОЛЬКО fileText:
+  // метрика продолжает считать полный текст (политика владельца).
+  function cleanQwenFileText(text) {
+    var s = String(text == null ? '' : text);
+    if (!s) return s;
+    s = s.replace(/\[\[\d+\]\]/g, '');
+    s = s.replace(/(?:Вы достигли дневного лимита|Достигнут дневной лимит|You(?:'ve| have) reached (?:the|your) daily limit|Daily limit reached)[^\n]*/gi, '');
+    s = s.replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
+    return s.trim() ? s : '';
+  }
   // Ответ хода истории: не-thinking элементы content_list клеятся APPEND (как delta.content SSE).
   // stats (опционально, ТОЛЬКО диагностика qwen-mcp-diag): toolChars — сколько символов хода
   // пришло из extras (tool-текст вместе с его внутренними разделителями).
@@ -988,8 +1000,13 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
       // BUG-27: второй, чистый текст — БЕЗ веб-панелей/bio. Идёт только в файл;
       // метрика (text/base) остаётся полной, как просил владелец («считать всё»).
       var fileText = historyAnswerOf(list, null, true);
-      if (!fileText && typeof node.content === 'string') fileText = node.content;
-      if (!fileText && typeof node.text === 'string') fileText = node.text;
+      if (!fileText && typeof node.content === 'string' && node.content) {
+        fileText = (role === 'assistant') ? cleanQwenFileText(node.content) : node.content;
+      }
+      if (!fileText && typeof node.text === 'string' && node.text) {
+        fileText = (role === 'assistant') ? cleanQwenFileText(node.text) : node.text;
+      }
+      if (role === 'assistant') fileText = cleanQwenFileText(fileText);
       // MCP-синк: tool-results УРОВНЯ СООБЩЕНИЯ (extras узла, не content_list). Дубликат
       // (тот же текст уже пришёл из элементов списка) не добавляется повторно.
       var nodeToolsFull = (typeof toolExtrasTextOf === 'function') ? toolExtrasTextOf(node) : '';
@@ -1007,7 +1024,8 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
       if (nodeToolsFile && nodeToolsFile !== nodeToolsFull && fileText.indexOf(nodeToolsFile) === -1) {
         fileText = fileText ? (fileText + '\n' + nodeToolsFile) : nodeToolsFile;
       }
-      if (!fileText) fileText = text;
+      // fileText может быть намеренно пустым (служебный ход лимита) — fallback на text
+      // здесь запрещён, иначе notice вернётся в файл. Пустой assistant совпадает с native.
       var id = historyMessageId(node, role);
       // id узла для parentId-цепочки: платформенный node.id, а не fid/response_id
       // (historyMessageId выбирает ключ хода; parentId всегда ссылается на node.id).
@@ -1206,8 +1224,9 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
         model: msg.model || '',
         reasoning: msg.reasoning || '',
         answer: msg.text || '',
-        // BUG-27: чистый текст файла; пустая строка → recordTurn возьмёт text.
-        fileText: msg.fileText || '',
+        // BUG-27: чистый текст файла. undefined — «как text»; '' — намеренно пустой
+        // (служебный ход лимита). Поэтому пустую строку нельзя подменять на undefined.
+        fileText: msg.fileText,
         usage: msg.usage || null,
         rawUsage: null,
         usageFrames: msg.usage ? 1 : 0,
@@ -1634,7 +1653,8 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
         ids.push(t.key);
         // BUG-27: в файл — чистый ответ (без веб-панелей), reasoning-секции собираются
         // тем же composeTurnText, что и полный t.text (разница только в answer).
-        var fileAnswer = (typeof t.fileText === 'string' && t.fileText) ? t.fileText : t.answer;
+        // Пустая строка — валидный fileText (служебный ход), поэтому проверяем тип, не truthy.
+        var fileAnswer = (typeof t.fileText === 'string') ? t.fileText : t.answer;
         var fileMsgText = composeTurnText(fileAnswer, t.reasoning);
         var msg = { role: 'assistant', text: fileMsgText, reasoning: t.reasoning || '' };
         // hiddenReasoning — та же пометка, что у DeepSeek: сырой режим экспорта
