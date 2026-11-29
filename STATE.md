@@ -20,7 +20,7 @@
 - `content.ts`: **3 107** строк (цель ≤3 200)
 - `processAndSend`: **420** строк (цель ≤400 — +20, вынесен хелпер BUG-26;
   из них ~5 строк — вызов удержания и комментарий)
-- tests: **315 suites / 4802 passed / 7 skipped / 0 failed**
+- tests: **315 suites / 4805 passed / 7 skipped / 0 failed**
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
 - architecture-lint: **0** (222 файла)

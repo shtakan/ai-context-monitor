@@ -190,9 +190,37 @@ class QwenAdapter extends BaseAdapter {
   _messageNodes(): Element[] {
     for (let i = 0; i < this._messageSelectors.length; i++) {
       const nodes = this._safeQuerySelectorAll(this._messageSelectors[i]);
-      if (nodes && nodes.length > 0) return this._dropTurnOnlyNodes(Array.prototype.slice.call(nodes));
+      if (nodes && nodes.length > 0) {
+        return this._visibleMessageNodes(this._dropTurnOnlyNodes(Array.prototype.slice.call(nodes)));
+      }
     }
     return [];
+  }
+
+  /**
+   * BUG-28 (Firefox): после нескольких SPA-переходов Qwen может держать в DOM
+   * СКРЫТЫЙ контейнер покинутого чата. `_messageNodes` находил его первым и отдавал
+   * старые 20 сообщений — сторож BUG-26 уходил в вечный hold, бейдж «—».
+   * В живом браузере оставляем только узлы с ненулевым layout; в jsdom/срезах
+   * (body 0x0) фильтр выключен — тесты и песочницы видят прежнее поведение.
+   */
+  _visibleMessageNodes(nodes: Element[]): Element[] {
+    try {
+      if (typeof document === 'undefined' || !document.body ||
+          typeof document.body.getBoundingClientRect !== 'function') return nodes;
+      const bodyRect = document.body.getBoundingClientRect();
+      if (!bodyRect || (!bodyRect.width && !bodyRect.height)) return nodes;
+      const out: Element[] = [];
+      for (let i = 0; i < nodes.length; i++) {
+        const el = nodes[i];
+        let rect = null;
+        try { rect = (typeof el.getBoundingClientRect === 'function') ? el.getBoundingClientRect() : null; } catch (eRect) { rect = null; }
+        const visible = !!(rect && (rect.width > 0 || rect.height > 0)) ||
+          !!(el as Element & {offsetParent?: Element | null}).offsetParent;
+        if (visible) out.push(el);
+      }
+      return out.length ? out : nodes;
+    } catch (eVis) { return nodes; }
   }
 
   /**

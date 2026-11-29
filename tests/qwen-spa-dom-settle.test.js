@@ -88,18 +88,36 @@ describe('BUG-26: resolveQwenDomSettle', function () {
   test('нет эталона — не держим (обычный F5-путь)', function () {
     expect(api.settle(Object.assign({}, base, { staleFingerprint: '' }))).toBe(false);
   });
+
+  test('BUG-28: предохранитель maxHoldMs снимает удержание', function () {
+    expect(api.settle(Object.assign({}, base, { holdSince: 1000, now: 5000, maxHoldMs: 8000 }))).toBe(true);
+    expect(api.settle(Object.assign({}, base, { holdSince: 1000, now: 9500, maxHoldMs: 8000 }))).toBe(false);
+  });
 });
 
 describe('BUG-26: проводка в content.ts', function () {
   const CONTENT = fs.readFileSync(path.join(ROOT, 'core', 'content.ts'), 'utf8');
 
-  test('отпечаток снимается ДО resetConversationState в слушателе смены чата', function () {
+  test('эталон назначается ДО resetConversationState и не читает DOM события', function () {
     const listener = CONTENT.slice(CONTENT.indexOf("addEventListener('ai-cm-conversation-changed'"));
-    const capture = listener.indexOf('aiCmMessagesFingerprint(currentAdapter.extractMessages())');
+    const capture = listener.indexOf("aiCmQwenStaleDomFingerprint = aiCmLastAdapterFingerprint || ''");
     const reset = listener.indexOf('resetConversationState();');
     expect(capture).toBeGreaterThan(-1);
     expect(reset).toBeGreaterThan(-1);
     expect(capture).toBeLessThan(reset);
+    // DOM в событии не читаем — иначе Firefox даёт отпечаток уже нового чата.
+    expect(listener.slice(0, reset)).not.toContain('currentAdapter.extractMessages()');
+  });
+
+  test('BUG-28: эталон берётся из последнего прохода, а не из DOM события', function () {
+    const listener = CONTENT.slice(CONTENT.indexOf("addEventListener('ai-cm-conversation-changed'"));
+    expect(listener).toContain('aiCmQwenStaleDomFingerprint = aiCmLastAdapterFingerprint');
+    // Отпечаток каждого прохода обновляется в processAndSend.
+    const send = CONTENT.slice(CONTENT.indexOf('function processAndSend('));
+    expect(send).toContain('aiCmLastAdapterFingerprint = aiCmMessagesFingerprint(adapterMsgs)');
+    // Предохранитель от вечного hold.
+    expect(CONTENT).toContain('maxHoldMs: 8000');
+    expect(CONTENT).toContain("event: 'release', reason: 'max-hold'");
   });
 
   test('проход удерживается по resolveQwenDomSettle и повторяется по таймеру', function () {

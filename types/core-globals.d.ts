@@ -199,6 +199,9 @@ declare function resolveQwenDomSettle(input: {
   baseSeen: boolean;
   staleFingerprint: string;
   currentFingerprint: string;
+  holdSince?: number;
+  now?: number;
+  maxHoldMs?: number;
 }): boolean;
 declare function aiCmHandleManualExport(
   sendResponse: (response?: unknown) => void,
