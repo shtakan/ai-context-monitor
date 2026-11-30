@@ -134,11 +134,17 @@ share=84.6 textLen=4014057`.
 - follow-up: `cleanQwenFileText` вырезает из файла цитаты `[[n]]` и служебные
   ходы «дневной лимит» (в нативном экспорте они пустые); метрика их считает.
 
-Политика: **токены считают всё** (текст, вложения, включения), **файл — только
-переписку**. Регрессии: `tests/adapters/qwen-mcp-sync.test.js` (BUG-27 блок),
-`tests/native-chain-stage6.test.js`, `tests/qwen-compare-export.test.js`.
-Live-приёмка: `acceptance/BIG-2026-11/2.4/BUG-27-LIVE.md` (нормализованные
-тела MD↔TXT и JSON↔JSON совпали до символа).
+Политика 2.4.1 (P2): **основной бейдж — объём переписки** (`dialogText`, без
+веб-панелей/bio/служебных ходов), **архив с веб-панелями — отдельной строкой**
+тултипа (прежнее 118.6 %), **файл — только переписка**. Регрессии:
+`tests/adapters/qwen-mcp-sync.test.js` (BUG-27 блок),
+`tests/native-chain-stage6.test.js`, `tests/qwen-compare-export.test.js`,
+`tests/qwen-dialog-metric.test.js` (P2).
+Live-приёмка BUG-27: `acceptance/BIG-2026-11/2.4/BUG-27-LIVE.md`
+(нормализованные тела MD↔TXT и JSON↔JSON совпали до символа).
+Live P2 (Chrome/Firefox, 2026-11-29): переписка 190 608 (19.1 %), в модель
+20 525 (2.1 %), архив 1 186 585 (118.7 %), сжатие ×9.3; отчёт
+`acceptance/BIG-2026-11/2.4/P2-QWEN-DIALOG-METRIC.md`.
 
 ---
 
@@ -179,6 +185,19 @@ Live-приёмка: `acceptance/BIG-2026-11/2.4/BUG-27-LIVE.md` (нормали
   поведенческий тест скрытого контейнера в `qwen-mcp-sync`.
 
 Отчёт: `acceptance/BIG-2026-11/2.4/BUG-28-FIREFOX-SPA-BADGE.md`.
+
+**Live-приёмка (2026-11-29 15:55, Firefox, HEAD `0480a84`): PASS.**
+Лог `live/qwen/ff-bug28.log` (620 строк), 5 кликов по сайдбару.
+A: 270 сообщений / 1 186 431 ток. / **118.6 %**; B: 58 / 249 937 / **25 %**.
+Возвраты — `cache-replay` ×3, бейдж через **0.7–1.1 с**, «—» только на
+переключении; `spa-suppress` ×2 закрыт adapter-записью за ≤0.28 с;
+`hold` ×2, оба сняты cache-replay; один `release reason=max-hold
+heldMs=10387` (разрешённый предохранитель). Пятый клик не дал смены чата
+(остался тот же разговор) — на результат не влияет.
+
+Наблюдение (не дефект): `heldMs` отсчитывается от hold предыдущего чата —
+`aiCmQwenStaleDomSince` не сбрасывается на chat-change; бейдж всё равно
+рисуется, сброс — кандидат на мелкую чистку.
 
 ---
 

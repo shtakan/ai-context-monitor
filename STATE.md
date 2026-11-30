@@ -1,38 +1,54 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-11-28.
+Обновлено 2026-11-30.
 
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.2`; HEAD — `git log -1`; `origin/feature/2.2`
+- branch: `feature/2.2`; HEAD — **`718bc1e`**; `origin/feature/2.2`
   синхронизирован; ahead 0; behind 0
-- version: `2.4.1` (`manifest.json`, `package.json`, `package-lock.json`);
-  релиз `v2.4.1` готовится; `v2.4.0` опубликован 2026-11-27, AMO 2.4.0
-  одобрена
-- теги: `v2.4.0` → `f8c2a33`; `v2.4.0-bug25` → `e85e063`; `v2.2.1` →
-  `231a3fb`; `v2.2.0` → `ab9e7b7`
-- `main` синхронизирован с `feature/2.2` (`5b1282a` + BUG-26 refactor)
+- `main` = `feature/2.2` = `origin/main` = **`718bc1e`**
+- version: `2.4.1` (`manifest.json`, `package.json`, `package-lock.json`)
+- релиз **`v2.4.1`** опубликован 2026-11-30:
+  GitHub Release `v2.4.1` (3 ассета) + AMO 2.4.1 одобрена (0 errors,
+  5 warnings); `v2.4.0` — 2026-11-27, AMO 2.4.0 одобрена
+- теги: `v2.4.1` → `718bc1e`; `v2.4.0` → `f8c2a33`; `v2.4.0-bug25` →
+  `e85e063`; `v2.2.1` → `231a3fb`; `v2.2.0` → `ab9e7b7`
 
-## 2. Метрики (2026-11-28, HEAD `5b1282a`)
+## 2. Метрики (2026-11-30, HEAD `718bc1e`)
 
-- `content.ts`: **3 107** строк (цель ≤3 200)
-- `processAndSend`: **420** строк (цель ≤400 — +20, вынесен хелпер BUG-26;
-  из них ~5 строк — вызов удержания и комментарий)
-- tests: **316 suites / 4809 passed / 7 skipped / 0 failed**
+- `content.ts`: **3 249** строк (цель ≤3 200 — +49: P2-метрика и состояние
+  загрузки; кандидат на вынос в отдельный модуль)
+- `processAndSend`: **430** строк (цель ≤400 — +30: P2-ветки метрики)
+- tests: **317 suites / 4831 passed / 7 skipped / 0 failed**
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
 - architecture-lint: **0** (222 файла)
 - `build` / `build:prod`: exit 0
 - `tsc --noEmit`: **0**
+- `web-ext lint` (dist-firefox): **0 errors**, 5 warnings (3× PDF.js
+  dynamic import локальных модулей, `service_worker` для Chrome,
+  desktop-only Android)
 
 ## 3. Текущая задача
 
-2.4.1: BUG-25, BUG-26 и BUG-27 исправлены, dependabot #1–#5 в дереве
-(`bd8537f`, `5b4e4bc`, `687e0b4`; #4/#5 смержены), PR #1–#3 закрыты
-владельцем. Осталось: решение владельца по тегу/Release/AMO/desktop,
-live-проверка BUG-27 и пересборка AMO-артефактов из текущего HEAD.
+2.4.1 выпущен и одобрен AMO. P1 (BUG-28 live), P2 (метрика Qwen),
+P3 (коммит/тег/Release/AMO ZIP) закрыты.
+
+Осталось:
+- **P5**: удалить тестовые ходы `PROBE-USAGE-1/2/3` из чата `56131c00…`
+  и тестовые чаты `MARKER-*`;
+- Firefox live-tail/opt-out — live ещё не проверены.
+
+Desktop apps обновлены и выпущены 2026-11-30:
+`DeepSeek-Monitor 1.3.1` (встроенное расширение 2.4.1) и
+`Google-AI-Monitor 1.2.1` (2.4.1), MSI + GitHub Releases.
+
+Артефакты 2.4.1: `acceptance/BIG-2026-11/2.4/release-2.4.1/`
+(`ai-context-monitor-v2.4.1.zip`, `ai-context-monitor-firefox-2.4.1.zip`,
+`source-code-2.4.1.zip`); GitHub Release:
+`https://github.com/shtakan/ai-context-monitor/releases/tag/v2.4.1`.
 
 ## 4. Живая приёмка
 
@@ -41,27 +57,47 @@ live-проверка BUG-27 и пересборка AMO-артефактов и
 - PDF Chrome: PASS; PDF Firefox: PASS (pdf.js local fallback на Qwen после F5).
 - BUG-25 Chrome live: pending → F5 → auto restore → merge; opt-out
   off/on проверен end-to-end 2026-11-28.
+- BUG-27 live: нормализованные MD↔TXT и JSON↔JSON — 268/268, diff 0.
+- BUG-28 Firefox live 2026-11-29 15:55: PASS — A 118.6 %, B 25 %,
+  cache-replay ×3, бейдж за 0.7–1.1 с, один max-hold 10.4 с; вечного
+  hold/spa-suppress нет.
+- P2 Qwen metric live 2026-11-29/30 (Chrome + Firefox):
+  переписка 190 608 (19.1 %), в модель 20 525 (2.1 %), архив
+  1 186 585 (118.7 %), сжатие ×9.3 → 11 %, кольцо оранжевое;
+  состояния загрузки «…» → `~0.3 %` (частичный архив 3 224) → 19.1 %.
 - BYOK exact-off AI Studio / exact-on Gemini: PASS.
 - Диагностика AI Studio: PASS.
 
 ## 5. Инфраструктура
 
 - Browser: `bsk` по умолчанию; CDP — `C:\Users\oleg\browser-mediators`
-  (`start-chrome.ps1`, `cdp-eval.mjs`, `cdp-shot.mjs`); глобальная инструкция
-  `browser-mediators/GLOBAL.md` подключена.
+  (`start-chrome.ps1`, `cdp-eval.mjs`, `cdp-shot.mjs`); глобальная
+  инструкция `browser-mediators/GLOBAL.md` подключена.
+- Firefox live: запускать БЕЗ `-marionette` (иначе `navigator.webdriver=true`,
+  Google блокирует вход, Qwen не обновляет токен); рабочий профиль —
+  `hJ2udkW2.Профиль 1` (default в `profiles.ini`), лишний пустой
+  `hJ2udkW2.Профиль` можно удалить.
 - Документация: `docs/README.md`, `PROJECT_HANDOFF.md`.
 - Acceptance 2.4: `acceptance/BIG-2026-11/2.4/`.
+- Desktop apps (2026-11-30): `~AI~\ai-desktop-app` — DeepSeek-Monitor
+  **1.3.1** (repo `shtakan/deepseek-monitor-desktop`); `~AI~\google-ai-desktop-app`
+  — Google-AI-Monitor **1.2.1** (repo `shtakan/google-ai-monitor`). Встроенное
+  расширение 2.4.1; обновление — `dist` → `ai-context-monitor/`, сохранить
+  `polyfill.js`/`manifest.json`, `node build-pake-bundle.js`, `pake ... --app-version`,
+  `node scripts/check-version-sync.mjs`; MSI в GitHub Releases.
 
 ## 6. Известные ограничения
 
-- Qwen history timing: финальный assistant после F5 приходит `done=false`;
-  закрыто pending-assistant + live-tail журналом (BUG-25, CLOSED).
-- Qwen web/bio-панели: токены считают всё, файлы — только переписку
-  (BUG-27, CLOSED); live-проверка на чате с веб-поиском ещё нужна.
+- Qwen history endpoint на чате 4 МБ отвечает ~60 с; бейдж показывает «…»,
+  затем (после 20 с) частичную оценку с «~» — это провайдерская задержка,
+  не виджет.
+- Qwen сжимает контекст; политика сжатия не публикуется. «В модель ушло»
+  известно только после SSE-ответа в ЭТОМ браузере (history API `usage`
+  не содержит); число хранится per-conv 24 ч.
+- BUG-27: основной бейдж считает переписку без веб-панелей; архив с
+  панелями — отдельная строка тултипа; файл — только переписка.
 - PDF Firefox: temporary add-on; профиль-копия `C:\Temp\firefox-aicm`.
 - Firefox: автоматический live-tail restore и opt-out live ещё не проверены
-  (unit-тесты и Chrome live есть; Chrome opt-out подтверждён 2026-11-28).
-- Dependabot: все 5 обновлений уже в дереве — eslint 10.15.0, globals
-  17.14.0 (#4/#5 смержены), jsdom 30.5.2 (`5b4e4bc`), TS 7.0.2
-  (`687e0b4`), pdfjs 6.5.438 (`bd8537f`); PR #1–#3 закрыть в UI как
-  replaced.
+  (unit-тесты и Chrome live есть).
+- Dependabot: все 5 обновлений в дереве — eslint 10.15.0, globals 17.14.0,
+  jsdom 30.5.2, TS 7.0.2, pdfjs 6.5.438.
