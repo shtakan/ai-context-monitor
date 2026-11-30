@@ -8,7 +8,7 @@
  *  2) package.json === package-lock.json (root + packages[""]) === manifest.json;
  *  3) место вывода версии согласовано с манифестом: футер docs/index.html
  *     (и никакого хардкода прежних версий в нём);
- *  4) jsdom-пин: реальный options/options.js при загрузке рендерит футер «v<версия>»,
+ *  4) jsdom-пин: реальный options/options.ts при загрузке рендерит футер «v<версия>»,
  *     взятую из chrome.runtime.getManifest() (сентинел, отличный от версии манифеста, —
  *     хардкод в коде футера такой пин провалит).
  *
@@ -26,7 +26,7 @@ const pkg = JSON.parse(read('package.json'));
 const lock = JSON.parse(read('package-lock.json'));
 const changelog = read('CHANGELOG.md');
 const docsHtml = read('docs/index.html');
-const optionsJs = read('options/options.js');
+const optionsJs = read('options/options.ts');
 const optionsHtml = read('options/options.html');
 
 // v78: файл метаданных листинга Edge удалён (Edge Add-ons отложены бессрочно, аппендикс v64 §6)
@@ -229,7 +229,7 @@ describe('R-1: package.json и package-lock.json — та же версия, ч�
  * ===================================================================================== */
 
 describe('R-1: единый источник версии — chrome.runtime.getManifest().version', () => {
-  test('options.js берёт версию из манифеста (без хардкода версии)', () => {
+  test('options.ts берёт версию из манифеста (без хардкода версии)', () => {
     expect(optionsJs).toContain('chrome.runtime.getManifest()');
     expect(optionsJs).toContain("versionEl.textContent = 'v' + manifest.version");
     expect(optionsJs).not.toMatch(/versionEl\.textContent\s*=\s*['"]\d/);  // футер не хардкодит версию-число
@@ -270,10 +270,10 @@ describe('R-1: единый источник версии — chrome.runtime.get
 });
 
 /* =====================================================================================
- * 3. jsdom-пин: реальный options.js рендерит версию из chrome.runtime.getManifest()
+ * 3. jsdom-пин: реальный options.ts рендерит версию из chrome.runtime.getManifest()
  * ===================================================================================== */
 
-describe('R-1: футер options рендерит версию из манифеста (jsdom, реальный options.js)', () => {
+describe('R-1: футер options рендерит версию из манифеста (jsdom, реальный options.ts)', () => {
   // Минимальный DOM — тот же набор, что в options-thresholds.test.js / options-stale-home.test.js.
   const OPTIONS_IDS = [
     'stat-site', 'stat-model', 'stat-tokens', 'stat-limit', 'stat-percent', 'stat-source',
@@ -299,7 +299,7 @@ describe('R-1: футер options рендерит версию из маниф�
     keyInput.id = 'api-key';
     keyInput.type = 'password';
     document.body.appendChild(keyInput);
-    // Реальный футер разметки: пустой span.version, который заполняет options.js.
+    // Реальный футер разметки: пустой span.version, который заполняет options.ts.
     const versionEl = document.createElement('span');
     versionEl.className = 'version';
     document.body.appendChild(versionEl);
@@ -338,7 +338,7 @@ describe('R-1: футер options рендерит версию из маниф�
   }
 
   beforeEach(function () {
-    jest.resetModules();                       // повторное исполнение options.js в каждом тесте
+    jest.resetModules();                       // повторное исполнение options.ts в каждом тесте
     document.body.innerHTML = '';
     setupDom();
     window.buildReferenceText = require('./helpers/load-esm.js').loadEsm('utils/buildReferenceText.ts');

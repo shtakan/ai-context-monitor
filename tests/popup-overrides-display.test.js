@@ -18,7 +18,7 @@ const ModelConfig = require('./helpers/load-esm.js').loadEsm('utils/model-config
 // v2.0 (этап 1/3): исходник контент-скрипта — модули + content.js в порядке manifest.json
 // (tests/helpers/content-source.js). Резолв источника, не ассерты.
 const CORE = require('./helpers/content-source.js').contentSource;
-const OPTIONS_JS = path.join(__dirname, '..', 'options', 'options.js');
+const OPTIONS_JS = path.join(__dirname, '..', 'options', 'options.ts');
 const OPTIONS_HTML = path.join(__dirname, '..', 'options', 'options.html');
 
 // Прежняя формула виджета (content.js до H19) — эталон байтовой идентичности
@@ -318,7 +318,7 @@ describe('H19: options — поле «Лимит контекста» = % от �
     expect(html).toContain('цвета и % считаются от этого порога');
   });
 
-  test('options.js пишет selectedModel/customLimit в chrome.storage.sync', () => {
+  test('options.ts пишет selectedModel/customLimit в chrome.storage.sync', () => {
     const src = fs.readFileSync(OPTIONS_JS, 'utf8');
     expect(src).toContain("chrome.storage.sync.get(['selectedModel', 'customLimit', 'showWidget', 'aiCmGeminiPlan']");
     expect(src).toContain('chrome.storage.sync.set({ selectedModel: modelSelect.value });');

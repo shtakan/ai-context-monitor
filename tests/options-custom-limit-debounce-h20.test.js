@@ -1,5 +1,5 @@
 /**
- * H20: дебаунс поля «Лимит контекста» (options/options.js, id="custom-limit").
+ * H20: дебаунс поля «Лимит контекста» (options/options.ts, id="custom-limit").
  *
  * Живой баг (2026-09-09): ввод «50» писал в chrome.storage.sync КАЖДЫЙ keystroke,
  * поэтому промежуточное «5» на миг становилось лимитом 5% от Авто-порога
@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const OPTIONS_JS = path.join(__dirname, '..', 'options', 'options.js');
+const OPTIONS_JS = path.join(__dirname, '..', 'options', 'options.ts');
 
 function setupDom() {
   const ids = [
@@ -81,7 +81,7 @@ function limitWrites(m) {
   return m.syncSets.filter(function (o) { return Object.prototype.hasOwnProperty.call(o, 'customLimit'); });
 }
 
-describe('H20: статический пин дебаунса в options.js', () => {
+describe('H20: статический пин дебаунса в options.ts', () => {
   const src = fs.readFileSync(OPTIONS_JS, 'utf8');
 
   test('константа 500мс, clearTimeout + setTimeout, литерал записи сохранён', () => {

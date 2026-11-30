@@ -38,7 +38,7 @@ const DEBUG_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/debug.ts
 const { loadAsClassic } = require('./helpers/load-esm.js');
 // Ph2: stream-frames.js — ESM; перехватчик исполняется с втянутыми импортами.
 const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.js');
-const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 const ADAPTER_SRC = fs.readFileSync(path.join(ROOT, 'adapters', 'qwen-adapter.ts'), 'utf8');
 // ru-словарь M-4.2: песочницы виджета получают ТОЧНО ТУ ЖЕ подстановку, что chrome.i18n
 // в браузере (иначе строки тултипа проверялись бы по фолбэку без подстановок).

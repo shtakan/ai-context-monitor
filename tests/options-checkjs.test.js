@@ -1,7 +1,7 @@
 /**
  * options-checkjs: пин на типизацию legacy-страницы настроек.
  *
- * `options/options.js` добавлен в `tsconfig.include` точечно (не `options/**`):
+ * `options/options.ts` добавлен в `tsconfig.include` точечно (не `options/**`):
  * файл проверяется `checkJs` в strict:false и закрыт JSDoc-типами DOM-элементов
  * (63 TS2339: value/checked/hidden/style/placeholder/disabled/files/type).
  * Сам `npx tsc --noEmit` — отдельный гейт и из jest не запускается; здесь
@@ -13,13 +13,13 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const TSCONFIG = path.join(ROOT, 'tsconfig.json');
-const OPTIONS_JS = path.join(ROOT, 'options', 'options.js');
+const OPTIONS_JS = path.join(ROOT, 'options', 'options.ts');
 
-describe('options/options.js в checkJs', () => {
-  test('tsconfig.include содержит options/options.js точечно', () => {
+describe('options/options.ts в checkJs', () => {
+  test('tsconfig.include содержит options/options.ts точечно', () => {
     const tsconfig = JSON.parse(fs.readFileSync(TSCONFIG, 'utf8'));
     expect(Array.isArray(tsconfig.include)).toBe(true);
-    expect(tsconfig.include).toContain('options/options.js');
+    expect(tsconfig.include).toContain('options/options.ts');
     // Не разворачиваем на весь каталог: остальные options/*.js не проверяются.
     expect(tsconfig.include).not.toContain('options/**');
     expect(tsconfig.compilerOptions.allowJs).toBe(true);

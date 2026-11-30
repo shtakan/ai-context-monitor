@@ -136,7 +136,7 @@ describe('build-integrity: generated entry files', () => {
   // declarations would vanish from the shared scope the classic scripts rely on.
   it.each(Object.keys(EXPECTED))('%s: entry is a concatenation, not an import chain', (name) => {
     const text = fs.readFileSync(entryFile(name), 'utf8');
-    // ESM-пилот (Roadmap Ph2): print/print.js — первый ESM-модуль, его статический
+    // ESM-пилот (Roadmap Ph2): print/print.ts — первый ESM-модуль, его статический
     // import втягивает utils/markdown.ts в граф esbuild; это осознанное исключение.
     if (name === 'print') {
       expect(text).toMatch(/^import MarkdownRenderer from '\.\.\/utils\/markdown\.ts';$/m);
@@ -148,7 +148,7 @@ describe('build-integrity: generated entry files', () => {
     // import AiCmExportBuilders from '../utils/export-text-builders.ts'
     // (спецификатор перебазирован из core|options/ в .build/, см. rebaseImportSpecifiers).
     // Ph2, шаг 3: background.js импортирует platform статически, content.js и
-    // options.js — тоже.
+    // options.ts — тоже.
     // export-обёрток в конкатенации по-прежнему нет.
     if (name === 'options' || name === 'content' || name === 'background') {
       expect(text).toContain("import { aiCmIsFirefox } from '../utils/platform.ts';");

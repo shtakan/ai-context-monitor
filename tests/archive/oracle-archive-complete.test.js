@@ -7,7 +7,7 @@
  *   Б) композиция первого яруса ровно как в core: merge → пол → вердикт;
  *   В) H9/H10 авторитетны и не тронуты архивом (поведенческие + source-level пины);
  *   Г) пины проводки: content.js (ISOLATED) → ai-cm-archive-restore → Gemini MAIN,
- *      options.js (FileReader, оба ключа, без fetch), manifest.json не изменён;
+ *      options.ts (FileReader, оба ключа, без fetch), manifest.json не изменён;
  *   Д) jsdom-интеграция: импорт файла через FileReader и индикатор источника.
  */
 
@@ -21,7 +21,7 @@ const AI = require('../helpers/load-esm.js').loadEsm('utils/archive-import.ts');
 
 const CORE_CONTENT = require('../helpers/content-source.js').contentSource;
 const CORE_GEMINI = require('../helpers/gemini-intercept-source.js').geminiSource;
-const OPTIONS_JS = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const OPTIONS_JS = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 const OPTIONS_HTML = fs.readFileSync(path.join(ROOT, 'options', 'options.html'), 'utf8');
 const MANIFEST = fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8');
 
@@ -236,7 +236,7 @@ describe('T1: проводка ISOLATED → MAIN и запрет внешних 
     expect(geminiReset).toContain('completeApplied = false');
   });
 
-  test('options.js: FileReader и оба ключа T1, внешних fetch нет', () => {
+  test('options.ts: FileReader и оба ключа T1, внешних fetch нет', () => {
     expect(OPTIONS_JS).toContain('new FileReader()');
     expect(OPTIONS_JS).toContain('reader.readAsText(file)');
     expect(OPTIONS_JS).toContain('API.archiveStorageKey(rec.convId)');
@@ -249,13 +249,13 @@ describe('T1: проводка ISOLATED → MAIN и запрет внешних 
     expect(OPTIONS_HTML).toContain('id="archive-import"');
     expect(OPTIONS_HTML).toContain('id="archive-list"');
     expect(OPTIONS_HTML).toContain('id="stat-source"');
-    // Ph2 (ESM): тег <script> убран — модуль втягивается import'ом из options.js
+    // Ph2 (ESM): тег <script> убран — модуль втягивается import'ом из options.ts
     // (проводка проверяется поведением ниже: jsdom-импорт архива зовёт API модуля).
     expect(OPTIONS_HTML).not.toContain('../utils/archive-import.ts');
-    // Ph2 (ESM): парсер ChatGPT — ES-модуль, втягивается import'ом из options.js
+    // Ph2 (ESM): парсер ChatGPT — ES-модуль, втягивается import'ом из options.ts
     // (в HTML скрипт-тега больше нет; проводка проверяется поведением ниже).
     expect(OPTIONS_HTML).not.toContain('../utils/chatgpt-conversation-parser.ts');
-    // Ph2 (ESM): парсер Perplexity — ES-модуль, втягивается import'ом из options.js.
+    // Ph2 (ESM): парсер Perplexity — ES-модуль, втягивается import'ом из options.ts.
     expect(OPTIONS_HTML).not.toContain('../utils/perplexity-parser.ts');
   });
 
@@ -275,7 +275,7 @@ describe('T1: проводка ISOLATED → MAIN и запрет внешних 
 // =====================================================================================
 // Д) jsdom-интеграция: FileReader-импорт и индикатор источника
 // =====================================================================================
-describe('T1: options.js — импорт архива и индикатор источника (jsdom)', () => {
+describe('T1: options.ts — импорт архива и индикатор источника (jsdom)', () => {
   const DOM_IDS = [
     'stat-site', 'stat-model', 'stat-tokens', 'stat-limit', 'stat-percent', 'stat-source',
     'model-select', 'custom-limit', 'show-widget', 'api-key', 'toggle-api-key',
@@ -349,7 +349,7 @@ describe('T1: options.js — импорт архива и индикатор и�
     jest.resetModules();
     document.body.innerHTML = '';
     setupDom();
-    // Ph2 (ESM): модуль втягивается import'ом из options.js — глобал больше не нужен.
+    // Ph2 (ESM): модуль втягивается import'ом из options.ts — глобал больше не нужен.
     window.AiCmExportBuilders = require('../helpers/load-esm.js').loadEsmGlobal('utils/export-text-builders.ts', 'AiCmExportBuilders');
     window.buildReferenceText = require('../helpers/load-esm.js').loadEsm('utils/buildReferenceText.ts');
     mock = createChromeMock({});
@@ -482,7 +482,7 @@ describe('LOW-1: потолок MAX_ARCHIVE_SIZE при импорте архи�
   beforeEach(() => {
     jest.resetModules();
     document.body.innerHTML = '';
-    // Ph2 (ESM): модуль втягивается import'ом из options.js — глобал больше не нужен.
+    // Ph2 (ESM): модуль втягивается import'ом из options.ts — глобал больше не нужен.
     global.chrome = chromeMockLow1();
     modLow1 = require('../helpers/load-options.js').loadOptions();
   });
@@ -560,7 +560,7 @@ describe('LOW-1: потолок MAX_ARCHIVE_SIZE при импорте архи�
     expect(txt).toContain('файл слишком большой (больше 50 МБ) — чтение отменено');
   });
 
-  test('гард стоит ДО readAsText (порядок в исходнике options.js)', () => {
+  test('гард стоит ДО readAsText (порядок в исходнике options.ts)', () => {
     const guard = OPTIONS_JS.indexOf('file-too-large');
     const read = OPTIONS_JS.indexOf('reader.readAsText(file)');
     expect(guard).toBeGreaterThan(-1);

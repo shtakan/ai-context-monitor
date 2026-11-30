@@ -29,16 +29,16 @@
  * serve both engines.
  *
  * Phase 3 step 1 (print): print/print.html is the last legacy page that pulled
- * global scripts from the source tree (options/i18n-apply.js, utils/markdown.ts,
- * print/print.js), which forced the whole legacy tree into the release ZIP. It
+ * global scripts from the source tree (options/i18n-apply.ts, utils/markdown.ts,
+ * print/print.ts), which forced the whole legacy tree into the release ZIP. It
  * is now a fourth entry point. Two layout notes, both deliberate:
  *   - the page stays at dist/print/print.html, because the popup opens exactly
- *     chrome.runtime.getURL('print/print.html') (options/options.js:901);
+ *     chrome.runtime.getURL('print/print.html') (options/options.ts:901);
  *   - the bundle lands at the dist ROOT (dist/print.js), like the other three,
  *     so the page loads it as ../print.js — the same shape as options.html.
  *
  * Phase 3 step 3 (privacy + docs): privacy/privacy.html and docs/index.html were
- * the last two pages pulling a legacy source script (options/i18n-apply.js)
+ * the last two pages pulling a legacy source script (options/i18n-apply.ts)
  * directly. Their dependency lists are identical (one file), so they share ONE
  * bundle — dist/shared-i18n.js at the dist root, loaded by both pages as
  * ../shared-i18n.js. Two consequences worth naming:
@@ -46,7 +46,7 @@
  *     «Приватность» also work from an unpacked dist/ (until now those two trees
  *     existed only inside the release ZIP);
  *   - with that, no page in the package references the legacy source tree any
- *     more, and options/i18n-apply.js stops being shipped (see release.yml).
+ *     more, and options/i18n-apply.ts stops being shipped (see release.yml).
  * docs/screenshots/** is copied along because docs/index.html shows them with
  * page-relative paths; in the ZIP they override identical legacy entries, so the
  * archive content does not change. The root pages stay legacy on purpose — their
@@ -91,7 +91,7 @@
  *
  * ESM-пилот (Roadmap Ph2) is the one deliberate exception: a source may instead
  * carry a real `import` and let esbuild pull that module into the same bundle
- * (print/print.js → markdown, options|content.js → platform, export-text-builders
+ * (print/print.ts → markdown, options|content.js → platform, export-text-builders
  * → buildReferenceText, MAIN-перехватчики → intercept-common, core/qwen-intercept.js
  * → utils/stream-frames.ts, core/background.ts + core/content.js → utils/debug.js).
  * utils/debug.js остаётся в js[] MAIN-регистраций (парсеры пакета — classic-скрипты
@@ -261,10 +261,10 @@ function contentEntry(manifest) {
   // Ph2, шаг model-config.ts: модуль ESM — его втягивает статический import из
   // core/content.js; из манифеста строка удалена, фильтр держит SSOT устойчивым.
   // Ph2, шаг perplexity-parser.ts: модуль ESM — его втягивают статические import'ы
-  // core/perplexity-intercept.js (MAIN-бандл) и options/options.js; как строку
+  // core/perplexity-intercept.js (MAIN-бандл) и options/options.ts; как строку
   // конкатенации content-скрипта не берём.
   // Ph2, шаг chatgpt-conversation-parser.ts: модуль ESM — его втягивают статические
-  // import'ы core/page-intercept.js (MAIN-бандл) и options/options.js; как строку
+  // import'ы core/page-intercept.js (MAIN-бандл) и options/options.ts; как строку
   // конкатенации не берём.
   // Ph2, шаг export-text-builders.ts: модуль ESM — его втягивает статический import из
   // core/content.js (единый скоуп бандла: AiCmExportBuilders делят core/export-manager.js,
@@ -328,11 +328,11 @@ function htmlScriptEntry(htmlPath) {
 function optionsEntry() {
   // ESM-пилот (Roadmap Ph2): utils/buildReferenceText.ts втягивается import'ом
   // из utils/export-text-builders.ts, поэтому тег <script> из options.html убран.
-  // utils/platform.ts втягивается import'ом из options/options.js (шаг 3) — его тег
+  // utils/platform.ts втягивается import'ом из options/options.ts (шаг 3) — его тег
   // тоже удалён. utils/export-text-builders.ts — ESM: и options.html-тег, и строка
-  // конкатенации убраны, модуль втягивается import'ом из options/options.js.
+  // конкатенации убраны, модуль втягивается import'ом из options/options.ts.
   // Ph2, шаг archive-import.ts: модуль ESM — его втягивает статический import из
-  // options/options.js, поэтому и options.html-тег, и строка конкатенации убраны.
+  // options/options.ts, поэтому и options.html-тег, и строка конкатенации убраны.
   // Фильтр — страховка SSOT: теги не должны вернуться в разметку.
   return htmlScriptEntry('options/options.html').filter(function (rel) {
     return rel !== 'utils/buildReferenceText.ts' && rel !== 'utils/platform.ts' &&
@@ -347,7 +347,7 @@ function optionsEntry() {
  */
 function printEntry() {
   // ESM-пилот (Roadmap Ph2): utils/markdown.ts больше не тег <script> печатной
-  // страницы — его втягивает esbuild по import из print/print.js. Фильтр держит
+  // страницы — его втягивает esbuild по import из print/print.ts. Фильтр держит
   // SSOT устойчивым, даже если тег случайно вернут в разметку.
   return htmlScriptEntry('print/print.html').filter(function (rel) {
     return rel !== 'utils/markdown.ts';
@@ -877,7 +877,7 @@ function entryPath(name) {
  * above the source tree. Rebase every static import specifier from the source
  * directory to the entry directory — exactly the path esbuild resolves from
  * ".build/entry-*.js".
- * ESM-пилот (Roadmap Ph2): print/print.js's '../utils/markdown.ts' is already
+ * ESM-пилот (Roadmap Ph2): print/print.ts's '../utils/markdown.ts' is already
  * entry-relative and stays as is; utils/export-text-builders.ts's
  * './buildReferenceText.ts' becomes '../utils/buildReferenceText.ts'.
  */
@@ -1119,7 +1119,7 @@ async function verify(outputs) {
       continue;
     }
     const text = await fsp.readFile(outfile, 'utf8');
-    // Комментарии не исполняются: JSDoc-типы с import(...) (options.js) иначе
+    // Комментарии не исполняются: JSDoc-типы с import(...) (options.ts) иначе
     // ложно ловятся как dynamic import. Проверяем код без блочных комментариев.
     const code = text.replace(/\/\*[\s\S]*?\*\//g, '');
     // Content scripts are classic scripts: any import/export is a hard error.
@@ -1245,20 +1245,20 @@ async function verifyDist() {
   await verifyHtmlRewire(
     'options/options.html',
     REWIRED_OPTIONS_SCRIPT,
-    ['../utils/', '../adapters/', '../core/', 'i18n-apply.js'],
+    ['../utils/', '../adapters/', '../core/', 'i18n-apply.ts'],
     problems
   );
   await verifyHtmlRewire(
     'print/print.html',
     REWIRED_PRINT_SCRIPT,
-    ['../options/', '../utils/', 'i18n-apply.js', 'markdown.js'],
+    ['../options/', '../utils/', 'i18n-apply.ts', 'markdown.js'],
     problems
   );
   // Phase 3 step 3: privacy + docs are bundled pages now — same contract as the
   // pages above: exactly one local <script src>, pointing at the shared bundle,
   // with no trace of the legacy source layout left in the markup. The stale
   // tokens are path-shaped (../options/) on purpose: privacy.html *mentions*
-  // options/i18n-apply.js in its header comment as prose, and that description of
+  // options/i18n-apply.ts in its header comment as prose, and that description of
   // the shared mechanism must stay.
   for (const page of ['docs/index.html', 'privacy/privacy.html']) {
     await verifyHtmlRewire(page, REWIRED_SHARED_I18N_SCRIPT, ['../options/', '../utils/', '../core/'], problems);
@@ -1269,7 +1269,7 @@ async function verifyDist() {
   const expected = new Set([...BUNDLES, ...runtimeRegisteredFiles(), ...PDFJS_DIST_JS]);
   const actual = await collectDistJs();
   // Phase 3 step 3: a .js under options/ in dist/ is always a leftover of the
-  // legacy tree — the only script that ever lived there (i18n-apply.js) is inside
+  // legacy tree — the only script that ever lived there (i18n-apply.ts) is inside
   // shared-i18n.js now. Reported with its own message, because "extra file" would
   // not tell the reader which phase removed it and where the code lives instead.
   const legacyOptionsJs = actual.filter((f) => f.startsWith('options/'));
@@ -1468,7 +1468,7 @@ function entryFilesPlugin() {
           contents: await fsp.readFile(args.path, 'utf8'),
           loader: entryLoader(entries[name]),
           // ESM-пилот: entry-*.js физически лежат в .build/, поэтому относительные
-          // импорты (print.js -> ../utils/markdown.ts) резолвятся от корня репо.
+          // импорты (print.ts -> ../utils/markdown.ts) резолвятся от корня репо.
           resolveDir: BUILD_DIR,
           watchFiles: watchFiles(entries),
         };

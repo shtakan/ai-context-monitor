@@ -1,4 +1,4 @@
-// Jest setupFiles: options/options.js исполняется в Node без общего лексического
+// Jest setupFiles: options/options.ts исполняется в Node без общего лексического
 // окружения страницы, поэтому публикуем aiCmIsFirefox в global до загрузки тестов.
 // Ph2, шаг 3: utils/platform.ts — ESM-модуль (export function), поэтому берём его
 // через load-esm.js (тот же приём, что у остальных пилотных модулей), а не require.

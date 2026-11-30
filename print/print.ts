@@ -22,7 +22,7 @@ import MarkdownRenderer from '../utils/markdown.ts';
   // (ключи print_* есть и в ru, и в en). chrome.i18n недоступен (jsdom-песочница,
   // отладочный контекст) → возвращается прежний русский литерал: форма без локали
   // байтово прежняя. $1..$9 в сообщении локали подставляются substitutions.
-  function aiCmI18nMessage(key, fallback, substitutions) {
+  function aiCmI18nMessage(key: string, fallback: string, substitutions?: string[]): string {
     try {
       if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.getMessage === 'function') {
         var message = substitutions ? chrome.i18n.getMessage(key, substitutions) : chrome.i18n.getMessage(key);
@@ -332,5 +332,5 @@ import MarkdownRenderer from '../utils/markdown.ts';
 
   // v1.18 (E-2): точка автопечати доступна тестам (регрессионный пин «ровно один print»).
   // Поведение страницы не меняется — init() вызывает ту же функцию.
-  try { window.__aiCmPrintTrigger = triggerPrint; } catch (e) { console.warn('[AI CM][catch] print:', e); }
+  try { (window as Window & { __aiCmPrintTrigger?: () => void }).__aiCmPrintTrigger = triggerPrint; } catch (e) { console.warn('[AI CM][catch] print:', e); }
 })();
