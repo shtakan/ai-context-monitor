@@ -6,9 +6,9 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.2`; HEAD — **`3f73f89`** (Stage 11) + docs-коммит
-  сверху; `origin/feature/2.2` = `2431f88`; ahead 3 до docs-коммита
-  (после — 4), behind 0
+- branch: `feature/2.2`; HEAD — **`b848552`** (Stage 12) + docs-коммит
+  сверху; `origin/feature/2.2` = `2431f88`; ahead 5 до docs-коммита
+  (после — 6), behind 0
 - `main` = `origin/main` = **`2431f88`**
 - version: `2.4.1` (`manifest.json`, `package.json`, `package-lock.json`)
 - релиз **`v2.4.1`** опубликован 2026-11-30:
@@ -30,6 +30,10 @@
   `content-observer`, `content-process-prelude`, `content-metric-diag`);
   `core/content-*.js` больше нет. Live smoke Firefox: journal save → F5 →
   restore PASS (evidence `acceptance/BIG-2026-11/2.4/live/ts-group1-2026-11-30/`)
+- TS Stage 12 (2026-11-30): `options/options.ts`, `options/i18n-apply.ts`,
+  `print/print.ts`; HTML ссылается на `.ts`, build выдаёт прежние
+  `dist/options.js`/`dist/print.js`/`dist/shared-i18n.js`. Live options/popup
+  Firefox PASS (evidence `acceptance/BIG-2026-11/2.4/live/ts-stage12-2026-11-30/`)
 - tests: **317 suites / 4831 passed / 7 skipped / 0 failed**
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
@@ -53,7 +57,8 @@ P3 (коммит/тег/Release/AMO ZIP) закрыты.
 сброс `aiCmQwenStaleDomSince` на chat-change (BUG-28), Stage 10 —
 отрисовка бейджа вынесена в `core/widget.ts` (`content.ts` 3 198,
 `processAndSend` 397), Stage 11 — шесть `content-*` модулей переведены
-на TS (live smoke PASS).
+на TS (live smoke PASS), Stage 12 — options/print/i18n переведены на TS
+(live options/popup PASS).
 
 Desktop apps обновлены и выпущены 2026-11-30:
 `DeepSeek-Monitor 1.3.1` (встроенное расширение 2.4.1) и
@@ -77,6 +82,9 @@ Desktop apps обновлены и выпущены 2026-11-30:
   `enabled=false`, `keys=[]`, `restored=[]`; opt-out on
   `restored=["FF-REENABLED"]`. Evidence:
   `acceptance/BIG-2026-11/2.4/live-bug25/firefox-2026-11-30/`.
+- TS Stage 12 live 2026-11-30: options/popup Firefox **PASS** (v2.4.1,
+  все контролы, chrome.storage/i18n, toggle `aiCmDebugLogs` пишет/возвращает);
+  evidence `acceptance/BIG-2026-11/2.4/live/ts-stage12-2026-11-30/`.
 - BUG-27 live: нормализованные MD↔TXT и JSON↔JSON — 268/268, diff 0.
 - BUG-28 Firefox live 2026-11-29 15:55: PASS — A 118.6 %, B 25 %,
   cache-replay ×3, бейдж за 0.7–1.1 с, один max-hold 10.4 с; вечного
