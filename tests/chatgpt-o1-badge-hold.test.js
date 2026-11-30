@@ -437,8 +437,10 @@ describe('O-1 R2: SPA-держание (conv-changed) не тронуто', () =
     // признак «база принята адаптером» — пока ни сети, ни adapter-записи нет, держание
     // прежнее (для chatgpt это ровно прежние состояния: щит отпускает запись базы)
     const draw = fnDecl(CONTENT, 'processAndSend');
+    const badgeStage = fnDecl(CONTENT, 'aiCmDrawBadgeStage');
     expect(draw).toContain('var badgeSuppressActive = (badgeSuppressed && !baseSeen && !adapterBaseSeen);');
-    expect(draw).toContain("if (badgePolicy.reason === 'spa-suppress') {");
+    expect(draw).toContain('aiCmDrawBadgeStage(');
+    expect(badgeStage).toContain("if (badgePolicy.reason === 'spa-suppress') {");
     const drawSrc = WIDGET_SRC;
     expect(drawSrc).toContain('badgeSuppressed = true; // v1.8.1: до первого badge-recv нового convId бейдж не обновляем');
   });
@@ -447,13 +449,15 @@ describe('O-1 R2: SPA-держание (conv-changed) не тронуто', () =
     // именно этот порядок воспроизводит draw() харнесса; менять его нельзя без изменения
     // поведения SPA-держания (badgeSuppressed) и скрытой загрузки (aiCmLoaderFreeze)
     const draw = fnDecl(CONTENT, 'processAndSend');
+    const badgeStage = fnDecl(CONTENT, 'aiCmDrawBadgeStage');
     const iSupp = draw.indexOf('var badgeSuppressActive = (badgeSuppressed && !baseSeen && !adapterBaseSeen);');
-    const iSuppIf = draw.indexOf("if (badgePolicy.reason === 'spa-suppress') {");
-    const iFreeze = draw.indexOf("} else if (badgePolicy.reason === 'loader-freeze') {");
-    const iHold = draw.indexOf("} else if (badgePolicy.reason === 'badge-hold') {");
-    const iUpd = draw.indexOf('updateWidget(badgeData.percentage, badgeData.tokenEstimate, badgeData.effectiveLimit');
+    const iSuppIf = badgeStage.indexOf("if (badgePolicy.reason === 'spa-suppress') {");
+    const iFreeze = badgeStage.indexOf("} else if (badgePolicy.reason === 'loader-freeze') {");
+    const iHold = badgeStage.indexOf("} else if (badgePolicy.reason === 'badge-hold') {");
+    const iUpd = badgeStage.indexOf('updateWidget(badgeData.percentage, badgeData.tokenEstimate, badgeData.effectiveLimit');
     expect(iSupp).toBeGreaterThan(-1);
-    expect(iSuppIf).toBeGreaterThan(iSupp);
+    expect(draw.indexOf('aiCmDrawBadgeStage(')).toBeGreaterThan(iSupp);
+    expect(iSuppIf).toBeGreaterThan(-1);
     expect(iFreeze).toBeGreaterThan(iSuppIf);
     expect(iHold).toBeGreaterThan(iFreeze);
     expect(iUpd).toBeGreaterThan(iHold);
@@ -467,9 +471,10 @@ describe('O-1 R3: автоэкспорт не тронут', () => {
   test('R3: maybeAutoExport вне ветвления щита, его skip-строки и латч прежние', () => {
     const draw = fnDecl(CONTENT, 'processAndSend');
     expect(draw).not.toContain('maybeAutoExport(percentage);');
-    const badgeBranch = draw.indexOf("} else if (badgePolicy.reason === 'badge-hold') {");
+    const badgeStage = fnDecl(CONTENT, 'aiCmDrawBadgeStage');
+    const badgeBranch = badgeStage.indexOf("} else if (badgePolicy.reason === 'badge-hold') {");
     expect(badgeBranch).toBeGreaterThan(-1);
-    expect(draw.indexOf('aiCmPublishAfterMetric(')).toBeGreaterThan(badgeBranch);
+    expect(draw.indexOf('aiCmPublishAfterMetric(')).toBeGreaterThan(draw.indexOf('aiCmDrawBadgeStage('));
     expect(PUBLISH).toContain('aiCmScheduleAutoExport(snapshotPercentage);');
     expect(fnDecl(CONTENT, 'maybeAutoExport')).toContain('P.shouldSkipAutoExport({');
     // skip-строки автоэкспорта — на месте

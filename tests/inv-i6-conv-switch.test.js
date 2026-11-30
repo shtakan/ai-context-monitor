@@ -120,6 +120,9 @@ describe('I6: чтение снимка по каноническому convId',
     const consumers = ['content.ts', 'export-manager.ts'].map(function (file) {
       return { file: file, src: file === 'content.ts' ? CONTENT : require('./helpers/content-source.js').readSource('core/export-manager.ts') };
     });
+    // 2.4 Stage 10: чтение снимка для бейджа переехало в widget.ts — он тоже обязан
+    // передавать канонический convId (иначе бейдж прочитает чужой чат).
+    consumers.push({ file: 'widget.ts', src: WIDGET });
     let total = 0;
     consumers.forEach(function (c) {
       const re = /aiCmReadContextSnapshot\(/g;
@@ -131,8 +134,9 @@ describe('I6: чтение снимка по каноническому convId',
         expect(after).toMatch(/aiCmCanonicalConvId/);
       }
     });
-    // 2.4 Stage 5/8: ручной путь получает convId канонизированным, а popup/история
-    // переехали в content-publish.js; 4 вызова content.ts + 2 publish + 3 export-manager.
+    // 2.4 Stage 5/8/10: ручной путь получает convId канонизированным, а popup/история
+    // переехали в content-publish.js, чтение бейджа — в widget.ts;
+    // 3 вызова content.ts + 2 publish + 3 export-manager + 1 widget.
     expect(total).toBe(9);
     const MANUAL = require('./helpers/content-source.js').readSource('core/content-manual-export.ts');
     expect(MANUAL).toContain('host.getCanonicalConvId(curCidExp)');

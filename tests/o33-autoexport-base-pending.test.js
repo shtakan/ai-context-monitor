@@ -563,10 +563,13 @@ describe('O-33 R5: O-11/O-31/O-27/O-15…O-20/O-28/O-9 — маркеры и б�
     expect(PIPELINE_SRC).not.toContain('AI_CM_BADGE_HOLD');
     const draw = fnDecl(CONTENT, 'processAndSend');
     expect(draw).not.toContain('maybeAutoExport(percentage);');
-    const iHold = draw.indexOf("} else if (badgePolicy.reason === 'badge-hold') {");
+    // 2.4 Stage 10: ветвление щита — в aiCmDrawBadgeStage (core/widget.ts),
+    // вызов стадии стоит ДО публикации метрики в processAndSend.
+    const stage = fnDecl(CONTENT, 'aiCmDrawBadgeStage');
+    const iHold = stage.indexOf("} else if (badgePolicy.reason === 'badge-hold') {");
     expect(iHold).toBeGreaterThan(-1);
     // P1: автоэкспорт планируется только по принятию базы; adapter-путь — вне ветвления щита
-    expect(draw.indexOf('aiCmPublishAfterMetric(')).toBeGreaterThan(iHold);
+    expect(draw.indexOf('aiCmPublishAfterMetric(')).toBeGreaterThan(draw.indexOf('aiCmDrawBadgeStage('));
     expect(PUBLISH).toContain('aiCmScheduleAutoExport(snapshotPercentage);');
   });
 });
