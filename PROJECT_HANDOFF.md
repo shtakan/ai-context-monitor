@@ -5,25 +5,30 @@
 **Правила браузерных задач:** docs/BROWSER-TASK-PROTOCOL.md, docs/BSK-CHEATSHEET.md.
 
 > **АКТУАЛЬНО 2026-11-30 (2.4.1 выпущен и одобрен AMO).**
-> Ветка `feature/2.2`; HEAD — **`718bc1e`**; `origin/feature/2.2`,
-> `main`, `origin/main` — тот же коммит. `content.ts` 3 249,
-> `processAndSend` 430; Jest **317/4831** (7 skipped); eslint 0/0;
+> Ветка `feature/2.2`; HEAD — **`d89780c`** (P6) + docs-коммит;
+> `origin/feature/2.2` = `2431f88`; ahead 1 до docs-коммита (после — 2),
+> behind 0. `main`/`origin/main` = `2431f88`. `content.ts` 3 198,
+> `processAndSend` 397 (Stage 10: отрисовка бейджа → `core/widget.ts`);
+> Jest **317/4832** (7 skipped); eslint 0/0;
 > catch-hygiene 13/13 (422); architecture-lint 0 (222); `tsc --noEmit` 0;
 > `build`/`build:prod` зелёные.
 > Версия manifest/package: **2.4.1**; тег `v2.4.1` → `718bc1e`;
 > GitHub Release опубликован 2026-11-30 (Chrome + Firefox + source ZIP);
 > AMO 2.4.1 одобрена 2026-11-30 (0 errors, 5 warnings).
 > BUG-25/26/27/28 закрыты; BUG-28 live PASS 2026-11-29 (Firefox, SPA ×5,
-> cache-replay ×3, бейдж за 0.7–1.1 с). P2-метрика Qwen live (Chrome +
+> cache-replay ×3, бейдж за 0.7–1.1 с), BUG-25 Firefox live PASS 2026-11-30
+> (journal/opt-out 5/5). P2-метрика Qwen live (Chrome +
 > Firefox): переписка 190 608 (19.1 %), в модель 20 525 (2.1 %), архив
 > 1 186 585 (118.7 %), сжатие ×9.3; состояние загрузки «…» → `~` → полное.
 > Точки входа: `acceptance/BIG-2026-11/2.4/P2-QWEN-DIALOG-METRIC.md`,
 > `BUG-28-FIREFOX-SPA-BADGE.md`, `BUG-27-LIVE.md`,
 > `release-2.4.1/` (3 ZIP + SHA-256 в Release).
 > **P5 выполнен 2026-11-30:** владелец удалил `PROBE-USAGE-1/2/3` и
-> `MARKER-*`. Осталось (не блокеры): Firefox live-tail/opt-out live;
-> опционально — сброс `aiCmQwenStaleDomSince` на chat-change и техдолг
-> размера `content.ts`/`processAndSend`. Desktop apps обновлены:
+> `MARKER-*`. Все незакрытые пункты 2.4.1 закрыты: **Firefox live-tail/opt-out
+> PASS 5/5** (`acceptance/BIG-2026-11/2.4/live-bug25/firefox-2026-11-30/`),
+> сброс `aiCmQwenStaleDomSince` на chat-change (BUG-28) и Stage 10 — вынос
+> отрисовки бейджа в `core/widget.ts` (`content.ts` 3 198,
+> `processAndSend` 397). Desktop apps обновлены:
 > **DeepSeek-Monitor 1.3.1** и **Google-AI-Monitor 1.2.1** (встроенное
 > расширение 2.4.1, MSI, GitHub Releases от 2026-11-30). CI Lint #578
 > (`856dc9d`) — success; #576/#577 красные только из-за локали тестов

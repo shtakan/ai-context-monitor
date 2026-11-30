@@ -6,9 +6,10 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.2`; HEAD — **`718bc1e`**; `origin/feature/2.2`
-  синхронизирован; ahead 0; behind 0
-- `main` = `feature/2.2` = `origin/main` = **`718bc1e`**
+- branch: `feature/2.2`; HEAD — **`d89780c`** (P6: Stage 10 + BUG-28
+  reset) + docs-коммит сверху; `origin/feature/2.2` = `2431f88`;
+  ahead 1 до docs-коммита (после — 2), behind 0
+- `main` = `origin/main` = **`2431f88`**
 - version: `2.4.1` (`manifest.json`, `package.json`, `package-lock.json`)
 - релиз **`v2.4.1`** опубликован 2026-11-30:
   GitHub Release `v2.4.1` (3 ассета) + AMO 2.4.1 одобрена (0 errors,
@@ -21,9 +22,9 @@
 
 ## 2. Метрики (2026-11-30, HEAD `718bc1e`)
 
-- `content.ts`: **3 249** строк (цель ≤3 200 — +49: P2-метрика и состояние
-  загрузки; кандидат на вынос в отдельный модуль)
-- `processAndSend`: **430** строк (цель ≤400 — +30: P2-ветки метрики)
+- `content.ts`: **3 198** строк (цель ≤3 200 — выполнено: Stage 10 вынес
+  отрисовку бейджа в `core/widget.ts`)
+- `processAndSend`: **397** строк (цель ≤400 — выполнено тем же выносом)
 - tests: **317 suites / 4831 passed / 7 skipped / 0 failed**
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
@@ -42,12 +43,11 @@ P3 (коммит/тег/Release/AMO ZIP) закрыты.
 **P5 выполнен 2026-11-30:** владелец удалил тестовые ходы
 `PROBE-USAGE-1/2/3` и тестовые чаты `MARKER-*` из аккаунта Qwen.
 
-Осталось (не блокеры 2.4.1):
-- Firefox live-tail/opt-out — live ещё не проверены (unit + Chrome live есть);
-- опционально: сбрасывать `aiCmQwenStaleDomSince` на chat-change
-  (наблюдение BUG-28, `max-hold heldMs≈10.4 с` — не дефект);
-- техдолг размера: `content.ts` 3 249 (цель ≤3 200), `processAndSend` 430
-  (цель ≤400).
+Осталось (не блокеры 2.4.1): нет — Firefox live-tail/opt-out подтверждён
+2026-11-30 (PASS 5/5), см. §4. Дополнительно после релиза закрыто:
+сброс `aiCmQwenStaleDomSince` на chat-change (BUG-28) и Stage 10 —
+отрисовка бейджа вынесена в `core/widget.ts` (`content.ts` 3 198,
+`processAndSend` 397).
 
 Desktop apps обновлены и выпущены 2026-11-30:
 `DeepSeek-Monitor 1.3.1` (встроенное расширение 2.4.1) и
@@ -65,6 +65,12 @@ Desktop apps обновлены и выпущены 2026-11-30:
 - PDF Chrome: PASS; PDF Firefox: PASS (pdf.js local fallback на Qwen после F5).
 - BUG-25 Chrome live: pending → F5 → auto restore → merge; opt-out
   off/on проверен end-to-end 2026-11-28.
+- BUG-25 Firefox live 2026-11-30: **PASS (5/5)** — journal on
+  `restored=["FF-BASELINE"]`; после F5 `tailPending=false`,
+  `recoveredLiveTail=true`, `recoveredFrom='live-tail'`; opt-out off
+  `enabled=false`, `keys=[]`, `restored=[]`; opt-out on
+  `restored=["FF-REENABLED"]`. Evidence:
+  `acceptance/BIG-2026-11/2.4/live-bug25/firefox-2026-11-30/`.
 - BUG-27 live: нормализованные MD↔TXT и JSON↔JSON — 268/268, diff 0.
 - BUG-28 Firefox live 2026-11-29 15:55: PASS — A 118.6 %, B 25 %,
   cache-replay ×3, бейдж за 0.7–1.1 с, один max-hold 10.4 с; вечного
