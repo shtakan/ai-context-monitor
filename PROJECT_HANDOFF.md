@@ -5,8 +5,8 @@
 **Правила браузерных задач:** docs/BROWSER-TASK-PROTOCOL.md, docs/BSK-CHEATSHEET.md.
 
 > **АКТУАЛЬНО 2026-11-30 (2.4.1 выпущен и одобрен AMO).**
-> Ветка `feature/2.2`; HEAD — **`d7d7e92`** (release filter) + docs-коммит;
-> `origin/feature/2.2` = `2431f88`; ahead 7 до docs-коммита (после — 8),
+> Ветка `feature/2.2`; HEAD — **`6ee235e`** (Stage 13) + docs-коммит;
+> `origin/feature/2.2` = `2431f88`; ahead 9 до docs-коммита (после — 10),
 > behind 0. `main`/`origin/main` = `2431f88`. `content.ts` 3 198,
 > `processAndSend` 397 (Stage 10: отрисовка бейджа → `core/widget.ts`);
 > Jest **317/4832** (7 skipped); eslint 0/0;
@@ -33,7 +33,10 @@
 > (`acceptance/BIG-2026-11/2.4/live/ts-group1-2026-11-30/`). **TS Stage 12:**
 > `options/options.ts`, `options/i18n-apply.ts`, `print/print.ts`, live
 > options/popup PASS
-> (`acceptance/BIG-2026-11/2.4/live/ts-stage12-2026-11-30/`). Desktop apps
+> (`acceptance/BIG-2026-11/2.4/live/ts-stage12-2026-11-30/`). **TS Stage 13:**
+> `parser/pdf-text.ts`, `parser/pdf-host.ts`, `parser/offscreen.ts`, live PDF
+> `parsePdf` PASS
+> (`acceptance/BIG-2026-11/2.4/live/ts-stage13-2026-11-30/`). Desktop apps
 > обновлены:
 > **DeepSeek-Monitor 1.3.1** и **Google-AI-Monitor 1.2.1** (встроенное
 > расширение 2.4.1, MSI, GitHub Releases от 2026-11-30). CI Lint #578
