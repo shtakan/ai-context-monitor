@@ -260,7 +260,7 @@ describe('T1: проводка ISOLATED → MAIN и запрет внешних 
   });
 
   test('manifest.json НЕ изменён: архиво-импорт не добавлен в content_scripts/host_permissions', () => {
-    // 2.4 Stage 9: core/content-archive.js — runtime-восстановление тира ISOLATED,
+    // 2.4 Stage 9: core/content-archive.ts — runtime-восстановление тира ISOLATED,
     // а не options-модуль архиво-импорта; последний в manifest не попадает.
     expect(MANIFEST).not.toContain('archive-import');
     const m = JSON.parse(MANIFEST);

@@ -42,7 +42,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const H = require('./helpers/content-source.js');
 const CONTENT = H.contentSource;
-const PUBLISH = H.readSource('core/content-publish.js');
+const PUBLISH = H.readSource('core/content-publish.ts');
 const WIDGET_SRC = H.moduleSource('core/widget.ts');
 
 // E.2a.2b.4b: хелпер swallow из utils/debug.ts (его нет в eval-песочнице: срез

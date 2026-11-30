@@ -37,7 +37,13 @@ const STRIPPED = new Set([
   'core/content-resync.ts',
   'core/content-snapshot-policy.ts',
   'core/content-byok.ts',
-  'core/content-metrics.ts'
+  'core/content-metrics.ts',
+  'core/content-archive.ts',
+  'core/content-publish.ts',
+  'core/content-tape-restore.ts',
+  'core/content-observer.ts',
+  'core/content-process-prelude.ts',
+  'core/content-metric-diag.ts'
 ]);
 
 /**

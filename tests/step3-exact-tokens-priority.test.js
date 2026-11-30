@@ -50,7 +50,7 @@
 const H = require('./helpers/content-source.js');
 
 const CONTENT = H.contentSource;
-const PUBLISH = H.readSource('core/content-publish.js');
+const PUBLISH = H.readSource('core/content-publish.ts');
 
 /** Срез объявления по балансу фигурных скобок (конвенция сьюта). */
 function fnDecl(src, name) {

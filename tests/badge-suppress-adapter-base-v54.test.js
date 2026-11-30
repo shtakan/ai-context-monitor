@@ -34,7 +34,7 @@ const H = require('./helpers/content-source.js');
 const ROOT = path.join(__dirname, '..');
 const CONTENT = H.contentSource;                                    // модули + content.js (единый скоуп)
 const CONTENT_ONLY = readCore('core/content.ts');
-const PUBLISH_SRC = H.readSource('core/content-publish.js');
+const PUBLISH_SRC = H.readSource('core/content-publish.ts');
 const WIDGET_SRC = H.moduleSource('core/widget.ts');
 const STATE_SRC = H.moduleSource('core/state.ts');
 // R1 (Ph2): utils/debug.ts — ESM-модуль, поэтому песочнице нужен classic-срез без

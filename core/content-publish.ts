@@ -1,11 +1,21 @@
 /**
- * core/content-publish.js — 2.4 Stage 8: публикация метрики и истории.
+ * core/content-publish.ts — 2.4 Stage 8: публикация метрики и истории.
  *
  * Вынесено из processAndSend БЕЗ изменения логики: popup-снимок aiCmState,
  * запись aiCmHistory (network/adapter), отложенный flush и CONTEXT_UPDATE.
  * with (host) сохраняет имена блока; host — локальные значения прохода.
  */
-function aiCmPublishAfterMetric(host) {
+/** Локальные значения прохода, публикуемые в попап/историю. */
+interface AiCmPublishHost {
+  modelId: string;
+  messageCount: number;
+  maxTokenCount: number;
+  effectiveLimit: number;
+  displayLimit: number;
+  snapshotPercentage: number;
+  badgeSnap: AiCmContextSnapshot | null;
+}
+function aiCmPublishAfterMetric(host: AiCmPublishHost): void {
   var modelId = host.modelId, messageCount = host.messageCount, maxTokenCount = host.maxTokenCount,
     effectiveLimit = host.effectiveLimit, displayLimit = host.displayLimit,
     snapshotPercentage = host.snapshotPercentage, badgeSnap = host.badgeSnap;
@@ -99,7 +109,7 @@ function aiCmPublishAfterMetric(host) {
           // S2.3 (ADR-001, I4): частичность берём из ЕДИНОГО снимка — того же читателя,
           // что использует барьер автоэкспорта. typeof-гард: срез-песочницы без state.ts
           // видят null → меток нет (байты прежние).
-          var snapPartNet = (typeof aiCmReadContextSnapshot === 'function')
+          var snapPartNet: AiCmContextSnapshot | null = (typeof aiCmReadContextSnapshot === 'function')
             ? aiCmReadContextSnapshot((typeof aiCmCanonicalConvId === 'function')
               ? aiCmCanonicalConvId() : (emitConvA || lastEmitConvId || '')) : null;
           // v31: дублируем в per-host ключ aiCmHistory:<host> (перезапись, без накопления)
@@ -213,7 +223,7 @@ function aiCmPublishAfterMetric(host) {
           // partial !== true объекта нет — ключи не появляются, storage-байты прежние.
           // (Литерал выше не расширяем: source-пин окна адаптерной ветки O-35 держит запись
           // aiCmHistory:<host> в пределах 3400 символов от cidS24.)
-          var snapPartAd = (typeof aiCmReadContextSnapshot === 'function')
+          var snapPartAd: AiCmContextSnapshot | null = (typeof aiCmReadContextSnapshot === 'function')
             ? aiCmReadContextSnapshot((typeof aiCmCanonicalConvId === 'function')
               ? aiCmCanonicalConvId() : cidS24) : null;
           if (snapPartAd && snapPartAd.partial === true) {

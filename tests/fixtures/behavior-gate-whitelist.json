@@ -364,7 +364,7 @@
     "reason": "static-linter"
   },
   "tests/o14-reset-popup-snapshot.test.js": {
-    "count": 8,
+    "count": 6,
     "reason": "legacy-pin"
   },
   "tests/o21-deepseek-dom-instrumentation.test.js": {

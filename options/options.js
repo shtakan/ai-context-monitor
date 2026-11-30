@@ -401,7 +401,7 @@ try {
 } catch (eHiddenSync) { aiCmPopupDiagLine('hidden-sync', { err: String(eHiddenSync) }); }
 
 // BUG-25 follow-up: opt-out локального журнала live-tail Qwen (по умолчанию ВКЛ).
-// Ключ aiCmLiveTailEnabled читает core/content-archive.js; при выключении
+// Ключ aiCmLiveTailEnabled читает core/content-archive.ts; при выключении
 // удаляем все накопленные записи aiCmLiveTail:*.
 const liveTailCheckbox = /** @type {HTMLInputElement|null} */ (document.getElementById('aiCmLiveTail'));
 function aiCmLiveTailRemoveAll() {
