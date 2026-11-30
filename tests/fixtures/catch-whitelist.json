@@ -301,10 +301,10 @@
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: v = decodeURIComponent(v.replace(/\\+/g, ' '));"
     },
     {
-      "file": "core/content-archive.js",
+      "file": "core/content-archive.ts",
       "category": "debug-instrumentation",
       "lines": [
-        58
+        77
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.dispatchEvent(new CustomEvent('ai-cm-archive-restore', { detail:"
     },
@@ -326,10 +326,10 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: host.dumpTurnsSnapshot('snapshot-at-manual', curCidExp, host.getMessages"
     },
     {
-      "file": "core/content-metric-diag.js",
+      "file": "core/content-metric-diag.ts",
       "category": "feature-detect",
       "lines": [
-        32
+        40
       ],
       "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var metricSrc = baseComplete ? 'base-complete' : (lastBounded ? 'base-fl"
     },
@@ -342,7 +342,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cyrDiag = (t.match(/[\\u0400-\\u04FF]/g) || []).length; var cyrillicPc"
     },
     {
-      "file": "core/content-process-prelude.js",
+      "file": "core/content-process-prelude.ts",
       "category": "debug-instrumentation",
       "lines": [
         44
@@ -350,17 +350,17 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var siteNameS1 = currentAdapter.siteName || ''; if (siteNameS1 && siteNa"
     },
     {
-      "file": "core/content-publish.js",
+      "file": "core/content-publish.ts",
       "category": "guard-clause",
       "lines": [
-        80,
-        97,
-        195
+        90,
+        107,
+        205
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmDiagLine === 'function') { aiCmDiagLine('o22-histkey-dedu"
     },
     {
-      "file": "core/content-tape-restore.js",
+      "file": "core/content-tape-restore.ts",
       "category": "best-effort-guard",
       "lines": [
         24,
@@ -369,7 +369,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var m = location.pathname.match(/\\/app\\/(?!prompts(?:\\/|$)|new(?:\\/|$)|a"
     },
     {
-      "file": "core/content-tape-restore.js",
+      "file": "core/content-tape-restore.ts",
       "category": "debug-instrumentation",
       "lines": [
         175
@@ -377,7 +377,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var svcD8 = getServiceKey(); if (svcD8 === 'gemini') { var cidD8 = ''; t"
     },
     {
-      "file": "core/content-tape-restore.js",
+      "file": "core/content-tape-restore.ts",
       "category": "event-guard",
       "lines": [
         117,

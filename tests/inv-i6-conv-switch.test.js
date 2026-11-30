@@ -23,8 +23,8 @@ const { moduleSource } = require('./helpers/content-source.js');
 
 const CONTENT = [
   moduleSource('content.ts'),
-  moduleSource('content-publish.js'),
-  moduleSource('content-process-prelude.js')
+  moduleSource('content-publish.ts'),
+  moduleSource('content-process-prelude.ts')
 ].join('\n');
 const WIDGET = moduleSource('widget.ts');
 
@@ -135,7 +135,7 @@ describe('I6: чтение снимка по каноническому convId',
       }
     });
     // 2.4 Stage 5/8/10: ручной путь получает convId канонизированным, а popup/история
-    // переехали в content-publish.js, чтение бейджа — в widget.ts;
+    // переехали в content-publish.ts, чтение бейджа — в widget.ts;
     // 3 вызова content.ts + 2 publish + 3 export-manager + 1 widget.
     expect(total).toBe(9);
     const MANUAL = require('./helpers/content-source.js').readSource('core/content-manual-export.ts');

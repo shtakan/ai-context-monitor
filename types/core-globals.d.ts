@@ -213,10 +213,10 @@ declare function geminiTapeKey(convId: string): string;
 declare function aiCmIsWidgetNode(node: Node | null): boolean;
 declare function aiCmH23Site(): boolean;
 declare function aiCmLoadArchiveTier(convId: string, reason: string): void;
-// BUG-25 follow-up: журнал live-tail Qwen (core/content-archive.js).
+// BUG-25 follow-up: журнал live-tail Qwen (core/content-archive.ts).
 declare function aiCmLiveTailRestore(): void;
 // 2.4.1 (P2): provider input Qwen — последний usage.input_tokens на разговор
-// (core/content-archive.js: chrome.storage.local, TTL 24 ч).
+// (core/content-archive.ts: chrome.storage.local, TTL 24 ч).
 declare function aiCmProviderUsageSave(convId: string, inputTokens: number): void;
 declare function aiCmProviderUsageRestore(): void;
 // 2.4.1 (P2): перерисовка тултипа после асинхронного restore (core/widget.ts).
@@ -251,6 +251,20 @@ declare function aiCmProcessTapeRestore(): void;
 declare function aiCmPublishAfterMetric(host: Record<string, unknown>): void;
 declare function aiCmProcessPrelude(): unknown[] | null;
 declare function aiCmLogMetricSource(host: Record<string, unknown>): void;
+// Runtime-константы/хелперы, объявленные в core/content.ts (module scope) и
+// доступные модулям Stage 8/9 через общий лексический скоуп контент-бандла.
+declare var AI_ARCHIVE_PREFIX: string;
+declare var AI_CONV_SOURCE_PREFIX: string;
+declare var aiCmQwenSpaResetAt: number;
+declare function aiCmHistoryConvId(): string;
+declare function tryInit(): void;
+/** GeminiTapeStore живёт в core/content.ts; Stage 8 использует только этот контракт. */
+declare var GeminiTapeStore: {
+  load(convId: string): Promise<any>;
+  save(convId: string, turns: any[], meta?: Record<string, unknown>): void;
+  cleanup(): void;
+  _touchIndex?(convId: string): Promise<void>;
+};
 declare function aiCmExportPartialView(
   source: unknown
 ): { partial?: true; partialReason?: 'incomplete' | 'stale' | 'shrank' | 'missing-user-text' | 'stopped' | 'truncated' | 'history-not-finalized' };

@@ -10,7 +10,7 @@
  *   • риск сжатия: archiveTokens / providerInput > 3 → предупреждение.
  *
  * Стенд исполняет РЕАЛЬНЫЕ функции: core/content-metrics.ts:aiCmMetricTextForTokens,
- * core/widget.ts:aiCmQwenCompactionRatio и core/content-archive.js (save/restore).
+ * core/widget.ts:aiCmQwenCompactionRatio и core/content-archive.ts (save/restore).
  */
 'use strict';
 
@@ -363,7 +363,7 @@ describe('P2: журнал provider input Qwen', () => {
       },
       runtime: { lastError: null }
     };
-    const src = loadAsClassic('core/content-archive.js') +
+    const src = loadAsClassic('core/content-archive.ts') +
       '\nreturn { save: aiCmProviderUsageSave, restore: aiCmProviderUsageRestore };';
     api = new Function(
       'window', 'chrome', 'currentAdapter', 'getCurrentConvId',

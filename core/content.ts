@@ -1151,7 +1151,7 @@ window.addEventListener('ai-cm-full-history', function (/** @type {CustomEvent} 
   // сетевого пути (дебаунс гасит серию эмитов во время догрузки/скролла).
   if (typeof aiCmScheduleAutoExport === 'function') aiCmScheduleAutoExport(lastPercentage);
   // BUG-25 (follow-up): история применена — повторный шанс прочитать журнал
-  // live-tail. typeof-гард для срез-песочниц без content-archive.js.
+  // live-tail. typeof-гард для срез-песочниц без content-archive.ts.
   try {
     if (typeof aiCmLiveTailRestore === 'function' && typeof setTimeout === 'function') {
       setTimeout(aiCmLiveTailRestore, 0);
@@ -1966,7 +1966,7 @@ function processAndSend(): void {
   // Новый чат Gemini: до сетевой базы поднимаем подтверждённую DOM-базу (no-older-history).
   if (typeof aiCmTryGeminiDomBase === 'function') aiCmTryGeminiDomBase();
 
-  // 2.4 Stage 8: GSA-reset, trace, DOM-??? AI Studio ? ????? ? core/content-process-prelude.js.
+  // 2.4 Stage 8: GSA-reset, trace, DOM-??? AI Studio ? ????? ? core/content-process-prelude.ts.
   var aiCmDomListS1 = (typeof aiCmProcessPrelude === 'function') ? aiCmProcessPrelude() : null;
 
   if (typeof aiCmProcessTapeRestore === 'function') aiCmProcessTapeRestore();
@@ -2140,7 +2140,7 @@ function processAndSend(): void {
     // каноническим хелпером utils/debug.ts под гейтом aiCmDebug и ТОЛЬКО на смену состояния
     // (сигнатура src|msgs|textLen|tokens|percentage — урок O-29 про лог-спам); читаются только
     // уже посчитанные значения, байты/пороги/латчи не меняются.
-    // 2.4 Stage 8: ??????????? ????????? ??????? ? core/content-metric-diag.js.
+    // 2.4 Stage 8: ??????????? ????????? ??????? ? core/content-metric-diag.ts.
     if (typeof aiCmLogMetricSource === 'function') aiCmLogMetricSource({ svc: svc, fullText: fullText, tokenEstimate: tokenEstimate, aiCmMetricValueSrc: aiCmMetricValueSrc, countForTokens: countForTokens });
     // S4 (D3): единственное присваивание числа — ТЕКУЩАЯ оценка канонического тела.
     // Приоритет источников прежний: точное серверное число авторитетно, иначе — эвристика
@@ -2326,7 +2326,7 @@ function processAndSend(): void {
     // S2.2 (ADR-001): числа — только из снимка через aiCmStatePatchFromSnapshot. При null-снимке
     // ключи aiCmState УДАЛЯЮТСЯ: options.js (S2.3, не правим) на removed-событие показывает «—»,
     // тогда как записанный null дал бы percent||0 → «0 %».
-    // 2.4 Stage 8: ?????????? ??????/???????/CONTEXT_UPDATE ? core/content-publish.js.
+    // 2.4 Stage 8: ?????????? ??????/???????/CONTEXT_UPDATE ? core/content-publish.ts.
   if (typeof aiCmPublishAfterMetric === 'function') aiCmPublishAfterMetric({
     modelId: modelId,
     messageCount: messageCount,

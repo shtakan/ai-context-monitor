@@ -40,7 +40,7 @@ const path = require('path');
 const P = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');
 const Builders = require('./helpers/load-esm.js').loadEsmGlobal('utils/export-text-builders.ts', 'AiCmExportBuilders');
 const { contentSource: CONTENT } = require('./helpers/content-source.js');
-const PUBLISH = require('./helpers/content-source.js').readSource('core/content-publish.js');
+const PUBLISH = require('./helpers/content-source.js').readSource('core/content-publish.ts');
 
 const ROOT = path.join(__dirname, '..');
 const PIPELINE_SRC = fs.readFileSync(path.join(ROOT, 'utils', 'export-emit-pipeline.ts'), 'utf8');

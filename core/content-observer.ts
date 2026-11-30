@@ -1,14 +1,14 @@
 /**
- * core/content-observer.js — 2.4 Stage 9: MutationObserver контент-скрипта.
+ * core/content-observer.ts — 2.4 Stage 9: MutationObserver контент-скрипта.
  *
  * Перенесено move-only из core/content.ts: общий лексический скоуп, тело
  * функции байтово прежнее. Classic-скрипт manifest.content_scripts[0].js
  * ПЕРЕД core/content.ts.
  */
 // ========== НАБЛЮДЕНИЕ ==========
-function startObserving() {
+function startObserving(): void {
   if (observer) observer.disconnect();
-  let mutationCount = 0;
+  let mutationCount: number = 0;
   observer = new MutationObserver((mutations) => {
     const hasNewText = mutations.some(mutation => {
       // O-24: мутации внутри виджета расширения — НЕ новый текст чата. Виджет пишет себе
