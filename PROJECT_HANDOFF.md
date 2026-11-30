@@ -5,8 +5,8 @@
 **Правила браузерных задач:** docs/BROWSER-TASK-PROTOCOL.md, docs/BSK-CHEATSHEET.md.
 
 > **АКТУАЛЬНО 2026-11-30 (2.4.1 выпущен и одобрен AMO).**
-> Ветка `feature/2.2`; HEAD — **`d89780c`** (P6) + docs-коммит;
-> `origin/feature/2.2` = `2431f88`; ahead 1 до docs-коммита (после — 2),
+> Ветка `feature/2.2`; HEAD — **`3f73f89`** (Stage 11) + docs-коммит;
+> `origin/feature/2.2` = `2431f88`; ahead 3 до docs-коммита (после — 4),
 > behind 0. `main`/`origin/main` = `2431f88`. `content.ts` 3 198,
 > `processAndSend` 397 (Stage 10: отрисовка бейджа → `core/widget.ts`);
 > Jest **317/4832** (7 skipped); eslint 0/0;
@@ -28,7 +28,10 @@
 > PASS 5/5** (`acceptance/BIG-2026-11/2.4/live-bug25/firefox-2026-11-30/`),
 > сброс `aiCmQwenStaleDomSince` на chat-change (BUG-28) и Stage 10 — вынос
 > отрисовки бейджа в `core/widget.ts` (`content.ts` 3 198,
-> `processAndSend` 397). Desktop apps обновлены:
+> `processAndSend` 397). **TS Stage 11:** шесть classic `content-*` модулей
+> переведены на TS, live smoke Firefox PASS
+> (`acceptance/BIG-2026-11/2.4/live/ts-group1-2026-11-30/`). Desktop apps
+> обновлены:
 > **DeepSeek-Monitor 1.3.1** и **Google-AI-Monitor 1.2.1** (встроенное
 > расширение 2.4.1, MSI, GitHub Releases от 2026-11-30). CI Lint #578
 > (`856dc9d`) — success; #576/#577 красные только из-за локали тестов
