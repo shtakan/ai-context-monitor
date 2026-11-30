@@ -6,9 +6,9 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.2`; HEAD — **`d89780c`** (P6: Stage 10 + BUG-28
-  reset) + docs-коммит сверху; `origin/feature/2.2` = `2431f88`;
-  ahead 1 до docs-коммита (после — 2), behind 0
+- branch: `feature/2.2`; HEAD — **`3f73f89`** (Stage 11) + docs-коммит
+  сверху; `origin/feature/2.2` = `2431f88`; ahead 3 до docs-коммита
+  (после — 4), behind 0
 - `main` = `origin/main` = **`2431f88`**
 - version: `2.4.1` (`manifest.json`, `package.json`, `package-lock.json`)
 - релиз **`v2.4.1`** опубликован 2026-11-30:
@@ -25,6 +25,11 @@
 - `content.ts`: **3 198** строк (цель ≤3 200 — выполнено: Stage 10 вынес
   отрисовку бейджа в `core/widget.ts`)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено тем же выносом)
+- TS Stage 11 (2026-11-30): шесть classic content-модулей переведены на TS
+  (`content-archive`, `content-publish`, `content-tape-restore`,
+  `content-observer`, `content-process-prelude`, `content-metric-diag`);
+  `core/content-*.js` больше нет. Live smoke Firefox: journal save → F5 →
+  restore PASS (evidence `acceptance/BIG-2026-11/2.4/live/ts-group1-2026-11-30/`)
 - tests: **317 suites / 4831 passed / 7 skipped / 0 failed**
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
@@ -45,9 +50,10 @@ P3 (коммит/тег/Release/AMO ZIP) закрыты.
 
 Осталось (не блокеры 2.4.1): нет — Firefox live-tail/opt-out подтверждён
 2026-11-30 (PASS 5/5), см. §4. Дополнительно после релиза закрыто:
-сброс `aiCmQwenStaleDomSince` на chat-change (BUG-28) и Stage 10 —
+сброс `aiCmQwenStaleDomSince` на chat-change (BUG-28), Stage 10 —
 отрисовка бейджа вынесена в `core/widget.ts` (`content.ts` 3 198,
-`processAndSend` 397).
+`processAndSend` 397), Stage 11 — шесть `content-*` модулей переведены
+на TS (live smoke PASS).
 
 Desktop apps обновлены и выпущены 2026-11-30:
 `DeepSeek-Monitor 1.3.1` (встроенное расширение 2.4.1) и
