@@ -5,8 +5,8 @@
 **Правила браузерных задач:** docs/BROWSER-TASK-PROTOCOL.md, docs/BSK-CHEATSHEET.md.
 
 > **АКТУАЛЬНО 2026-11-30 (2.4.1 выпущен и одобрен AMO).**
-> Ветка `feature/2.2`; HEAD — **`b848552`** (Stage 12) + docs-коммит;
-> `origin/feature/2.2` = `2431f88`; ahead 5 до docs-коммита (после — 6),
+> Ветка `feature/2.2`; HEAD — **`d7d7e92`** (release filter) + docs-коммит;
+> `origin/feature/2.2` = `2431f88`; ahead 7 до docs-коммита (после — 8),
 > behind 0. `main`/`origin/main` = `2431f88`. `content.ts` 3 198,
 > `processAndSend` 397 (Stage 10: отрисовка бейджа → `core/widget.ts`);
 > Jest **317/4832** (7 skipped); eslint 0/0;

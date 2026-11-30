@@ -6,9 +6,9 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.2`; HEAD — **`b848552`** (Stage 12) + docs-коммит
-  сверху; `origin/feature/2.2` = `2431f88`; ahead 5 до docs-коммита
-  (после — 6), behind 0
+- branch: `feature/2.2`; HEAD — **`d7d7e92`** (release filter) + docs-коммит
+  сверху; `origin/feature/2.2` = `2431f88`; ahead 7 до docs-коммита
+  (после — 8), behind 0
 - `main` = `origin/main` = **`2431f88`**
 - version: `2.4.1` (`manifest.json`, `package.json`, `package-lock.json`)
 - релиз **`v2.4.1`** опубликован 2026-11-30:
