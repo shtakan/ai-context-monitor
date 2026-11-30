@@ -391,9 +391,6 @@ const ASSET_FILES = [
   // v2.0.37 (PDF): offscreen-хост Chrome и общие с Firefox обработчики текста.
   // Копируются как есть: parser/offscreen.html грузит три classic-скрипта по порядку.
   'parser/offscreen.html',
-  'parser/offscreen.js',
-  'parser/pdf-host.js',
-  'parser/pdf-text.js',
 ];
 const ASSET_DIRS = ['icons'];
 // manifest.json declares `default_locale`, so Chrome refuses to load the
@@ -1092,6 +1089,30 @@ const PDFJS_ASSETS = [
 // allow-list verifyDist: иначе он примет их за legacy-хвосты прежних сборок.
 const PDFJS_DIST_JS = ['pdf.worker.js', 'parser/offscreen.js', 'parser/pdf-host.js', 'parser/pdf-text.js'];
 
+// TS Stage 13: parser-скрипты остаются classic (offscreen.html + Firefox
+// background.scripts резолвят их по .js-пути), поэтому build снимает типы
+// esbuild'ом и кладёт рядом с offscreen.html как обычные .js-ассеты.
+const PARSER_TS_SCRIPTS = ['parser/pdf-text.ts', 'parser/pdf-host.ts', 'parser/offscreen.ts'];
+
+async function compileParserScripts() {
+  const copied = [];
+  for (const rel of PARSER_TS_SCRIPTS) {
+    const source = await fsp.readFile(abs(rel), 'utf8');
+    const out = await esbuild.transform(source, {
+      loader: 'ts',
+      target: 'es2020',
+      sourcefile: rel,
+      sourcemap: false,
+    });
+    const destRel = rel.replace(/\.ts$/, '.js');
+    const dest = path.join(DIST, destRel);
+    await fsp.mkdir(path.dirname(dest), { recursive: true });
+    await fsp.writeFile(dest, out.code);
+    copied.push(destRel);
+  }
+  return copied;
+}
+
 async function copyPdfjsAssets() {
   const copied = [];
   for (const [fromRel, toRel] of PDFJS_ASSETS) {
@@ -1481,6 +1502,7 @@ function entryFilesPlugin() {
 function watchFiles(entries) {
   const files = new Set([abs('manifest.json')]);
   for (const r of ASSET_FILES) files.add(abs(r));
+  for (const r of PARSER_TS_SCRIPTS) files.add(abs(r));
   for (const list of Object.values(entries)) {
     // Watch the file that was actually read: a `.js` listed in the SSOT may resolve
     // to its `.ts` sibling during the TS migration (step 1).
@@ -1533,7 +1555,7 @@ async function finishBuild(entries) {
     name,
     outfile: path.join(DIST, `${name}.js`),
   }));
-  const copied = [...(await copyAssets()), ...(await copyPdfjsAssets())];
+  const copied = [...(await copyAssets()), ...(await copyPdfjsAssets()), ...(await compileParserScripts())];
   console.log(`[build] mode=${MINIFY ? 'production' : 'development'} sourcemap=${SOURCEMAP}`);
   console.log(`[build] ${copied.length} asset file(s) copied into dist/`);
   await verify(outputs);
