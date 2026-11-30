@@ -7,7 +7,44 @@
 // Протокол (Port 'ai-cm-pdf-host'): begin → chunk* → end → result; cancel — отмена.
 // Байты идут base64-строками: chrome.runtime.Port сериализует сообщения в JSON и
 // ArrayBuffer через него не проходит. Декодирование — здесь, перед pdf.js.
-(function (root) {
+interface AiCmPdfSession {
+  id: string;
+  name: string;
+  total: number;
+  maxChars: number;
+  maxPages: number;
+  chunks: string[];
+  bytes: number;
+}
+interface AiCmPdfReplyResult {
+  ok?: boolean;
+  text?: string;
+  pages?: number;
+  truncated?: boolean;
+  reason?: string;
+  size?: number;
+  ms?: number;
+}
+interface AiCmPdfMessage {
+  t?: string;
+  id?: string;
+  name?: string;
+  total?: number;
+  maxChars?: number;
+  maxPages?: number;
+  b64?: string;
+}
+interface AiCmPdfOffscreenRoot {
+  chrome?: any;
+  console?: Console;
+  atob(value: string): string;
+  AiCmPdfHost?: {
+    parsePdf(bytes: Uint8Array, opts: { maxChars: number; maxPages: number }): Promise<AiCmPdfReplyResult>;
+    stop(): boolean;
+  };
+  AiCmPdfOffscreen?: any;
+}
+(function (root: AiCmPdfOffscreenRoot) {
   'use strict';
 
   var HOST_PORT = 'ai-cm-pdf-host';
@@ -19,23 +56,23 @@
   var DEFAULT_MAX_CHARS = 200000;
   var DEFAULT_MAX_PAGES = 500;
 
-  var port = null;
+  var port: any = null;
   var retries = 0;
-  var idleTimer = null;
-  var sessions = {};
+  var idleTimer: ReturnType<typeof setTimeout> | null = null;
+  var sessions: Record<string, AiCmPdfSession> = {};
 
-  function warn(tag, e) {
+  function warn(tag: string, e: unknown): void {
     if (root.console && typeof root.console.warn === 'function') {
       root.console.warn('[ai-cm-pdf-offscreen] ' + tag + ':', e);
     }
   }
 
-  function num(v) {
-    var n = typeof v === 'number' ? v : parseInt(v, 10);
+  function num(v: unknown): number {
+    var n = typeof v === 'number' ? v : parseInt(String(v), 10);
     return (isFinite(n) && n > 0) ? n : 0;
   }
 
-  function post(msg) {
+  function post(msg: unknown): boolean {
     if (!port) return false;
     try {
       port.postMessage(msg);
@@ -46,7 +83,7 @@
     }
   }
 
-  function connect() {
+  function connect(): any {
     if (port) return port;
     try {
       port = root.chrome.runtime.connect({ name: HOST_PORT });
@@ -63,7 +100,7 @@
 
   // SW мог перезапуститься и потерять порт: документ продолжает жить, поэтому
   // переподключаемся сами, пока брокер не поднимется (или пока не исчерпан лимит).
-  function onDisconnect() {
+  function onDisconnect(): void {
     try { void root.chrome.runtime.lastError; } catch (eLast) { warn('lastError', eLast); }
     port = null;
     if (retries >= RETRY_MAX) return;
@@ -74,14 +111,14 @@
     }, RETRY_MS * retries);
   }
 
-  function b64ToBytes(b64) {
+  function b64ToBytes(b64: unknown): Uint8Array {
     var bin = root.atob(String(b64 || ''));
     var out = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i) & 0xFF;
     return out;
   }
 
-  function assemble(session) {
+  function assemble(session: AiCmPdfSession): Uint8Array | null {
     var parts = [];
     var total = 0;
     for (var i = 0; i < session.chunks.length; i++) {
@@ -99,7 +136,7 @@
     return out;
   }
 
-  function reply(id, res) {
+  function reply(id: string, res: AiCmPdfReplyResult | null | undefined): void {
     var r = res || {};
     post({
       t: 'result',
@@ -114,7 +151,7 @@
     });
   }
 
-  function scheduleIdle() {
+  function scheduleIdle(): void {
     if (idleTimer !== null) clearTimeout(idleTimer);
     idleTimer = setTimeout(function () {
       idleTimer = null;
@@ -123,7 +160,7 @@
     }, IDLE_MS);
   }
 
-  function parseSession(session) {
+  function parseSession(session: AiCmPdfSession): void {
     var host = root.AiCmPdfHost;
     if (!host || typeof host.parsePdf !== 'function') {
       reply(session.id, { ok: false, reason: 'pdf-unavailable' });
@@ -149,7 +186,7 @@
     });
   }
 
-  function onMessage(msg) {
+  function onMessage(msg: AiCmPdfMessage | null | undefined): void {
     if (!msg || typeof msg !== 'object') return;
     var type = String(msg.t || '');
     var id = String(msg.id || '');
@@ -215,4 +252,4 @@
   if (root.chrome && root.chrome.runtime && typeof root.chrome.runtime.connect === 'function') {
     connect();
   }
-}(typeof self !== 'undefined' ? self : globalThis));
+}(typeof self !== 'undefined' ? (self as unknown as AiCmPdfOffscreenRoot) : (globalThis as unknown as AiCmPdfOffscreenRoot)));
