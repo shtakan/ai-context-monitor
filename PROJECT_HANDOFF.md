@@ -20,10 +20,14 @@
 > Точки входа: `acceptance/BIG-2026-11/2.4/P2-QWEN-DIALOG-METRIC.md`,
 > `BUG-28-FIREFOX-SPA-BADGE.md`, `BUG-27-LIVE.md`,
 > `release-2.4.1/` (3 ZIP + SHA-256 в Release).
-> Осталось: P5 (удалить `PROBE-USAGE-1/2/3`, `MARKER-*`), Firefox
-> live-tail/opt-out. Desktop apps обновлены: **DeepSeek-Monitor 1.3.1** и
-> **Google-AI-Monitor 1.2.1** (встроенное расширение 2.4.1, MSI, GitHub
-> Releases от 2026-11-30).
+> **P5 выполнен 2026-11-30:** владелец удалил `PROBE-USAGE-1/2/3` и
+> `MARKER-*`. Осталось (не блокеры): Firefox live-tail/opt-out live;
+> опционально — сброс `aiCmQwenStaleDomSince` на chat-change и техдолг
+> размера `content.ts`/`processAndSend`. Desktop apps обновлены:
+> **DeepSeek-Monitor 1.3.1** и **Google-AI-Monitor 1.2.1** (встроенное
+> расширение 2.4.1, MSI, GitHub Releases от 2026-11-30). CI Lint #578
+> (`856dc9d`) — success; #576/#577 красные только из-за локали тестов
+> `toLocaleString`, продукт не затронут.
 > История ниже сохранена как архив; актуальные детали — по ссылкам выше.
 
 > **АКТУАЛЬНО 2026-11-28 (готовится 2.4.1).**
