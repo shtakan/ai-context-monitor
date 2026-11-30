@@ -2,7 +2,7 @@
 //
 // Регрессия: Chrome 148+ выставляет в области расширения алиас `browser`, поэтому
 // прежняя проверка `typeof browser !== 'undefined'` стала истинной и на Chrome:
-// options.js прятал секции API-ключа, background.js отвечал 'byok-disabled-firefox',
+// options.ts прятал секции API-ключа, background.js отвечал 'byok-disabled-firefox',
 // content.js молча уходил в эвристику. Единственный надёжный признак — схема URL
 // расширения (moz-extension:// у Firefox, chrome-extension:// у Chrome), см. utils/platform.ts.
 //
@@ -73,7 +73,7 @@ describe('aiCmIsFirefox: определение движка по схеме URL
 });
 
 /* =====================================================================================
- * 2. options/options.js (jsdom, реальный код страницы настроек)
+ * 2. options/options.ts (jsdom, реальный код страницы настроек)
  * ===================================================================================== */
 
 const SESSION_KEY = 'aiCmApiKeySession';
@@ -109,7 +109,7 @@ function setupOptionsDom() {
   const versionEl = document.createElement('span');
   versionEl.className = 'version';
   document.body.appendChild(versionEl);
-  // В реальной разметке оба контрола лежат в div.section — options.js ищет
+  // В реальной разметке оба контрола лежат в div.section — options.ts ищет
   // el.closest('.section'), чтобы скрыть секцию целиком.
   ['api-key', 'exact-count'].forEach(function (id) {
     const el = document.getElementById(id);
@@ -189,7 +189,7 @@ function mountOptions(urlScheme, local, session, withBrowserAlias) {
   const m = createChromeMock(urlScheme, local, session);
   global.chrome = m.chrome;
   // Chrome 148+ выставляет алиас browser ДО исполнения скриптов расширения —
-  // повторяем порядок, чтобы детекция проверялась на момент загрузки options.js.
+  // повторяем порядок, чтобы детекция проверялась на момент загрузки options.ts.
   if (withBrowserAlias) global.browser = m.chrome;
   jest.resetModules();
   require('./helpers/load-options.js').loadOptions();
@@ -204,7 +204,7 @@ function sectionOf(id) {
   return document.getElementById(id).closest('.section');
 }
 
-describe('options.js: BYOK-UI по движку (Chrome 148+ больше не скрывает ключ)', () => {
+describe('options.ts: BYOK-UI по движку (Chrome 148+ больше не скрывает ключ)', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     setupOptionsDom();

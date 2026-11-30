@@ -477,16 +477,16 @@ describe('Step E.2b.1: страж молчаливых catch — позитив�
 // НЕЗАВИСИМЫЙ от лексера `maskNonCode` наивный сканер: ищет ЛЮБЫЕ catch-блоки
 // с пустым (после нормализации пробелов, переводов строк и комментариев) телом
 // в каталогах, которые страж E.2b.1 не сканирует: options/**, print/** и
-// utils/i18n-apply.js. Исторический путь utils/i18n-apply.js в дереве
-// отсутствует (реальный файл — options/i18n-apply.js, он уже покрыт options/**),
+// utils/i18n-apply.ts. Исторический путь utils/i18n-apply.ts в дереве
+// отсутствует (реальный файл — options/i18n-apply.ts, он уже покрыт options/**),
 // поэтому несуществующие цели просто пропускаются и вклада не дают.
-// Baseline = 0: все 38 исторических точек закрыты (27 в options/options.js,
-// 10 в print/print.js, 1 в options/i18n-apply.js) — либо диагностикой/фолбэком
+// Baseline = 0: все 38 исторических точек закрыты (27 в options/options.ts,
+// 10 в print/print.ts, 1 в options/i18n-apply.ts) — либо диагностикой/фолбэком
 // в теле catch, либо удалением try/catch, который ничего не бросал. Поэтому
 // счётчик пинится строго на нуле: любая НОВАЯ пустая точка — падение, а не
 // «ещё одна сверх baseline». Логика whitelist-стража выше не затронута.
 const OUTSIDE_WHITELIST_BASELINE = 0;
-const OUTSIDE_WHITELIST_TARGETS = ['options', 'print', 'utils/i18n-apply.js'];
+const OUTSIDE_WHITELIST_TARGETS = ['options', 'print', 'utils/i18n-apply.ts'];
 
 /** Рекурсивный список *.js под целью (файл или каталог); нет пути → []. */
 function listJsUnder(abs) {
@@ -539,7 +539,7 @@ function collectEmptyCatchesOutsideWhitelist() {
 }
 
 describe('Step E.2b.1: baseline-pin пустых catch вне области whitelist', () => {
-  test('N1: в options/, print/ и utils/i18n-apply.js нет ни одного пустого catch (baseline 0)', () => {
+  test('N1: в options/, print/ и utils/i18n-apply.ts нет ни одного пустого catch (baseline 0)', () => {
     const found = collectEmptyCatchesOutsideWhitelist();
     const listing = found.map(f => f.file + ':' + f.line).join('\n  ');
     expect(found.length > OUTSIDE_WHITELIST_BASELINE
@@ -550,8 +550,8 @@ describe('Step E.2b.1: baseline-pin пустых catch вне области whi
   });
 });
 
-// ================= R1: пин против identity-replace в print/print.js ===========
-// Регресс-защита фикса v85 (§4 R1): в print/print.js не должно появляться
+// ================= R1: пин против identity-replace в print/print.ts ===========
+// Регресс-защита фикса v85 (§4 R1): в print/print.ts не должно появляться
 // `.replace(/X/g, 'X')` — вызов, который возвращает вход без изменений.
 // История: до v85 HTML-escape в fail-open fallback был identity-цепочкой
 // `.replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>')`, т.е. не экранировал
@@ -563,7 +563,7 @@ describe('Step E.2b.1: baseline-pin пустых catch вне области whi
 // совпадает с ЛИТЕРАЛЬНЫМ текстом шаблона (`.replace(/\./g, '.')` тоже identity).
 // Шаблон с регексп-метасимволами (`\s`, `\d`, `+`, `[]`, `\b` и т.п.) литералом
 // не считается: `.replace(/a+/g, 'a+')` и `.replace(/\s+/g, ' ')` — не identity.
-const PRINT_JS_PATH = path.join(ROOT, 'print', 'print.js');
+const PRINT_JS_PATH = path.join(ROOT, 'print', 'print.ts');
 
 const REPLACE_CALL_RE = /\.replace\(\s*\/((?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n])+)\/([gimsuy]*)\s*,\s*(['"])((?:\\.|(?!\3)[^\\\n])*)\3\s*\)/g;
 
@@ -632,11 +632,11 @@ function findIdentityReplaces(src) {
   return found;
 }
 
-describe('R1 (v85): в print/print.js нет identity-replace цепочек', () => {
+describe('R1 (v85): в print/print.ts нет identity-replace цепочек', () => {
   test('identity-replace `.replace(/X/g, \'X\')` — 0 совпадений', () => {
     const src = fs.readFileSync(PRINT_JS_PATH, 'utf8');
     const found = findIdentityReplaces(src);
-    const listing = found.map(f => 'print/print.js:' + f.line + ' — ' + f.expr).join('\n  ');
+    const listing = found.map(f => 'print/print.ts:' + f.line + ' — ' + f.expr).join('\n  ');
     expect(found.length
       ? 'НАЙДЕНО ' + found.length + ' identity-replace, точки:\n  ' + listing
       : '').toBe('');

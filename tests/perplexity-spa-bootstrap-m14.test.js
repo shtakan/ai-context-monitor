@@ -343,7 +343,7 @@ describe('M-14 (г): маркеры источника и неприкоснов
   });
 
   test('M-13 settings-путь и остальные адаптеры не тронуты, имена файлов прежние', () => {
-    expect(read('options/options.js')).toContain('// v1.19.2 (M-13a)');
+    expect(read('options/options.ts')).toContain('// v1.19.2 (M-13a)');
     expect(require('./helpers/content-source.js').contentSource).toContain('флаг enabled отсутствует — автоэкспорт выключен');
     expect(read('core/page-intercept.js')).toContain('if (expectedConvId && expectedConvId !== currentConvId) {');
     expect(read('core/deepseek-intercept.js')).toContain('if (resp && resp.ok && guardCheck(historyConvId)) {');

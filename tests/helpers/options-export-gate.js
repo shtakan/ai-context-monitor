@@ -1,11 +1,11 @@
 /**
- * v2.0.34: стенд для проверки кнопок экспорта в попапе (options/options.js).
+ * v2.0.34: стенд для проверки кнопок экспорта в попапе (options/options.ts).
  *
  * Кнопки MD/JSON/PDF/TXT должны быть активны, когда сетевой снимок уже есть
  * (aiCmState.netBaseMsgs > 0), даже если aiCmHistory ещё не записан и
  * extractMessages() у Claude/Perplexity по дизайну возвращает [].
  *
- * Стенд поднимает реальный options/options.js в jsdom с минимальным chrome-mock.
+ * Стенд поднимает реальный options/options.ts в jsdom с минимальным chrome-mock.
  */
 
 'use strict';
@@ -110,7 +110,7 @@ function setupChrome(opts) {
 }
 
 function loadOptions() {
-  // Ph2, шаг 3: у options.js статический import (utils/platform.ts), поэтому require
+  // Ph2, шаг 3: у options.ts статический import (utils/platform.ts), поэтому require
   // в CJS-jest невозможен — load-options.js разворачивает import и исполняет скрипт
   // заново на каждом вызове, так что попап переисполняется без require.cache/resetModules.
   require('./load-options.js').loadOptions();

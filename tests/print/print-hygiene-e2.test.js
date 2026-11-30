@@ -1,5 +1,5 @@
 /**
- * E-2: гигиена печатной формы (print/print.html + print/print.js).
+ * E-2: гигиена печатной формы (print/print.html + print/print.ts).
  *
  * Живые дефекты печати (Gemini Deep Research PDF):
  *   (A) диалог «Сохранить как PDF» предлагал ПУСТОЕ имя файла — document.title пуст
@@ -12,15 +12,15 @@
  *       ToUnicode; фикс: print-CSS задаёт стандартные Arial, Helvetica, sans-serif для
  *       тела и code/pre. Экранная раскладка не меняется.
  *
- * Тест гоняет РЕАЛЬНЫЙ print/print.js в jsdom-песочнице с моками chrome.tabs/
+ * Тест гоняет РЕАЛЬНЫЙ print/print.ts в jsdom-песочнице с моками chrome.tabs/
  * chrome.storage/chrome.i18n и считает фактические вызовы window.print().
  */
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const PRINT_JS = fs.readFileSync(path.join(ROOT, 'print', 'print.js'), 'utf8');
-const PRINT_CLASSIC = require('../helpers/load-esm.js').loadAsClassic('print/print.js');
+const PRINT_JS = fs.readFileSync(path.join(ROOT, 'print', 'print.ts'), 'utf8');
+const PRINT_CLASSIC = require('../helpers/load-esm.js').loadAsClassic('print/print.ts');
 const PRINT_HTML = fs.readFileSync(path.join(ROOT, 'print', 'print.html'), 'utf8');
 
 const HISTORY = {
@@ -78,10 +78,10 @@ function makeChrome(opts) {
   };
 }
 
-// Загрузка реального print.js в текущий jsdom-window. Скрипт — IIFE без module.exports,
+// Загрузка реального print.ts в текущий jsdom-window. Скрипт — IIFE без module.exports,
 // поэтому все браузерные глобалы подставляем явно. setTimeout/clearTimeout берём у
 // текущего window: под jest fake timers это фейковые таймеры, которые двигает advance.
-// print.html подключает utils/markdown.ts ДО print.js: без window.MarkdownRenderer
+// print.html подключает utils/markdown.ts ДО print.ts: без window.MarkdownRenderer
 // waitForRenderer крутит опрос вечно (страница так и не печатает). В песочнице ставим
 // стаб-рендерер — экранирование+абзацы, достаточное для проверок гигиены печати.
 function installRendererStub() {

@@ -17,27 +17,29 @@ import { parsePerplexityThread } from '../utils/perplexity-parser.ts';
 // archive-import (window.ChatGPTConversationParser больше не публикуется).
 import { orderChatGPTMapping, sanitizeChatGPTText } from '../utils/chatgpt-conversation-parser.ts';
 
-// ---- chrome.storage: локальные формы записей (JSDoc) ----
+// ---- chrome.storage: локальные формы записей ----
 // Ключи читаются динамически ('aiCmState:' + host, 'aiCmHistory:' + host), поэтому
-// значение из storage приходит как unknown. Формы описывают только те поля, которые
-// читает страница; все они опциональны — код и раньше проверял их защитно.
-/**
- * Снимок состояния (`aiCmState`, `aiCmState:<host>`).
- * @typedef {{ host?: string, updatedAt?: number }} AiCmStateRecord
- */
-/**
- * Запись истории (`aiCmHistory`, `aiCmHistory:<host>`).
- * @typedef {{ host?: string, updatedAt?: number }} AiCmHistoryRecord
- */
-/**
- * Запись-источник архива (`aiCmConvSource:<convId>`).
- * @typedef {{ label?: string, importedAt?: number, fileName?: string }} AiCmSourceRecord
- */
-/**
- * Промис-подобный результат chrome.storage без колбэка (легаси-моки тестов).
- * @typedef {{ then: (onFulfilled: (value: unknown) => void,
- *   onRejected: (reason: unknown) => void) => unknown }} AiCmThenable
- */
+// форма допускает дополнительные поля; ниже перечислены только те, что читает страница.
+interface AiCmStateRecord {
+  host?: string;
+  updatedAt?: number;
+  [key: string]: any;
+}
+interface AiCmHistoryRecord {
+  host?: string;
+  updatedAt?: number;
+  [key: string]: any;
+}
+interface AiCmSourceRecord {
+  label?: string;
+  importedAt?: number;
+  fileName?: string;
+  [key: string]: any;
+}
+/** Промис-подобный результат chrome.storage без колбэка (легаси-моки тестов). */
+interface AiCmThenable {
+  then: (onFulfilled: (value: unknown) => void, onRejected: (reason: unknown) => void) => unknown;
+}
 
 console.log('AI Context Monitor: Настройки загружены');
 
@@ -48,13 +50,13 @@ const windowEl = document.getElementById('stat-window');
 const limitEl = document.getElementById('stat-limit');
 const accountEl = document.getElementById('stat-account');
 const percentEl = document.getElementById('stat-percent');
-const modelSelect = /** @type {HTMLSelectElement|null} */ (document.getElementById('model-select'));
-const geminiPlanSelect = /** @type {HTMLSelectElement|null} */ (document.getElementById('gemini-plan'));
-const customLimit = /** @type {HTMLInputElement|null} */ (document.getElementById('custom-limit'));
-const showWidget = /** @type {HTMLInputElement|null} */ (document.getElementById('show-widget'));
-const apiKeyInput = /** @type {HTMLInputElement|null} */ (document.getElementById('api-key'));
+const modelSelect = (document.getElementById('model-select') as HTMLSelectElement|null);
+const geminiPlanSelect = (document.getElementById('gemini-plan') as HTMLSelectElement|null);
+const customLimit = (document.getElementById('custom-limit') as HTMLInputElement|null);
+const showWidget = (document.getElementById('show-widget') as HTMLInputElement|null);
+const apiKeyInput = (document.getElementById('api-key') as HTMLInputElement|null);
 const toggleApiKeyBtn = document.getElementById('toggle-api-key');
-const exactCountCheckbox = /** @type {HTMLInputElement|null} */ (document.getElementById('exact-count'));
+const exactCountCheckbox = (document.getElementById('exact-count') as HTMLInputElement|null);
 // BYOK-sync: подсказка «ключ не найден» под чекбоксом точного подсчёта.
 const exactCountWarningEl = document.getElementById('exact-count-warning');
 // Firefox-сборка (AMO): BYOK выключен в SW (core/background.ts), поэтому UI не должен
@@ -63,10 +65,10 @@ const exactCountWarningEl = document.getElementById('exact-count-warning');
 // выставляет глобал `browser`, поэтому typeof-проверка ложно отключала BYOK на Chrome.
 var aiCmByokUiDisabled = aiCmIsFirefox();
 const versionEl = document.querySelector('.version');
-const exportMdBtn = /** @type {HTMLButtonElement|null} */ (document.getElementById('export-md'));
-const exportJsonBtn = /** @type {HTMLButtonElement|null} */ (document.getElementById('export-json'));
-const exportPdfBtn = /** @type {HTMLButtonElement|null} */ (document.getElementById('export-pdf'));
-const exportTxtBtn = /** @type {HTMLButtonElement|null} */ (document.getElementById('export-txt'));
+const exportMdBtn = (document.getElementById('export-md') as HTMLButtonElement|null);
+const exportJsonBtn = (document.getElementById('export-json') as HTMLButtonElement|null);
+const exportPdfBtn = (document.getElementById('export-pdf') as HTMLButtonElement|null);
+const exportTxtBtn = (document.getElementById('export-txt') as HTMLButtonElement|null);
 const exportHintEl = document.getElementById('export-hint');
 const staleWarningEl = document.getElementById('stale-warning');
 const saturationWarningEl = document.getElementById('saturation-warning');
@@ -124,7 +126,7 @@ var siteLabels = {
 
 // Загружаем настройки
 chrome.storage.sync.get(['selectedModel', 'customLimit', 'showWidget', 'aiCmGeminiPlan'], function (
-  /** @type {{ selectedModel?: string, customLimit?: number, showWidget?: boolean, aiCmGeminiPlan?: string }} */ data
+  data: { selectedModel?: string; customLimit?: number; showWidget?: boolean; aiCmGeminiPlan?: string }
 ) {
   if (data.selectedModel) modelSelect.value = data.selectedModel;
   // customLimit хранится числом (null — «авто»); сеттер value всё равно приводит к строке.
@@ -175,7 +177,7 @@ function aiCmPurgeLegacyByokKeys() {
 // (ключи options_* есть в ru и en). chrome.i18n недоступен (юнит-тесты, отладочный
 // контекст) → прежний русский фолбэк: внешнее поведение и тексты без расширения
 // байтово прежние. $1..$9 в сообщении локали подставляются substitutions.
-function aiCmI18nMessage(key, fallback, substitutions) {
+function aiCmI18nMessage(key: string, fallback: string, substitutions?: string[]): string {
   try {
     if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.getMessage === 'function') {
       var message = substitutions ? chrome.i18n.getMessage(key, substitutions) : chrome.i18n.getMessage(key);
@@ -247,8 +249,8 @@ function aiCmSyncExactCountWithByok(hasKey) {
  * @param {unknown} value
  * @returns {value is AiCmThenable}
  */
-function aiCmIsThenable(value) {
-  return !!value && typeof (/** @type {{ then?: unknown }} */ (value)).then === 'function';
+function aiCmIsThenable(value: unknown): value is AiCmThenable {
+  return !!value && typeof ((value as { then?: unknown })).then === 'function';
 }
 
 // Загрузка ключа: поле и статус — по факту session. Plaintext прежних версий в
@@ -286,8 +288,7 @@ function aiCmLoadByokKey() {
       } catch (eLeg) { aiCmPopupDiagLine('aiCmLoadByokKey', { err: String(eLeg) }); }
     }
     // Chrome отдаёт промис, если колбэк не передан; колбэк-форма — для прежних моков.
-    /** @type {unknown} */
-    var maybePromise = chrome.storage.session.get([AI_CM_BYOK_SESSION_KEY], onSession);
+    var maybePromise: unknown = chrome.storage.session.get([AI_CM_BYOK_SESSION_KEY], onSession);
     if (aiCmIsThenable(maybePromise)) {
       maybePromise.then(onSession, function () {
         if (!handled) {
@@ -307,7 +308,7 @@ chrome.storage.local.get(['ai_cm_exact_token_count'], function (data) {
     // и гасим флаг, чтобы старый профиль не оставлял включённую мёртвую галочку.
     // .section в options.css задаёт только margin, но style.display страхует от тем.
     [apiKeyInput, exactCountCheckbox].forEach(function (el) {
-      var section = /** @type {HTMLElement|null} */ (el && el.closest ? el.closest('.section') : null);
+      var section = (el && el.closest ? el.closest('.section') : null) as HTMLElement | null;
       if (section) { section.hidden = true; section.style.display = 'none'; }
     });
     if (data.ai_cm_exact_token_count) chrome.storage.local.set({ ai_cm_exact_token_count: false });
@@ -369,7 +370,7 @@ showWidget && showWidget.addEventListener('change', function () {
 });
 
 // v31: чекбокс «Подробные логи» (aiCmDebugLogs в chrome.storage.local, по умолчанию ВЫКЛ)
-const debugLogsCheckbox = /** @type {HTMLInputElement|null} */ (document.getElementById('debugLogs'));
+const debugLogsCheckbox = (document.getElementById('debugLogs') as HTMLInputElement|null);
 chrome.storage.local.get(['aiCmDebugLogs'], function (data) {
   if (debugLogsCheckbox) debugLogsCheckbox.checked = data.aiCmDebugLogs === true;
 });
@@ -382,8 +383,8 @@ debugLogsCheckbox && debugLogsCheckbox.addEventListener('change', function () {
 // поведение экспорта: санация O-20 активна, инъекции соседей O-40/O-42 сняты, hidden-блоки не
 // включаются). ON — сырой режим: настройку читает контент-скрипт (единственная точка выхода
 // экспорта), а печатная форма получает уже готовые сообщения — отдельного чтения настройки в
-// print/print.js не требуется.
-const includeHiddenCheckbox = /** @type {HTMLInputElement|null} */ (document.getElementById('aiCmIncludeHiddenInExport'));
+// print/print.ts не требуется.
+const includeHiddenCheckbox = (document.getElementById('aiCmIncludeHiddenInExport') as HTMLInputElement|null);
 chrome.storage.local.get(['aiCmIncludeHiddenInExport'], function (data) {
   if (includeHiddenCheckbox) includeHiddenCheckbox.checked = !!(data && data.aiCmIncludeHiddenInExport === true);
 });
@@ -403,7 +404,7 @@ try {
 // BUG-25 follow-up: opt-out локального журнала live-tail Qwen (по умолчанию ВКЛ).
 // Ключ aiCmLiveTailEnabled читает core/content-archive.ts; при выключении
 // удаляем все накопленные записи aiCmLiveTail:*.
-const liveTailCheckbox = /** @type {HTMLInputElement|null} */ (document.getElementById('aiCmLiveTail'));
+const liveTailCheckbox = (document.getElementById('aiCmLiveTail') as HTMLInputElement|null);
 function aiCmLiveTailRemoveAll() {
   try {
     chrome.storage.local.get(null, function (all) {
@@ -433,8 +434,8 @@ try {
 
 // Фаза B: проактивные пороги (aiCmProactive / aiCmProactiveNotify, chrome.storage.local).
 // Дефолты: aiCmProactive = ON, aiCmProactiveNotify = OFF.
-const proactiveCheckbox = /** @type {HTMLInputElement|null} */ (document.getElementById('aiCmProactive'));
-const proactiveNotifyCheckbox = /** @type {HTMLInputElement|null} */ (document.getElementById('aiCmProactiveNotify'));
+const proactiveCheckbox = (document.getElementById('aiCmProactive') as HTMLInputElement|null);
+const proactiveNotifyCheckbox = (document.getElementById('aiCmProactiveNotify') as HTMLInputElement|null);
 chrome.storage.local.get(['aiCmProactive', 'aiCmProactiveNotify'], function (data) {
   if (proactiveCheckbox) proactiveCheckbox.checked = !(data && data.aiCmProactive === false);
   if (proactiveNotifyCheckbox) proactiveNotifyCheckbox.checked = !!(data && data.aiCmProactiveNotify === true);
@@ -462,9 +463,9 @@ try {
 // 'aiCmProactiveThresholds' = [low, medium, high] (1–100, строго возрастают) —
 // chrome.storage.local. Дефолт [70,85,95]. При битом вводе/сохранённом значении —
 // фолбэк на дефолт и лог в консоль.
-const thrLowInput = /** @type {HTMLInputElement|null} */ (document.getElementById('aiCmProactiveLow'));
-const thrMedInput = /** @type {HTMLInputElement|null} */ (document.getElementById('aiCmProactiveMedium'));
-const thrHighInput = /** @type {HTMLInputElement|null} */ (document.getElementById('aiCmProactiveHigh'));
+const thrLowInput = (document.getElementById('aiCmProactiveLow') as HTMLInputElement|null);
+const thrMedInput = (document.getElementById('aiCmProactiveMedium') as HTMLInputElement|null);
+const thrHighInput = (document.getElementById('aiCmProactiveHigh') as HTMLInputElement|null);
 const PROACTIVE_THRESHOLDS_DEFAULT = [70, 85, 95];
 
 // Валидация: три числа 1–100, строго возрастают (low < medium < high).
@@ -591,9 +592,9 @@ exactCountCheckbox && exactCountCheckbox.addEventListener('change', function () 
 // aiCmAutoExport (bool, по умолчанию ВЫКЛ), aiCmAutoExportPct (1–100, по умолчанию 90),
 // aiCmAutoExportFmt ('txt'|'md'|'json', по умолчанию 'txt') — всё в chrome.storage.local.
 // v1.18: фича общая для Gemini и Google Search AI (подпись секции), формат — общий селектор.
-const autoExportCheckbox = /** @type {HTMLInputElement|null} */ (document.getElementById('aiCmAutoExport'));
-const autoExportPctInput = /** @type {HTMLInputElement|null} */ (document.getElementById('aiCmAutoExportPct'));
-const autoExportFmtSelect = /** @type {HTMLSelectElement|null} */ (document.getElementById('aiCmAutoExportFmt'));
+const autoExportCheckbox = (document.getElementById('aiCmAutoExport') as HTMLInputElement|null);
+const autoExportPctInput = (document.getElementById('aiCmAutoExportPct') as HTMLInputElement|null);
+const autoExportFmtSelect = (document.getElementById('aiCmAutoExportFmt') as HTMLSelectElement|null);
 
 // v1.18: 'txt' | 'md' | 'json' — битое/чужое значение → 'txt' (прежнее поведение 1:1)
 function normalizeAutoExportFmt(v) {
@@ -748,7 +749,7 @@ function formatAccountLimit(value) {
   return '—';
 }
 
-function updateStatsFromState(state, tabHost, tabPath, fromCache) {
+function updateStatsFromState(state, tabHost, tabPath, fromCache?) {
   siteEl.textContent = siteLabels[state.site] || state.site || '—';
   modelEl.textContent = state.model || '—';
   // BUG-11: 0 токенов — это отсутствие данных, а не «0%» (лёгкий/пустой тред).
@@ -896,9 +897,8 @@ function loadStats() {
 
       // v31: per-host ключ приоритетен; глобальный — только если он про этот же хост
       chrome.storage.local.get(['aiCmState', 'aiCmState:' + tabHost], function (data) {
-        /** @type {AiCmStateRecord|null} */
-        var globalState = data.aiCmState ? /** @type {AiCmStateRecord} */ (data.aiCmState) : null;
-        var state = /** @type {AiCmStateRecord|null} */ (data['aiCmState:' + tabHost] || null);
+        var globalState: AiCmStateRecord | null = data.aiCmState ? (data.aiCmState as AiCmStateRecord) : null;
+        var state = (data['aiCmState:' + tabHost] || null as AiCmStateRecord|null);
         if (!state && globalState && globalState.host === tabHost) {
           state = globalState;
         }
@@ -948,9 +948,8 @@ try {
         try {
           if (tab && tab.url) tabHost = new URL(tab.url).hostname;
         } catch (e) { aiCmPopupDiagLine('stats-changed-removed', { err: String(e) }); }
-        /** @type {AiCmStateRecord|null} */
-        var oldSnapshot = changes.aiCmState && changes.aiCmState.oldValue
-          ? /** @type {AiCmStateRecord} */ (changes.aiCmState.oldValue)
+        var oldSnapshot: AiCmStateRecord | null = changes.aiCmState && changes.aiCmState.oldValue
+          ? (changes.aiCmState.oldValue as AiCmStateRecord)
           : null;
         removedForTab = (!tabHost && (!!changes.aiCmState || !!changes['aiCmState:' + tabHost])) ||
           (!!tabHost && (!!changes['aiCmState:' + tabHost] ||
@@ -1068,9 +1067,8 @@ function refreshExportState() {
   getActiveTabHost(function (host) {
     // v31: per-host ключ приоритетен; глобальный — только если он про этот же хост
     chrome.storage.local.get(['aiCmHistory', 'aiCmHistory:' + host], function (data) {
-      /** @type {AiCmHistoryRecord|null} */
-      var globalHist = data.aiCmHistory ? /** @type {AiCmHistoryRecord} */ (data.aiCmHistory) : null;
-      var hist = /** @type {AiCmHistoryRecord|null} */ (data['aiCmHistory:' + host] || null);
+      var globalHist: AiCmHistoryRecord | null = data.aiCmHistory ? (data.aiCmHistory as AiCmHistoryRecord) : null;
+      var hist = (data['aiCmHistory:' + host] || null as AiCmHistoryRecord|null);
       if (!hist && globalHist && globalHist.host === host) {
         hist = globalHist;
       }
@@ -1142,7 +1140,7 @@ function getCurrentConvSnapshot(cb) {
       var tab = tabs && tabs[0];
       if (!tab || !tab.id) { cb(null, tab || null); return; }
       try {
-        chrome.tabs.sendMessage(tab.id, /** @type {import('../types/messages').AiCmContentRequest} */ ({ type: 'aiCmExportCurrent' }), function (/** @type {import('../types/messages').AiCmExportCurrentResponse | undefined} */ resp) {
+        chrome.tabs.sendMessage(tab.id, ({ type: 'aiCmExportCurrent' } as import('../types/messages').AiCmContentRequest), function (resp: import('../types/messages').AiCmExportCurrentResponse | undefined) {
           if (chrome.runtime.lastError || !resp || !resp.data) { cb(null, tab); return; }
           cb(resp.data, tab);
         });
@@ -1249,7 +1247,7 @@ exportDiagBtn && exportDiagBtn.addEventListener('click', function () {
       return;
     }
     try {
-      chrome.tabs.sendMessage(tab.id, /** @type {import('../types/messages').AiCmContentRequest} */ ({ type: 'aiCmDiag' }), function (/** @type {import('../types/messages').AiCmDiagResponse | undefined} */ response) {
+      chrome.tabs.sendMessage(tab.id, ({ type: 'aiCmDiag' } as import('../types/messages').AiCmContentRequest), function (response: import('../types/messages').AiCmDiagResponse | undefined) {
         var payload;
         if (chrome.runtime.lastError) {
           payload = {
@@ -1271,14 +1269,13 @@ exportDiagBtn && exportDiagBtn.addEventListener('click', function () {
 try {
   chrome.storage.onChanged.addListener(function (changes, areaName) {
     if (areaName !== 'local') return;
-    /** @type {AiCmHistoryRecord|null} */
-    var hist = null;
+    var hist: AiCmHistoryRecord | null = null;
     if (changes.aiCmHistory && changes.aiCmHistory.newValue) {
-      hist = /** @type {AiCmHistoryRecord} */ (changes.aiCmHistory.newValue);
+      hist = (changes.aiCmHistory.newValue as AiCmHistoryRecord);
     }
     for (var key in changes) {
       if (key.indexOf('aiCmHistory:') === 0 && changes[key] && changes[key].newValue) {
-        var v = /** @type {AiCmHistoryRecord} */ (changes[key].newValue);
+        var v = (changes[key].newValue as AiCmHistoryRecord);
         if (!hist || (v.updatedAt || 0) > (hist.updatedAt || 0)) hist = v;
       }
     }
@@ -1301,7 +1298,7 @@ try {
 // Запись: aiCmArchive:<convId> (ходы) + aiCmConvSource:<convId> (ярлык источника для
 // попапа/виджета) в chrome.storage.local. Применяет архив к чату content-скрипт
 // (событие ai-cm-archive-restore в MAIN-мир Gemini-перехватчика).
-const archiveFileInput = /** @type {HTMLInputElement|null} */ (document.getElementById('archive-file'));
+const archiveFileInput = (document.getElementById('archive-file') as HTMLInputElement|null);
 const archiveImportBtn = document.getElementById('archive-import');
 const archiveRefreshBtn = document.getElementById('archive-refresh');
 const archiveStatusEl = document.getElementById('archive-status');
@@ -1310,10 +1307,10 @@ const archiveListEl = document.getElementById('archive-list');
 // Защита от случайного выбора огромной папки: за один импорт не больше N файлов.
 const AI_ARCHIVE_MAX_FILES = 20;
 
-// Шов «API импорта доступен» — единственная точка, где options.js берёт модуль.
+// Шов «API импорта доступен» — единственная точка, где options.ts берёт модуль.
 // Ph2 (ESM): модуль втянут статическим import'ом (тег <script> из options.html
 // удалён), поэтому null здесь означает не «модуль не долетел по сети», а
-// несовместимую сборку: бандл options.js собран не с тем utils/archive-import.js.
+// несовместимую сборку: бандл options.ts собран не с тем utils/archive-import.js.
 // Сообщение options_archive_module_missing остаётся стражем этого случая.
 function aiCmArchiveApi() {
   const api = AiCmArchiveImport;
@@ -1321,7 +1318,7 @@ function aiCmArchiveApi() {
     typeof api.planArchiveImport === 'function') ? api : null;
 }
 
-function aiCmSetArchiveStatus(text, isError) {
+function aiCmSetArchiveStatus(text, isError?) {
   if (!archiveStatusEl) return;
   archiveStatusEl.textContent = text || '';
   archiveStatusEl.style.color = isError ? '#ef4444' : '';
@@ -1485,7 +1482,7 @@ function aiCmRenderArchiveList() {
     chrome.storage.local.get(srcKeys, function (data) {
       archiveListEl.textContent = '';
       convIds.forEach(function (cid) {
-        const rec = /** @type {AiCmSourceRecord|null} */ ((data || {})[API.convSourceStorageKey(cid)] || null);
+        const rec = ((data || {})[API.convSourceStorageKey(cid)] || null as AiCmSourceRecord|null);
         const row = document.createElement('div');
         row.className = 'archive-item';
         const info = document.createElement('span');

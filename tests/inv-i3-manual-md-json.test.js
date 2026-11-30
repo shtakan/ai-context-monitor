@@ -8,7 +8,7 @@
  * защитный проход сборщиков на каноническом входе тождественен (доказано (v)).
  *
  * Тест поведенческий: реальные utils/export-text-builders.ts, реальный
- * options/options.js в jsdom-стенде попапа и РЕАЛЬНЫЙ core/content-manual-export.ts
+ * options/options.ts в jsdom-стенде попапа и РЕАЛЬНЫЙ core/content-manual-export.ts
  * (ручной ответ aiCmExportCurrent, Stage 5) через dependency object — прецедент
  * tests/inv-i4-partial-barrier.test.js. Массив объединения (union-путь)
  * канонизируется тем же aiCmCanonicalizeMessages, что у тела снимка.

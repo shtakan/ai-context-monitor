@@ -482,7 +482,7 @@ describe('S2.3 inv-i4: барьер partial (ADR-001)', function () {
     expect(data.partialReason).toBe('shrank');
     expect(Builders.buildMdFromHistory(data, 'Qwen3.8-Max')).toContain('metric-partial-reason: shrank');
 
-    openOptionsExportGate({ history: null });   // ручной JSON из options.js — тот же снимок
+    openOptionsExportGate({ history: null });   // ручной JSON из options.ts — тот же снимок
     const json = JSON.parse(loadOptions().buildJsonText(data));
     expect(json.partial).toBe(true);
     expect(json.partialReason).toBe('shrank');

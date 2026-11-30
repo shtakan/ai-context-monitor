@@ -62,10 +62,10 @@ const ADAPTER_SRC = require('./helpers/read-module-source.js').readModuleSource(
 const BASE_ADAPTER_SRC = require('./helpers/read-module-source.js').readModuleSource('adapters/base-adapter.ts');
 // Step D.1: source-пины читают конкатенацию модулей + ядра (как js[] в браузере).
 const INTERCEPT_SRC = require('./helpers/deepseek-intercept-source.js').deepseekSource;
-const OPTIONS_JS = read('options/options.js');
+const OPTIONS_JS = read('options/options.ts');
 const OPTIONS_HTML = read('options/options.html');
-const PRINT_JS = read('print/print.js');
-const PRINT_CLASSIC = require('./helpers/load-esm.js').loadAsClassic('print/print.js');
+const PRINT_JS = read('print/print.ts');
+const PRINT_CLASSIC = require('./helpers/load-esm.js').loadAsClassic('print/print.ts');
 const manifest = JSON.parse(read('manifest.json'));
 const pkg = JSON.parse(read('package.json'));
 const lock = JSON.parse(read('package-lock.json'));
@@ -416,7 +416,7 @@ function emitNetworkOn(fixture, messages) {
 }
 
 // =====================================================================================
-// Печатная форма (pdf): РЕАЛЬНЫЙ print/print.js в jsdom (тот же приём, что в O-20-сьюте)
+// Печатная форма (pdf): РЕАЛЬНЫЙ print/print.ts в jsdom (тот же приём, что в O-20-сьюте)
 // =====================================================================================
 function installRendererStub() {
   window.MarkdownRenderer = {
@@ -527,7 +527,7 @@ describe('O-7 D1: тумблер ON — reasoning и инъекции DeepSeek++
     expect(json.percent).toBe(PERCENT);
   });
 
-  test('pdf (print/print.js): инъекции и reasoning-блок в печатной форме', async () => {
+  test('pdf (print/print.ts): инъекции и reasoning-блок в печатной форме', async () => {
     const html = await renderPdfForm(historyFrom(ds, emitNetworkOn(ds)));
     expect(html).toContain('Existing memories:');
     expect(html).toContain('deepseek-pp-visible-user-prompt:start');
@@ -1263,20 +1263,20 @@ describe('O-7 R4: i18n и a11y тумблера «Включать reasoning и 
     expect(tag).toContain('type="checkbox"');
   });
 
-  test('options.js: читает и пишет отдельный ключ, дефолт OFF, прочие настройки не тронуты', () => {
+  test('options.ts: читает и пишет отдельный ключ, дефолт OFF, прочие настройки не тронуты', () => {
     expect(OPTIONS_JS).toContain("chrome.storage.local.get(['aiCmIncludeHiddenInExport']");
     expect(OPTIONS_JS).toContain('chrome.storage.local.set({ aiCmIncludeHiddenInExport: includeHiddenCheckbox.checked });');
     expect(OPTIONS_JS).toContain("getElementById('aiCmIncludeHiddenInExport')");
     // запись одного ключа, а не полного объекта настроек автоэкспорта (пин M-13 цел)
     expect(OPTIONS_JS).not.toContain('chrome.storage.local.set({ aiCmAutoExport:');
-    // Major-подбатч 1 (options #12): из aria- в options.js допустимо РОВНО одно присваивание —
+    // Major-подбатч 1 (options #12): из aria- в options.ts допустимо РОВНО одно присваивание —
     // состояние кнопки-глаза #toggle-api-key (см. tests/a11y-options.test.js).
     expect(OPTIONS_JS.match(/setAttribute\(\s*'aria-[a-z-]*'/g)).toEqual(["setAttribute('aria-pressed'"]);
     expect((OPTIONS_JS.match(/aria-/g) || []).length).toBe(1);
     expect(OPTIONS_JS).not.toMatch(/focus-visible/);
   });
 
-  test('jsdom: реальный options.js — пустой storage → тумблер ВЫКЛ; change пишет true', () => {
+  test('jsdom: реальный options.ts — пустой storage → тумблер ВЫКЛ; change пишет true', () => {
     const DOM_IDS = [
       'stat-site', 'stat-model', 'stat-tokens', 'stat-limit', 'stat-percent', 'stat-source',
       'model-select', 'custom-limit', 'show-widget', 'toggle-api-key',

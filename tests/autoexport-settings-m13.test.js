@@ -9,14 +9,14 @@
  *
  * Проверки:
  *   (а) round-trip попапа: сохранение порога/формата/галки пишет ПОЛНЫЙ объект
- *       {enabled, pct, fmt} — enabled=true не теряется (реальный options/options.js в jsdom);
+ *       {enabled, pct, fmt} — enabled=true не теряется (реальный options/options.ts в jsdom);
  *   (б) инициализация попапа — строго из chrome.storage, без дефолтов, расходящихся
  *       с хранилищем (нет ключей → storage дозаписывается полным объектом);
  *   (в) content.js loadAutoExportSettings(): нет булева enabled → enabled=false
  *       И строка «[AI CM][auto-export] настройки: флаг enabled отсутствует — автоэкспорт выключен»;
  *   (г) реальный maybeAutoExport: enabled=true, pct ниже порога, cid непустой →
  *       строка skip reason=below-threshold (файла нет, латч не ставится);
- *   (д) аудит: единственная запись ключей настроек — options.js, и она полная.
+ *   (д) аудит: единственная запись ключей настроек — options.ts, и она полная.
  *
  * «НЕ трогать»: гейты shouldSkipAutoExport, латчи, GSA threadId-путь, gemini-путь,
  * имена файлов экспорта, ветка perplexity /search/<id> (M-11).
@@ -30,7 +30,7 @@ const buildReferenceText = require('./helpers/load-esm.js').loadEsm('utils/build
 
 const ROOT = path.join(__dirname, '..');
 const CONTENT = require('./helpers/content-source.js').contentSource;
-const OPTIONS_JS = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const OPTIONS_JS = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 const OPTIONS_HTML = fs.readFileSync(path.join(ROOT, 'options', 'options.html'), 'utf8');
 
 // Рез по балансу фигурных скобок (стиль tests/gsa-autoexport.test.js).
@@ -49,9 +49,9 @@ function fnDecl(src, name) {
 }
 
 // =====================================================================================
-// (а)/(б): реальный options/options.js в jsdom — полная запись и инициализация из storage
+// (а)/(б): реальный options/options.ts в jsdom — полная запись и инициализация из storage
 // =====================================================================================
-describe('M-13 (а)/(б): options.js — полный объект настроек автоэкспорта', () => {
+describe('M-13 (а)/(б): options.ts — полный объект настроек автоэкспорта', () => {
   const DOM_IDS = [
     'stat-site', 'stat-model', 'stat-tokens', 'stat-limit', 'stat-percent', 'stat-source',
     'model-select', 'custom-limit', 'show-widget', 'api-key', 'toggle-api-key',
@@ -435,7 +435,7 @@ describe('M-13 (г): maybeAutoExport — порог 20, факт ниже, cid �
 // (д): аудит записей ключей настроек — единственная точка и она полная
 // =====================================================================================
 describe('M-13 (д): аудит — кто пишет ключи настроек автоэкспорта', () => {
-  test('options.js: одна функция записи, полный объект, вызовы только из трёх контролов', () => {
+  test('options.ts: одна функция записи, полный объект, вызовы только из трёх контролов', () => {
     expect(OPTIONS_JS).toContain('function aiCmAutoExportWriteFull() {');
     // частичных записей не осталось: ни одного storage.local.set с одним ключом настроек
     expect(OPTIONS_JS).not.toContain('chrome.storage.local.set({ aiCmAutoExport:');

@@ -37,8 +37,8 @@ const DEBUG_RAW = fs.readFileSync(path.join(ROOT, 'utils', 'debug.ts'), 'utf8');
 const BUILDERS_SRC = fs.readFileSync(path.join(ROOT, 'utils', 'export-text-builders.ts'), 'utf8');
 const MGR_SRC = read('core/export-manager.ts');
 const INTERCEPT_SRC = fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.js'), 'utf8');
-const PRINT_SRC = fs.readFileSync(path.join(ROOT, 'print', 'print.js'), 'utf8');
-const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const PRINT_SRC = fs.readFileSync(path.join(ROOT, 'print', 'print.ts'), 'utf8');
+const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 const CONTENT = require('./helpers/content-source.js').contentSource;
 
 const Parser = require('./helpers/load-esm.js').loadEsmModule('utils/google-search-folwr-parser.ts');

@@ -1,5 +1,5 @@
 /**
- * S2 (бэклог «Настраиваемые пороги»): юнит-тесты UI options/options.js для
+ * S2 (бэклог «Настраиваемые пороги»): юнит-тесты UI options/options.ts для
  * 'aiCmProactiveThresholds' = [low, medium, high] (1–100, строго возрастают).
  * Проверки:
  *   - загрузка дефолта [70,85,95] при отсутствии сохранённого значения;
@@ -106,7 +106,7 @@ function fireChange(id) {
 let warnSpy = null;
 
 beforeEach(() => {
-  jest.resetModules(); // гарантирует повторное исполнение options.js для каждого теста
+  jest.resetModules(); // гарантирует повторное исполнение options.ts для каждого теста
   document.body.innerHTML = '';
   setupDom();
   window.buildReferenceText = buildReferenceText;
@@ -118,7 +118,7 @@ afterEach(() => {
   if (warnSpy) warnSpy.mockRestore();
   delete global.chrome;
 });
-describe('options.js — проактивные пороги (S2: aiCmProactiveThresholds)', () => {
+describe('options.ts — проактивные пороги (S2: aiCmProactiveThresholds)', () => {
   test('нет сохранённого значения → поля показывают дефолт 70/85/95', () => {
     const m = createChromeMock({});
     global.chrome = m.chrome;

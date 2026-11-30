@@ -1,6 +1,6 @@
 /**
  * H8 (регрессионный контур): isChatHome(hostname, pathname) + гейт
- * stale-предупреждения в options/options.js.
+ * stale-предупреждения в options/options.ts.
  *
  * Баг: на home-страницах чат-сайтов (диалог не открыт → baseSeen вечно false,
  * а DOM-эвристика extractMessages()>0) content.js взводит stale — попап ложно
@@ -104,7 +104,7 @@ function loadOptions() {
 
 
 beforeEach(() => {
-  jest.resetModules(); // гарантирует повторное исполнение options.js для каждого теста
+  jest.resetModules(); // гарантирует повторное исполнение options.ts для каждого теста
   document.body.innerHTML = '';
   setupDom();
   window.buildReferenceText = buildReferenceText;
@@ -116,7 +116,7 @@ afterEach(() => {
   delete global.chrome;
 });
 
-describe('options.js — isChatHome(hostname, pathname) (H8)', () => {
+describe('options.ts — isChatHome(hostname, pathname) (H8)', () => {
   function loadApi() {
     return require('./helpers/load-options.js').loadOptions();
   }
@@ -185,7 +185,7 @@ function staleState(overrides) {
   }, overrides || {});
 }
 
-describe('options.js — гейт stale-предупреждения по URL активной вкладки (H8)', () => {
+describe('options.ts — гейт stale-предупреждения по URL активной вкладки (H8)', () => {
   test('loadStats: stale=true на chatgpt home "/" → предупреждение СКРЫТО', () => {
     const m = createChromeMock({ 'aiCmState:chatgpt.com': staleState() }, 'https://chatgpt.com/');
     global.chrome = m.chrome;

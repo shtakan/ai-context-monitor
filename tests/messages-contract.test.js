@@ -150,7 +150,7 @@ describe('C1: core/content.ts — отправители типизирован�
   });
 });
 
-const OPTIONS = raw('options/options.js');
+const OPTIONS = raw('options/options.ts');
 
 describe('C2: types/messages.d.ts — контракты content и broadcast', () => {
   it('AiCmContentRequest: четыре канала, включая GET_STATS (живая ветка без отправителя)', () => {
@@ -235,9 +235,9 @@ describe('C2: core/content.ts — слушатель, diag и broadcast', () => 
   });
 });
 
-describe('C2: options/options.js — отправители и колбэки', () => {
+describe('C2: options/options.ts — отправители и колбэки', () => {
   it('aiCmExportCurrent: запрос AiCmContentRequest, ответ AiCmExportCurrentResponse', () => {
-    expect(OPTIONS).toContain("({ type: 'aiCmExportCurrent' })");
+    expect(OPTIONS).toContain("({ type: 'aiCmExportCurrent' } as import('../types/messages').AiCmContentRequest)");
     expect(OPTIONS).toContain("import('../types/messages').AiCmExportCurrentResponse | undefined");
     // BUG-26: колбэк получает и вкладку — по её URL проверяется, что host-level
     // кэш не относится к другому разговору (кросс-чат-фолбэк запрещён).
@@ -245,7 +245,7 @@ describe('C2: options/options.js — отправители и колбэки', 
   });
 
   it('aiCmDiag: запрос AiCmContentRequest, ответ AiCmDiagResponse', () => {
-    expect(OPTIONS).toContain("({ type: 'aiCmDiag' })");
+    expect(OPTIONS).toContain("({ type: 'aiCmDiag' } as import('../types/messages').AiCmContentRequest)");
     expect(OPTIONS).toContain("import('../types/messages').AiCmDiagResponse | undefined");
     expect(OPTIONS).toContain("payload = (response && response.diag) ? response.diag : { error: 'пустой ответ', response: response || null };");
   });

@@ -8,7 +8,7 @@
 //   * итог прежнего поведения: после перезапуска ключ пуст, галочка включена, а расчёт
 //     молча уходит в эвристику — пользователь думает, что видит точный API-счёт.
 //
-// Сьют пиннит исправление: options.js гасит флаг при пустом ключе (и пишет false в local
+// Сьют пиннит исправление: options.ts гасит флаг при пустом ключе (и пишет false в local
 // только в этот момент), а content.js трактует exactCountEnabled как false в рантайме,
 // не трогая storage.
 const fs = require('fs');
@@ -28,7 +28,7 @@ const FLAG_KEY = 'ai_cm_exact_token_count';
 const WARNING = 'Ключ API не найден. Введите ключ заново, чтобы включить точный подсчёт';
 
 /* =====================================================================================
- * 1. options/options.js — галочка гаснет без ключа (jsdom, реальный код страницы)
+ * 1. options/options.ts — галочка гаснет без ключа (jsdom, реальный код страницы)
  * ===================================================================================== */
 
 function setupOptionsDom() {
@@ -153,7 +153,7 @@ function warningEl() {
   return document.getElementById('exact-count-warning');
 }
 
-describe('BYOK-sync: options.js — без ключа флаг точного подсчёта гаснет', () => {
+describe('BYOK-sync: options.ts — без ключа флаг точного подсчёта гаснет', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     setupOptionsDom();
@@ -236,12 +236,12 @@ describe('BYOK-sync: options.html / локали — подсказка под �
     expect(warning.parentElement.querySelector('#exact-count')).not.toBeNull();
   });
 
-  test('ключ options_exact_count_nokey есть в ru и en, ru = фолбэк options.js', () => {
+  test('ключ options_exact_count_nokey есть в ru и en, ru = фолбэк options.ts', () => {
     expect(RU.options_exact_count_nokey.message).toBe(WARNING);
     expect(EN.options_exact_count_nokey.message.length).toBeGreaterThan(0);
     expect(/[А-Яа-яЁё]/.test(EN.options_exact_count_nokey.message)).toBe(false);
-    // options.js использует ровно ту же строку как фолбэк при недоступном chrome.i18n
-    const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+    // options.ts использует ровно ту же строку как фолбэк при недоступном chrome.i18n
+    const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
     expect(OPTIONS_SRC).toContain(WARNING);
   });
 });

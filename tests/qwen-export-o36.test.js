@@ -4,7 +4,7 @@
  *   D1: префикс [LOW CONFIDENCE]_ в имени файла.
  *       Симптом: `[LOW CONFIDENCE]_ai-context-monitor-qwen-Qwen3.8-Max-2026-09-19-19-54.txt`
  *       при `history-write source=adapter msgs=75` и `adapterBaseSeen=1`.
- *       Корень (подтверждён чтением): имя — РУЧНОЙ шаблон (options.js:784-795), префикс даёт
+ *       Корень (подтверждён чтением): имя — РУЧНОЙ шаблон (options.ts:784-795), префикс даёт
  *       `hist.isLowConfidenceBase`, а его в снимок ручного экспорта кладёт content.js живым
  *       флагом `baseComplete !== true` (v1.14.1). `baseComplete` — признак СЕТЕВОЙ полноты
  *       (core/state.ts:59): у qwen сети нет вовсе (живой источник — DOM-адаптер, O-35/D2),
@@ -20,7 +20,7 @@
  *
  * ПИНЫ: D1 (имя без префикса — ручной шаблон и автоэкспорт), D2 (маркеры в txt ручного и
  * авто-экспорта), R1 (шесть прежних платформ: имена и байты прежние), R2 (ни один прежний
- * пин не ослаблен: options.js:794, low-confidence-литерал content.js, маски O-11).
+ * пин не ослаблен: options.ts:794, low-confidence-литерал content.js, маски O-11).
  */
 
 const fs = require('fs');
@@ -36,7 +36,7 @@ const H = require('./helpers/content-source.js');
 const ROOT = path.join(__dirname, '..');
 const CONTENT = H.contentSource;                                                    // модули + content.js (единый скоуп)
 const MANUAL_SRC = H.readSource('core/content-manual-export.ts');
-const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 const MGR_SRC = read('core/export-manager.ts');
 
 // Рез по балансу фигурных скобок (конвенция сьюта: tests/gsa-autoexport.test.js).
@@ -54,7 +54,7 @@ function fnDecl(src, name) {
   throw new Error('unbalanced declaration: ' + name);
 }
 
-// Ручной экспорт (options.js) собирает «эталон» реальным сборщиком, а имя — шаблоном
+// Ручной экспорт (options.ts) собирает «эталон» реальным сборщиком, а имя — шаблоном
 // ai-context-monitor-<site>-<model>-<stamp> с префиксом по hist.isLowConfidenceBase.
 beforeAll(function () { window.buildReferenceText = buildReferenceText; });
 afterAll(function () { try { delete window.buildReferenceText; } catch (e) { /* ignore */ } });
@@ -165,7 +165,7 @@ describe('O-36 D2: txt qwen — маркеры USER:/ASSISTANT: перед ка�
     expect(Builders.aiCmIsTxtRoleMarkerHistory({ site: 'gemini' })).toBe(false);
     expect(Builders.aiCmIsTxtRoleMarkerHistory(null)).toBe(false);
     expect(Builders.aiCmTxtRoleMarkerSites).toEqual(['qwen']);
-    // ручной путь (content.js → options.js) и автоэкспорт кладут в hist РОВНО site адаптера —
+    // ручной путь (content.js → options.ts) и автоэкспорт кладут в hist РОВНО site адаптера —
     // тем самым предикат видит 'qwen' на обеих дорогах (иначе маркеров не было бы вовсе)
     expect(MANUAL_SRC).toContain('site: site,');
     expect(MANUAL_SRC).toContain("getSiteName: function () { return (currentAdapter && currentAdapter.siteName) || ''; },");
@@ -312,7 +312,7 @@ describe('O-36 D2.1: txt qwen — маркеры идут по репликам,
 describe('O-36 D1: имя файла qwen без префикса [LOW CONFIDENCE]_', function () {
   const STAMP = '2026-09-19-19-54';   // метка из симптома владельца
 
-  // Зеркало options/options.js:784-795 (ручной шаблон; пин самого литерала — ниже).
+  // Зеркало options/options.ts:784-795 (ручной шаблон; пин самого литерала — ниже).
   function manualExportName(site, model, isLowConfidenceBase, stamp) {
     const lowConfPrefix = (isLowConfidenceBase === true) ? '[LOW CONFIDENCE]_' : '';
     return lowConfPrefix + 'ai-context-monitor-' + site + '-' + model + '-' + (stamp || STAMP) + '.txt';
@@ -375,7 +375,7 @@ describe('O-36 D1: имя файла qwen без префикса [LOW CONFIDENC
     expect(MANUAL_SRC).toContain('sendResponse({ data: manualSnapshot }');
   });
 
-  test('R-пин: правило префикса options.js и маска имён O-11 не тронуты', function () {
+  test('R-пин: правило префикса options.ts и маска имён O-11 не тронуты', function () {
     expect(OPTIONS_SRC).toContain("var lowConfPrefix = (hist && hist.isLowConfidenceBase === true) ? '[LOW CONFIDENCE]_' : '';");
     expect(OPTIONS_SRC).toContain("return lowConfPrefix + 'ai-context-monitor-' + safeSite + '-' + safeModel + '-' + stamp + '.' + ext;");
     expect(P.buildAutoExportFileName({
