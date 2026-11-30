@@ -200,16 +200,20 @@ describe('v2.6 (R1) D5/D6: снимок метрики фиксируется О
 
   test('D6: значение виджета пишется ДО ветвления — любая ветка видит посчитанное число', () => {
     const draw = sliceFunction(CONTENT, 'processAndSend');
-    const iWidget = draw.indexOf('lastWidgetData = badgeData;');
-    const iCascade = draw.indexOf('var badgeSuppressActive');
+    // 2.4 Stage 10: чтение снимка и ветки отрисовки живут в core/widget.ts;
+    // порядок «lastWidgetData → вердикт супрессии» проверяем в самой функции.
+    const stage = sliceFunction(CONTENT, 'aiCmDrawBadgeStage');
+    const iWidget = stage.indexOf('lastWidgetData = badgeData;');
+    const iCascade = stage.indexOf('var badgePendingDrawn');
     expect(iWidget).toBeGreaterThan(-1);
     expect(iCascade).toBeGreaterThan(iWidget);
+    expect(draw).toContain('aiCmDrawBadgeStage(');
     // копий значения в ветках больше нет (прежние две записи удалены)
-    expect(draw.split('lastWidgetData = badgeData;').length - 1).toBe(1);
+    expect(stage.split('lastWidgetData = badgeData;').length - 1).toBe(1);
     // все «держащие» ветки на месте: супрессия SPA, заморозка лоадера, щит O-1, BYOK
     ['[content-trace] badge-suppress', '[content-trace] badge-freeze', '[content-trace] byok-hold']
-      .forEach(function (marker) { expect(draw).toContain(marker); });
-    expect(draw).toContain("} else if (badgePolicy.reason === 'badge-hold') {");
+      .forEach(function (marker) { expect(stage).toContain(marker); });
+    expect(stage).toContain("} else if (badgePolicy.reason === 'badge-hold') {");
     // и на разморозке лоадера слушатель по-прежнему рисует накопленное значение
     expect(CONTENT).toContain('if (!aiCmLoaderFreeze && unfreezeData) {');
     expect(CONTENT).toContain('updateWidget(d.percentage, d.tokenEstimate, d.effectiveLimit, d.contextLimit, d.displayLimit, d.modelName, d.attachBreak);');

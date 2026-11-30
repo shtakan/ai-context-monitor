@@ -364,7 +364,7 @@ window.addEventListener('ai-cm-conversation-changed', function () {
       try {
         if (currentAdapter && currentAdapter.siteName === 'qwen' &&
             typeof aiCmMessagesFingerprint === 'function') {
-          aiCmQwenStaleDomFingerprint = aiCmLastAdapterFingerprint || '';
+          aiCmQwenStaleDomFingerprint = aiCmLastAdapterFingerprint || ''; aiCmQwenStaleDomSince = 0; // since — от нового чата
         }
       } catch (eQwenFp) { swallowSoft(eQwenFp, 'content:qwen-stale-dom-capture'); }
       debugLog('log', '[AI CM][spa] conv-changed old=' + (aiCmLastSeenConvId || '(none)') +
@@ -2279,61 +2279,10 @@ function processAndSend(): void {
     // S2.2 (ADR-001): данные бейджа — ТОЛЬКО из зафиксированного снимка (коммит выше).
     // lastWidgetData теперь производное снимка: null-снимок → null, поэтому ни одна ветка
     // (разморозка лоадера, пересоздание виджета) не дорисовывает число из прошлого рендера.
-    var badgeSnap = aiCmReadContextSnapshot(
-      (typeof aiCmCanonicalConvId === 'function') ? aiCmCanonicalConvId() : '');
-    var badgeData = aiCmWidgetDataFromSnapshot(badgeSnap);
-    lastWidgetData = badgeData;
-    // O-35 (v54, фикс badge-suppress): супрессия держится ТОЛЬКО пока база нового convId не
-    // принята — сетью (baseSeen) ИЛИ DOM-адаптером (adapterBaseSeen; у qwen после F5/SPA сети
-    // нет вовсе, базу пишет history-write source=adapter). Вердикт считается один раз и уходит
-    // в ту же диагностику qwen-badge (reason=spa-suppress) — гейт и строка не расходятся.
     var badgeSuppressActive = (badgeSuppressed && !baseSeen && !adapterBaseSeen);
-    var badgePendingDrawn = false;
-    // 2.4 Stage 4: порядок веток — чистый предикат в core/content-threshold-policy.ts;
-    // здесь остаются только вызовы/log-строки.
-    var badgePolicy = resolveBadgePolicy({
-      badgeSuppressed: badgeSuppressed === true,
-      baseSeen: baseSeen === true,
-      adapterBaseSeen: adapterBaseSeen === true,
-      loaderFreeze: aiCmLoaderFreeze === true,
-      badgeHold: aiCmBadgeHoldActive() === true,
-      byokHeuristicHold: byokHeuristicHold === true,
-      hasWidgetData: !!badgeData
-    });
-    if (badgePolicy.reason === 'spa-suppress') {
-      // v1.8.1: после RESET до первого badge-recv НЕ эмитим дефолтную модель с нулями
-      // (иначе 1–2с показывается ложная «Gemini 2.5 Pro» и 0%); бейдж остаётся «—».
-      debugLog('log', '[content-trace] badge-suppress: пропуск updateWidget до первого снимка нового convId');
-    } else if (badgePolicy.reason === 'loader-freeze') {
-      // v30.9: во время скрытой загрузки молча копим последнее значение (без updateWidget);
-      // на разморозке слушатель ai-cm-loader-freeze отрисует его принудительно (lastWidgetData
-      // заполнен выше — ветка только не рисует).
-      debugLog('log', '[content-trace] badge-freeze: скрытая загрузка лоадера — значение накоплено, виджет держится');
-    } else if (badgePolicy.reason === 'badge-hold') {
-      // O-1: первой записи базы ChatGPT на этом документе ещё нет — бейдж держим (виджет
-      // скрыт с создания): не показываем ни placeholder «—», ни заниженную DOM-оценку после
-      // F5 (в т.ч. при пустом convId). Отпускание — записью базы ИЛИ фолбэком
-      // AI_CM_BADGE_HOLD_FALLBACK_MS (aiCmArmBadgeHoldFallback → aiCmBadgeHoldRelease(reason, true)
-      // → processAndSend), то есть рисование гарантировано и на снятии щита.
-    } else if (badgePolicy.reason === 'byok-hold') {
-      // Шаг 4: BYOK включён, но точного числа для ЭТОГО текста ещё нет — updateWidget не зовём:
-      // бейдж держит предыдущее значение (на свежей странице — плейсхолдер «—»), а не завышенную
-      // эвристику. Точное значение отрисует ответ countTokens через processAndSend.
-      debugLog('log', '[content-trace] byok-hold: точного числа для текста ещё нет — бейдж держим');
-    } else if (badgePolicy.draw && badgeData) {
-      // 2.4.1 (Qwen): пока очередь тел вложений не пуста, числовой процент
-      // неполный. Показываем «…»/«Загрузка контекста...», финальное число
-      // придёт следующим emit после drain.
-      if (typeof svc !== 'undefined' && svc === 'qwen' && typeof netFilesPending === 'number' && netFilesPending > 0 && typeof setWidgetPending === 'function') {
-        setWidgetPending();
-        badgePendingDrawn = true;
-      } else {
-        // S2.2: единственный источник чисел — снимок; при null-снимке updateWidget не зовём,
-        // чтобы не стереть текущий рендер и не напечатать 0/«0.0 %».
-        updateWidget(badgeData.percentage, badgeData.tokenEstimate, badgeData.effectiveLimit,
-          badgeData.contextLimit, badgeData.displayLimit, badgeData.modelName, badgeData.attachBreak);
-      }
-    }
+    var badgeStage = aiCmDrawBadgeStage({ svc: svc, byokHeuristicHold: byokHeuristicHold === true, badgeSuppressActive: badgeSuppressActive, netFilesPending: (typeof netFilesPending === 'number') ? netFilesPending : 0 });
+    var badgeSnap = badgeStage.badgeSnap;
+    var badgePendingDrawn = badgeStage.badgePendingDrawn;
     // O-35 (ДИАГНОСТИКА, только измерение): qwen-badge — вердикт ветви отрисовки бейджа.
     // reason=draw — updateWidget выполнился (процент ушёл в круг/подпись); reason=spa-suppress —
     // держит SPA-супрессия после сброса; reason=loader-freeze — скрытая загрузка лоадера.
