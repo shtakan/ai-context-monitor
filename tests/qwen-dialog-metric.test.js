@@ -224,7 +224,14 @@ describe('P2: тултип updateWidget — provider второй строкой
     });
   }
   function normalizeSpace(s) {
-    return String(s == null ? '' : s).replace(/[\s\u00A0\u202F]/g, ' ').trim();
+    // Локаль ICU различает разделители тысяч: Node 24/ru → «154 000» (NBSP),
+    // Node 20/en (CI) → «154,000». Продукт печатает по локали пользователя,
+    // поэтому тест сравнивает числа без разделителей тысяч.
+    return String(s == null ? '' : s)
+      .replace(/[\u00A0\u202F\u2009]/g, ' ')
+      .replace(/(\d),(?=\d{3}(?:\D|$))/g, '$1 ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   afterEach(function () {
