@@ -163,7 +163,8 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
 - Desktop apps (2026-12-01): DeepSeek-Monitor **1.3.2** (`4d8e6aa`),
   Google-AI-Monitor **1.2.2** (`8b01c6c`); встроенное расширение **2.4.2**
   (было 2.4.1). MSI: ProductVersion 1.3.2 / 1.2.2, опубликованы в GitHub
-  Releases.
+  Releases. Теги `v1.3.2`/`v1.2.2` переставлены на релизные коммиты и
+  force-pushed 2026-12-01; GitHub Release показывает `4d8e6aa`/`8b01c6c`.
 
 ## 6. Известные ограничения
 
@@ -200,8 +201,3 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
   PDF/DOCX и Qwen-файлы покрыты unit/pdf-тестами (79 + 36).
 - Dependabot: все 5 обновлений в дереве — eslint 10.15.0, globals
   17.14.0, jsdom 30.5.2, TS 7.0.2, pdfjs 6.5.438.
-- Desktop-релизы `v1.3.2` / `v1.2.2`: теги на GitHub указывают на предыдущие
-  коммиты (`d311e77` / `8d630a4`), а не на релизные (`4d8e6aa` / `8b01c6c`);
-  MSI-ассеты корректные (ProductVersion 1.3.2 / 1.2.2), но source-архивы
-  GitHub отстают на один коммит. Решение владельца: переставить теги
-  (`git tag -f` + force-push).
