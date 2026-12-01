@@ -16,7 +16,7 @@
     "reason": "legacy-pin"
   },
   "tests/adapters/aistudio-files-drain.test.js": {
-    "count": 14,
+    "count": 13,
     "reason": "vm-harness"
   },
   "tests/adapters/aistudio-files-module.test.js": {

@@ -43,7 +43,8 @@ const STRIPPED = new Set([
   'core/content-tape-restore.ts',
   'core/content-observer.ts',
   'core/content-process-prelude.ts',
-  'core/content-metric-diag.ts'
+  'core/content-metric-diag.ts',
+  'core/aistudio-intercept.ts'
 ]);
 
 /**

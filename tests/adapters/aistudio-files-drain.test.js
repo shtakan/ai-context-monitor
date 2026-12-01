@@ -15,12 +15,14 @@
 
 const fs = require('fs');
 const { readCore } = require('../helpers/core-src.js');
+const { readModuleSource } = require('../helpers/read-module-source');
 const path = require('path');
 const vm = require('vm');
 const { TextDecoder } = require('util');
 
 const ROOT = path.join(__dirname, '..', '..');
-const INTERCEPT_SRC = fs.readFileSync(path.join(ROOT, 'core', 'aistudio-intercept.js'), 'utf8');
+// Stage 15: core/aistudio-intercept.ts — TS-исходник, в vm уходит без типов.
+const INTERCEPT_SRC = readModuleSource(path.join(ROOT, 'core', 'aistudio-intercept.ts'));
 const FILES_SRC = fs.readFileSync(path.join(ROOT, 'core', 'aistudio-files.js'), 'utf8');
 
 const CHAT = '1gHphBl1b-Km9KknOAD5t2fJ3mfec8T3g';
@@ -356,7 +358,7 @@ describe('AI Studio: статические пины проводки', () => {
   });
 
   test('перехватчик спрашивает секции и прокидывает токен', () => {
-    const src = read('core/aistudio-intercept.js');
+    const src = read('core/aistudio-intercept.ts');
     expect(src).toContain('annotateFileSections(msgs);');
     expect(src).toContain('api.afSectionsFor(m.files, cid)');
     expect(src).toContain('api.afSetToken(tok)');
