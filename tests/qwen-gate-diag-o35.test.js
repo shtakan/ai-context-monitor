@@ -288,7 +288,7 @@ describe('O-35 C: qwen-spa — событие смены разговора до
 
   test('C: у шести существующих перехватчиков dispatch на месте (R-пин регресс-поверхности)', function () {
     ['core/page-intercept.js', 'core/gemini-intercept.js', 'core/deepseek-intercept.js',
-      'core/claude-intercept.js', 'core/perplexity-intercept.js'].forEach(function (rel) {
+      'core/claude-intercept.js', 'core/perplexity-intercept.ts'].forEach(function (rel) {
       // Phase 3: ядро читается через concat-хелпер, прочие перехватчики — с диска.
       // Step D.5: deepseek тоже декомпозирован (CONV ID + детектор смены чата уехали
       // в core/deepseek-conv.js), поэтому его dispatch ищется в конкатенации модулей+ядра.

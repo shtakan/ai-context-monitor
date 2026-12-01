@@ -24,7 +24,7 @@ const { TextDecoder } = require('util');
 
 if (typeof global.TextDecoder === 'undefined') global.TextDecoder = TextDecoder;
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'perplexity-intercept.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'perplexity-intercept.ts'), 'utf8');
 const { interceptSource } = require('./helpers/main-intercept.js');
 
 const OWN = '5fe65fcb';        // slug страницы
@@ -114,7 +114,7 @@ function installIntercept(pathname, handler, xhr) {
   delete window.__aiCmPerplexityInterceptInstalled;
 
   // Ph2: перехватчик — ESM; мост втягивает intercept-common в classic-исходник.
-  eval(interceptSource('core/perplexity-intercept.js'));
+  eval(interceptSource('core/perplexity-intercept.ts'));
   return {
     fetchMock: fetchMock,
     events: events,

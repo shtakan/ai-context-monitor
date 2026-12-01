@@ -48,7 +48,7 @@ describe('§п.8-A: PerplexityAdapter — C-zero (DOM пуст по дизайн
     expect(adapter.extractMessages()).toEqual([]);
 
     // рабочий путь на месте: сетевой перехватчик существует и не пуст
-    const intercept = path.join(REPO_ROOT, 'core', 'perplexity-intercept.js');
+    const intercept = path.join(REPO_ROOT, 'core', 'perplexity-intercept.ts');
     expect(fs.existsSync(intercept)).toBe(true);
     expect(fs.statSync(intercept).size).toBeGreaterThan(10000);
     expect(fs.readFileSync(intercept, 'utf8')).toContain('perplexity');

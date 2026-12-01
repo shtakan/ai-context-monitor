@@ -293,6 +293,8 @@ interface Window {
   __aiCmEmitChannelSeen?: boolean;
   /** page-intercept.js: гвард повторной установки IIFE. */
   __aiCmInterceptInstalled?: boolean;
+  /** perplexity-intercept.ts: гвард повторной установки IIFE. */
+  __aiCmPerplexityInterceptInstalled?: boolean;
   /** UMD-зеркала модулей (инструменты/отладка/тесты); типизация — Фаза 3. */
   AiCmState?: any;
   AiCmWidget?: any;
