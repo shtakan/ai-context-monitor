@@ -199,6 +199,6 @@ This project is not affiliated with, endorsed by, or sponsored by Google, OpenAI
 
 Watch the AI Context Monitor in action:
 
-[![AI Context Monitor Demo](docs/videos/ai-context-monitor-demo-v2.0.13.mp4)](docs/videos/ai-context-monitor-demo-v2.0.13.mp4)
+**[▶ Watch the demo video (MP4, 31 MB)](https://github.com/shtakan/ai-context-monitor/releases/download/v2.0.13/ai-context-monitor-demo-v2.0.13.mp4)**
 
-*Note: If the video does not play directly on GitHub, you can [download it here](https://github.com/shtakan/ai-context-monitor/raw/main/docs/videos/ai-context-monitor-demo-v2.0.13.mp4).*
+*The video is stored as a release asset of `v2.0.13`, not in the git repository.*
