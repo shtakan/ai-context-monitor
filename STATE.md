@@ -6,8 +6,8 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.2`; HEAD — docs-коммит поверх **`5e59f2c`** (Stage 20);
-  `origin/feature/2.2` = **`7bb45bd`**; ahead 2, behind 0
+- branch: `feature/2.2`; код Stage 20 — **`5e59f2c`**; HEAD — docs-коммиты
+  Stage 19–20; `origin/feature/2.2` синхронизирован; ahead 0, behind 0
 - `main` = `origin/main` = **`2431f88`**
 - version: `2.4.1` (`manifest.json`, `package.json`, `package-lock.json`)
 - релиз **`v2.4.1`** опубликован 2026-11-30:
@@ -15,8 +15,8 @@
   5 warnings); `v2.4.0` — 2026-11-27, AMO 2.4.0 одобрена
 - теги: `v2.4.1` → `718bc1e`; `v2.4.0` → `f8c2a33`; `v2.4.0-bug25` →
   `e85e063`; `v2.2.1` → `231a3fb`; `v2.2.0` → `ab9e7b7`
-- CI: последний зелёный Lint **#578 на `856dc9d`**. Локальные Stage 15–19
-  не пушились; CI на них не запускался
+- CI: последний зелёный Lint **#578 на `856dc9d`**. Stage 15–18b локально
+  не пушились; Stage 19–20 запушены 2026-12-01, CI-прогон на них — `?`
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
 ## 2. Метрики (2026-12-01, HEAD `5e59f2c`)
