@@ -862,7 +862,7 @@
       "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(coldStartEndTimer);"
     },
     {
-      "file": "core/gemini-files.js",
+      "file": "core/gemini-files.ts",
       "category": "best-effort-guard",
       "lines": [
         228
@@ -870,7 +870,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var arr = turn[2][0][4][0][4]; if (!Array.isArray(arr)) return out; for"
     },
     {
-      "file": "core/gemini-files.js",
+      "file": "core/gemini-files.ts",
       "category": "guard-clause",
       "lines": [
         124,
@@ -882,7 +882,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (ctrl) ctrl.abort();"
     },
     {
-      "file": "core/gemini-files.js",
+      "file": "core/gemini-files.ts",
       "category": "parse-guard",
       "lines": [
         789
@@ -1474,7 +1474,7 @@
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: raw = decodeURIComponent(raw);"
     },
     {
-      "file": "core/qwen-files.js",
+      "file": "core/qwen-files.ts",
       "category": "guard-clause",
       "lines": [
         129,

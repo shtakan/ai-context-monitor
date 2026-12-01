@@ -29,7 +29,7 @@ const { loadAsClassic } = require('./helpers/load-esm.js');
 
 const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.js');
 const DEBUG_SRC = loadAsClassic('utils/debug.ts');
-const QWEN_FILES_SRC = loadAsClassic('core/qwen-files.js');
+const QWEN_FILES_SRC = loadAsClassic('core/qwen-files.ts');
 const NATIVE_FIXTURE = path.join(
   __dirname, '..', '..',
   'acceptance', 'BIG-2026-11', '2.4', 'mini', 'firefox', 'qwen',

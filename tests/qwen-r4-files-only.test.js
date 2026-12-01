@@ -30,7 +30,7 @@ const DEBUG_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/debug.ts
 const { loadAsClassic } = require('./helpers/load-esm.js');
 // Ph2: stream-frames.js — ESM; перехватчик исполняется с втянутыми импортами.
 const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.js');
-const QWEN_FILES_SRC = fs.readFileSync(path.join(ROOT, 'core', 'qwen-files.js'), 'utf8');
+const QWEN_FILES_SRC = loadAsClassic('core/qwen-files.ts');
 
 const CHAT_ID = 'aaaaaaaa-1111-4222-8333-444455556666';
 const URL_HISTORY = 'https://chat.qwen.ai/api/v2/chats/' + CHAT_ID + '?direction=up&limit=10';

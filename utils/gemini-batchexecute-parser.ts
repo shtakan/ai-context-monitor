@@ -1219,7 +1219,7 @@ export function parseGeminiHistory(raw: string): GeminiHistoryResult {
  * нужен ровно для одного: classic-артефакт dist/utils/gemini-batchexecute-parser.js
  * (build.mjs, writeParserClassic) публикует его в общий скоуп MAIN-мира под старым
  * именем — chrome.scripting-регистрации не умеют import, а core/gemini-ingest.js,
- * core/gemini-files.js и core/gemini-intercept.js читают window.GeminiBatchexecuteParser.
+ * core/gemini-files.ts и core/gemini-intercept.js читают window.GeminiBatchexecuteParser.
  * В ESM-пути (core/content.js) он заодно даёт зеркало для core/export-manager.js.
  */
 export interface GeminiBatchexecuteParserApi {

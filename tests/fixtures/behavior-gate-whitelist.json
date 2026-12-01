@@ -500,7 +500,7 @@
     "reason": "legacy-pin"
   },
   "tests/qwen-r4-files-only.test.js": {
-    "count": 2,
+    "count": 1,
     "reason": "legacy-pin"
   },
   "tests/qwen-reasoning-export-o37.test.js": {

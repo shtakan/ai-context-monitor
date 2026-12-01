@@ -34,7 +34,7 @@ const { stripTypesKeepComments } = require('../helpers/read-module-source.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const PDF_PATH = path.join(ROOT, 'core', 'pdf-bytes.ts');
-const FILES_PATH = path.join(ROOT, 'core', 'gemini-files.js');
+const FILES_PATH = path.join(ROOT, 'core', 'gemini-files.ts');
 const P = require('../helpers/load-esm.js').loadEsmModule('utils/gemini-batchexecute-parser.ts');
 
 // ===================== 1. Позиционная дельта пула =====================

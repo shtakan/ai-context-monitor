@@ -219,7 +219,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   var currentChatId = chrOf();
   var lastReqChatId = '';
 
-  // R2: модуль вложений (core/qwen-files.js грузится ПЕРЕД перехватчиком). null — срезанная
+  // R2: модуль вложений (core/qwen-files.ts грузится ПЕРЕД перехватчиком). null — срезанная
   // сборка без модуля/старый манифест: каждое касание ниже проверяет наличие и молчит.
   var aiCmQwenFiles = (typeof window !== 'undefined' && window.AiCmQwenFiles) ? window.AiCmQwenFiles : null;
   // Ph2: каркас кадров импортирован статически. Фасад повторяет прежний контракт вызовов
@@ -797,7 +797,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
       // BUG-23: ход пришёл из истории (не из SSE) — при полной истории такие ходы
       // сверяются с активной цепочкой и лишние (из усечённой страницы) удаляются.
       if (rec && rec.turn) rec.turn.fromHistory = true;
-      // R2/R4: вложения хода — в очередь core/qwen-files.js. Ключ — userKey ИМЕННО
+      // R2/R4: вложения хода — в очередь core/qwen-files.ts. Ключ — userKey ИМЕННО
       // этого хода (rec.turn.userKey): emitSnapshot достаёт пользовательский блок
       // через userTextOf, а filesOnly-ход ассистента подавляется при сборке снимка.
       if (rec && rec.turn && rec.turn.userKey) {
@@ -1262,7 +1262,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
         lastNativeChain.nodes && lastNativeChain.nodes.length &&
         (!lastNativeChain.chatId || !snapshotChatId ||
           String(lastNativeChain.chatId) === String(snapshotChatId))) {
-      // R2: текст вложений живёт в core/qwen-files.js и приходит асинхронно, поэтому
+      // R2: текст вложений живёт в core/qwen-files.ts и приходит асинхронно, поэтому
       // накладываем его в момент экспорта (как buildSnapshotData), а не при парсинге.
       var nativeNodes = [];
       for (var nni = 0; nni < lastNativeChain.nodes.length; nni++) {
@@ -2011,7 +2011,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     window.addEventListener('popstate', function () { try { checkChatChange(); } catch (ePop) { /* ignore */ } });
   } catch (eHist) { /* ignore */ }
 
-  // ===== R2: связка с модулем вложений (core/qwen-files.js) =====
+  // ===== R2: связка с модулем вложений (core/qwen-files.ts) =====
   // Ядро отдаёт модулю два форвардера (emitSnapshot/diagLine) и три геттера
   // (currentChatId/originalFetch/lastEmitMeta). Обратных записей в состояние
   // перехватчика модуль не делает: секции вложений он отдаёт функциями qfSectionsFor /
