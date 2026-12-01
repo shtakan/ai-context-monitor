@@ -603,9 +603,14 @@ describe('A-1: README.md + README.en.md — вариант A (два файла 
     expect(testsDoc).toContain(snapshot[0]);
     expect(readmeEn).toContain(snapshot[0]);
 
-    // Демо-видео: ссылка ведёт на реально существующий файл, а не на выдуманный путь.
-    const video = readme.match(/docs\/videos\/[a-z0-9.-]+\.mp4/);
-    expect(video).not.toBeNull();
-    expect(fs.existsSync(abs(video[0]))).toBe(true);
+    // Демо-видео: 31 МБ бинарник живёт ассетом релиза, а не в дереве.
+    // README ссылается на download-URL; локальный путь docs/videos/*.mp4 запрещён,
+    // иначе клон и архивы снова тянут видео.
+    const videoAsset = 'releases/download/v2.0.13/ai-context-monitor-demo-v2.0.13.mp4';
+    expect(readme).toContain(videoAsset);
+    expect(readmeEn).toContain(videoAsset);
+    expect(readme.match(/docs\/videos\/[a-z0-9.-]+\.mp4/)).toBeNull();
+    expect(readmeEn.match(/docs\/videos\/[a-z0-9.-]+\.mp4/)).toBeNull();
+    expect(fs.existsSync(abs('docs/videos/ai-context-monitor-demo-v2.0.13.mp4'))).toBe(false);
   });
 });
