@@ -10,8 +10,8 @@
   `origin/main`; `main` = release 2.4.2 + docs-коммит
 - version: **`2.4.2`** (`manifest.json`, `package.json`, `package-lock.json`)
 - релиз **`v2.4.2`** опубликован 2026-12-01: тег `v2.4.2` → **`a8889ed`**;
-  GitHub Release + asset `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 — шаг
-  владельца (Firefox ZIP и source ZIP собраны локально)
+  GitHub Release + asset `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена
+  и опубликована** 2026-12-01 (0 errors, 5 warnings)
 - предыдущий релиз **`v2.4.1`** опубликован 2026-11-30:
   GitHub Release `v2.4.1` (3 ассета) + AMO 2.4.1 одобрена (0 errors,
   5 warnings); `v2.4.0` — 2026-11-27, AMO 2.4.0 одобрена
@@ -71,14 +71,15 @@ Stages 15–19 закрыты и закоммичены:
   повтор после F5; Qwen-чат `56131c00` — `window.AiCmQwenFiles` 25 ключей,
   `qfStats()` работает, 352/366, бейдж 21.2 %/212 010, ошибок нет.
 
-**Текущая задача — публикация 2.4.2 завершена.** PR #6 (`feature/2.2` →
-`main`) прошёл CI (`Lint / syntax-check`, 1m) и смержен (`a8889ed`); тег
-`v2.4.2` запушен; GitHub Release опубликован, release-workflow выложил
-`ai-context-monitor-v2.4.2.zip`. Осталось: AMO 2.4.2 (Firefox ZIP +
-source ZIP) и, при необходимости, обновление desktop apps. Артефакты
-release-gate: `C:\Temp\opencode\rel-2.4.2\`
+**Текущая задача — 2.4.2 опубликован.** PR #6 (`feature/2.2` → `main`)
+прошёл CI (`Lint / syntax-check`, 1m) и смержен (`a8889ed`); тег `v2.4.2`
+запушен; GitHub Release опубликован, release-workflow выложил
+`ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 одобрена и опубликована
+2026-12-01 (0 errors, 5 warnings). Осталось (опционально): обновить
+desktop apps встроенным расширением 2.4.2. Артефакты release-gate:
+`acceptance/BIG-2026-11/2.4/release-2.4.2/`
 (`ai-context-monitor-v2.4.2.zip`, `ai-context-monitor-firefox-v2.4.2.zip`,
-`source-code-2.4.2.zip`).
+`source-code-2.4.2.zip`, `SHA256SUMS.txt`).
 
 ## 4. Живая приёмка
 
@@ -128,7 +129,8 @@ release-gate: `C:\Temp\opencode\rel-2.4.2\`
   путь покрыт 79 unit-тестами.
 - Release 2.4.2 2026-12-01: PR #6 CI **PASS** (Lint 1m), merge
   `a8889ed`, tag `v2.4.2`, GitHub Release + asset
-  `ai-context-monitor-v2.4.2.zip`; AMO — шаг владельца.
+  `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена и опубликована**
+  (0 errors, 5 warnings).
 - Evidence Stages 15–20:
   `acceptance/BIG-2026-11/2.4/live/ts-stage15-2026-12-01/`,
   `ts-stage16-2026-12-01/`, `ts-stage17-2026-12-01/`,

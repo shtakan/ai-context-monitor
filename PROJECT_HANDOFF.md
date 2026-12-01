@@ -8,7 +8,7 @@
 > `main`/`origin/main` — release 2.4.2 + docs (merge PR #6); `feature/2.2` влит.
 > Версия manifest/package/lock — **2.4.2**; тег `v2.4.2` → `a8889ed`;
 > GitHub Release опубликован, asset `ai-context-monitor-v2.4.2.zip`;
-> AMO 2.4.2 — шаг владельца (Firefox ZIP + source ZIP).
+> AMO 2.4.2 одобрена и опубликована 2026-12-01 (0 errors, 5 warnings).
 > TypeScript-миграция MAIN завершена (Stages 12–20): intercept-модули,
 > payload/parse/rpc/pagination, pdf/parser, options/print, qwen-history-parser
 > и qwen-files/gemini-files. Jest **317/4832** (7 skipped); eslint 0;
