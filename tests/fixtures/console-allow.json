@@ -35,10 +35,10 @@
       "reason": "A-class: registerContentScripts failure is critical; not migrated"
     },
     {
-      "file": "core/aistudio-intercept.js",
+      "file": "core/aistudio-intercept.ts",
       "category": "triage-diagnostic",
       "lines": [
-        530
+        582
       ],
       "reason": "v2.0.34: промах парсера истории AI Studio — единственный внешне невидимый отказ (события нет). План триажа требует ОДИН компактный console.warn на форму тела (reason/rootLen/root13/arrays, без текста) независимо от гейта aiCmDebug: под гейтом уже печатается aistudio-history-empty, поэтому aiCmDiagWarn не дал бы нового сигнала. Дедуп по отпечатку формы (lastSnapshotWarnSig), вызов защищён try/catch."
     },
@@ -56,12 +56,12 @@
       "reason": "diag-zone: migration deferred per §4.3.6 plan (3 funcs without internal gate + 2 inverse)"
     },
     {
-      "file": "core/pdf-bytes.js",
+      "file": "core/pdf-bytes.ts",
       "category": "main-world-logger",
       "lines": [
-        33
+        62
       ],
-      "reason": "MAIN-мир страницы: core/pdf-bytes.js грузится как content script с world:\"MAIN\", где нет ни debugLog (SW/isolated), ни aiCmDiagWarn — каналы A/B недоступны по определению. Единственный сайт warn — локальный шим aiCmPdfWarn для ошибок хелпера (загрузка байтов, postMessage) при недоступном pdf.js; гейтить нечем, ring-буфера в мире страницы нет."
+      "reason": "MAIN-мир страницы: core/pdf-bytes.ts грузится как content script с world:\"MAIN\", где нет ни debugLog (SW/isolated), ни aiCmDiagWarn — каналы A/B недоступны по определению. Единственный сайт warn — локальный шим aiCmPdfWarn для ошибок хелпера (загрузка байтов, postMessage) при недоступном pdf.js; гейтить нечем, ring-буфера в мире страницы нет."
     }
   ]
 }

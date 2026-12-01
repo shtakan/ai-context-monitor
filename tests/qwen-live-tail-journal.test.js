@@ -9,7 +9,7 @@
  *   • TTL 24 ч: старая запись не отдаётся и удаляется;
  *   • clear: удаляет запись только при совпадении responseId.
  *
- * Стенд — РЕАЛЬНЫЙ core/content-archive.js (ISOLATED-модуль) с фейковым
+ * Стенд — РЕАЛЬНЫЙ core/content-archive.ts (ISOLATED-модуль) с фейковым
  * chrome.storage.local; MAIN-перехватчик не нужен.
  */
 'use strict';
@@ -51,7 +51,7 @@ beforeAll(function () {
     },
     runtime: { lastError: null }
   };
-  const src = loadAsClassic('core/content-archive.js') +
+  const src = loadAsClassic('core/content-archive.ts') +
     '\nreturn { restore: aiCmLiveTailRestore };';
   api = new Function(
     'window', 'chrome', 'currentAdapter', 'getCurrentConvId',

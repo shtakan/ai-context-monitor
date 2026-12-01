@@ -39,7 +39,7 @@
 // ПОРЯДОК ПОДКЛЮЧЕНИЯ (core/background.js, registerSafe 'ai-cm-gemini-intercept-v15',
 // document_start, world MAIN): … utils/gemini-intercept-logic.js -> core/gemini-hidden-scroll.js
 // -> core/gemini-diag.js -> core/gemini-rpc.js -> core/gemini-parse.js -> core/gemini-sse.js
-// -> core/pagination/pagination.js -> core/gemini-loader-scroll.js -> core/gemini-files.js
+// -> core/pagination/pagination.js -> core/gemini-loader-scroll.js -> core/gemini-files.ts
 // -> core/gemini-payload.js -> core/gemini-ingest.js -> core/gemini-overlay.js
 // -> core/gemini-archive.js -> core/gemini-oracle.js -> core/gemini-diag-dump.js ->
 // ЭТОТ ФАЙЛ -> core/gemini-intercept.js. Ядро зовёт __bind в ТОМ ЖЕ месте, где раньше

@@ -213,10 +213,10 @@ declare function geminiTapeKey(convId: string): string;
 declare function aiCmIsWidgetNode(node: Node | null): boolean;
 declare function aiCmH23Site(): boolean;
 declare function aiCmLoadArchiveTier(convId: string, reason: string): void;
-// BUG-25 follow-up: журнал live-tail Qwen (core/content-archive.js).
+// BUG-25 follow-up: журнал live-tail Qwen (core/content-archive.ts).
 declare function aiCmLiveTailRestore(): void;
 // 2.4.1 (P2): provider input Qwen — последний usage.input_tokens на разговор
-// (core/content-archive.js: chrome.storage.local, TTL 24 ч).
+// (core/content-archive.ts: chrome.storage.local, TTL 24 ч).
 declare function aiCmProviderUsageSave(convId: string, inputTokens: number): void;
 declare function aiCmProviderUsageRestore(): void;
 // 2.4.1 (P2): перерисовка тултипа после асинхронного restore (core/widget.ts).
@@ -251,6 +251,20 @@ declare function aiCmProcessTapeRestore(): void;
 declare function aiCmPublishAfterMetric(host: Record<string, unknown>): void;
 declare function aiCmProcessPrelude(): unknown[] | null;
 declare function aiCmLogMetricSource(host: Record<string, unknown>): void;
+// Runtime-константы/хелперы, объявленные в core/content.ts (module scope) и
+// доступные модулям Stage 8/9 через общий лексический скоуп контент-бандла.
+declare var AI_ARCHIVE_PREFIX: string;
+declare var AI_CONV_SOURCE_PREFIX: string;
+declare var aiCmQwenSpaResetAt: number;
+declare function aiCmHistoryConvId(): string;
+declare function tryInit(): void;
+/** GeminiTapeStore живёт в core/content.ts; Stage 8 использует только этот контракт. */
+declare var GeminiTapeStore: {
+  load(convId: string): Promise<any>;
+  save(convId: string, turns: any[], meta?: Record<string, unknown>): void;
+  cleanup(): void;
+  _touchIndex?(convId: string): Promise<void>;
+};
 declare function aiCmExportPartialView(
   source: unknown
 ): { partial?: true; partialReason?: 'incomplete' | 'stale' | 'shrank' | 'missing-user-text' | 'stopped' | 'truncated' | 'history-not-finalized' };
@@ -279,6 +293,8 @@ interface Window {
   __aiCmEmitChannelSeen?: boolean;
   /** page-intercept.js: гвард повторной установки IIFE. */
   __aiCmInterceptInstalled?: boolean;
+  /** perplexity-intercept.ts: гвард повторной установки IIFE. */
+  __aiCmPerplexityInterceptInstalled?: boolean;
   /** UMD-зеркала модулей (инструменты/отладка/тесты); типизация — Фаза 3. */
   AiCmState?: any;
   AiCmWidget?: any;
@@ -287,6 +303,20 @@ interface Window {
   AiCmExportManager?: any;
   /** core/gemini-diag-dump.ts: UMD-зеркало дампа диагностики (MAIN-мир). */
   AiCmGeminiDiagDump?: any;
+  /** core/gemini-parse.ts: парсеры кадров batchexecute (MAIN-мир). */
+  AiCmGeminiParse?: any;
+  /** core/gemini-rpc.ts: RPC-слой Gemini (MAIN-мир). */
+  AiCmGeminiRpc?: any;
+  /** WIZ_global_data страницы Gemini: at/bl/f.sid (MAIN-мир). */
+  WIZ_global_data?: any;
+  /** core/gemini-payload.ts: слой предикатов/сбора payload Gemini (MAIN-мир). */
+  AiCmGeminiPayload?: any;
+  /** core/qwen-pagination.ts: курсорная пагинация Qwen (MAIN-мир). */
+  AiCmQwenPagination?: any;
+  /** core/aistudio-intercept.ts: API MAIN-перехватчика AI Studio (_handlers/reset/stats). */
+  AiCmAistudioIntercept?: any;
+  /** core/aistudio-files.js: модуль вложений AI Studio (__bind/afSectionsFor/afSetToken). */
+  AiCmAistudioFiles?: any;
 }
 
 // Интерсепторы и парсеры — Фаза 3 (ambient any по прецеденту types/globals.d.ts).

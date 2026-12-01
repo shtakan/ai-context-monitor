@@ -50,7 +50,7 @@
 const H = require('./helpers/content-source.js');
 
 const CONTENT = H.contentSource;
-const PUBLISH = H.readSource('core/content-publish.js');
+const PUBLISH = H.readSource('core/content-publish.ts');
 
 /** Срез объявления по балансу фигурных скобок (конвенция сьюта). */
 function fnDecl(src, name) {
@@ -306,15 +306,17 @@ describe('Шаг 4: при BYOK без точного числа эвристи�
     expect(draw.indexOf('const snapshotPercentage = snapshotPolicy.snapshotPercentage;', iMetric)).toBeGreaterThan(iMetric);
     expect(draw.slice(iGate, iMetric)).not.toContain('else if (byokHeuristicHold)');
     // ветка отрисовки: после щита O-1 и до updateWidget, без единой записи в виджет
-    const iDrawHold = draw.indexOf("} else if (badgePolicy.reason === 'byok-hold') {", iGate);
-    expect(iDrawHold).toBeGreaterThan(draw.indexOf("} else if (badgePolicy.reason === 'badge-hold') {"));
-    const drawHold = branchBody(draw, iDrawHold);
+    // 2.4 Stage 10: само ветвление — в aiCmDrawBadgeStage (core/widget.ts).
+    const badgeStage = fnDecl(CONTENT, 'aiCmDrawBadgeStage');
+    const iDrawHold = badgeStage.indexOf("} else if (badgePolicy.reason === 'byok-hold') {");
+    expect(iDrawHold).toBeGreaterThan(badgeStage.indexOf("} else if (badgePolicy.reason === 'badge-hold') {"));
+    const drawHold = branchBody(badgeStage, iDrawHold);
     const drawHoldCode = drawHold.split('\n').filter(function (l) { return l.trim().indexOf('//') !== 0; }).join('\n');
     expect(drawHoldCode).not.toContain('updateWidget');
     expect(drawHoldCode).not.toContain('lastWidgetData');
     expect(drawHoldCode).not.toContain('maxTokenCount');
-    expect(draw.indexOf('updateWidget(badgeData.percentage')).toBeGreaterThan(iDrawHold);
-    expect(draw.indexOf('aiCmPublishAfterMetric(')).toBeGreaterThan(iDrawHold);
+    expect(badgeStage.indexOf('updateWidget(badgeData.percentage')).toBeGreaterThan(iDrawHold);
+    expect(draw.indexOf('aiCmPublishAfterMetric(')).toBeGreaterThan(draw.indexOf('aiCmDrawBadgeStage('));
     expect(PUBLISH).toContain('aiCmScheduleAutoExport(snapshotPercentage);');
   });
 

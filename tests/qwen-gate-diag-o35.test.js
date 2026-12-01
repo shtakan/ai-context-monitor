@@ -38,7 +38,7 @@ const DEBUG_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/debug.ts
 const { loadAsClassic } = require('./helpers/load-esm.js');
 // Ph2: stream-frames.js — ESM; перехватчик исполняется с втянутыми импортами.
 const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.js');
-const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 const ADAPTER_SRC = fs.readFileSync(path.join(ROOT, 'adapters', 'qwen-adapter.ts'), 'utf8');
 // ru-словарь M-4.2: песочницы виджета получают ТОЧНО ТУ ЖЕ подстановку, что chrome.i18n
 // в браузере (иначе строки тултипа проверялись бы по фолбэку без подстановок).
@@ -287,8 +287,8 @@ describe('O-35 C: qwen-spa — событие смены разговора до
   });
 
   test('C: у шести существующих перехватчиков dispatch на месте (R-пин регресс-поверхности)', function () {
-    ['core/page-intercept.js', 'core/gemini-intercept.js', 'core/deepseek-intercept.js',
-      'core/claude-intercept.js', 'core/perplexity-intercept.js'].forEach(function (rel) {
+    ['core/page-intercept.ts', 'core/gemini-intercept.js', 'core/deepseek-intercept.js',
+      'core/claude-intercept.js', 'core/perplexity-intercept.ts'].forEach(function (rel) {
       // Phase 3: ядро читается через concat-хелпер, прочие перехватчики — с диска.
       // Step D.5: deepseek тоже декомпозирован (CONV ID + детектор смены чата уехали
       // в core/deepseek-conv.js), поэтому его dispatch ищется в конкатенации модулей+ядра.

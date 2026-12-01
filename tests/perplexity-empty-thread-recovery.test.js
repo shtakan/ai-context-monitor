@@ -64,7 +64,7 @@ function installIntercept(handler) {
   delete window.__aiCmPerplexityInterceptInstalled;
 
   // Ph2: перехватчик — ESM; мост втягивает intercept-common в classic-исходник.
-  eval(interceptSource('core/perplexity-intercept.js'));
+  eval(interceptSource('core/perplexity-intercept.ts'));
   return { fetchMock: fetchMock, events: events, cleanup: function () { window.removeEventListener('ai-cm-full-history', onHist); } };
 }
 

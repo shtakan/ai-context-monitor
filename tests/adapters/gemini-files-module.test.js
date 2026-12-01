@@ -21,10 +21,10 @@ const { DecompressionStream, ReadableStream } = require('stream/web');
 const timers = require('timers');
 
 const ROOT = path.join(__dirname, '..', '..');
-const MODULE_SRC = fs.readFileSync(path.join(ROOT, 'core', 'gemini-files.js'), 'utf8');
+const read = function (rel) { return readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')); };
+const MODULE_SRC = read('core/gemini-files.ts');
 const PARSER_SRC = require('../helpers/load-esm.js').loadAsClassic('utils/gemini-batchexecute-parser.ts');
 const INGEST_SRC = fs.readFileSync(path.join(ROOT, 'core', 'gemini-ingest.js'), 'utf8');
-const read = function (rel) { return readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')); };
 const CONTENT_SRC = read('core/content.ts');
 const METRICS_SRC = read('core/content-metrics.ts');
 

@@ -1,4 +1,4 @@
-// core/perplexity-intercept.js — перехватчик Perplexity (perplexity.ai) в MAIN world, document_start.
+// core/perplexity-intercept.ts — перехватчик Perplexity (perplexity.ai) в MAIN world, document_start.
 // Паттерн: как claude-intercept.js — пассивный снимок + виртуальный F5 после стрима.
 //
 // Реальные данные (DevTools, 12.08.2026):
@@ -22,7 +22,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
   window.__aiCmPerplexityInterceptInstalled = true;
 
   // v31: флаг «Подробные логи» транслируется из content.js (ISOLATED) через CustomEvent
-  try { window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
+  try { window.addEventListener('ai-cm-debug-logs', function (ev: any) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
 
   console.log('[perplexity-intercept] parser available: ' + typeof parsePerplexityThread);
 
@@ -30,19 +30,19 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
   if (typeof originalFetch !== 'function') return;
 
   // ---- состояние ----
-  var lastHistoryUrl = null;
-  var historyUrlTemplate = null;
+  var lastHistoryUrl: string | null = null;
+  var historyUrlTemplate: string | null = null;
   var lastModel = '';
   var refreshBusy = false;
   var activeDisabled = false;
   // v31: retry с backoff вместо вечного latch — при сбое vf5 планируем сброс 30s→60s→120s (кап 2 мин)
-  var activeRetryTimer = null;
+  var activeRetryTimer: any = null;
   var activeRetryDelay = 30000;
   var dirty = false;
   var loggedActiveStatus = false;
   var guardToken = '__aicm_perplexity__';
 
-  function scheduleActiveRetry() {
+  function scheduleActiveRetry(): void {
     if (activeRetryTimer) return; // один страховой интервал
     activeRetryTimer = setTimeout(function () {
       activeRetryTimer = null;
@@ -51,21 +51,21 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
     }, activeRetryDelay);
     activeRetryDelay = Math.min(activeRetryDelay * 2, 120000);
   }
-  function clearActiveRetry() {
+  function clearActiveRetry(): void {
     if (activeRetryTimer) { clearTimeout(activeRetryTimer); activeRetryTimer = null; }
     activeRetryDelay = 30000;
   }
   var snapshotReceived = false;
-  var bootstrapTimer = null;
+  var bootstrapTimer: any = null;
   // фикс: вместо вечного латча bootstrapAcceptJsonFailed — retry с backoff 2с/4с/8с (3 ретрая),
   // по образцу scheduleActiveRetry. Первый Accept=json на свежем треде рано приходит (HTML/RSC),
   // поздний — успешен.
-  var bootstrapAcceptJsonRetryTimer = null;
+  var bootstrapAcceptJsonRetryTimer: any = null;
   var bootstrapAcceptJsonRetryCount = 0;
   var bootstrapAcceptJsonRetryDelay = 2000;
   var bootstrapAcceptJsonInFlight = false;
 
-  function scheduleBootstrapAcceptJsonRetry() {
+  function scheduleBootstrapAcceptJsonRetry(): void {
     if (bootstrapAcceptJsonRetryCount >= 3) {
       console.log('[perplexity-intercept] bootstrap: Accept=json не ответил JSON после 3 ретраев — сдаёмся до смены треда');
       return;
@@ -79,7 +79,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
     }, bootstrapAcceptJsonRetryDelay);
     bootstrapAcceptJsonRetryDelay = Math.min(bootstrapAcceptJsonRetryDelay * 2, 8000);
   }
-  function clearBootstrapAcceptJsonRetry() {
+  function clearBootstrapAcceptJsonRetry(): void {
     if (bootstrapAcceptJsonRetryTimer) { clearTimeout(bootstrapAcceptJsonRetryTimer); bootstrapAcceptJsonRetryTimer = null; }
     bootstrapAcceptJsonRetryCount = 0;
     bootstrapAcceptJsonRetryDelay = 2000;
@@ -87,7 +87,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
   }
 
   // ---- хелперы (используются для детекции до вызова парсера) ----
-  function getTrim(obj, name) {
+  function getTrim(obj: any, name: string): any {
     if (!obj || typeof obj !== 'object') return undefined;
     var keys = Object.keys(obj);
     for (var i = 0; i < keys.length; i++) {
@@ -96,7 +96,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
     return undefined;
   }
 
-  function hasEntriesAndMetadata(data) {
+  function hasEntriesAndMetadata(data: any): boolean {
     if (!data || typeof data !== 'object') return false;
     var entries = getTrim(data, 'entries');
     var meta = getTrim(data, 'thread_metadata');
@@ -104,7 +104,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
   }
 
   // ---- extractUrl: надёжное извлечение URL из аргументов fetch ----
-  function extractUrl(args) {
+  function extractUrl(args: any): string {
     try {
       var a = (args && args.length > 0) ? args[0] : undefined;
       var raw = '';
@@ -116,12 +116,12 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
     } catch (e) { return ''; }
   }
 
-  function getMethod(input, init) {
+  function getMethod(input: any, init: any): string {
     try { if (init && init.method) return String(init.method).toUpperCase(); if (input && input.method) return String(input.method).toUpperCase(); } catch (e) { swallow(e, 'perplexity:getMethod'); }
     return 'GET';
   }
 
-  function isExcludedUrl(urlStr) {
+  function isExcludedUrl(urlStr: string | null | undefined): boolean {
     if (!urlStr) return true;
     if (urlStr.indexOf('_next/static') !== -1) return true;
     if (urlStr.indexOf('restricted-static-assets') !== -1) return true;
@@ -132,7 +132,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
     return false;
   }
 
-  function isPerplexityUrl(urlStr) {
+  function isPerplexityUrl(urlStr: string | null | undefined): boolean {
     try {
       if (!urlStr) return false;
       var u = new URL(urlStr, location.href);
@@ -142,7 +142,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
   }
 
   // ---- SPA: детектор смены треда ----
-  function getConvId() {
+  function getConvId(): string {
     try {
       var parts = location.pathname.split('/');
       if (parts.length >= 3) {
@@ -167,7 +167,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
   // всегда строится от currentConvId.
 
   // slug из URL ответа: /search/<id>, /thread/<id>, /rest/thread/<id>, /api/thread/<id>
-  function slugFromThreadUrl(urlStr) {
+  function slugFromThreadUrl(urlStr: any): string {
     try {
       if (!urlStr) return '';
       var path = String(urlStr);
@@ -182,7 +182,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
 
   // slug снимка: тело (thread_metadata.slug/url_slug/thread_url_slug/thread_id, затем
   // единогласный entries[*].thread_url_slug) → фолбэк на URL ответа. Пусто = slug не доказан.
-  function snapshotSlug(data, url) {
+  function snapshotSlug(data: any, url: any): string {
     try {
       var meta = getTrim(data, 'thread_metadata');
       if (meta && typeof meta === 'object') {
@@ -218,7 +218,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
   var FULL_HISTORY_PARAMS = ['with_parent_info', 'supported_block_use_cases'];
 
   // URL несёт query-параметры полного набора (with_parent_info / supported_block_use_cases)?
-  function hasFullHistoryParams(urlStr) {
+  function hasFullHistoryParams(urlStr: any): boolean {
     var u = String(urlStr || '');
     var q = u.indexOf('?');
     if (q === -1) return false;
@@ -232,7 +232,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
   // v2.0.34: шаблон истории не должен закреплять урезанный адрес Perplexity
   // (limit=20&offset=0&from_first=false) — иначе bootstrap тянет лишь последние 20 записей.
   // Чистая функция живёт в utils/perplexity-parser.ts (ESM-импорт, см. шапку файла).
-  function normalizeHistoryUrl(urlStr) {
+  function normalizeHistoryUrl(urlStr: any): string {
     return stripPerplexityHistoryTruncation(String(urlStr || ''));
   }
 
@@ -240,7 +240,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
   // Это ТОЛЬКО адрес: данные отклонённого снимка не эмитим, состояние (snapshotReceived/
   // lastHistoryUrl, уже выученный шаблон) не трогаем. Учим лишь URL полного набора — иначе
   // шаблон закрепил бы урезанный адрес.
-  function learnTemplateFromRejectedUrl(urlStr) {
+  function learnTemplateFromRejectedUrl(urlStr: any): boolean {
     if (historyUrlTemplate) return false;
     var url = String(urlStr || '');
     if (!hasFullHistoryParams(url)) return false;
@@ -252,7 +252,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
     return true;
   }
 
-  function resetForNewConversation() {
+  function resetForNewConversation(): void {
     lastHistoryUrl = null;
     lastModel = '';
     dirty = false;
@@ -268,7 +268,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
     bootstrapTimer = setTimeout(function () { bootstrapSnapshot(); }, 1500);
   }
 
-  function checkConvChange() {
+  function checkConvChange(): void {
     var newId = getConvId();
     if (newId !== currentConvId) { currentConvId = newId; resetForNewConversation(); }
   }
@@ -282,7 +282,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
   } catch (e) { /* ignore */ }
 
   // ---- bootstrap ----
-  function bootstrapSnapshot() {
+  function bootstrapSnapshot(): void {
     if (bootstrapTimer) { clearTimeout(bootstrapTimer); bootstrapTimer = null; }
     if (!currentConvId) { debugLog('log', '[perplexity-intercept] bootstrap: нет slug — не тред'); return; }
     if (snapshotReceived) { debugLog('log', '[perplexity-intercept] bootstrap: не нужен'); return; }
@@ -325,7 +325,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
 
   // ---- bootstrap REST-fallback: адрес с тем же полным набором параметров, что и сниффинг-URL (M-14) ----
   // Раньше здесь стоял голый /rest/thread/{slug} → урезанный снимок (textLen 5764, 1.4%).
-  function bootstrapRestSnapshot() {
+  function bootstrapRestSnapshot(): void {
     if (!currentConvId) return;
     var restUrl = location.origin + '/rest/thread/' + currentConvId + FULL_HISTORY_QUERY;
     debugLog('log', '[perplexity-intercept] bootstrap: REST-fallback (' + restUrl + ')');
@@ -342,8 +342,8 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
   }
 
   // ---- эмит снимка через parsePerplexityThread ----
-  function emitSnapshot(data, when) {
-    var parsed = { text: '', count: 0 };
+  function emitSnapshot(data: any, when: string): void {
+    var parsed: any = { text: '', count: 0 };
     try {
       parsed = parsePerplexityThread(data) || { text: '', count: 0 };
     } catch (e) {
@@ -370,7 +370,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
     }
   }
 
-  function tryBuildTemplate(url, data) {
+  function tryBuildTemplate(url: string, data: any): void {
     if (historyUrlTemplate) return;
     var slugToReplace = '';
     var entries = getTrim(data, 'entries');
@@ -405,7 +405,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
     '[data-testid="copilot-answer"]',
     '[class*="prose"]'
   ];
-  function aiCmPerplexityDomMessageCount() {
+  function aiCmPerplexityDomMessageCount(): number {
     try {
       if (typeof document === 'undefined' || !document || typeof document.querySelectorAll !== 'function') return 0;
       var best = 0;
@@ -418,7 +418,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
     } catch (e) { return 0; }
   }
 
-  function processHistoryData(data, url, source) {
+  function processHistoryData(data: any, url: string, source: string): void {
     if (!data) return;
     // M-12: гейт «снимок принадлежит текущей странице» — ДО любых мутаций состояния
     // (bootstrapTimer/snapshotReceived/lastHistoryUrl): пропущенный чужой снимок
@@ -455,7 +455,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
   }
 
   // ---- виртуальный F5 ----
-  function activeRefresh(reason) {
+  function activeRefresh(reason: string): void {
     if (activeDisabled || refreshBusy) return;
     var url = lastHistoryUrl;
     if (!url && historyUrlTemplate && currentConvId) url = historyUrlTemplate.replace('{slug}', currentConvId);
@@ -495,10 +495,10 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
       .finally(function () { refreshBusy = false; });
   }
 
-  function scheduleActive(reason, delay) { if (activeDisabled) return; dirty = true; setTimeout(function () { activeRefresh(reason); }, delay); }
+  function scheduleActive(reason: string, delay: number): void { if (activeDisabled) return; dirty = true; setTimeout(function () { activeRefresh(reason); }, delay); }
 
   // ---- сниффинг ----
-  function sniffResponseText(resp, url, source) {
+  function sniffResponseText(resp: any, url: string, source: string): void {
     try {
       var copy = resp.clone ? resp.clone() : resp;
       copy.text().then(function (rawText) {
@@ -515,16 +515,22 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
   (function () {
     var origXHROpen = XMLHttpRequest.prototype.open;
     var origXHRSend = XMLHttpRequest.prototype.send;
-    XMLHttpRequest.prototype.open = function (method, url) { this.__aicm_method = method; this.__aicm_url = url; return origXHROpen.apply(this, arguments); };
+    XMLHttpRequest.prototype.open = function (method: any, url: any) {
+      var self: any = this;
+      self.__aicm_method = method;
+      self.__aicm_url = url;
+      return origXHROpen.apply(this, arguments);
+    };
     XMLHttpRequest.prototype.send = function () {
-      var xhr = this;
+      var xhr: any = this;
       var method = (xhr.__aicm_method || 'GET').toUpperCase();
       var rawUrl = xhr.__aicm_url || '';
       var url = rawUrl;
       try { url = new URL(rawUrl, location.href).href; } catch (e) { url = rawUrl; }
       if (method === 'GET' && isPerplexityUrl(url) && !isExcludedUrl(url) && url.indexOf(guardToken) === -1) {
         xhr.addEventListener('loadend', function () {
-          var respUrl = this.responseURL;
+          var self: any = this;
+          var respUrl = self.responseURL;
           try { respUrl = new URL(respUrl || url, location.href).href; } catch (e) { /* ignore */ }
           console.log("[perplexity-intercept] diag: XHR same-host GET", (respUrl || url).slice(0, 140));
           try {

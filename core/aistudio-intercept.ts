@@ -1,5 +1,5 @@
 /**
- * core/aistudio-intercept.js — сетевой перехватчик истории Google AI Studio.
+ * core/aistudio-intercept.ts — сетевой перехватчик истории Google AI Studio.
  *
  * МИР: MAIN (page world). Регистрируется из core/background.js через
  * chrome.scripting.registerContentScripts({ world: 'MAIN' }) для aistudio.google.com,
@@ -76,6 +76,58 @@
 (function () {
   'use strict';
 
+  // ---- Типы payload'ов (только границы; рантайм не меняется) ----
+  // Протобуфер AI Studio — динамический JSON, поэтому «внутри» обхода остаётся
+  // any; типы фиксируют контракт сообщения/снимка, который уходит в ISOLATED.
+  type AistudioRole = 'user' | 'assistant';
+
+  /** Сообщение в контракте адаптеров (ISOLATED-мир). */
+  interface AistudioMessage {
+    role: AistudioRole;
+    text: string;
+    /** Drive file id, привязанные к ходу (поле [3] строки снимка). */
+    files?: string[];
+    /** Текст вложений, догруженный модулем files (не в text — см. annotateFileSections). */
+    sections?: string;
+  }
+
+  /** Результат поиска массива-снимка: путь виден в тестах/диагностике. */
+  interface RowsSearchResult {
+    msgs: AistudioMessage[];
+    path: string;
+    candidates: number;
+  }
+
+  interface MessageArrayResult {
+    msgs: AistudioMessage[];
+    path: string;
+    reason: string;
+  }
+
+  /** Событие ai-cm-aistudio-net (detail — JSON-строка). */
+  interface AistudioBridgePayload {
+    kind: 'history' | 'count';
+    url?: string;
+    msgs?: AistudioMessage[];
+    count?: number;
+    serverTokens?: number;
+    site?: string;
+    ts?: number;
+  }
+
+  /** Ленивая связка с core/aistudio-files.js. */
+  interface AistudioFilesApi {
+    __bind?: (deps: {
+      emitSnapshot: () => void;
+      diagLine: (tag: string, fields: Record<string, unknown>) => void;
+      currentChatId: () => string;
+      originalFetch: any;
+    }) => void;
+    afSetToken?: (token: string) => void;
+    afSectionsFor?: (files: string[], chatId: string) => string;
+    afReset?: (chatId: string) => void;
+  }
+
   // Идемпотентность: повторная инъекция (импорт ×2, повторный registerContentScripts)
   // не должна навешивать вторую обёртку на fetch/XHR.
   if (window.AiCmAistudioIntercept) return;
@@ -84,8 +136,8 @@
   var RPC_MARK = '$rpc';
   // Роли протобуфера AI Studio: 'user' у хода пользователя, 'model' у ответа.
   // В контракт адаптеров модель уходит как 'assistant'.
-  var ROLE_USER = 'user';
-  var ROLE_AI = 'assistant';
+  var ROLE_USER: AistudioRole = 'user';
+  var ROLE_AI: AistudioRole = 'assistant';
 
   var verbose = false;     // 'ai-cm-aistudio-net-settings' { verbose: true }
   var lastTokens = 0;      // последний promptTokenCount (дедуп лога/события)
@@ -98,9 +150,9 @@
   // Вложения (plan-aistudio-files.md): сырой снимок нужен для повторного
   // emitHistory после догрузки текста; nativeFetch — чтобы модуль вложений
   // не ходил через собственный патченный fetch.
-  var lastHistoryMsgs = null;
+  var lastHistoryMsgs: AistudioMessage[] | null = null;
   var lastHistoryUrl = '';
-  var nativeFetch = null;
+  var nativeFetch: any = null;
   var filesBound = false;
   var pendingFileToken = '';
 
@@ -110,13 +162,13 @@
    *    объект проходит как есть, мусор → null.
    * ================================================================== */
 
-  function aiCmBridgeDetail(ev) {
+  function aiCmBridgeDetail(ev: any): any {
     var raw = (ev && ev.detail !== undefined) ? ev.detail : null;
     if (typeof raw !== 'string') return raw || null;
     try { return JSON.parse(raw); } catch (eBd) { return null; }
   }
 
-  function soft(e, tag) {
+  function soft(e: any, tag: string): void {
     if (typeof swallowSoft === 'function') { swallowSoft(e, tag); return; }
     // source-песочницы тестов грузят файл без utils/debug.ts — тогда молчим:
     // консольный канал в MAIN-мире принадлежит aiCmDiagWarn (канал B, под гейтом).
@@ -150,7 +202,7 @@
    * Имя метода проверяется первым, поэтому «GenerateContent» вне $rpc и без REST-хоста
    * (страничный /api/GenerateContent, CountTokens) по-прежнему не наш вызов.
    */
-  function isGenerateRpc(url) {
+  function isGenerateRpc(url: unknown): boolean {
     if (!url) return false;
     var u = String(url);
     if (!/generatecontent/i.test(u)) return false;
@@ -168,7 +220,7 @@
    *   (в живом захвате ответ ListPrompts — список карточек, не диалог).
    *   CountTokens сюда тоже не входит — счётчик берётся из GenerateContent.
    */
-  function isHistoryRpc(url) {
+  function isHistoryRpc(url: string | null | undefined): boolean {
     if (!url || url.indexOf(RPC_MARK) === -1) return false;
     return /updateprompt|createprompt|resolvedriveresource/i.test(url);
   }
@@ -188,7 +240,7 @@
    * source-песочницах тестов aiCmDiagLine нет — там гейт читается напрямую.
    * ================================================================== */
 
-  function diagLine(tag, fields) {
+  function diagLine(tag: string, fields: Record<string, unknown>): void {
     try {
       if (typeof aiCmDiagLine === 'function') { aiCmDiagLine(tag, fields); return; }
     } catch (eDg) {
@@ -216,7 +268,7 @@
   }
 
   /** Гейт диагностики: sessionStorage 'aiCmDebug' === '1' (тот же, что у diagLine). */
-  function debugGateOn() {
+  function debugGateOn(): boolean {
     try {
       return (typeof sessionStorage !== 'undefined' && !!sessionStorage
         && sessionStorage.getItem('aiCmDebug') === '1');
@@ -227,7 +279,7 @@
    * Форма протобуферного значения одной строкой: длина массива + непустые индексы
    * (до 12). `len33[0,1,8,18,19,32]` сразу говорит, сообщение это или служебный кортеж.
    */
-  function shapeOfArray(v) {
+  function shapeOfArray(v: any): string {
     if (!Array.isArray(v)) return (v === null || v === undefined) ? 'null' : typeof v;
     var idx = [];
     for (var i = 0; i < v.length && idx.length < 12; i++) {
@@ -237,7 +289,7 @@
   }
 
   /** История не разобралась: печатаем форму ответа (не текст целиком — размер/голова). */
-  function diagEmptyHistory(url, text, root) {
+  function diagEmptyHistory(url: unknown, text: unknown, root: unknown): void {
     try {
       var r13 = (Array.isArray(root) && Array.isArray(root[13])) ? root[13] : null;
       diagLine('aistudio-history-empty', {
@@ -260,7 +312,7 @@
    * ================================================================== */
 
   /** Тело ответа → значение JSON, либо null (не наш формат / SSE / мусор). */
-  function parseJsonText(text) {
+  function parseJsonText(text: unknown): any {
     if (typeof text !== 'string' || text.length === 0) return null;
     // XSSI-префикс Google: )]}' — и BOM на всякий случай.
     var s = text.replace(/^\uFEFF/, '').replace(/^\)\]\}'[^\n]*\n?/, '').trim();
@@ -271,23 +323,23 @@
   }
 
   /** Строка — известная роль протобуфера AI Studio (`msg[8]`, `turn[1]`). */
-  function isRoleName(role) {
+  function isRoleName(role: unknown): boolean {
     return role === 'user' || role === 'model' || role === 'assistant' || role === 'human';
   }
 
   /** Роль хода протобуфера → контракт адаптеров ('user' | 'assistant'). */
-  function normRole(role) {
+  function normRole(role: unknown): AistudioRole {
     if (role === 'user' || role === 'human') return ROLE_USER;
     return ROLE_AI;
   }
 
   /** Строка похожа на сообщение снимка: текст `m[0]`, роль `m[8]`. */
-  function looksLikeMessageRow(m) {
+  function looksLikeMessageRow(m: any): boolean {
     return Array.isArray(m) && typeof m[0] === 'string' && isRoleName(m[8]);
   }
 
   /** Массив выглядит как снимок: непустой, все элементы-массивы, есть message-строки. */
-  function isRowsArray(v) {
+  function isRowsArray(v: any): boolean {
     if (!Array.isArray(v) || v.length === 0) return false;
     var hits = 0;
     for (var i = 0; i < v.length; i++) {
@@ -302,7 +354,7 @@
    * Drive file id из поля [3] строки-вложения. В живом чате это массив
    * строк (`['17NuA9Ex…']`); вложенный массив — защита от формы [0][0].
    */
-  function fileIdsOfRow(m) {
+  function fileIdsOfRow(m: any): string[] {
     var out = [];
     var field = (Array.isArray(m) && Array.isArray(m[3])) ? m[3] : null;
     if (!field) return out;
@@ -321,7 +373,7 @@
    * user-строки нет — остаётся самостоятельный user-ход (адаптер покажет
    * его, когда появится непустая sections).
    */
-  function mergeFileRows(msgs) {
+  function mergeFileRows(msgs: AistudioMessage[]): AistudioMessage[] {
     var out = [];
     var carry = null;
     for (var i = 0; i < msgs.length; i++) {
@@ -347,7 +399,7 @@
   }
 
   /** Строки снимка → сообщения (reasoning `m[19] === 1` не реплика). */
-  function msgsFromRows(rows) {
+  function msgsFromRows(rows: any): AistudioMessage[] {
     var out = [];
     if (!Array.isArray(rows)) return out;
     for (var i = 0; i < rows.length; i++) {
@@ -359,7 +411,7 @@
       var ids = fileIdsOfRow(m);
       // Служебные чанки (m[0]=null без m[3]) по-прежнему не реплики.
       if (ids.length === 0 && !text) continue;
-      var rec = { role: normRole(m[8]), text: text };
+      var rec: AistudioMessage = { role: normRole(m[8]), text: text };
       if (ids.length > 0) rec.files = ids;
       out.push(rec);
     }
@@ -371,7 +423,7 @@
    * тело большое; в найденный массив сообщений не спускаемся. При равенстве счётчика
    * побеждает первый (самый неглубокий) кандидат — стабильно и предсказуемо.
    */
-  function findRowsArray(root) {
+  function findRowsArray(root: any): RowsSearchResult {
     var best = [];
     var bestPath = '';
     var bestCount = 0;
@@ -417,7 +469,7 @@
    * в `root[13]` рядом с историей встречаются служебные кортежи (в запросе
    * GenerateContent `root[13]` — таймзона, а не ходы).
    */
-  function findSnapshotMessages(root) {
+  function findSnapshotMessages(root: any): RowsSearchResult {
     if (!Array.isArray(root)) return { msgs: [], path: '', candidates: 0 };
     if (Array.isArray(root[13]) && Array.isArray(root[13][0])) {
       var known = msgsFromRows(root[13][0]);
@@ -431,7 +483,7 @@
     return { msgs: found.msgs, path: found.path, candidates: found.candidates };
   }
 
-  function msgsFromSnapshot(root) {
+  function msgsFromSnapshot(root: any): AistudioMessage[] {
     return findSnapshotMessages(root).msgs;
   }
 
@@ -440,7 +492,7 @@
    * части равен 1 (`[null, "**Interpreting…**", null, …, 1]`), у обычного текста
    * часть короче (`[null, "текст"]`) либо несёт подпись мысли строкой.
    */
-  function isReasoningPart(part) {
+  function isReasoningPart(part: any[]): boolean {
     return part.length > 2 && part[part.length - 1] === 1;
   }
 
@@ -453,7 +505,7 @@
    * пропускается. Снимок самый свежий: в теле запроса уже есть отправленная реплика,
    * которой ещё нет в сохранённой истории (UpdatePrompt приходит после ответа).
    */
-  function msgsFromRequest(root) {
+  function msgsFromRequest(root: any): AistudioMessage[] {
     var out = [];
     if (!Array.isArray(root) || !Array.isArray(root[1])) return out;
     var turns = root[1];
@@ -480,7 +532,7 @@
    * (`data[13][0]`), затем рекурсивный поиск по сигнатуре, затем тело запроса
    * (`data[1]`). Возвращает путь (виден в тестах) и причину промаха для диагностики.
    */
-  function findMessageArray(root, url) {
+  function findMessageArray(root: any, url?: string): MessageArrayResult {
     var snap = findSnapshotMessages(root);
     if (snap.msgs.length > 0) return { msgs: snap.msgs, path: snap.path, reason: '' };
     var req = msgsFromRequest(root);
@@ -491,7 +543,7 @@
   }
 
   /** Сколько вложенных массивов в root (с лимитом — тело большое, форма приватная). */
-  function countArrays(root, cap) {
+  function countArrays(root: any, cap: number): number {
     if (!Array.isArray(root)) return 0;
     var n = 1;
     var stack = [root];
@@ -505,14 +557,14 @@
   }
 
   /** Причина промаха: shape-miss (массивы есть, сигнатуры нет) или no-array. */
-  function snapshotMissReason(root, snap) {
+  function snapshotMissReason(root: any, snap: RowsSearchResult): string {
     if (!Array.isArray(root)) return 'no-array';
     if (snap.candidates > 0) return 'shape-miss';
     return countArrays(root, 64) > 1 ? 'shape-miss' : 'no-array';
   }
 
   /** Один компактный console.warn на форму (без текста тела), дедуп по отпечатку. */
-  function warnSnapshotMiss(root, reason) {
+  function warnSnapshotMiss(root: any, reason: string): void {
     try {
       // BIG-27 (2.1.5): на служебных страницах AI Studio (prompt-access-restricted,
       // library, apps) история не чатовая — не засоряем chrome://extensions
@@ -539,7 +591,7 @@
    * GenerateContent). `url` необязателен: с ним пустой разбор пишет диаг-строку о форме
    * (только для history-RPC и только под гейтом aiCmDebug), без него — молчание.
    */
-  function parseHistory(text, url) {
+  function parseHistory(text: unknown, url?: string): AistudioMessage[] {
     var root = parseJsonText(text);
     var isHistoryUrl = (typeof url === 'string') && isHistoryRpc(url);
     if (root === null) {
@@ -563,7 +615,7 @@
    * в бейдж идёт prompt (размер контекста), не total: total включает ответ и
    * «мысли», и на следующем ходе он был бы уже про другой контекст.
    */
-  function tokensFromChunk(chunk) {
+  function tokensFromChunk(chunk: any): number {
     if (!Array.isArray(chunk) || !Array.isArray(chunk[2])) return 0;
     var n = chunk[2][0];
     if (typeof n !== 'number' || !isFinite(n) || n <= 0 || n >= 1e9) return 0;
@@ -577,7 +629,7 @@
    * чанка нет — серверный счётчик приходит только здесь. Берётся promptTokenCount, а не
    * totalTokenCount: последний включает ответ и «мысли» (486 + 38 + 110 в захвате).
    */
-  function tokensFromUsageMetadata(node) {
+  function tokensFromUsageMetadata(node: any): number {
     if (!node || typeof node !== 'object' || Array.isArray(node)) return 0;
     var um = node.usageMetadata;
     if (!um || typeof um !== 'object') return 0;
@@ -592,7 +644,7 @@
    * `data:` генеративного стрима (AI Studio отдаёт GenerateContent и так).
    * Пустой массив — тело не нашего формата.
    */
-  function jsonRoots(text) {
+  function jsonRoots(text: unknown): any[] {
     var root = parseJsonText(text);
     if (root !== null) return [root];
     if (typeof text !== 'string' || text.length === 0) return [];
@@ -617,7 +669,7 @@
    * это финальный счётчик. Обход ограничен (guard 200): форма с единственным чанком и
    * вариант без внешнего массива тоже разбираются, а чужие тела — нет.
    */
-  function parseUsageTokens(text) {
+  function parseUsageTokens(text: unknown): number {
     var roots = jsonRoots(text);
     if (roots.length === 0) return 0;
     var best = 0;
@@ -660,7 +712,7 @@
    * ================================================================== */
 
   /** ArrayBuffer / view (Uint8Array, Buffer) → строка UTF-8; иначе '' (молча). */
-  function decodeBinaryBody(raw) {
+  function decodeBinaryBody(raw: any): string {
     if (!raw) return '';
     try {
       if (typeof raw === 'string') return raw;
@@ -682,7 +734,7 @@
   }
 
   /** Blob → строка: blob.text() (браузер/Node) либо FileReader; иначе молчим. */
-  function decodeBlobBody(blob, cb) {
+  function decodeBlobBody(blob: any, cb: (text: string) => void): void {
     if (!blob || typeof cb !== 'function') return;
     try {
       if (typeof blob.text === 'function') {
@@ -724,7 +776,7 @@
   var MODEL_ANY_RE = /\bgemini-[\d.]+-(?:flash|pro|ultra)(?:-lite)?\b/i;
 
   /** Слаг модели из тела ('' — нет данных). Чистое извлечение, без побочных эффектов. */
-  function modelFromBody(text) {
+  function modelFromBody(text: unknown): string {
     if (typeof text !== 'string' || text.length === 0) return '';
     try {
       var m = MODEL_RESOURCE_RE.exec(text);
@@ -745,7 +797,7 @@
    * (core/content.js:559 слушатель 'ai-cm-model-slug' → detectedModelSlug).
    * Повтор того же слага не эмитим: тело ответа приходит на каждый ход.
    */
-  function announceModel(text) {
+  function announceModel(text: unknown): void {
     var slug = modelFromBody(text);
     if (!slug || slug === lastModelSlug) return;
     lastModelSlug = slug;
@@ -761,7 +813,7 @@
    * 3. Передача в ISOLATED (detail — строка JSON, Xray/Firefox)
    * ================================================================== */
 
-  function emit(payload) {
+  function emit(payload: AistudioBridgePayload): void {
     try {
       payload.site = 'aistudio';
       payload.ts = Date.now();
@@ -774,13 +826,13 @@
   }
 
   /** djb2: подпись снимка, чтобы не гонять один и тот же массив в ISOLATED. */
-  function hashText(s) {
+  function hashText(s: string): string {
     var h = 5381;
     for (var i = 0; i < s.length; i++) h = (((h << 5) + h) ^ s.charCodeAt(i)) >>> 0;
     return h.toString(36);
   }
 
-  function historySig(msgs) {
+  function historySig(msgs: AistudioMessage[]): string {
     var parts = [];
     for (var i = 0; i < msgs.length; i++) {
       var text = (typeof msgs[i].text === 'string') ? msgs[i].text : '';
@@ -794,7 +846,7 @@
     return parts.join('|');
   }
 
-  function currentChatId() {
+  function currentChatId(): string {
     try {
       var loc = (typeof window !== 'undefined' && window.location) ? window.location : null;
       var hit = /\/prompts\/([A-Za-z0-9_-]+)/.exec(String((loc && loc.pathname) || ''));
@@ -809,7 +861,7 @@
    * после intercept), поэтому __bind — ленивый: первый вызов в рантайме
    * гарантированно видит window.AiCmAistudioFiles уже определённым.
    */
-  function filesApi() {
+  function filesApi(): AistudioFilesApi | null {
     var api = (typeof window !== 'undefined') ? window.AiCmAistudioFiles : null;
     if (!api) return null;
     if (!filesBound) {
@@ -843,7 +895,7 @@
    * Секции файлов собираются в отдельное поле, а не в text: адаптер вызывает
    * _cleanText ПОСЛЕ и схлопнул бы переводы строк в телах markdown (§4 плана).
    */
-  function annotateFileSections(msgs) {
+  function annotateFileSections(msgs: AistudioMessage[]): void {
     var api = filesApi();
     if (!api || typeof api.afSectionsFor !== 'function') return;
     var cid = currentChatId();
@@ -861,7 +913,7 @@
     }
   }
 
-  function reemitHistory() {
+  function reemitHistory(): void {
     if (!lastHistoryMsgs || lastHistoryMsgs.length === 0) return;
     try {
       emitHistory(lastHistoryMsgs, lastHistoryUrl);
@@ -871,7 +923,7 @@
   }
 
   /** Отправка снимка истории в мост с дедупом по содержимому. */
-  function emitHistory(msgs, url) {
+  function emitHistory(msgs: AistudioMessage[], url?: string): void {
     if (!msgs || msgs.length === 0) {
       // v2.0.34: раньше выход был молчаливым — «2 узла» в бейдже не оставляли следов.
       diagLine('aistudio-history-skip', {
@@ -895,7 +947,7 @@
   }
 
   /** Тело ЗАПРОСА: у GenerateContent это свежий снимок диалога (`data[1]`). */
-  function handleRequest(url, text) {
+  function handleRequest(url: string, text: string): void {
     if (!isGenerateRpc(url)) return;
     // Модель — только у СВОИХ RPC: тело GenerateContent подтверждает выбранную модель
     // текущего чата (листинг моделей/чужие $rpc её не доказывают).
@@ -908,11 +960,11 @@
   }
 
   /** GenerateAccessToken: тело `["ya29.…"]` — OAuth-токен для Drive API вложений. */
-  function isTokenRpc(url) {
+  function isTokenRpc(url: unknown): boolean {
     return /generatetoken|GenerateAccessToken/i.test(String(url || ''));
   }
 
-  function tokenFromBody(text) {
+  function tokenFromBody(text: unknown): string {
     var root = parseJsonText(text);
     var pick = function (v) {
       return (typeof v === 'string' && /^ya29\./.test(v)) ? v : '';
@@ -929,7 +981,7 @@
   }
 
   /** Тело ОТВЕТА: GenerateContent — usage токенов, UpdatePrompt/CreatePrompt — история. */
-  function handleResponse(url, text) {
+  function handleResponse(url: string, text: string): void {
     try {
       if (isTokenRpc(url)) {
         var tok = tokenFromBody(text);
@@ -976,7 +1028,7 @@
    * 4. Патчи fetch и XMLHttpRequest
    * ================================================================== */
 
-  function urlOfFetchInput(input) {
+  function urlOfFetchInput(input: any): string {
     try {
       if (typeof input === 'string') return input;
       if (input && typeof input.url === 'string') return input.url;
@@ -986,15 +1038,15 @@
     }
   }
 
-  function installFetchHook() {
+  function installFetchHook(): void {
     if (typeof window.fetch !== 'function') return;
-    var prevFetch = window.fetch;
+    var prevFetch: any = window.fetch;
     // Нативный fetch нужен модулю вложений: он не должен проходить через
     // собственный патч (Drive API не $rpc, но так надёжнее и без лишних копий).
     if (nativeFetch === null) nativeFetch = prevFetch;
     if (!prevFetch || prevFetch.__aiCmAistudioWrapped) return;
 
-    var wrapped = function fetch(input, init) {
+    var wrapped: any = function fetch(input, init) {
       var url = urlOfFetchInput(input);
       var interesting = !!url && (isGenerateRpc(url) || isHistoryRpc(url) || isTokenRpc(url));
       var p = prevFetch.apply(this, arguments);
@@ -1034,12 +1086,12 @@
     window.fetch = wrapped;
   }
 
-  function installXhrHook() {
+  function installXhrHook(): void {
     var Xhr = window.XMLHttpRequest;
     if (!Xhr || !Xhr.prototype) return;
     var proto = Xhr.prototype;
     var prevOpen = proto.open;
-    var prevSend = proto.send;
+    var prevSend: any = proto.send;
     if (typeof prevOpen !== 'function' || typeof prevSend !== 'function') return;
     if (prevSend.__aiCmAistudioWrapped) return;
 
@@ -1052,7 +1104,7 @@
       return prevOpen.apply(this, arguments);
     };
 
-    var send = function (body) {
+    var send: any = function (body) {
       // Тело запроса нужно раньше ответа: снимок истории отправляется сразу в send(),
       // ещё до того как придут чанки (в теле уже есть только что отправленная реплика).
       try {
@@ -1110,7 +1162,7 @@
   // треда. Патчим history в MAIN (где его зовёт роутер страницы) и шлём то же событие, что
   // уже слушает content.js: сброс виджета/базы/латчей до первого снимка нового convId.
   var lastRoutePath = (window.location && window.location.pathname) ? String(window.location.pathname) : '';
-  function aiCmEmitRouteChange() {
+  function aiCmEmitRouteChange(): void {
     try {
       var p = (window.location && window.location.pathname) ? String(window.location.pathname) : '';
       if (p === lastRoutePath) return;

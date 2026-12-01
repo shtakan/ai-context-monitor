@@ -24,7 +24,7 @@ const { TextDecoder } = require('util');
 
 if (typeof global.TextDecoder === 'undefined') global.TextDecoder = TextDecoder;
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'perplexity-intercept.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'perplexity-intercept.ts'), 'utf8');
 const { interceptSource } = require('./helpers/main-intercept.js');
 
 const OWN = '5fe65fcb';        // slug страницы
@@ -114,7 +114,7 @@ function installIntercept(pathname, handler, xhr) {
   delete window.__aiCmPerplexityInterceptInstalled;
 
   // Ph2: перехватчик — ESM; мост втягивает intercept-common в classic-исходник.
-  eval(interceptSource('core/perplexity-intercept.js'));
+  eval(interceptSource('core/perplexity-intercept.ts'));
   return {
     fetchMock: fetchMock,
     events: events,
@@ -326,7 +326,7 @@ describe('M-12: аудит прочих интерцепторов — патт�
     return fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   };
   test('ChatGPT/Claude/DeepSeek/Gemini: у пассивной ловли снимка есть гард по convId', () => {
-    expect(at('core/page-intercept.js')).toContain('if (expectedConvId && expectedConvId !== currentConvId) {');
+    expect(at('core/page-intercept.ts')).toContain('if (expectedConvId && expectedConvId !== currentConvId) {');
     expect(at('core/claude-intercept.js')).toContain('if (isStaleSnapshotBody(data, String(when || \'passive\'))) return;');
     expect(at('core/deepseek-intercept.js')).toContain('if (resp && resp.ok && guardCheck(historyConvId)) {');
     // Phase 3 step 9: тело враппера fetch уехало в core/gemini-sse.js и читает состояние ядра

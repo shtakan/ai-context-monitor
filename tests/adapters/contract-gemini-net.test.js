@@ -50,7 +50,7 @@ function readDr() {
 
 /** Парсерный слой в песочнице: оба файла — самодостаточные IIFE на window.*. */
 function parsers() {
-  const res = loadSource(['core/gemini-parse.js', 'utils/gemini-batchexecute-parser.ts'], { returnExpr: 'null' });
+  const res = loadSource(['core/gemini-parse.ts', 'utils/gemini-batchexecute-parser.ts'], { returnExpr: 'null' });
   const win = res.sandbox.window;
   expect(typeof win.AiCmGeminiParse.parseBatchExecute).toBe('function');
   expect(typeof win.GeminiBatchexecuteParser.parseGeminiHistory).toBe('function');

@@ -59,7 +59,7 @@ const MGR_SRC = read('core/export-manager.ts');
 const PIPELINE_SRC = read('utils/export-emit-pipeline.ts');
 const BASE_HANDLER_SRC = read('core/base-handler.ts');
 const OPTIONS_HTML = read('options/options.html');
-const I18N_APPLY_SRC = read('options/i18n-apply.js');
+const I18N_APPLY_SRC = read('options/i18n-apply.ts');
 const ru = JSON.parse(read('_locales/ru/messages.json'));
 const en = JSON.parse(read('_locales/en/messages.json'));
 

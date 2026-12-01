@@ -32,9 +32,12 @@ const fs = require('fs');
 const path = require('path');
 
 const { loadSource, REPO_ROOT } = require('../helpers/adapter-harness');
+const { readModuleSource } = require('../helpers/read-module-source');
 
-const INTERCEPTOR = path.join(REPO_ROOT, 'core', 'aistudio-intercept.js');
-const SOURCE = fs.readFileSync(INTERCEPTOR, 'utf8');
+// Stage 15: исходник MAIN-перехватчика AI Studio переведён на TypeScript.
+// Песочницы исполняют его через new Function, поэтому читаем без типов.
+const INTERCEPTOR = path.join(REPO_ROOT, 'core', 'aistudio-intercept.ts');
+const SOURCE = readModuleSource(INTERCEPTOR);
 
 const AISTUDIO_LOC = {
   hostname: 'aistudio.google.com',

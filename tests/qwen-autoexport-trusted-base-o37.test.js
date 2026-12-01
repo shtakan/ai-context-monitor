@@ -36,7 +36,7 @@ const PIPELINE_SRC = fs.readFileSync(path.join(ROOT, 'utils', 'export-emit-pipel
 const MGR_SRC = read('core/export-manager.ts');
 const WIDGET_SRC = readSource('core/widget.ts');
 const CONTENT_ONLY = readCore('core/content.ts');
-const PUBLISH_SRC = require('./helpers/content-source.js').readSource('core/content-publish.js');
+const PUBLISH_SRC = require('./helpers/content-source.js').readSource('core/content-publish.ts');
 // R1 (Ph2): utils/debug.ts — ESM-модуль, поэтому песочнице нужен classic-срез без
 // `export`-префиксов (loadAsClassic снимает их и разворачивает import'ы).
 const DEBUG_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/debug.ts');

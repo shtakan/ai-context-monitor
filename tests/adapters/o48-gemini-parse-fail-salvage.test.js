@@ -364,7 +364,7 @@ describe('O-48 (D3): reason=parse-fail в оракуле — не first-hash-mis
 describe('O-48 (D1): честная маркировка [LOW CONFIDENCE] не снята', () => {
   test('parse-fail-путь не взводит baseComplete; 60s-таймаут и префикс целы', () => {
     const exportSrc = read('core/export-manager.ts');
-    const optionsSrc = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+    const optionsSrc = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
     // асимметрия «как есть» при baseComplete=0 → isLowConfidenceBase=true (O-48 ничего не меняет)
     expect(exportSrc).toContain('if (baseComplete !== true) {');
     expect(exportSrc).toContain("debugLog('log', '[AI CM][export] as-is baseComplete=0 → isLowConfidenceBase=true convId=' + cid);");

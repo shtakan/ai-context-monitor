@@ -1,12 +1,12 @@
 /**
- * core/content-tape-restore.js — 2.4 Stage 8: восстановление ленты Gemini.
+ * core/content-tape-restore.ts — 2.4 Stage 8: восстановление ленты Gemini.
  *
  * Вынесено из processAndSend БЕЗ изменения логики. Классический content-скрипт
  * (manifest до content.ts): общий лексический скоуп, состояние — из host-объекта.
  * with (host) сохраняет доступ к именам блока; сеттеры host меняют реальные
  * restoredTapeLoaded/badgeSuppressed/restoreDone.
  */
-function aiCmProcessTapeRestore() {
+function aiCmProcessTapeRestore(): void {
   // v28: однократное восстановление сохранённой ленты Gemini при загрузке чата
   if (!restoredTapeLoaded) {
     restoredTapeLoaded = true;
@@ -17,7 +17,7 @@ function aiCmProcessTapeRestore() {
     // работает по /app/<id>, а у AI Studio путь /prompts/<id> — convId всегда пуст).
     // 'google_search'/'aistudio' сюда по-прежнему не входят: как до появления ключа.
     if (svc0 === 'gemini') {
-      var convId = '';
+      var convId: string = '';
       try {
         var m = location.pathname.match(/\/app\/(?!prompts(?:\/|$)|new(?:\/|$)|apikey(?:\/|$))([A-Za-z0-9_-]+)/);
         convId = m ? m[1] : '';
@@ -44,7 +44,7 @@ function aiCmProcessTapeRestore() {
           if (!hasTurns66 && baseSeen && baseComplete === true &&
               Array.isArray(lastDetailMessages) && lastDetailMessages.length > 0 &&
               getCurrentConvId() === convId) {
-            var lateTurns66 = [];
+            var lateTurns66: any[] = [];
             for (var lt66 = 0; lt66 < lastDetailMessages.length; lt66++) {
               var lm66 = lastDetailMessages[lt66] || {};
               lateTurns66.push({

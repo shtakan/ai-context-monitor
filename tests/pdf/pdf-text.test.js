@@ -1,12 +1,12 @@
 'use strict';
 
-// Чистые функции сборки текста (parser/pdf-text.js) — грузятся и в offscreen
+// Чистые функции сборки текста (parser/pdf-text.ts) — грузятся и в offscreen
 // Chrome, и в event page Firefox, и в Node. Тесты фиксируют контракт
 // «items → текст», который иначе проверяется только живым pdf.js.
 
 const path = require('path');
 
-const T = require(path.join(__dirname, '..', '..', 'parser', 'pdf-text.js'));
+const T = require(path.join(__dirname, '..', '..', 'parser', 'pdf-text.ts'));
 
 function item(str, x, y, extra) {
   return Object.assign({

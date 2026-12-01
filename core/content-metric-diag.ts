@@ -1,8 +1,16 @@
 /**
- * core/content-metric-diag.js — 2.4 Stage 8: диагностика gsa-metric-src.
+ * core/content-metric-diag.ts — 2.4 Stage 8: диагностика gsa-metric-src.
  * Вынесено из processAndSend без изменения логики; host — локальные значения прохода.
  */
-function aiCmLogMetricSource(host) {
+/** Локальные значения прохода, нужные диагностике источника метрики. */
+interface AiCmMetricDiagHost {
+  svc: string;
+  fullText: string;
+  tokenEstimate: number;
+  aiCmMetricValueSrc: string;
+  countForTokens: number;
+}
+function aiCmLogMetricSource(host: AiCmMetricDiagHost): void {
   var svc = host.svc, fullText = host.fullText, tokenEstimate = host.tokenEstimate,
     aiCmMetricValueSrc = host.aiCmMetricValueSrc, countForTokens = host.countForTokens;
   try {

@@ -23,7 +23,7 @@ const fs = require('fs');
 const { readCore } = require('./helpers/core-src.js');
 const path = require('path');
 
-const P = require('../core/qwen-pagination.js');
+const P = require('../core/qwen-pagination.ts');
 const Gate = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');
 const Builders = require('./helpers/load-esm.js').loadEsmGlobal('utils/export-text-builders.ts', 'AiCmExportBuilders');
 
@@ -34,7 +34,7 @@ function read(rel) {
   const src = readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
   return /\.tsx?$/.test(rel) ? stripTypesKeepComments(src, rel) : src;
 }
-const PAGINATION_SRC = read('core/qwen-pagination.js');
+const PAGINATION_SRC = read('core/qwen-pagination.ts');
 const INTERCEPT_SRC = read('core/qwen-intercept.js');
 const STATE_SRC = read('core/state.ts');
 const WIDGET_SRC = read('core/widget.ts');

@@ -1,11 +1,30 @@
 /**
- * core/content-archive.js — 2.4 Stage 9: восстановление архивного тира чата.
+ * core/content-archive.ts — 2.4 Stage 9: восстановление архивного тира чата.
  *
  * Перенесено move-only из core/content.ts: общий лексический скоуп, тело
  * функции байтово прежнее. Classic-скрипт manifest.content_scripts[0].js
  * ПЕРЕД core/content.ts.
  */
-function aiCmLoadArchiveTier(convId, reason) {
+interface AiCmLiveTailRecord {
+  v: number;
+  site: string;
+  chatId: string;
+  responseId: string;
+  userKey: string;
+  userPrompt: string;
+  answer: string;
+  reasoning: string;
+  model: string;
+  ts: number;
+}
+interface AiCmProviderUsageRecord {
+  v: number;
+  site: string;
+  chatId: string;
+  inputTokens: number;
+  ts: number;
+}
+function aiCmLoadArchiveTier(convId: string, reason: string): void {
   if (!convId || !isExtensionValid()) return;
   try {
     var archKey = AI_ARCHIVE_PREFIX + convId;
@@ -71,14 +90,14 @@ function aiCmLoadArchiveTier(convId, reason) {
 // возвращается в MAIN и применяется ТОЛЬКО к пустому pending-ходу.
 // Хранится только текст последнего ответа: без URL/JWT/вложений; TTL 24 ч,
 // размерный cap, ключ на разговор.
-var AI_CM_LIVE_TAIL_PREFIX = 'aiCmLiveTail:';
-var AI_CM_LIVE_TAIL_TTL_MS = 24 * 60 * 60 * 1000;
-var AI_CM_LIVE_TAIL_MAX_CHARS = 256 * 1024;
+var AI_CM_LIVE_TAIL_PREFIX: string = 'aiCmLiveTail:';
+var AI_CM_LIVE_TAIL_TTL_MS: number = 24 * 60 * 60 * 1000;
+var AI_CM_LIVE_TAIL_MAX_CHARS: number = 256 * 1024;
 // Opt-out (options UI): default ON. undefined/true — журнал работает,
 // false — не пишем/не читаем и удаляем текущую запись.
-var aiCmLiveTailEnabled = true;
+var aiCmLiveTailEnabled: boolean = true;
 
-function aiCmLiveTailApplySetting(value) {
+function aiCmLiveTailApplySetting(value: unknown): void {
   aiCmLiveTailEnabled = !(value === false);
 }
 try {
@@ -99,24 +118,24 @@ try {
   }
 } catch (eLiveTailSetting) { swallowSoft(eLiveTailSetting, 'content:liveTailSetting'); }
 
-function aiCmLiveTailSite() {
+function aiCmLiveTailSite(): string {
   try {
     return (typeof currentAdapter !== 'undefined' && currentAdapter && currentAdapter.siteName) || '';
   } catch (eSite) { swallowSoft(eSite, 'content:liveTailSite'); return ''; }
 }
-function aiCmLiveTailConvId() {
+function aiCmLiveTailConvId(): string {
   try {
     return (typeof getCurrentConvId === 'function' && getCurrentConvId()) || '';
   } catch (eConv) { swallowSoft(eConv, 'content:liveTailConv'); return ''; }
 }
-function aiCmLiveTailKey(site, convId) {
+function aiCmLiveTailKey(site: string, convId: string): string {
   return AI_CM_LIVE_TAIL_PREFIX + String(site || '') + ':' + String(convId || '');
 }
-function aiCmLiveTailParse(detail) {
+function aiCmLiveTailParse(detail: unknown): any {
   if (typeof detail !== 'string') return detail;
   try { return JSON.parse(detail); } catch (eParse) { swallowSoft(eParse, 'content:liveTailParse'); return null; }
 }
-function aiCmLiveTailSave(detail) {
+function aiCmLiveTailSave(detail: unknown): void {
   try {
     if (!aiCmLiveTailEnabled) return;
     var d = aiCmLiveTailParse(detail);
@@ -125,7 +144,7 @@ function aiCmLiveTailSave(detail) {
     if (site !== 'qwen') return;
     var convId = String(d.chatId || aiCmLiveTailConvId());
     if (!convId) return;
-    var rec = {
+    var rec: AiCmLiveTailRecord = {
       v: 1,
       site: site,
       chatId: convId,
@@ -140,7 +159,7 @@ function aiCmLiveTailSave(detail) {
     if (!rec.answer && !rec.reasoning) return;
     if (JSON.stringify(rec).length > AI_CM_LIVE_TAIL_MAX_CHARS) return;
     var key = aiCmLiveTailKey(site, convId);
-    chrome.storage.local.set((function () { var o = {}; o[key] = rec; return o; })(), function () {
+    chrome.storage.local.set((function () { var o: Record<string, AiCmLiveTailRecord> = {}; o[key] = rec; return o; })(), function () {
       try {
         if (chrome.runtime.lastError) return;
         debugLog('log', '[AI CM][live-tail] saved convId=' + convId.slice(0, 8) +
@@ -149,7 +168,7 @@ function aiCmLiveTailSave(detail) {
     });
   } catch (eSave) { swallowSoft(eSave, 'content:liveTailSave'); }
 }
-function aiCmLiveTailRestore() {
+function aiCmLiveTailRestore(): void {
   try {
     if (!aiCmLiveTailEnabled) return;
     var site = aiCmLiveTailSite();
@@ -159,7 +178,7 @@ function aiCmLiveTailRestore() {
     var key = aiCmLiveTailKey(site, convId);
     chrome.storage.local.get([key], function (data) {
       try {
-        var rec = data && data[key];
+        var rec: AiCmLiveTailRecord | null = data && data[key];
         if (!rec || String(rec.chatId || '') !== convId) return;
         if (rec.site && rec.site !== 'qwen') return;
         if (typeof rec.ts === 'number' && Date.now() - rec.ts > AI_CM_LIVE_TAIL_TTL_MS) {
@@ -177,7 +196,7 @@ function aiCmLiveTailRestore() {
     });
   } catch (eRestore) { swallowSoft(eRestore, 'content:liveTailRestore'); }
 }
-function aiCmLiveTailClear(detail) {
+function aiCmLiveTailClear(detail: unknown): void {
   try {
     var d = aiCmLiveTailParse(detail);
     if (!d || typeof d !== 'object') return;
@@ -188,7 +207,7 @@ function aiCmLiveTailClear(detail) {
     var key = aiCmLiveTailKey(site, convId);
     chrome.storage.local.get([key], function (data) {
       try {
-        var rec = data && data[key];
+        var rec: AiCmLiveTailRecord | null = data && data[key];
         if (!rec) return;
         if (rec.responseId && (!d.responseId || String(d.responseId) !== String(rec.responseId))) return;
         chrome.storage.local.remove(key);
@@ -198,7 +217,7 @@ function aiCmLiveTailClear(detail) {
 }
 // Opt-out: удалить запись текущего чата безусловно (нельзя сверить responseId —
 // пользователь выключил журнал, а не финализировал конкретный ход).
-function aiCmLiveTailRemove(convId) {
+function aiCmLiveTailRemove(convId?: string): void {
   try {
     var site = aiCmLiveTailSite();
     if (site !== 'qwen') return;
@@ -213,21 +232,21 @@ function aiCmLiveTailRemove(convId) {
 // содержит (живой замер hasUsage=0). Храним только число: без URL/токенов/текста.
 // TTL 24 ч, как у live-tail; ключ на разговор, чтобы SPA-возврат и F5 показывали
 // «в модель сейчас» без нового хода.
-var AI_CM_PROVIDER_USAGE_PREFIX = 'aiCmProviderUsage:';
-var AI_CM_PROVIDER_USAGE_TTL_MS = 24 * 60 * 60 * 1000;
+var AI_CM_PROVIDER_USAGE_PREFIX: string = 'aiCmProviderUsage:';
+var AI_CM_PROVIDER_USAGE_TTL_MS: number = 24 * 60 * 60 * 1000;
 
-function aiCmProviderUsageKey(convId) {
+function aiCmProviderUsageKey(convId: string): string {
   return AI_CM_PROVIDER_USAGE_PREFIX + 'qwen:' + String(convId || '');
 }
-function aiCmProviderUsageSave(convId, inputTokens) {
+function aiCmProviderUsageSave(convId: string, inputTokens: number): void {
   try {
     var site = aiCmLiveTailSite();
     if (site !== 'qwen') return;
     var cid = String(convId || aiCmLiveTailConvId());
     var n = (typeof inputTokens === 'number' && inputTokens > 0) ? Math.round(inputTokens) : 0;
     if (!cid || !n) return;
-    var rec = { v: 1, site: 'qwen', chatId: cid, inputTokens: n, ts: Date.now() };
-    var pair = {};
+    var rec: AiCmProviderUsageRecord = { v: 1, site: 'qwen', chatId: cid, inputTokens: n, ts: Date.now() };
+    var pair: Record<string, AiCmProviderUsageRecord> = {};
     pair[aiCmProviderUsageKey(cid)] = rec;
     chrome.storage.local.set(pair, function () {
       try {
@@ -237,7 +256,7 @@ function aiCmProviderUsageSave(convId, inputTokens) {
     });
   } catch (eSave) { swallowSoft(eSave, 'content:providerUsageSave'); }
 }
-function aiCmProviderUsageRestore() {
+function aiCmProviderUsageRestore(): void {
   try {
     var site = aiCmLiveTailSite();
     if (site !== 'qwen') return;
@@ -246,7 +265,7 @@ function aiCmProviderUsageRestore() {
     var key = aiCmProviderUsageKey(convId);
     chrome.storage.local.get([key], function (data) {
       try {
-        var rec = data && data[key];
+        var rec: AiCmProviderUsageRecord | null = data && data[key];
         if (!rec || String(rec.chatId || '') !== convId) return;
         if (rec.site && rec.site !== 'qwen') return;
         if (typeof rec.ts === 'number' && Date.now() - rec.ts > AI_CM_PROVIDER_USAGE_TTL_MS) {
@@ -268,10 +287,10 @@ function aiCmProviderUsageRestore() {
 }
 
 try {
-  window.addEventListener('ai-cm-qwen-live-tail', function (ev) { aiCmLiveTailSave(ev && ev.detail); });
+  window.addEventListener('ai-cm-qwen-live-tail', function (ev: CustomEvent) { aiCmLiveTailSave(ev && ev.detail); });
   window.addEventListener('ai-cm-qwen-live-tail-request', function () { aiCmLiveTailRestore(); });
-  window.addEventListener('ai-cm-qwen-live-tail-clear', function (ev) { aiCmLiveTailClear(ev && ev.detail); });
-  window.addEventListener('ai-cm-qwen-live-tail-merged', function (ev) {
+  window.addEventListener('ai-cm-qwen-live-tail-clear', function (ev: CustomEvent) { aiCmLiveTailClear(ev && ev.detail); });
+  window.addEventListener('ai-cm-qwen-live-tail-merged', function (ev: CustomEvent) {
     try {
       var d = aiCmLiveTailParse(ev && ev.detail);
       var cid = aiCmLiveTailConvId();

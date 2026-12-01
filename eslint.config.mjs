@@ -214,10 +214,10 @@ export default [
 
   // ---------------------------------------------------------------------------
   // 6. ESM-пилот (commit 0ca3434, Roadmap Ph2). `utils/markdown.ts` и
-  //    `print/print.js` переведены на import/export, но секции 2 описывают
+  //    `print/print.ts` переведены на import/export, но секции 2 описывают
   //    utils/**/*.js и print/**/*.js как `sourceType: 'script'` — без этого
   //    override парсер падал: «'import' and 'export' may appear only with
-  //    'sourceType: module'» (Lint #353). `print/print.js` включён в тот же
+  //    'sourceType: module'» (Lint #353). `print/print.ts` включён в тот же
   //    override, потому что CI-шаг — `npm run lint` (= `eslint .`), и один
   //    оставленный ESM-файл держал бы job «Lint» красным.
   //    Блок идёт ПОСЛЕ секций 2/5 намеренно: в flat config побеждает
@@ -226,7 +226,7 @@ export default [
   //    (languageOptions.globals мержатся, только sourceType заменяется).
   //    Список точечный: по мере расширения пилота сюда добавляются файлы.
   //    Ph2, шаг 3: utils/platform.ts переведён на export, его потребители —
-  //    core/background.ts, core/content.js, options/options.js — на статический
+  //    core/background.ts, core/content.js, options/options.ts — на статический
   //    import, поэтому все четыре файла здесь.
   //    Ph2, шаг 4: utils/intercept-common.ts переведён на export, а четыре
   //    MAIN-перехватчика импортируют setIntervalVisible статически; их сборка —
@@ -257,13 +257,13 @@ export default [
       // втягивается import'ом из core/content.js.
       'utils/model-config.ts',
       // Ph2, шаг archive-import.ts: модуль переведён на ESM (UMD-хвост снят) и
-      // втягивается import'ом из options/options.js.
+      // втягивается import'ом из options/options.ts.
       'utils/archive-import.ts',
       // Ph2, шаг perplexity-parser.ts: модуль переведён на ESM (UMD-хвост снят) и
-      // втягивается import'ами из core/perplexity-intercept.js и options/options.js.
+      // втягивается import'ами из core/perplexity-intercept.js и options/options.ts.
       'utils/perplexity-parser.ts',
       // Ph2, шаг chatgpt-conversation-parser.ts: модуль переведён на ESM (UMD-хвост
-      // снят) и втягивается import'ами из core/page-intercept.js и options/options.js.
+      // снят) и втягивается import'ами из core/page-intercept.js и options/options.ts.
       'utils/chatgpt-conversation-parser.ts',
       // Ph2, шаг gemini-batchexecute-parser.js: модуль переведён на ESM (UMD-хвост
       // снят) и втягивается side-effect import'ом из core/content.js; для MAIN-мира
@@ -291,7 +291,7 @@ export default [
       // Потребитель core/hybrid-tail.ts получает top-level import, поэтому тоже
       // разбирается как module. Файл остаётся частью конкатенации content-бандла.
       'core/hybrid-tail.ts',
-      'print/print.js',
+      'print/print.ts',
       'core/background.ts',
       'core/content.ts',
       'core/page-intercept.js',
@@ -299,7 +299,7 @@ export default [
       'core/perplexity-intercept.js',
       'core/google-search-intercept.js',
       'core/qwen-intercept.js',
-      'options/options.js',
+      'options/options.ts',
     ],
     languageOptions: {
       sourceType: 'module',

@@ -1,11 +1,11 @@
 /**
- * core/content-process-prelude.js — 2.4 Stage 8: прелюдия processAndSend.
+ * core/content-process-prelude.ts — 2.4 Stage 8: прелюдия processAndSend.
  *
  * Вынесено БЕЗ изменения логики: GSA-reset на chatless-документе, svc-emit-trace,
  * DOM-кэш AI Studio и чтение архивного яруса. Все зависимости — module-scope
  * globals общего content-бандла; возвращает список DOM-адаптера для метрики.
  */
-function aiCmProcessPrelude() {
+function aiCmProcessPrelude(): any[] | null {
   // O-27 (c): на не-чат документе GSA (captcha/«подозрительный трафик») база/pct прошлого
   // документа гасятся ДО расчёта pct и вызова автоэкспорта — прошлое состояние вердикта
   // не даёт. На чат-странице вызов — no-op (threadId/контейнер в DOM есть).
@@ -13,7 +13,7 @@ function aiCmProcessPrelude() {
 
   // v81 Step1: диагностический trace для не-Gemini адаптеров (поведение не меняется):
   // факты — у каких сервисов база заполняется через EMIT-канал, у каких история только из адаптера.
-  var aiCmDomListS1 = null; // v2.0.31: тот же список адаптера, что у msgs (для DOM-пика AI Studio)
+  var aiCmDomListS1: any[] | null = null; // v2.0.31: тот же список адаптера, что у msgs (для DOM-пика AI Studio)
   try {
     var siteNameS1 = currentAdapter.siteName || '';
     if (siteNameS1 && siteNameS1 !== 'gemini') {
@@ -63,6 +63,6 @@ function aiCmProcessPrelude() {
     }
   } catch (eArcInit) { swallowSoft(eArcInit, 'content:processAndSend-archive-init'); }
 
-  // 2.4 Stage 8: восстановление ленты Gemini — core/content-tape-restore.js.
+  // 2.4 Stage 8: восстановление ленты Gemini — core/content-tape-restore.ts.
   return aiCmDomListS1;
 }

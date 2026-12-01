@@ -30,7 +30,7 @@ const readmeEn = read('README.en.md');   // A-1 (вариант A): EN-верс�
 const testsDoc = read('docs/TESTS.md');
 const indexHtml = read('docs/index.html');
 const optionsHtml = read('options/options.html');
-const optionsJs = read('options/options.js');
+const optionsJs = read('options/options.ts');
 const optionsCss = read('options/options.css');
 const releaseYml = read('.github/workflows/release.yml');
 const manifest = JSON.parse(read('manifest.json'));
@@ -216,7 +216,7 @@ describe('M-6: options — руководство доступно из уста
     expect(optionsHtml).toContain('../docs/index.html');
   });
 
-  test('options.js: клик открывает docs/index.html через chrome.tabs.create + getURL', () => {
+  test('options.ts: клик открывает docs/index.html через chrome.tabs.create + getURL', () => {
     expect(optionsJs).toContain('// v1.19 (M-6)');
     expect(optionsJs).toContain("document.getElementById('help-link')");
     expect(optionsJs).toContain("chrome.tabs.create({ url: chrome.runtime.getURL('docs/index.html') })");
@@ -371,7 +371,7 @@ describe('O-53: PROJECT_HANDOFF.md — гигиена кодировки и ст
     //        Qwen MCP; тег v2.1.2, GitHub Release и AMO),
     // +v137 (релиз v2.1.3 + quality-трек: GSA BUG-H/I/J/K/L, Qwen BUG-02,
     //        strict TS adapters/utils/core, @types/chrome, контракты сообщений,
-    //        options.js checkJs, архив RELEASE_CHECKLIST; тег v2.1.3, AMO 2.1.3),
+    //        options.ts checkJs, архив RELEASE_CHECKLIST; тег v2.1.3, AMO 2.1.3),
     // +v138 (релиз v2.1.4: GSA BUG-M/N/H/O/P — settle, покрытие вопросов DOM,
     //        порядок folif по DOM, fill-only добор; тег v2.1.4, Release ZIP #53),
     expect((corpus.match(/^## Аппендикс v\d+/gm) || []).length).toBe(124);
