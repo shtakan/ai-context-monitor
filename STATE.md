@@ -6,8 +6,8 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.2`; HEAD — docs-коммит поверх **`4536929`** (Stage 19);
-  `origin/feature/2.2` = **`f8aacff`**; ahead 1, behind 0
+- branch: `feature/2.2`; HEAD — docs-коммит поверх **`5e59f2c`** (Stage 20);
+  `origin/feature/2.2` = **`7bb45bd`**; ahead 2, behind 0
 - `main` = `origin/main` = **`2431f88`**
 - version: `2.4.1` (`manifest.json`, `package.json`, `package-lock.json`)
 - релиз **`v2.4.1`** опубликован 2026-11-30:
@@ -19,7 +19,7 @@
   не пушились; CI на них не запускался
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-01, HEAD `4536929`)
+## 2. Метрики (2026-12-01, HEAD `5e59f2c`)
 
 - `content.ts`: **3 198** строк (цель ≤3 200 — выполнено)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
@@ -62,10 +62,17 @@ Stages 15–19 закрыты и закоммичены:
   21.2 % / 212 010, SSE `serverTokens=30342` / `output=266` / `total=30608`.
   `reindexByChain` и `mergeRestoredLiveTail` осознанно оставлены в ядре
   (состояние `turns`/`pq` и live-tail).
+- **Stage 20** `5e59f2c`: `core/qwen-files.ts`, `core/gemini-files.ts` —
+  in-place TS (classic-IIFE и `js[]`-пути не менялись; build сам снимает типы
+  в `dist/core/*.js`). Chrome live PASS: Gemini-чат `6fbcb956` — реальный
+  `stage20-attach.txt` → `gemini-files-fetch-done chars=108`, `texts=1`,
+  повтор после F5; Qwen-чат `56131c00` — `window.AiCmQwenFiles` 25 ключей,
+  `qfStats()` работает, 352/366, бейдж 21.2 %/212 010, ошибок нет.
 
-**Следующая задача — `qwen-files.ts` / `gemini-files.ts` in-place TS
-(средний приоритет), затем решение по релизу.** `with(D)`-цепочки не трогать.
-Подробности и границы — в `SESSION-HANDOFF-2026-12-01-stage19.md`.
+**Следующая задача — решение по релизу 2.4.x.** Миграция MAIN закрыта:
+`qwen-files`/`gemini-files` переведены, остались только classic `with(D)`-
+цепочки (осознанно). Перед релизом — обновить версию/CHANGELOG и пройти
+release-gate. `with(D)`-цепочки не трогать.
 
 ## 4. Живая приёмка
 
@@ -106,11 +113,18 @@ Stages 15–19 закрыты и закоммичены:
   `serverTokens=30342` / `output=266` / `total=30608`, live-tail restore.
   Chrome-попытка SSE — N/A (провайдер вернул «issue connecting»).
   Пагинация — N/A: history пришёл одним payload.
-- Evidence Stages 15–19:
+- TS Stage 20 live 2026-12-01: Chrome **PASS** — Gemini `6fbcb956`
+  (`stage20-attach.txt` → `gemini-files-fetch-done chars=108`,
+  `gfStats.texts=1`, повтор после F5); Qwen `56131c00` —
+  `window.AiCmQwenFiles` 25 ключей, `qfStats()` работает, 352/366,
+  бейдж 21.2 %/212 010, `baseComplete=1`, ошибок JS нет.
+  Живая загрузка файла в Qwen не выполнялась (hidden file-input);
+  путь покрыт 79 unit-тестами.
+- Evidence Stages 15–20:
   `acceptance/BIG-2026-11/2.4/live/ts-stage15-2026-12-01/`,
   `ts-stage16-2026-12-01/`, `ts-stage17-2026-12-01/`,
   `ts-stage18a-2026-12-01/`, `ts-stage18b-2026-12-01/`,
-  `ts-stage19-2026-12-01/`.
+  `ts-stage19-2026-12-01/`, `ts-stage20-2026-12-01/`.
 - BUG-27 live: нормализованные MD↔TXT и JSON↔JSON — 268/268, diff 0.
 - BUG-28 Firefox live 2026-11-29 15:55: PASS — A 118.6 %, B 25 %,
   cache-replay ×3, бейдж за 0.7–1.1 с, один max-hold 10.4 с.
@@ -162,5 +176,8 @@ Stages 15–19 закрыты и закоммичены:
   отдельную перформанс-задачу.
 - Stage 19: 2026-12-01 Chrome-попытка SSE не дошла до провайдера
   («issue connecting to Qwen3.7-Plus»), SSE закрыт Firefox-логом.
+- Stage 20: живая загрузка файла проверена на Gemini (txt), Qwen —
+  только загрузка модуля/API: file-input скрыт, attach-кнопки в VOM нет.
+  PDF/DOCX и Qwen-файлы покрыты unit/pdf-тестами (79 + 36).
 - Dependabot: все 5 обновлений в дереве — eslint 10.15.0, globals
   17.14.0, jsdom 30.5.2, TS 7.0.2, pdfjs 6.5.438.

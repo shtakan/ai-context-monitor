@@ -102,9 +102,10 @@ callback), потом перенос.
 
 ## 6. После Stage 19
 
-- `qwen-files.ts` / `gemini-files.ts` — in-place TS (средний приоритет).
+- `qwen-files.ts` / `gemini-files.ts` — in-place TS: **выполнено в Stage 20**
+  (`5e59f2c`), см. `SESSION-HANDOFF-2026-12-01-stage20.md`.
 - `with(D)`-цепочки не трогать.
-- Обновить `STATE.md`/handoff по итогам Stage 19, затем решать по релизу.
+- `STATE.md`/handoff обновлены; следующее — решение по релизу 2.4.x.
 
 ## 7. Результат Stage 19 (2026-12-01)
 
