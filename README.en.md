@@ -3,7 +3,7 @@
 
 A Chrome, Microsoft Edge (Chromium) and Firefox extension (Manifest V3) that shows in real time how full the AI context window of your conversation is, across eight platforms. When a chat grows too long, models start losing details — AI Context Monitor warns you before that happens and can save the whole conversation automatically.
 
-> **Version 2.4.2.** Branch `feature/2.2` contains the MAIN TypeScript
+> **Version 2.4.2.** `main` contains the MAIN TypeScript
 > migration (Stages 12–20) with no behavior change; BUG-25/28 and the Qwen
 > metric shipped in 2.4.1. The instructions below refer to 2.4.2.
 
