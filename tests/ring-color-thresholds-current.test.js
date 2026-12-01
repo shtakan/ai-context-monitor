@@ -123,12 +123,12 @@ describe('v2.0.13: зоны кольца — из настроенных пор�
     expect(s.api.zoneColor(95)).toBe('#ef4444');
   });
 
-  test('D20c: битые пороги → дефолт 70/95 (тот же контракт, что у options.js)', () => {
+  test('D20c: битые пороги → дефолт 70/95 (тот же контракт, что у options.ts)', () => {
     [[80, 70, 95], [0, 50, 150], [50, 60], 'nope', {}, [20, 20, 54]].forEach((bad) => {
       const s = ringSandbox({ thresholds: bad });
       expect([bad, s.api.bounds()]).toEqual([bad, [70, 95]]);
     });
-    // Дробные значения округляются parseInt — ровно как в options.js:305-317.
+    // Дробные значения округляются parseInt — ровно как в options.ts:305-317.
     expect(ringSandbox({ thresholds: [20.5, 28.9, 54.1] }).api.bounds()).toEqual([20, 54]);
   });
 

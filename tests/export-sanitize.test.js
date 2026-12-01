@@ -28,8 +28,8 @@ const ROOT = path.join(__dirname, '..');
 const PIPELINE_SRC = fs.readFileSync(path.join(ROOT, 'utils', 'export-emit-pipeline.ts'), 'utf8');
 const EXPORT_MGR_SRC = read('core/export-manager.ts');
 const BASE_HANDLER_SRC = read('core/base-handler.ts');
-const PRINT_JS = fs.readFileSync(path.join(ROOT, 'print', 'print.js'), 'utf8');
-const PRINT_CLASSIC = require('./helpers/load-esm.js').loadAsClassic('print/print.js');
+const PRINT_JS = fs.readFileSync(path.join(ROOT, 'print', 'print.ts'), 'utf8');
+const PRINT_CLASSIC = require('./helpers/load-esm.js').loadAsClassic('print/print.ts');
 
 const START = '<!-- deepseek-pp-visible-user-prompt:start -->';
 const END = '<!-- deepseek-pp-visible-user-prompt:end -->';
@@ -335,7 +335,7 @@ describe('O-20 (4): четыре формата из одного эмита', (
     expect(txt).not.toContain('Existing memories:');
   });
 
-  test('pdf (print/print.js): печатная форма без инъекций, видимый текст на месте', async () => {
+  test('pdf (print/print.ts): печатная форма без инъекций, видимый текст на месте', async () => {
     const hist = historyFrom(emittedMessages().messages);
     const html = await renderPdfForm(hist);
     expect(html).toContain(VISIBLE_USER_TEXT);
@@ -345,7 +345,7 @@ describe('O-20 (4): четыре формата из одного эмита', (
   });
 });
 
-// Печатная форма: РЕАЛЬНЫЙ print/print.js в jsdom с моками chrome.tabs/storage (тот же
+// Печатная форма: РЕАЛЬНЫЙ print/print.ts в jsdom с моками chrome.tabs/storage (тот же
 // приём, что в tests/print/print-hygiene-e2.test.js). Снимок истории — ровно выход общей
 // точки эмита (так его отдаёт content.js на aiCmExportCurrent).
 function installRendererStub() {

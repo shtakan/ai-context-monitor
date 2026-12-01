@@ -37,7 +37,7 @@ const Pipeline = require('../helpers/load-esm.js').loadEsmModule('utils/export-e
 const Archive = require('../helpers/load-esm.js').loadEsm('utils/archive-import.ts');
 const CORE_GEMINI = require('../helpers/gemini-intercept-source.js').geminiSource;
 const CORE_CONTENT = require('../helpers/content-source.js').contentSource;
-const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 const PIPELINE_SRC = fs.readFileSync(path.join(ROOT, 'utils', 'export-emit-pipeline.ts'), 'utf8');
 
 // Рез по балансу фигурных скобок: fnSource-стиль затягивает комментарии следующей функции.

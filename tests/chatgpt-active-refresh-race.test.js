@@ -19,7 +19,7 @@ const path = require('path');
  * реального fetch/DOM, поэтому поведенческий harness здесь дороже, чем
  * структурные инварианты. Причина в behavior-gate whitelist: static-linter.
  */
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'page-intercept.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'page-intercept.ts'), 'utf8');
 
 describe('ChatGPT active refresh: гонка первого длинного ответа (18_65b)', () => {
   test('не ходит на local-chatgpt и валидирует URL по текущему convId', () => {

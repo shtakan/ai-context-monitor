@@ -8,22 +8,22 @@
  *      en — реальный перевод (не копия ru: отличаются ≥90% ключей);
  *   3) статическая разметка options.html и print.html: каждый атрибут
  *      data-i18n / -placeholder / -title / -aria-label ссылается на ключ,
- *      который есть в ОБЕИХ локалях; оба файла подключают options/i18n-apply.js;
+ *      который есть в ОБЕИХ локалях; оба файла подключают options/i18n-apply.ts;
  *      мёртвых ключей в локалях нет;
- *   4) механика (jsdom, реальный options/i18n-apply.js): textContent, placeholder,
+ *   4) механика (jsdom, реальный options/i18n-apply.ts): textContent, placeholder,
  *      title и aria-label заполняются из chrome.i18n.getMessage, а без chrome.i18n
  *      русский фолбэк разметки остаётся нетронутым;
- *   5) options/options.js: строки статуса ключа — через chrome.i18n.getMessage
+ *   5) options/options.ts: строки статуса ключа — через chrome.i18n.getMessage
  *      с русским фолбэком для окружений без chrome.i18n;
- *   6) M-4.2: динамические строки content.js/options.js/print.js/export-text-builders.js
+ *   6) M-4.2: динамические строки content.js/options.ts/print.ts/export-text-builders.js
  *      объявлены ключами локали (content_* / options_* / print_* / export_md_*), а
  *      русские литералы в коде — ровно фолбэки локали (пин по литералам + пины jsdom);
  *   7) M-4.3: манифест собирает name/description из локали (__MSG_ext_name__ /
  *      __MSG_ext_description__); в разметке options/print не остаётся пользовательских
  *      ru-литералов без data-i18n (футер, хинты, статус ключа); метка источника в
- *      v31-ветке кэша options.js честная (кэш прошлой беседы ≠ live).
+ *      v31-ветке кэша options.ts честная (кэш прошлой беседы ≠ live).
  *   8) M-4.4: privacy/privacy.html и docs/index.html локализованы тем же механизмом
- *      (data-i18n* + options/i18n-apply.js): ключи privacy_* / docs_* в обеих локалях,
+ *      (data-i18n* + options/i18n-apply.ts): ключи privacy_* / docs_* в обеих локалях,
  *      ru-значения байтово равны тексту разметки, en — перевод без кириллицы; в обеих
  *      страницах нет ни одного текстового узла без ключа (кроме брендов/код-вставок);
  *      без chrome.i18n (GitHub Pages) механизм молча оставляет ru-текст и не бросает
@@ -43,19 +43,19 @@ const manifestRaw = fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8');
 const manifest = JSON.parse(manifestRaw);
 const optionsHtml = fs.readFileSync(path.join(ROOT, 'options', 'options.html'), 'utf8');
 const printHtml = fs.readFileSync(path.join(ROOT, 'print', 'print.html'), 'utf8');
-const optionsJs = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const optionsJs = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 // v2.0 (этап 1/3): исходники контент-скрипта — модули + content.js в порядке manifest.json
 // (tests/helpers/content-source.js). Резолв источника, не ассерты.
 const contentSourceMap = require('./helpers/content-source.js');
-const printJs = fs.readFileSync(path.join(ROOT, 'print', 'print.js'), 'utf8');
-const printClassic = require('./helpers/load-esm.js').loadAsClassic('print/print.js');
+const printJs = fs.readFileSync(path.join(ROOT, 'print', 'print.ts'), 'utf8');
+const printClassic = require('./helpers/load-esm.js').loadAsClassic('print/print.ts');
 const exportBuildersJs = fs.readFileSync(path.join(ROOT, 'utils', 'export-text-builders.ts'), 'utf8');
-const i18nApplySrc = fs.readFileSync(path.join(ROOT, 'options', 'i18n-apply.js'), 'utf8');
+const i18nApplySrc = fs.readFileSync(path.join(ROOT, 'options', 'i18n-apply.ts'), 'utf8');
 // M-4.4: страницы, локализованные тем же механизмом.
 const privacyHtml = fs.readFileSync(path.join(ROOT, 'privacy', 'privacy.html'), 'utf8');
 const docsHtml = fs.readFileSync(path.join(ROOT, 'docs', 'index.html'), 'utf8');
 // Реальный модуль механики (IIFE экспортирует функции для юнит-тестов при наличии module).
-const i18nModule = require('../options/i18n-apply.js');
+const i18nModule = require('../options/i18n-apply.ts');
 
 const ru = JSON.parse(fs.readFileSync(path.join(ROOT, '_locales', 'ru', 'messages.json'), 'utf8'));
 const en = JSON.parse(fs.readFileSync(path.join(ROOT, '_locales', 'en', 'messages.json'), 'utf8'));
@@ -66,8 +66,8 @@ const en = JSON.parse(fs.readFileSync(path.join(ROOT, '_locales', 'en', 'message
 const DYNAMIC_SOURCES = contentSourceMap.SOURCES.map(function (rel) {
   return [rel, contentSourceMap.readSource(rel)];
 }).concat([
-  ['options/options.js', optionsJs],
-  ['print/print.js', printJs],
+  ['options/options.ts', optionsJs],
+  ['print/print.ts', printJs],
   ['utils/export-text-builders.ts', exportBuildersJs]
 ]);
 
@@ -77,7 +77,7 @@ const DYNAMIC_SOURCES = contentSourceMap.SOURCES.map(function (rel) {
 const BACKGROUND_JS = fs.readFileSync(path.join(ROOT, 'core', 'background.ts'), 'utf8');
 const USED_KEY_SOURCES = DYNAMIC_SOURCES.concat([['core/background.ts', BACKGROUND_JS]]);
 
-// Атрибуты разметки, которыми объявляются ключи локали (механика i18n-apply.js).
+// Атрибуты разметки, которыми объявляются ключи локали (механика i18n-apply.ts).
 const I18N_ATTRS = ['data-i18n', 'data-i18n-placeholder', 'data-i18n-title', 'data-i18n-aria-label'];
 // M-4.4: пятый вид подстановки — alt изображений (ключи docs_alt_*).
 const I18N_ATTRS_ALL = I18N_ATTRS.concat(['data-i18n-alt']);
@@ -117,7 +117,7 @@ describe('M-4: manifest.json — default_locale ru', () => {
 
   test('инварианты manifest не тронуты: MV3, версия, permissions, host_permissions', () => {
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.version).toBe('2.4.1');
+    expect(manifest.version).toBe('2.4.2');
     expect(manifest.permissions).toEqual(['scripting', 'storage', 'notifications', 'offscreen']);
     // 10 — прежние 9 + chat.qwen.ai (O-35); состав хостов проверяется пинами Qwen-проводки
     expect(manifest.host_permissions).toHaveLength(10);
@@ -245,7 +245,7 @@ describe('M-4: разметка options.html и print.html', () => {
     });
   });
 
-  test('нет мёртвых ключей: каждый ключ локали используется разметкой, options.js или динамикой M-4.2', () => {
+  test('нет мёртвых ключей: каждый ключ локали используется разметкой, options.ts или динамикой M-4.2', () => {
     const used = {};
     declaredKeys().forEach(function (key) { used[key] = true; });
     // M-4.3: ключи манифеста объявлены в самом манифесте формой __MSG_<key>__
@@ -262,13 +262,13 @@ describe('M-4: разметка options.html и print.html', () => {
     expect(unused).toEqual([]);
   });
 
-  test('options.html подключает options/i18n-apply.js', () => {
-    expect(optionsHtml).toContain('<script src="i18n-apply.js"></script>');
-    expect(fs.existsSync(path.join(ROOT, 'options', 'i18n-apply.js'))).toBe(true);
+  test('options.html подключает options/i18n-apply.ts', () => {
+    expect(optionsHtml).toContain('<script src="i18n-apply.ts"></script>');
+    expect(fs.existsSync(path.join(ROOT, 'options', 'i18n-apply.ts'))).toBe(true);
   });
 
-  test('print.html подключает общий ../options/i18n-apply.js', () => {
-    expect(printHtml).toContain('<script src="../options/i18n-apply.js"></script>');
+  test('print.html подключает общий ../options/i18n-apply.ts', () => {
+    expect(printHtml).toContain('<script src="../options/i18n-apply.ts"></script>');
   });
 });
 
@@ -363,10 +363,10 @@ describe('M-4.3: разметка — ru-текст объявлен ключа�
 });
 
 /* =====================================================================================
- * 4. Механика: реальный options/i18n-apply.js в jsdom
+ * 4. Механика: реальный options/i18n-apply.ts в jsdom
  * ===================================================================================== */
 
-describe('M-4: механика options/i18n-apply.js', () => {
+describe('M-4: механика options/i18n-apply.ts', () => {
   afterEach(function () {
     document.body.innerHTML = '';
     delete global.chrome;
@@ -439,10 +439,10 @@ describe('M-4: механика options/i18n-apply.js', () => {
 });
 
 /* =====================================================================================
- * 5. options.js: строки статуса ключа через chrome.i18n
+ * 5. options.ts: строки статуса ключа через chrome.i18n
  * ===================================================================================== */
 
-describe('M-4: options.js — статус ключа через chrome.i18n.getMessage', () => {
+describe('M-4: options.ts — статус ключа через chrome.i18n.getMessage', () => {
   const OPTIONS_IDS = [
     'stat-site', 'stat-model', 'stat-tokens', 'stat-limit', 'stat-percent', 'stat-source',
     'model-select', 'custom-limit', 'show-widget', 'toggle-api-key',
@@ -620,7 +620,7 @@ describe('M-4.2: динамические строки объявлены клю
     expect(message(en, 'print_role_assistant')).toBe('Assistant');
   });
 
-  test('хардкод ролей в print.js убран: рендер идёт через ключи', () => {
+  test('хардкод ролей в print.ts убран: рендер идёт через ключи', () => {
     expect(printJs).toContain("aiCmI18nMessage('print_role_user', 'Пользователь')");
     expect(printJs).toContain("aiCmI18nMessage('print_role_assistant', 'Ассистент')");
     expect(printJs).not.toContain("role === 'user' ? 'Пользователь' : 'Ассистент'");
@@ -816,7 +816,7 @@ describe('M-4.2: литералы — пользовательских ru-стр
     expect(lines[3]).toBeUndefined();
   });
 
-  test('в content.js / options.js / print.js / export-text-builders.js ru-литералы = ровно фолбэки локали', () => {
+  test('в content.js / options.ts / print.ts / export-text-builders.js ru-литералы = ровно фолбэки локали', () => {
     const allowed = localeLiterals(ru);
     const whitelist = {};
     LOG_PAYLOAD_LITERALS.concat(EXPORT_DATA_LITERALS, EXPORT_HEADER_LITERALS).forEach(function (v) { whitelist[v] = true; });
@@ -844,10 +844,10 @@ describe('M-4.2: литералы — пользовательских ru-стр
 });
 
 /* =====================================================================================
- * 8. M-4.2: print.js в jsdom — роли/шапка рендерятся из chrome.i18n
+ * 8. M-4.2: print.ts в jsdom — роли/шапка рендерятся из chrome.i18n
  * ===================================================================================== */
 
-describe('M-4.2: print.js — роли и шапка печатной формы из chrome.i18n', () => {
+describe('M-4.2: print.ts — роли и шапка печатной формы из chrome.i18n', () => {
   const HISTORY = {
     host: 'gemini.google.com',
     convId: '72c88213f2e812e1',
@@ -889,7 +889,7 @@ describe('M-4.2: print.js — роли и шапка печатной формы
     };
   }
 
-  /** Реальный print/print.js в текущем jsdom-window (как tests/print/print-hygiene-e2). */
+  /** Реальный print/print.ts в текущем jsdom-window (как tests/print/print-hygiene-e2). */
   function renderPrint(locale) {
     jest.useFakeTimers();
     document.body.innerHTML =
@@ -955,10 +955,10 @@ describe('M-4.2: print.js — роли и шапка печатной формы
 });
 
 /* =====================================================================================
- * 9. M-4.3: options.js — метка источника честная (свежий снапшот vs кэш прошлой беседы)
+ * 9. M-4.3: options.ts — метка источника честная (свежий снапшот vs кэш прошлой беседы)
  * ===================================================================================== */
 
-describe('M-4.3: options.js — метка источника не выдаёт кэш за live (jsdom)', () => {
+describe('M-4.3: options.ts — метка источника не выдаёт кэш за live (jsdom)', () => {
   const OPTIONS_IDS = [
     'stat-site', 'stat-model', 'stat-tokens', 'stat-limit', 'stat-percent', 'stat-source',
     'model-select', 'custom-limit', 'show-widget', 'toggle-api-key',
@@ -1138,7 +1138,7 @@ const LOCALIZED_PAGES = [
 ];
 
 // Единственное подключение страниц — общий локальный механизм (MV3 CSP: без inline).
-const LOCAL_SCRIPT_TAG = '<script src="../options/i18n-apply.js"></script>';
+const LOCAL_SCRIPT_TAG = '<script src="../options/i18n-apply.ts"></script>';
 
 // Бренды, названия платформ и технические вставки-контакты: не переводятся.
 const NOT_TRANSLATED_TEXT = [
@@ -1230,8 +1230,8 @@ describe('M-4.4: локализация privacy/privacy.html и docs/index.html'
   }
 
   /**
-   * Реальная разметка страницы + реальный options/i18n-apply.js в ИЗОЛИРОВАННОМ
-   * документе (DOMParser): посторонние DOMContentLoaded-слушатели (options.js)
+   * Реальная разметка страницы + реальный options/i18n-apply.ts в ИЗОЛИРОВАННОМ
+   * документе (DOMParser): посторонние DOMContentLoaded-слушатели (options.ts)
    * не участвуют, поэтому проверяется именно механизм локализации.
    */
   function bootPage(html, locale) {
@@ -1249,7 +1249,7 @@ describe('M-4.4: локализация privacy/privacy.html и docs/index.html'
   });
 
   describe('разметка: ключи, подключение механики, покрытие', () => {
-    test('обе страницы подключают общий options/i18n-apply.js; inline-скриптов нет', () => {
+    test('обе страницы подключают общий options/i18n-apply.ts; inline-скриптов нет', () => {
       LOCALIZED_PAGES.forEach(function (page) {
         expect([page.name, page.html.indexOf(LOCAL_SCRIPT_TAG) !== -1]).toEqual([page.name, true]);
         expect([page.name, (page.html.match(/<script/gi) || []).length]).toEqual([page.name, 1]);
@@ -1420,10 +1420,10 @@ describe('M-4.4: локализация privacy/privacy.html и docs/index.html'
 
 /* =====================================================================================
  * 11. M-4.5 (аудит 1.7): строки Chrome-уведомлений (core/background.ts) и разделитель
- *     списка архивов (options/options.js) берутся из _locales, а не из литералов кода
+ *     списка архивов (options/options.ts) берутся из _locales, а не из литералов кода
  * ===================================================================================== */
 
-describe('M-4.5: уведомления background.js и разделитель options.js через chrome.i18n', () => {
+describe('M-4.5: уведомления background.js и разделитель options.ts через chrome.i18n', () => {
   /**
    * Объект-опции вызова chrome.notifications.create(…): от его `{` до парной `}`.
    * Границы ищутся по маскированному исходнику (строки/комментарии не путают счётчик).
@@ -1475,7 +1475,7 @@ describe('M-4.5: уведомления background.js и разделитель 
   test('текст и подпись кнопки собираются aiCmI18nMessage от ключей bg_notification_*', () => {
     expect(BACKGROUND_JS).toContain("aiCmI18nMessage('bg_notification_message'");
     expect(BACKGROUND_JS).toContain("aiCmI18nMessage('bg_notification_button_open_chat'");
-    // хелпер SW ходит именно в chrome.i18n.getMessage (как в options.js/print.js)
+    // хелпер SW ходит именно в chrome.i18n.getMessage (как в options.ts/print.ts)
     expect(BACKGROUND_JS).toContain('var message = substitutions ? chrome.i18n.getMessage(key, substitutions) : chrome.i18n.getMessage(key);');
   });
 
@@ -1488,7 +1488,7 @@ describe('M-4.5: уведомления background.js и разделитель 
     expect(BACKGROUND_JS).toContain("'Заполнение контекста ' + notifPct + '% — достигнут порог ' + T + '%'");
   });
 
-  test('options.js: разделитель из ключа, ASCII-вариант \' — \' в файле отсутствует', () => {
+  test('options.ts: разделитель из ключа, ASCII-вариант \' — \' в файле отсутствует', () => {
     expect(optionsJs).toContain("aiCmI18nMessage('options_info_separator', '\u00a0—\u00a0')");
     expect(optionsJs.indexOf("' — '")).toBe(-1);
   });

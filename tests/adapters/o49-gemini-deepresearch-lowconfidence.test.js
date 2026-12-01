@@ -42,7 +42,7 @@ global.swallow = function () { };
 // Step E.2c-B2b-3b (swallowSoft): канал B из utils/debug.ts — вне eval-песочницы так же, как swallow.
 global.swallowSoft = function () { };
 const MANUAL_SRC = fs.readFileSync(path.join(ROOT, 'core', 'content-manual-export.ts'), 'utf8');
-const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 const GEMINI_SRC = require('../helpers/gemini-intercept-source.js').geminiSource;
 
 // ---------------------------------------------------------------------------------
@@ -334,7 +334,7 @@ describe('O-49 R3: обычный Gemini-чат (baseComplete=1) — снимо�
 });
 
 describe('O-49 R4: O-48 не тронут — [LOW CONFIDENCE]_ + tolerant-salvage как прежде', () => {
-  test('[LOW CONFIDENCE]_ в имени ручного файла — от живого флага снимка (options.js)', () => {
+  test('[LOW CONFIDENCE]_ в имени ручного файла — от живого флага снимка (options.ts)', () => {
     expect(OPTIONS_SRC).toContain("var lowConfPrefix = (hist && hist.isLowConfidenceBase === true) ? '[LOW CONFIDENCE]_' : '';");
   });
 

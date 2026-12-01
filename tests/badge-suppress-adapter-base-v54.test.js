@@ -34,7 +34,7 @@ const H = require('./helpers/content-source.js');
 const ROOT = path.join(__dirname, '..');
 const CONTENT = H.contentSource;                                    // модули + content.js (единый скоуп)
 const CONTENT_ONLY = readCore('core/content.ts');
-const PUBLISH_SRC = H.readSource('core/content-publish.js');
+const PUBLISH_SRC = H.readSource('core/content-publish.ts');
 const WIDGET_SRC = H.moduleSource('core/widget.ts');
 const STATE_SRC = H.moduleSource('core/state.ts');
 // R1 (Ph2): utils/debug.ts — ESM-модуль, поэтому песочнице нужен classic-срез без
@@ -193,8 +193,11 @@ describe('v54 D: гейт badge-suppress — читаемое состояние
     expect((WIDGET_SRC.match(/adapterBaseSeen = false;/g) || [])).toHaveLength(1);
     expect((WIDGET_SRC.match(/adapterBaseSeen = true;/g) || [])).toHaveLength(0);
     expect((CONTENT_ONLY.match(/adapterBaseSeen = false;/g) || [])).toHaveLength(0);
-    // порядок в DRAW: вердикт гейта считается ДО ветвления (одна строка на гейт и диагностику)
-    expect(DRAW.indexOf(SUPPRESS_DECL)).toBeLessThan(DRAW.indexOf('var badgePolicy = resolveBadgePolicy({'));
+    // порядок в DRAW: вердикт гейта считается ДО ветвления (одна строка на гейт и диагностику);
+    // 2.4 Stage 10: само ветвление живёт в aiCmDrawBadgeStage (core/widget.ts).
+    const badgeStage = fnDecl(WIDGET_SRC, 'aiCmDrawBadgeStage');
+    expect(DRAW.indexOf(SUPPRESS_DECL)).toBeLessThan(DRAW.indexOf('aiCmDrawBadgeStage('));
+    expect(badgeStage.indexOf('var badgePolicy = resolveBadgePolicy({')).toBeGreaterThan(-1);
     expect(DRAW).toContain("reason: badgePendingDrawn ? 'attachments-pending'");
     expect(DRAW).toContain("(badgeSuppressActive ? 'spa-suppress'");
   });
@@ -307,7 +310,8 @@ describe('v54 R: шесть платформ — гейт и бейдж при �
     expect((CONTENT_ONLY.match(/aiCmBadgeHoldSpent = true/g) || [])).toHaveLength(1);
     expect((CONTENT_ONLY.match(/var AI_CM_BADGE_HOLD_FALLBACK_MS = 10000;/g) || [])).toHaveLength(1);
     // гейт SPA-супрессии стоит в цепочке РАНЬШЕ щита O-1 (порядок ветвей прежний)
-    expect(DRAW.indexOf("if (badgePolicy.reason === 'spa-suppress') {")).toBeLessThan(DRAW.indexOf("} else if (badgePolicy.reason === 'badge-hold') {"));
+    const badgeStage = fnDecl(WIDGET_SRC, 'aiCmDrawBadgeStage');
+    expect(badgeStage.indexOf("if (badgePolicy.reason === 'spa-suppress') {")).toBeLessThan(badgeStage.indexOf("} else if (badgePolicy.reason === 'badge-hold') {"));
   });
 
   test('R: семантики O-33 (автоэкспорт ждёт базу) и O-14 (reset чистит ровно снимок) живы', function () {

@@ -7,7 +7,43 @@
 // Зачем отдельный файл: раскладка «items → текст» — единственное место, где
 // теряется или дублируется содержимое PDF, и она обязана быть покрыта юнит-тестами
 // без воркера pdf.js. Рендеринг/шрифты сюда не входят (disableFontFace: true).
-(function (root) {
+interface AiCmPdfTextItem {
+  str?: string;
+  transform?: number[];
+  width?: number;
+  hasEOL?: boolean;
+}
+interface AiCmPdfTextPage {
+  text?: string;
+  items?: AiCmPdfTextItem[];
+}
+interface AiCmPdfTextOptions {
+  maxChars?: number;
+  maxPages?: number;
+}
+interface AiCmPdfTextCap {
+  text: string;
+  truncated: boolean;
+  cut: number;
+}
+interface AiCmPdfTextCollected {
+  text: string;
+  pages: number;
+  truncated: boolean;
+}
+interface AiCmPdfTextApi {
+  HARD_CAP: number;
+  MAX_PAGES: number;
+  itemsToText(items: AiCmPdfTextItem[] | null | undefined): string;
+  cleanText(text: unknown): string;
+  capText(text: unknown, maxChars?: number): AiCmPdfTextCap;
+  pageToText(page: string | AiCmPdfTextItem[] | AiCmPdfTextPage | null | undefined): string;
+  collectPages(pages: unknown, opts?: AiCmPdfTextOptions): AiCmPdfTextCollected;
+}
+interface AiCmPdfTextRoot {
+  AiCmPdfText?: AiCmPdfTextApi;
+}
+(function (root: AiCmPdfTextRoot) {
   'use strict';
 
   // Жёсткий кап хоста: провайдер просит меньше (200 000), но хост не отдаёт больше
@@ -17,19 +53,19 @@
   var LINE_GAP = 2;      // px: сдвиг baseline больше — новая строка
   var WORD_GAP = 1;      // px: разрыв больше — пробел между item'ами
 
-  function str(v) {
+  function str(v: unknown): string {
     return typeof v === 'string' ? v : '';
   }
 
-  function num(v) {
-    var n = typeof v === 'number' ? v : parseInt(v, 10);
+  function num(v: unknown): number {
+    var n = typeof v === 'number' ? v : parseInt(String(v), 10);
     return (isFinite(n) && n > 0) ? n : 0;
   }
 
   // Пробел между соседними item'ами нужен не всегда: pdf.js отдаёт куски строки
   // без пробелов, а сами пробелы уже входят в str. Решение принимается по трём
   // признакам: конец/начало строки, разрыв по x и пунктуация.
-  function needsSpace(prevStr, nextStr, gap) {
+  function needsSpace(prevStr: string, nextStr: string, gap: number): boolean {
     if (!prevStr || !nextStr) return false;
     if (/\s$/.test(prevStr) || /^\s/.test(nextStr)) return false;
     if (/^[.,;:!?)\]}]/.test(nextStr)) return false;
@@ -37,7 +73,7 @@
     return gap > WORD_GAP;
   }
 
-  function itemGap(prev, item) {
+  function itemGap(prev: AiCmPdfTextItem | null, item: AiCmPdfTextItem | null): number {
     if (!prev || !prev.transform || !item || !item.transform) return 0;
     var prevEnd = prev.transform[4] + (typeof prev.width === 'number' ? prev.width : 0);
     var nextStart = item.transform[4];
@@ -45,14 +81,14 @@
     return nextStart - prevEnd;
   }
 
-  function itemY(item) {
+  function itemY(item: AiCmPdfTextItem | null): number | null {
     if (!item || !item.transform || typeof item.transform[5] !== 'number') return null;
     return item.transform[5];
   }
 
   // items одной страницы → текст. Перевод строки: hasEOL (pdf.js 4) либо сдвиг
   // baseline больше LINE_GAP. Между строками пробелы не копятся.
-  function itemsToText(items) {
+  function itemsToText(items: AiCmPdfTextItem[] | null | undefined): string {
     if (!Array.isArray(items)) return '';
     var out = '';
     var prev = null;
@@ -78,7 +114,7 @@
   }
 
   // Нормализация: CRLF → LF, хвостовые пробелы, не больше одной пустой строки.
-  function cleanText(text) {
+  function cleanText(text: unknown): string {
     var t = str(text).replace(/\r\n?/g, '\n');
     t = t.replace(/[ \t]+\n/g, '\n');
     t = t.replace(/\n{3,}/g, '\n\n');
@@ -87,7 +123,7 @@
   }
 
   // Жёсткий кап вместе с пометкой об обрезке: длина результата НЕ превышает limit.
-  function capText(text, maxChars) {
+  function capText(text: unknown, maxChars?: number): AiCmPdfTextCap {
     var limit = num(maxChars) || HARD_CAP;
     if (limit > HARD_CAP) limit = HARD_CAP;
     var s = str(text);
@@ -100,10 +136,10 @@
   }
 
   // Страница может прийти как строка, как массив items или как { text } / { items }.
-  function pageToText(page) {
+  function pageToText(page: string | AiCmPdfTextItem[] | AiCmPdfTextPage | null | undefined): string {
     if (typeof page === 'string') return page;
     if (Array.isArray(page)) return itemsToText(page);
-    if (page && typeof page === 'object') {
+    if (page && typeof page === 'object' && !Array.isArray(page)) {
       if (typeof page.text === 'string') return page.text;
       if (Array.isArray(page.items)) return itemsToText(page.items);
     }
@@ -112,7 +148,7 @@
 
   // Страницы → { text, pages, truncated }. Порог maxPages обрезает И текст, И обход:
   // результат помечается truncated, чтобы потребитель не считал PDF прочитанным целиком.
-  function collectPages(pages, opts) {
+  function collectPages(pages: unknown, opts?: AiCmPdfTextOptions): AiCmPdfTextCollected {
     var o = opts || {};
     var maxChars = num(o.maxChars) || HARD_CAP;
     if (maxChars > HARD_CAP) maxChars = HARD_CAP;
@@ -136,7 +172,7 @@
     return { text: capped.text, pages: done, truncated: truncated };
   }
 
-  var api = {
+  var api: AiCmPdfTextApi = {
     HARD_CAP: HARD_CAP,
     MAX_PAGES: MAX_PAGES_DEFAULT,
     itemsToText: itemsToText,
@@ -148,4 +184,4 @@
 
   root.AiCmPdfText = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-}(typeof self !== 'undefined' ? self : globalThis));
+}(typeof self !== 'undefined' ? (self as unknown as AiCmPdfTextRoot) : (globalThis as unknown as AiCmPdfTextRoot)));

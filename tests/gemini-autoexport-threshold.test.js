@@ -37,7 +37,7 @@ const H = require('./helpers/content-source.js');
 const ROOT = path.join(__dirname, '..');
 const MGR_SRC = read('core/export-manager.ts');
 const CONTENT = H.contentSource;   // state/widget/base-handler/hybrid-tail/export-manager + content.js
-const PUBLISH = H.readSource('core/content-publish.js');
+const PUBLISH = H.readSource('core/content-publish.ts');
 
 const CID = 'e292103e4b521dae';                 // живой convId Gemini из fixture H21
 const OTHER = '1984298ffe185ef1';

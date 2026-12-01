@@ -428,7 +428,7 @@ describe('O-17: DeepSeek — SPA-чат без перезагрузки', () => 
     const exportMsgs = P.sanitizeEmitMessages(manualMsgs).messages;
     expect(exportMsgs.map((m) => m.text)).toEqual([Q1, A1, Q2, A2]);
 
-    // v1.14.1: isLowConfidenceBase — живой флаг (baseComplete !== true), префикс даёт options.js
+    // v1.14.1: isLowConfidenceBase — живой флаг (baseComplete !== true), префикс даёт options.ts
     const baseComplete = live.historyComplete === true;         // маппинг content.js: newBaseComplete
     const histSnapshot = { site: 'deepseek', convId: CID, isLowConfidenceBase: (baseComplete !== true) };
     expect(baseComplete).toBe(true);

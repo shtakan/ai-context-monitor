@@ -20,7 +20,7 @@ const fs = require('fs');
 const { loadEsm, loadEsmModule } = require('../helpers/load-esm.js');
 
 // Ph2: парсеры ChatGPT и Perplexity — ES-модули, грузятся namespace-ом через loadEsmModule.
-// В браузере их функции инжектит options.js в archive-import через deps; ресолверы
+// В браузере их функции инжектит options.ts в archive-import через deps; ресолверы
 // archive-import умеют и page-глобал (3-й уровень) — тест ставит его ниже, как в прежнем
 // контракте страницы.
 const ChatGPTParser = loadEsmModule('utils/chatgpt-conversation-parser.ts');
@@ -128,7 +128,7 @@ describe('T1: ChatGPT conversations.json', () => {
 });
 
 describe('T1: недоступный общий парсер → честная диагностика (без дублей логики)', () => {
-  // В браузере (страница настроек) парсеры инжектит options.js через deps; ресолверы
+  // В браузере (страница настроек) парсеры инжектит options.ts через deps; ресолверы
   // archive-import умеют и page-глобал. После перевода модулей на ESM (Roadmap Ph2)
   // fallback через require исчез, поэтому «парсер недоступен» воспроизводится
   // только вычищением page-глобалов — резолверы читают window в момент вызова.

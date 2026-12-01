@@ -8,8 +8,8 @@
  *
  * Тест статический: читает реальные options/options.html, options/options.css и обе локали
  * с диска, снимает комментарии CSS и достаёт тела правил по селектору; DOM — через DOMParser.
- * Доступность #21 сделана БЕЗ правок options.js: tests/a11y-options.test.js:340-342 допускает
- * в options.js ровно одно вхождение `aria-` (aria-pressed кнопки-глаза) и запрещает focus-visible.
+ * Доступность #21 сделана БЕЗ правок options.ts: tests/a11y-options.test.js:340-342 допускает
+ * в options.ts ровно одно вхождение `aria-` (aria-pressed кнопки-глаза) и запрещает focus-visible.
  */
 
 const fs = require('fs');
@@ -18,7 +18,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const OPTIONS_HTML = fs.readFileSync(path.join(ROOT, 'options', 'options.html'), 'utf8');
 const OPTIONS_CSS = fs.readFileSync(path.join(ROOT, 'options', 'options.css'), 'utf8');
-const OPTIONS_JS = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const OPTIONS_JS = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 const RU = JSON.parse(fs.readFileSync(path.join(ROOT, '_locales', 'ru', 'messages.json'), 'utf8'));
 const EN = JSON.parse(fs.readFileSync(path.join(ROOT, '_locales', 'en', 'messages.json'), 'utf8'));
 
@@ -286,7 +286,7 @@ describe('#21 (options): поля порогов 70/85/95', () => {
  * ===================================================================================== */
 
 describe('R-инварианты Minor-подбатча B', () => {
-  test('options.js: ровно одно `aria-` (aria-pressed) и ноль focus-visible', () => {
+  test('options.ts: ровно одно `aria-` (aria-pressed) и ноль focus-visible', () => {
     // пин tests/a11y-options.test.js:340-342
     expect(OPTIONS_JS.match(/setAttribute\(\s*'aria-[a-z-]*'/g)).toEqual(["setAttribute('aria-pressed'"]);
     expect((OPTIONS_JS.match(/aria-/g) || []).length).toBe(1);

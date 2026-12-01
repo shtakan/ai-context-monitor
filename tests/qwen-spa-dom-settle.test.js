@@ -121,6 +121,16 @@ const INTERCEPT = fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.js'), 
     expect(CONTENT).toContain("event: 'release', reason: 'max-hold'");
   });
 
+  test('BUG-28: метка hold сбрасывается на chat-change (heldMs — от нового чата)', function () {
+    const listener = CONTENT.slice(CONTENT.indexOf("addEventListener('ai-cm-conversation-changed'"));
+    const capture = listener.indexOf('aiCmQwenStaleDomFingerprint = aiCmLastAdapterFingerprint');
+    const sinceReset = listener.indexOf('aiCmQwenStaleDomSince = 0');
+    const stateReset = listener.indexOf('resetConversationState();');
+    expect(capture).toBeGreaterThan(-1);
+    expect(sinceReset).toBeGreaterThan(capture);
+    expect(sinceReset).toBeLessThan(stateReset);
+  });
+
   test('BUG-28: полная история кэшируется и переигрывается на SPA-возврате', function () {
     expect(INTERCEPT).toContain('rememberHistory(chatId, payload)');
     expect(INTERCEPT).toContain('replayHistoryCache(next)');

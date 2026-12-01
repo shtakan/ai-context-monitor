@@ -33,7 +33,7 @@ const Builders = require('./helpers/load-esm.js').loadEsmGlobal('utils/export-te
 const ROOT = path.join(__dirname, '..');
 const CONTENT = require('./helpers/content-source.js').contentSource;
 const PIPELINE_SRC = fs.readFileSync(path.join(ROOT, 'utils', 'export-emit-pipeline.ts'), 'utf8');
-const OPTIONS_JS = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const OPTIONS_JS = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 
 // Рез по балансу фигурных скобок (как в tests/gsa-autoexport.test.js).
 function fnDecl(src, name) {
@@ -533,14 +533,14 @@ describe('O-11-2: пины единственной точки старта ск
 describe('O-11: шаблон ручного экспорта байтово прежний (M-10/F4)', () => {
   afterEach(() => jest.restoreAllMocks());
 
-  // Реальный buildFileName ручного пути (options/options.js) в песочнице: pad2 и
+  // Реальный buildFileName ручного пути (options/options.ts) в песочнице: pad2 и
   // cachedHistory передаются снаружи (аргумент hist всегда задан — фолбэк не нужен).
   const buildManual = new Function(
     'pad2', 'cachedHistory',
     fnDecl(OPTIONS_JS, 'buildFileName') + '\n return buildFileName;'
   )(function (n) { return (n < 10 ? '0' : '') + n; }, null);
 
-  test('источник ручного пути (options.js buildFileName) — байтово прежняя строка', () => {
+  test('источник ручного пути (options.ts buildFileName) — байтово прежняя строка', () => {
     expect(OPTIONS_JS).toContain("var lowConfPrefix = (hist && hist.isLowConfidenceBase === true) ? '[LOW CONFIDENCE]_' : '';");
     expect(OPTIONS_JS).toContain("return lowConfPrefix + 'ai-context-monitor-' + safeSite + '-' + safeModel + '-' + stamp + '.' + ext;");
   });

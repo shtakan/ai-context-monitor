@@ -198,9 +198,9 @@ describe('M-2: live-region в options.html', () => {
     expect(hasAttr(optionsHtml, 'stale-warning', 'role', 'alert')).toBe(true);
   });
 
-  test('live-атрибуты стоят на контейнерах, которыми управляет options.js', () => {
-    const optionsJs = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
-    // #stats — стабильный контейнер: options.js меняет значения вложенных .stat-value,
+  test('live-атрибуты стоят на контейнерах, которыми управляет options.ts', () => {
+    const optionsJs = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
+    // #stats — стабильный контейнер: options.ts меняет значения вложенных .stat-value,
     // поэтому live-region обязан стоять на самом #stats (иначе объявлений не будет).
     expect(optionsHtml).toMatch(/<div class="stats" id="stats" aria-live="polite">/);
     expect(optionsJs).toContain("getElementById('stat-site')");
@@ -324,18 +324,18 @@ describe('инварианты доступности: цвета, раскла�
     expect(label).toMatch(/margin-bottom:\s*4px/);
   });
 
-  test('«не трогать»: логика options.js, приватность/помощь и print.html без изменений', () => {
-    const optionsJs = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+  test('«не трогать»: логика options.ts, приватность/помощь и print.html без изменений', () => {
+    const optionsJs = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
     const printHtml = fs.readFileSync(path.join(ROOT, 'print', 'print.html'), 'utf8');
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
 
     // options.html: ссылки не тронуты
     expect(optionsHtml).toContain('<a href="privacy/privacy.html" id="privacy-link" target="_blank" rel="noopener">');
     expect(optionsHtml).toContain('<a href="../docs/index.html" id="help-link" target="_blank" rel="noopener">');
-    // options.js: логика настроек на месте (aria-правки её не касаются)
+    // options.ts: логика настроек на месте (aria-правки её не касаются)
     expect(optionsJs).toContain("chrome.storage.sync.get(['selectedModel', 'customLimit', 'showWidget', 'aiCmGeminiPlan']");
     expect(optionsJs).toContain('chrome.storage.sync.set({ customLimit: value });');
-    // Аудит #12 (Major, options): из aria- в options.js допустимо РОВНО одно присваивание —
+    // Аудит #12 (Major, options): из aria- в options.ts допустимо РОВНО одно присваивание —
     // состояние кнопки-глаза #toggle-api-key. Любое другое aria- (и focus-visible) — регрессия.
     expect(optionsJs.match(/setAttribute\(\s*'aria-[a-z-]*'/g)).toEqual(["setAttribute('aria-pressed'"]);
     expect((optionsJs.match(/aria-/g) || []).length).toBe(1);
@@ -343,6 +343,6 @@ describe('инварианты доступности: цвета, раскла�
     // без изменений в областях вне options
     expect(printHtml).toContain('<style>');
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.version).toBe('2.4.1');
+    expect(manifest.version).toBe('2.4.2');
   });
 });

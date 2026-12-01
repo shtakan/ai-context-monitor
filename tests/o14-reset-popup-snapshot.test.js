@@ -4,18 +4,18 @@
  * Механизм бага (инспекция): core/widget.ts resetConversationState() чистил только
  * состояние виджета, но не chrome.storage.local → ключи aiCmState / aiCmState:<host>
  * (пишет core/content.ts при badge-update) оставались с данными СТАРОГО чата; читатель
- * попапа (options/options.js, chrome.storage.onChanged) обрабатывал только newValue —
+ * попапа (options/options.ts, chrome.storage.onChanged) обрабатывал только newValue —
  * removed игнорировался, экран держал последний снимок.
  *
  * Контур O-14:
  *   A (core/widget.ts): в конце resetConversationState() удаляются РОВНО aiCmState и
  *     aiCmState:<host> (тот же host, что в записи content.js); aiCmHistory*, sync-ключи,
  *     selectedModel/customLimit не трогаются.
- *   B (options/options.js): ветка removed для aiCmState/aiCmState:<host> → showNoData(...)
+ *   B (options/options.ts): ветка removed для aiCmState/aiCmState:<host> → showNoData(...)
  *     + гашение stale-предупреждения; ветка newValue — байтово прежняя.
  *
  *   D1 структурный пин: remove ровно двух ключей живёт в resetConversationState;
- *   D2 интеграция (jsdom + НАСТОЯЩИЙ options.js): removed → «нет данных» + stale скрыт;
+ *   D2 интеграция (jsdom + НАСТОЯЩИЙ options.ts): removed → «нет данных» + stale скрыт;
  *      чужой хост → экран вкладки не трогаем;
  *   D3 поведенческий: реальный resetConversationState со storage-моком — удалены ровно
  *      два ключа, чужие ключи и sync на месте;
@@ -30,7 +30,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const H = require('./helpers/content-source.js');
 const WIDGET_SRC = H.readSource('core/widget.ts');
-const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 
 const HOST = 'chatgpt.com';
 const TAB_URL = 'https://chatgpt.com/c/abc-def';
@@ -136,7 +136,7 @@ describe('O-14 D1: структурный пин — remove живёт в resetC
     const decl = fnDecl(WIDGET_SRC, 'resetConversationState');
     expect(decl).toContain("chrome.storage.local.remove(['aiCmState', 'aiCmState:' + window.location.hostname])");
     // host берётся из того же источника, что в записи core/content.ts (statePatch-ключ)
-    const contentSrc = fs.readFileSync(path.join(ROOT, 'core', 'content-publish.js'), 'utf8');
+    const contentSrc = H.moduleSource('content-publish.ts');
     expect(contentSrc).toContain("statePatch['aiCmState:' + window.location.hostname] = stateSnapshot;");
     // никакой другой чистки storage в resetConversationState не появилось
     expect(decl.match(/storage\.local\.remove/g)).toHaveLength(1);
@@ -192,7 +192,7 @@ describe('O-14 D3/R3: реальный resetConversationState — удалён �
 });
 
 // =====================================================================================
-// B. options/options.js — ветка removed в chrome.storage.onChanged
+// B. options/options.ts — ветка removed в chrome.storage.onChanged
 // =====================================================================================
 
 const DOM_IDS = [
@@ -301,7 +301,7 @@ afterEach(() => {
   delete global.chrome;
 });
 
-describe('O-14 D2: попап на removed-событие не держит старый снимок (jsdom, реальный options.js)', () => {
+describe('O-14 D2: попап на removed-событие не держит старый снимок (jsdom, реальный options.ts)', () => {
   test('D2: removed aiCmState:<host> → «нет данных» + stale скрыт', () => {
     const m = mountOptions({ ['aiCmState:' + HOST]: liveState() }, TAB_URL);
     expect(document.getElementById('stat-model').textContent).toBe('gpt-5');

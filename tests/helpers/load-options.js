@@ -1,18 +1,18 @@
 'use strict';
 
 /**
- * ESM-пилот (Roadmap Ph2), шаг 3: загрузка options/options.js в Jest.
+ * ESM-пилот (Roadmap Ph2), шаг 3: загрузка options/options.ts в Jest.
  *
- * options/options.js начинается со статического `import { aiCmIsFirefox } from
- * '../utils/platform.ts'`, поэтому обычный `require('../options/options.js')`
+ * options/options.ts начинается со статического `import { aiCmIsFirefox } from
+ * '../utils/platform.ts'`, поэтому обычный `require('../options/options.ts')`
  * падает в CJS-режиме jest: "Cannot use import statement outside a module".
  * Хелпер повторяет шаг сборки (build.mjs + esbuild): load-esm.js разворачивает
  * статический import в IIFE зависимости, после чего исходник исполняется как
- * классический скрипт — ровно так он и живёт в бандле options.js расширения.
+ * классический скрипт — ровно так он и живёт в бандле options.ts расширения.
  *
  * module/exports передаются параметрами (как в module-wrapper jest), чтобы
  * работал UMD-хвост `if (typeof module !== 'undefined' && module.exports)` в
- * конце options.js: он отдаёт чистые функции для юнит-тестов (isChatHome,
+ * конце options.ts: он отдаёт чистые функции для юнит-тестов (isChatHome,
  * buildArchiveStoragePatch, ...).
  *
  *   const mod = require('./helpers/load-options.js').loadOptions();
@@ -26,10 +26,10 @@
 
 const { loadAsClassic } = require('./load-esm.js');
 
-/** Исполняет options/options.js как классический скрипт и отдаёт его UMD-экспорт. */
+/** Исполняет options/options.ts как классический скрипт и отдаёт его UMD-экспорт. */
 function loadOptions() {
   const moduleObj = { exports: {} };
-  new Function('module', 'exports', loadAsClassic('options/options.js'))(moduleObj, moduleObj.exports);
+  new Function('module', 'exports', loadAsClassic('options/options.ts'))(moduleObj, moduleObj.exports);
   return moduleObj.exports;
 }
 

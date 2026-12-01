@@ -133,7 +133,7 @@ jobs:
           # подстроку "docs/", которую запрещает пин M-6 (tests/docs-hygiene.test.js): иначе он
           # не отличит узкое docs/videos/ от исключения всей docs/ (руководство обязано ехать).
           # tsconfig.*.json — dev-конфиги (strict/chrome), в ZIP не входят.
-          git ls-files -z | grep -zvE '(\.github/|\.gitignore|\.gitattributes|\.clineignore|tools/|tests/|^core/|^utils/|^adapters/|^options/options\.js$|^print/print\.js$|^types/|\.kilo/|coverage/|\.mjs$|tsconfig(\.[a-z][a-z0-9-]*)?\.json$|\.md$|package(-lock)?\.json$|^step-.*\.diff$|^tsc_err\.txt$|^docs\/videos/)' | grep -zvxF 'options/i18n-apply.js' | xargs -0 zip -q "$ZIP"
+          git ls-files -z | grep -zvE '(\.github/|\.gitignore|\.gitattributes|\.clineignore|tools/|tests/|^core/|^utils/|^adapters/|^options/options\.(js|ts)$|^print/print\.(js|ts)$|^parser/.*\.ts$|^types/|\.kilo/|coverage/|\.mjs$|tsconfig(\.[a-z][a-z0-9-]*)?\.json$|\.md$|package(-lock)?\.json$|^step-.*\.diff$|^tsc_err\.txt$|^docs\/videos/)' | grep -zvxE 'options/i18n-apply\.(js|ts)' | xargs -0 zip -q "$ZIP"
           # v2.0.14 (Phase 2 step 2): поверх legacy-дерева кладём собранные бандлы.
           # Пути передаются так же — относительно корня репозитория, поэтому
           # одноимённые записи (manifest.json, options/options.html, print/print.html,

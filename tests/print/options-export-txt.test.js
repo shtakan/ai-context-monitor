@@ -1,5 +1,5 @@
 /**
- * Юнит-тесты txt-экспорта в попапе (options/options.js).
+ * Юнит-тесты txt-экспорта в попапе (options/options.ts).
  * Проверки: кнопка #export-txt не disabled при наличии истории,
  * клик по кнопке строит plain-text ровно из тех же сообщений,
  * что использует MD-экспорт (cachedHistory.messages), и отдаёт его
@@ -57,14 +57,14 @@ function setupChrome(history) {
       query: function (q, cb) { cb([{ id: 1, url: 'https://gemini.google.com/' }]); },
       create: function () {},
       // v1.13.1: content-скрипт не отвечает → как в реальном Chrome приходит пустой ответ
-      // (lastError/undefined) → options.js фолбэк на cachedHistory (host-level история).
+      // (lastError/undefined) → options.ts фолбэк на cachedHistory (host-level история).
       sendMessage: function (tabId, msg, cb) { if (typeof cb === 'function') cb(undefined); }
     }
   };
 }
 
 function loadOptions() {
-  // Ph2, шаг 3: options.js начинается со статического import, поэтому require невозможен —
+  // Ph2, шаг 3: options.ts начинается со статического import, поэтому require невозможен —
   // load-options.js разворачивает import и исполняет скрипт заново на каждом вызове.
   require('../helpers/load-options.js').loadOptions();
 }
@@ -77,7 +77,7 @@ beforeEach(() => {
   global.URL.revokeObjectURL = jest.fn();
 });
 
-describe('options.js — txt-экспорт (эталон) в попапе', () => {
+describe('options.ts — txt-экспорт (эталон) в попапе', () => {
   test('кнопка не disabled при истории; клик скачивает текст из тех же сообщений', async () => {
     const history = {
       host: 'gemini.google.com',

@@ -31,10 +31,12 @@ function fnDecl(src, name) {
 }
 
 const PROCESS_SRC = fnDecl(contentSource, 'processAndSend');
-const PUBLISH_SRC = fnDecl(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'core', 'content-publish.js'), 'utf8'), 'aiCmPublishAfterMetric');
+const PUBLISH_SRC = fnDecl(moduleSource('content-publish.ts'), 'aiCmPublishAfterMetric');
 const SNAPSHOT_POLICY_SRC = fnDecl(moduleSource('content-snapshot-policy.ts'), 'resolveSnapshotPolicy');
 const THRESHOLD_POLICY_SRC = fnDecl(moduleSource('content-threshold-policy.ts'), 'resolveBadgePolicy') + '\n' +
   fnDecl(moduleSource('content-threshold-policy.ts'), 'resolveThresholdPolicy');
+// 2.4 Stage 10: ветки бейджа вынесены в core/widget.ts — пробник исполняет ту же стадию.
+const BADGE_STAGE_SRC = fnDecl(moduleSource('widget.ts'), 'aiCmDrawBadgeStage');
 
 function makeProbe(over) {
   const o = over || {};
@@ -302,7 +304,7 @@ function makeProbe(over) {
     NaN: NaN,
     undefined: undefined
   };
-  const fn = new Function('ctx', 'with (ctx) { ' + SNAPSHOT_POLICY_SRC + '\n' + THRESHOLD_POLICY_SRC + '\n' + PUBLISH_SRC + '\n' + PROCESS_SRC + '\n return processAndSend; }')(ctx);
+  const fn = new Function('ctx', 'with (ctx) { ' + SNAPSHOT_POLICY_SRC + '\n' + THRESHOLD_POLICY_SRC + '\n' + BADGE_STAGE_SRC + '\n' + PUBLISH_SRC + '\n' + PROCESS_SRC + '\n return processAndSend; }')(ctx);
 
   function run(patch) {
     if (patch && typeof patch === 'object') {

@@ -22,10 +22,14 @@ const { readCore } = require('./helpers/core-src.js');
 const read = function (rel) { return readCore(rel, fs.readFileSync(path.join(__dirname, '..', rel), 'utf8')); };
 const path = require('path');
 
-const P = require('../core/qwen-pagination.js');
+const P = require('../core/qwen-pagination.ts');
 const Gate = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');
+const SF = require('./helpers/load-esm.js').loadEsmModule('utils/stream-frames.ts');
 
-const INTERCEPT_SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'qwen-intercept.js'), 'utf8');
+// Stage 19: parseQwenHistory и helper-семейство — в utils/qwen-history-parser.ts.
+// Песочница режет объявления из объединённого текста (ядро + парсер).
+const INTERCEPT_SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'qwen-intercept.js'), 'utf8') +
+  '\n' + require('./helpers/qwen-source.js').parserStripped;
 
 // Рез по балансу фигурных скобок (конвенция сьюта: tests/qwen-o39-history-reasoning.test.js).
 function fnDecl(src, name) {
@@ -98,6 +102,9 @@ function makeHistoryStore(opts) {
     REASONING_TAG: '[REASONING]',
     ANSWER_TAG: '[ANSWER]',
     qwenPaginationApi: function () { return P; },
+    // Stage 19: импорт парсера (utils/stream-frames.ts) в песочнице заменяется
+    // реальной функцией — historyUsageOf зовёт normalizeUsage из тела функции.
+    normalizeUsage: SF.normalizeUsage,
     startQwenPagination: o.startQwenPagination || function () { return false; },
     diagLine: function () {},
     diagTag: function () {},

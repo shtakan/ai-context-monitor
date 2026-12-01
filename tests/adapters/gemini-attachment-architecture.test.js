@@ -30,10 +30,11 @@ const path = require('path');
 const vm = require('vm');
 const { DecompressionStream } = require('stream/web');
 const { TextDecoder } = require('util');
+const { stripTypesKeepComments } = require('../helpers/read-module-source.js');
 
 const ROOT = path.join(__dirname, '..', '..');
-const PDF_PATH = path.join(ROOT, 'core', 'pdf-bytes.js');
-const FILES_PATH = path.join(ROOT, 'core', 'gemini-files.js');
+const PDF_PATH = path.join(ROOT, 'core', 'pdf-bytes.ts');
+const FILES_PATH = path.join(ROOT, 'core', 'gemini-files.ts');
 const P = require('../helpers/load-esm.js').loadEsmModule('utils/gemini-batchexecute-parser.ts');
 
 // ===================== 1. Позиционная дельта пула =====================
@@ -297,7 +298,7 @@ function pdfContext() {
   sandbox.self = sandbox;
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(PDF_PATH, 'utf8'), sandbox, { filename: PDF_PATH });
+  vm.runInContext(stripTypesKeepComments(fs.readFileSync(PDF_PATH, 'utf8'), 'core/pdf-bytes.ts'), sandbox, { filename: PDF_PATH });
   return win.AiCmPdf;
 }
 

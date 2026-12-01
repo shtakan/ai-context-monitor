@@ -38,8 +38,8 @@ const H = require('./helpers/content-source.js');
 
 const ROOT = path.join(__dirname, '..');
 const CONTENT = H.contentSource;
-const PUBLISH = H.readSource('core/content-publish.js');
-const PRELUDE = H.readSource('core/content-process-prelude.js');
+const PUBLISH = H.readSource('core/content-publish.ts');
+const PRELUDE = H.readSource('core/content-process-prelude.ts');
 // R1 (Ph2): utils/debug.ts — ESM-модуль, поэтому песочнице нужен classic-срез без
 // `export`-префиксов (loadAsClassic снимает их и разворачивает import'ы).
 const DEBUG_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/debug.ts');

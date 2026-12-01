@@ -18,13 +18,14 @@
 
 const fs = require('fs');
 const { readCore } = require('../helpers/core-src.js');
+const qwenSource = require('../helpers/qwen-source.js');
 const path = require('path');
 const vm = require('vm');
 const Tokenizer = require('../helpers/load-esm.js').loadEsm('utils/tokenizer.ts');
 
 const ROOT = path.join(__dirname, '..', '..');
-const MODULE_SRC = fs.readFileSync(path.join(ROOT, 'core', 'qwen-files.js'), 'utf8');
 const read = function (rel) { return readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')); };
+const MODULE_SRC = read('core/qwen-files.ts');
 
 const CHAT = 'chat-1';
 const URL_MD = 'https://cdn.qwenlm.ai/u1/f1_%D0%9F%D1%80%D0%BE%D1%82%D0%BE%D0%BA%D0%BE%D0%BB.md?key=JWT.SIGNATURE';
@@ -580,9 +581,9 @@ describe('R2: source-пины связки (перехватчик, регист
   const exportManager = read('core/export-manager.ts');
 
   test('parseQwenHistory отдаёт вложения, applyHistoryPayload ставит их в очередь', function () {
-    expect(intercept).toContain('function historyFilesOf(node)');
-    expect(intercept).toContain('var nodeFiles = historyFilesOf(node);');
-    expect(intercept).toContain('files: nodeFiles');
+    expect(qwenSource.parserStripped).toContain('function historyFilesOf(node)');
+    expect(qwenSource.parserStripped).toContain('var nodeFiles = historyFilesOf(node);');
+    expect(qwenSource.parserStripped).toContain('files: nodeFiles');
     expect(intercept).toContain('pendingUserFiles = Array.isArray(msg.files) ? msg.files : [];');
     expect(intercept).toContain('aiCmQwenFiles.qfEnqueueUserFiles(chatId, rec.turn.userKey, pendingUserFiles);');
   });

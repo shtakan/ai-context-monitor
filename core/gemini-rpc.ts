@@ -1,5 +1,5 @@
 // =============================================================================
-// core/gemini-rpc.js — v2.0 (Phase 3 step 5).
+// core/gemini-rpc.ts — v2.0 (Phase 3 step 5).
 // RPC-СЛОЙ GEMINI: опознание ingest/stream-запросов batchexecute и метаданные НАШИХ
 // RPC-запросов к истории (заголовки, at, _reqid, тело hNvQHb).
 //
@@ -27,21 +27,21 @@
   if (typeof window !== 'undefined' && window.AiCmGeminiRpc) return;
 
   // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini-intercept.js.
-  var D = null;
-  function __bind(d) { D = d; }
+  var D: any = null;
+  function __bind(d: any): void { D = d; }
 
   // ---- v52: stream-ingest (I4z33b = ход пользователя, Bsxleb = ход модели; ветка ДО isIngestRpc) ----
   // batchexecute-запросы генерации не проходят isIngestRpc. Walker'ы — в utils/gemini-intercept-logic.js
   // (extractStreamUserTurn / extractStreamModelTurn). Дедуп — через turnsMap внутри существующего ingest;
   // курсор пагинации, loader и основной пайплайн (src=passive/vf5/pag) НЕ трогаем.
-  var STREAM_USER_RPCIDS = { I4z33b: 1, aPya6c: 1 };
-  var STREAM_MODEL_RPCIDS = { Bsxleb: 1, TUa2Cd: 1 };
+  var STREAM_USER_RPCIDS: Record<string, number> = { I4z33b: 1, aPya6c: 1 };
+  var STREAM_MODEL_RPCIDS: Record<string, number> = { Bsxleb: 1, TUa2Cd: 1 };
 
-  function isBatchexecuteRpc(url) {
+  function isBatchexecuteRpc(url: string | null | undefined): boolean {
     return !!url && url.indexOf('batchexecute') !== -1;
   }
 
-  function isHistoryRpc(url) {
+  function isHistoryRpc(url: string | null | undefined): boolean {
     return isBatchexecuteRpc(url) && url.indexOf('hNvQHb') !== -1;
   }
 
@@ -50,7 +50,7 @@
   // поэтому isHistoryRpc() его не ловил → новые ходы не попадали в turnsMap (бейдж заморожен).
   // Здесь ловим такой фид для перехватчика инжеста, но НЕ трогаем rememberSiteMeta (база лоадера
   // строится по-прежнему только из hNvQHb-истории) и не сбрасываем wasFull-мердж по id.
-  function isConversationFeedRpc(url) {
+  function isConversationFeedRpc(url: string | null | undefined): boolean {
     if (!url || url.indexOf('batchexecute') === -1) return false;
     if (url.indexOf('hNvQHb') !== -1) return false; // история уже обрабатывается isHistoryRpc
     var u = url;
@@ -59,11 +59,11 @@
   }
 
   // объединяющий предикат для инжеста новых ходов (история + инкрементальный фид текущего чата)
-  function isIngestRpc(url) {
+  function isIngestRpc(url: string | null | undefined): boolean {
     return isHistoryRpc(url) || isConversationFeedRpc(url);
   }
 
-  function extractRpcIdsFromUrl(url) {
+  function extractRpcIdsFromUrl(url: string | null | undefined): string {
     try {
       var m = url.match(/[?&]rpcids=([^&]+)/);
       if (m) {
@@ -73,7 +73,7 @@
     return '';
   }
 
-  function streamRpcidOf(url) {
+  function streamRpcidOf(url: string | null | undefined): string {
     var ids = extractRpcIdsFromUrl(url);
     if (!ids) return '';
     var parts = ids.split(',');
@@ -84,9 +84,9 @@
     return '';
   }
 
-  function isStreamIngestRpc(url) { return !!streamRpcidOf(url); }
+  function isStreamIngestRpc(url: string | null | undefined): boolean { return !!streamRpcidOf(url); }
 
-  function streamGetLogic() {
+  function streamGetLogic(): any {
     try {
       if (typeof window !== 'undefined' && window.GeminiInterceptLogic && window.GeminiInterceptLogic.extractStreamUserTurn) return window.GeminiInterceptLogic;
       if (typeof self !== 'undefined' && self.GeminiInterceptLogic && self.GeminiInterceptLogic.extractStreamUserTurn) return self.GeminiInterceptLogic;
@@ -94,7 +94,7 @@
     return null;
   }
 
-  function provisionalStreamIngest(raw, rpcid) {
+  function provisionalStreamIngest(raw: any, rpcid: string): number {
     try {
       if (!STREAM_USER_RPCIDS[rpcid] && !STREAM_MODEL_RPCIDS[rpcid]) return 0;
       var P = streamGetLogic();
@@ -122,8 +122,8 @@
     } catch (e) { return 0; }
   }
 
-  function captureHeadersFromInit(input, init) {
-    var h = {};
+  function captureHeadersFromInit(input: any, init: any): Record<string, string> {
+    var h: Record<string, string> = {};
     try {
       if (typeof Request !== 'undefined' && input instanceof Request && input.headers && typeof input.headers.forEach === 'function') {
         input.headers.forEach(function (v, k) { h[k] = v; });
@@ -140,19 +140,19 @@
     return h;
   }
 
-  function parseAtFromBody(bodyStr) {
+  function parseAtFromBody(bodyStr: unknown): string {
     if (typeof bodyStr !== 'string') return '';
     var m = bodyStr.match(/(?:^|&)at=([^&]*)/);
     return m ? m[1] : '';
   }
 
-  function parseReqIdFromUrl(url) {
+  function parseReqIdFromUrl(url: string): number {
     var m = url.match(/[?&]_reqid=(\d+)/);
     return m ? parseInt(m[1], 10) : 0;
   }
 
   /** Строка из window.WIZ_global_data (MAIN-мир Gemini): at/bl/f.sid для активного RPC. */
-  function wizStr(field) {
+  function wizStr(field: string): string {
     try {
       var w = (typeof window !== 'undefined') ? window.WIZ_global_data : null;
       return (w && typeof w[field] === 'string') ? w[field] : '';
@@ -163,7 +163,7 @@
   // Структура (см. buildActiveBodyWith): f.req=<encoded> → decode → JSON → outer-массив,
   // где outer[0][0] = ['hNvQHb', <inner-СТРОКА>, null, 'generic']; inner-строка =
   // JSON.stringify(slots), где slots[0] = 'c_<convId>'. Двойной JSON.parse с try/catch.
-  function convIdFromBody(bodyStr) {
+  function convIdFromBody(bodyStr: unknown): string {
     try {
       if (typeof bodyStr !== 'string') return '';
       // извлекаем значение f.req=...&at=...
@@ -182,7 +182,7 @@
 
   // v72diag: курсор из ТЕЛА запроса hNvQHb (slots[2] после двойного JSON.parse) —
   // так выглядит курсор самого UI при ручном скролле. Только лог, состояние не трогаем.
-  function diagCursorFromBody(bodyStr) {
+  function diagCursorFromBody(bodyStr: unknown): void {
     try {
       if (typeof bodyStr !== 'string' || !bodyStr) return;
       var params = new URLSearchParams(bodyStr);
@@ -204,12 +204,12 @@
   }
 
   // v72diag: кандидат курсора из rest оборвавшего шага (base64, len>=40, вне turns)
-  function shadowCursorFromRest(outer) {
+  function shadowCursorFromRest(outer: any): string | null {
     try {
       if (!Array.isArray(outer) || !Array.isArray(outer[0])) return null;
       var shRest = outer[0].slice(3);
-      var found = null;
-      (function walk(n) {
+      var found: string | null = null;
+      (function walk(n: any) {
         if (found) return;
         if (typeof n === 'string') {
           if (n.length >= 40 && /^[A-Za-z0-9+/=]+$/.test(n)) found = n;
@@ -239,9 +239,9 @@
   // (?<![\w-]) и (?![\w-]) отсекают слаг с дефисом/словом по краям, а версия состоит
   // только из цифр и точек (\d+(?:\.\d+)*), поэтому дефисные даты/имена файлов не проходят.
   var MODEL_SLUG_RE = /(?<![\w-])(gemini-\d+(?:\.\d+)*-(?:flash|pro|ultra)(?:-lite)?)(?![\w-])/gi;
-  var MODEL_FAMILY_RANK = { pro: 3, ultra: 2, flash: 1 };
+  var MODEL_FAMILY_RANK: Record<string, number> = { pro: 3, ultra: 2, flash: 1 };
 
-  function modelVersionParts(slug) {
+  function modelVersionParts(slug: string): number[] {
     var m = /^gemini-([\d.]+)-/.exec(slug);
     if (!m) return [0];
     var raw = m[1].split('.');
@@ -253,7 +253,7 @@
     return out;
   }
 
-  function compareModelVersions(a, b) {
+  function compareModelVersions(a: number[], b: number[]): number {
     var len = a.length > b.length ? a.length : b.length;
     for (var i = 0; i < len; i++) {
       var d = (i < a.length ? a[i] : 0) - (i < b.length ? b[i] : 0);
@@ -263,13 +263,13 @@
   }
 
   // pro=3, ultra=2, flash=1; вариант без -lite всегда важнее lite того же семейства.
-  function modelSlugRank(slug) {
+  function modelSlugRank(slug: string): number {
     var fam = /^gemini-[\d.]+-(flash|pro|ultra)/.exec(slug);
     var rank = (fam && MODEL_FAMILY_RANK[fam[1]]) || 0;
     return rank * 2 + (/-lite$/.test(slug) ? 0 : 1);
   }
 
-  function captureModelSlugFromBody(str) {
+  function captureModelSlugFromBody(str: unknown): string {
     if (typeof str !== 'string' || !str) return '';
     // match с /g отдаёт ВСЕ слаг-и и не оставляет state в lastIndex (exec в цикле — оставил бы)
     var all = str.match(MODEL_SLUG_RE);
@@ -291,7 +291,7 @@
     return best;
   }
 
-  function buildWizBaseUrl(convId) {
+  function buildWizBaseUrl(convId: string): string {
     try {
       var origin = (typeof location !== 'undefined' && location.origin) ? location.origin : 'https://gemini.google.com';
       var path = (typeof location !== 'undefined' && location.pathname) ? location.pathname : ('/u/1/app/' + convId);
@@ -311,7 +311,7 @@
    * Перед активным hNvQHb: добрать at/headers/url из WIZ_global_data, если в новом чате
    * ещё не было ни одного hNvQHb-запроса. at = SNlM0e, bl = cfb2h, f.sid = FdrFJe.
    */
-  function ensureActiveMeta() {
+  function ensureActiveMeta(): boolean {
     try {
       if (!D) return false;
       var cid = (typeof D.getConvId === 'function') ? (D.getConvId() || '') : '';
@@ -324,7 +324,7 @@
         else if (hl === 'x-same-domain') hOk.sd = true;
       }
       if (!hOk.ct || !hOk.sd) {
-        var hf = {};
+        var hf: Record<string, any> = {};
         for (var fk in D.lastHeaders) hf[fk] = D.lastHeaders[fk];
         if (!hOk.ct) hf['content-type'] = 'application/x-www-form-urlencoded;charset=UTF-8';
         if (!hOk.sd) hf['x-same-domain'] = '1';
@@ -335,7 +335,7 @@
     } catch (eEnsure) { return false; }
   }
 
-  function rememberSiteMeta(url, headers, bodyStr) {
+  function rememberSiteMeta(url: string, headers: Record<string, string> | null | undefined, bodyStr: unknown): void {
     // Шаблон активного RPC запоминаем с ЛЮБОГО batchexecute, а не только hNvQHb:
     // в новом чате history-RPC ещё нет, но at/headers/base нужны уже после первого ответа.
     if (!isBatchexecuteRpc(url)) return;
@@ -344,7 +344,7 @@
       var keys = Object.keys(headers);
       if (keys.length) {
         // Не теряем заголовки истории при более бедном наборе у соседнего RPC.
-        var merged = {};
+        var merged: Record<string, string> = {};
         for (var mk in D.lastHeaders) merged[mk] = D.lastHeaders[mk];
         for (var i = 0; i < keys.length; i++) merged[keys[i]] = headers[keys[i]];
         D.lastHeaders = merged;
@@ -358,7 +358,7 @@
     if (rid) D.lastReqId = rid;
   }
 
-  function buildActiveBodyWith(token) {
+  function buildActiveBodyWith(token: any): string {
     var convId = D.getConvId();
     var at = D.lastAtEncoded || wizStr('SNlM0e');
     if (!convId || !at) return '';
@@ -368,9 +368,9 @@
     return 'f.req=' + encodeURIComponent(JSON.stringify(outer)) + '&at=' + at + '&';
   }
 
-  function buildActiveBody() { return buildActiveBodyWith(null); }
+  function buildActiveBody(): string { return buildActiveBodyWith(null); }
 
-  function buildActiveUrl() {
+  function buildActiveUrl(): string {
     D.activeSeq++;
     // lastBaseUrl может быть любым batchexecute нового чата — для снимка нужен hNvQHb.
     var base = D.lastBaseUrl;

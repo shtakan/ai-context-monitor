@@ -40,7 +40,7 @@ const PIPELINE_SRC = fs.readFileSync(path.join(ROOT, 'utils', 'export-emit-pipel
 const MGR_SRC = read('core/export-manager.ts');
 const CONTENT_ONLY = fs.readFileSync(path.join(ROOT, 'core', 'content.ts'), 'utf8');
 const WIDGET_SRC = readSource('core/widget.ts');
-const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 
 // Рез по балансу фигурных скобок (конвенция сьюта: tests/o33-autoexport-base-pending.test.js).
 function fnDecl(src, name) {

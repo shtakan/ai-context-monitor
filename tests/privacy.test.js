@@ -4,13 +4,13 @@
  * Пины source-level (стиль audit-r3-silent-catch-logs / oracle-archive-complete):
  *  1) privacy/privacy.html существует, является валидным HTML и не тянет внешних ресурсов
  *     (требование MV3 CSP: только inline CSS; M-4.4 добавил ровно одно локальное
- *     подключение — ../options/i18n-apply.js, без inline-кода);
+ *     подключение — ../options/i18n-apply.ts, без inline-кода);
  *  2) в документе есть обязательные разделы (BYOK, хранение, отсутствие телеметрии, 6 AI-сайтов);
  *  3) manifest.json содержит homepage_url (не трогая permissions/host_permissions/CSP) и НЕ содержит
  *     служебных ключей `_comment*` (ред. 2: убран warning «Unrecognized manifest key»);
  *     TODO о замене URL и email — в архиве RELEASE_CHECKLIST.md, раздел «Публикация (Edge Add-ons)»;
  *  4) options.html содержит ссылку на privacy.html с target="_blank" и rel="noopener",
- *     а options.js открывает её через chrome.tabs.create + chrome.runtime.getURL.
+ *     а options.ts открывает её через chrome.tabs.create + chrome.runtime.getURL.
  *
  * M-4.4: текст политики не переписан — он обёрнут ключами privacy_* (data-i18n), строка
  * редакции обновлена до «2026-09-13 (ред. 5)» и добавлен пункт истории редакций rev. 5
@@ -27,7 +27,7 @@ const CHECKLIST_PATH = path.join(ROOT, 'RELEASE_CHECKLIST.md');
 
 const privacyHtml = fs.existsSync(PRIVACY_PATH) ? fs.readFileSync(PRIVACY_PATH, 'utf8') : '';
 const optionsHtml = fs.readFileSync(path.join(ROOT, 'options', 'options.html'), 'utf8');
-const optionsJs = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const optionsJs = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 const optionsCss = fs.readFileSync(path.join(ROOT, 'options', 'options.css'), 'utf8');
 const manifestRaw = fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8');
 const manifest = JSON.parse(manifestRaw);
@@ -162,9 +162,9 @@ describe('P1: privacy/privacy.html — обязательные разделы',
 
 describe('P1: privacy/privacy.html — нет внешних ресурсов (MV3 CSP)', () => {
   // M-4.4: страница подключает ТОЛЬКО локальный механизм локализации
-  // (options/i18n-apply.js, относительный путь внутри пакета). Внешних ресурсов и
+  // (options/i18n-apply.ts, относительный путь внутри пакета). Внешних ресурсов и
   // inline-скриптов по-прежнему нет — требование MV3 CSP не ослаблено.
-  const LOCAL_SCRIPT = '<script src="../options/i18n-apply.js"></script>';
+  const LOCAL_SCRIPT = '<script src="../options/i18n-apply.ts"></script>';
 
   test('нет тегов загрузки внешних ресурсов; единственный <script> — локальный', () => {
     const lower = privacyHtml.toLowerCase();
@@ -173,7 +173,7 @@ describe('P1: privacy/privacy.html — нет внешних ресурсов (M
     });
     const scripts = privacyHtml.match(/<script[^>]*>[\s\S]*?<\/script>/gi) || [];
     expect(scripts).toEqual([LOCAL_SCRIPT]);
-    expect(fs.existsSync(path.join(ROOT, 'options', 'i18n-apply.js'))).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, 'options', 'i18n-apply.ts'))).toBe(true);
   });
 
   test('DOM-разбор: подключаемых элементов нет, кроме локального скрипта локализации', () => {
@@ -181,7 +181,7 @@ describe('P1: privacy/privacy.html — нет внешних ресурсов (M
     expect(doc.querySelectorAll('link,img,iframe,object,embed,audio,video,source').length).toBe(0);
     const scripts = Array.from(doc.querySelectorAll('script'));
     expect(scripts.length).toBe(1);
-    expect(scripts[0].getAttribute('src')).toBe('../options/i18n-apply.js');
+    expect(scripts[0].getAttribute('src')).toBe('../options/i18n-apply.ts');
     // inline-кода нет: CSP MV3 запрещает inline-скрипты
     expect(scripts[0].textContent.trim()).toBe('');
   });
@@ -244,7 +244,7 @@ describe('P1: ссылка на политику в UI настроек', () => 
     expect(link.getAttribute('rel')).toBe('noopener');
   });
 
-  test('options.js: клик открывает privacy.html во внешней вкладке', () => {
+  test('options.ts: клик открывает privacy.html во внешней вкладке', () => {
     expect(optionsJs).toContain('// v1.18 (P1): открытие privacy.html во внешней вкладке');
     expect(optionsJs).toContain("document.getElementById('privacy-link')");
     expect(optionsJs).toContain("chrome.tabs.create({ url: chrome.runtime.getURL('privacy/privacy.html') })");

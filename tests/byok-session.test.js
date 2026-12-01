@@ -2,7 +2,7 @@
 // ('aiCmApiKeySession') + миграция прежнего plaintext-ключа из chrome.storage.local.
 //
 // Контур этого сьюта:
-//   * options/options.js (jsdom, реальный код страницы настроек): сохранение ключа не
+//   * options/options.ts (jsdom, реальный код страницы настроек): сохранение ключа не
 //     пишет plaintext в chrome.storage.local (spy), пишет в chrome.storage.session;
 //     статус-строка «Ключ: задан / не задан» — по факту session; кнопка «Убрать ключ»
 //     очищает session; прежний plaintext из local переносится в session при открытии;
@@ -39,7 +39,7 @@ const LEGACY_KEYS = [
 ];
 
 /* =====================================================================================
- * 1. options/options.js — сохранение ключа, статус, «Убрать ключ», миграция (jsdom)
+ * 1. options/options.ts — сохранение ключа, статус, «Убрать ключ», миграция (jsdom)
  * ===================================================================================== */
 
 function setupOptionsDom() {
@@ -164,7 +164,7 @@ function flush() {
   return new Promise(function (resolve) { setTimeout(resolve, 0); });
 }
 
-describe('M-7: options.js — ключ пишется только в chrome.storage.session', () => {
+describe('M-7: options.ts — ключ пишется только в chrome.storage.session', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     setupOptionsDom();

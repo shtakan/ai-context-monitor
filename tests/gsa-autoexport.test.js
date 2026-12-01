@@ -32,7 +32,7 @@ const CONTENT = require('./helpers/content-source.js').contentSource;
 const CONTENT_MODEL = require('./helpers/content-source.js').moduleSource('content-model.ts');
 const INTERCEPT = fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.js'), 'utf8');
 const OPTIONS_HTML = fs.readFileSync(path.join(ROOT, 'options', 'options.html'), 'utf8');
-const OPTIONS_JS = fs.readFileSync(path.join(ROOT, 'options', 'options.js'), 'utf8');
+const OPTIONS_JS = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 
 // Рез по балансу фигурных скобок (как в tests/archive/archive-export-union.test.js).
 function fnDecl(src, name) {
@@ -592,7 +592,7 @@ describe('F3: подпись секции автоэкспорта в options.ht
     expect(sec).toContain('<option value="json">json</option>');
   });
 
-  test('options.js сохраняет json-формат (нормализация значения)', () => {
+  test('options.ts сохраняет json-формат (нормализация значения)', () => {
     expect(OPTIONS_JS).toContain('function normalizeAutoExportFmt(');
     expect(OPTIONS_JS).toContain("aiCmAutoExportFmt: normalizeAutoExportFmt(autoExportFmtSelect.value)");
     expect(OPTIONS_JS).toContain('normalizeAutoExportFmt(data.aiCmAutoExportFmt)');

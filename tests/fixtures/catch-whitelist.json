@@ -301,10 +301,10 @@
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: v = decodeURIComponent(v.replace(/\\+/g, ' '));"
     },
     {
-      "file": "core/content-archive.js",
+      "file": "core/content-archive.ts",
       "category": "debug-instrumentation",
       "lines": [
-        58
+        77
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.dispatchEvent(new CustomEvent('ai-cm-archive-restore', { detail:"
     },
@@ -326,10 +326,10 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: host.dumpTurnsSnapshot('snapshot-at-manual', curCidExp, host.getMessages"
     },
     {
-      "file": "core/content-metric-diag.js",
+      "file": "core/content-metric-diag.ts",
       "category": "feature-detect",
       "lines": [
-        32
+        40
       ],
       "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var metricSrc = baseComplete ? 'base-complete' : (lastBounded ? 'base-fl"
     },
@@ -342,7 +342,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cyrDiag = (t.match(/[\\u0400-\\u04FF]/g) || []).length; var cyrillicPc"
     },
     {
-      "file": "core/content-process-prelude.js",
+      "file": "core/content-process-prelude.ts",
       "category": "debug-instrumentation",
       "lines": [
         44
@@ -350,17 +350,17 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var siteNameS1 = currentAdapter.siteName || ''; if (siteNameS1 && siteNa"
     },
     {
-      "file": "core/content-publish.js",
+      "file": "core/content-publish.ts",
       "category": "guard-clause",
       "lines": [
-        80,
-        97,
-        195
+        90,
+        107,
+        205
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmDiagLine === 'function') { aiCmDiagLine('o22-histkey-dedu"
     },
     {
-      "file": "core/content-tape-restore.js",
+      "file": "core/content-tape-restore.ts",
       "category": "best-effort-guard",
       "lines": [
         24,
@@ -369,7 +369,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var m = location.pathname.match(/\\/app\\/(?!prompts(?:\\/|$)|new(?:\\/|$)|a"
     },
     {
-      "file": "core/content-tape-restore.js",
+      "file": "core/content-tape-restore.ts",
       "category": "debug-instrumentation",
       "lines": [
         175
@@ -377,7 +377,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var svcD8 = getServiceKey(); if (svcD8 === 'gemini') { var cidD8 = ''; t"
     },
     {
-      "file": "core/content-tape-restore.js",
+      "file": "core/content-tape-restore.ts",
       "category": "event-guard",
       "lines": [
         117,
@@ -397,7 +397,7 @@
       "file": "core/content.ts",
       "category": "best-effort-guard",
       "lines": [
-        2664
+        2613
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cidArcCh = getCurrentConvId() || ''; if (cidArcCh) { var archKeyCh ="
     },
@@ -442,9 +442,9 @@
         1596,
         1996,
         2005,
-        2544,
-        2570,
-        2572
+        2493,
+        2519,
+        2521
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: aiCmQwenInitDiag('reshoot-awake-send', {});"
     },
@@ -489,7 +489,7 @@
         922,
         1148,
         1850,
-        2364
+        2313
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiBatchexecuteParser &&"
     },
@@ -499,7 +499,7 @@
       "lines": [
         92,
         378,
-        2424
+        2373
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.g"
     },
@@ -515,7 +515,7 @@
       "file": "core/content.ts",
       "category": "parse-guard",
       "lines": [
-        2606
+        2555
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var BdiagHot = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportB"
     },
@@ -862,7 +862,7 @@
       "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(coldStartEndTimer);"
     },
     {
-      "file": "core/gemini-files.js",
+      "file": "core/gemini-files.ts",
       "category": "best-effort-guard",
       "lines": [
         228
@@ -870,7 +870,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var arr = turn[2][0][4][0][4]; if (!Array.isArray(arr)) return out; for"
     },
     {
-      "file": "core/gemini-files.js",
+      "file": "core/gemini-files.ts",
       "category": "guard-clause",
       "lines": [
         124,
@@ -882,7 +882,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (ctrl) ctrl.abort();"
     },
     {
-      "file": "core/gemini-files.js",
+      "file": "core/gemini-files.ts",
       "category": "parse-guard",
       "lines": [
         789
@@ -1155,7 +1155,7 @@
       "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: var probes = [document.body, document.documentElement]; for (var pi = 0;"
     },
     {
-      "file": "core/gemini-rpc.js",
+      "file": "core/gemini-rpc.ts",
       "category": "debug-instrumentation",
       "lines": [
         203
@@ -1163,7 +1163,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof bodyStr !== 'string' || !bodyStr) return; var params = new UR"
     },
     {
-      "file": "core/gemini-rpc.js",
+      "file": "core/gemini-rpc.ts",
       "category": "guard-clause",
       "lines": [
         93,
@@ -1173,7 +1173,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiInterceptLogic && wind"
     },
     {
-      "file": "core/gemini-rpc.js",
+      "file": "core/gemini-rpc.ts",
       "category": "parse-guard",
       "lines": [
         57,
@@ -1322,69 +1322,69 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (currentAdapter && currentAdapter.siteName === 'gemini') return true;"
     },
     {
-      "file": "core/page-intercept.js",
+      "file": "core/page-intercept.ts",
       "category": "best-effort-guard",
       "lines": [
-        489,
-        491,
-        683
+        515,
+        517,
+        709
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var h = captureHeaders(input, init); if (hasAuth(h)) lastHeaders = h;"
     },
     {
-      "file": "core/page-intercept.js",
+      "file": "core/page-intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
-        76
+        102
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function ( ev) { __aiCmSetDe"
     },
     {
-      "file": "core/page-intercept.js",
+      "file": "core/page-intercept.ts",
       "category": "event-guard",
       "lines": [
-        140,
-        178,
-        412
+        166,
+        204,
+        438
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
     },
     {
-      "file": "core/page-intercept.js",
+      "file": "core/page-intercept.ts",
       "category": "guard-clause",
       "lines": [
-        191,
-        195,
-        297
+        217,
+        221,
+        323
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof input === 'string') return input; if (input && input.url) ret"
     },
     {
-      "file": "core/page-intercept.js",
+      "file": "core/page-intercept.ts",
       "category": "local-helper-guard",
       "lines": [
-        165,
-        173,
-        177
+        191,
+        199,
+        203
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
     },
     {
-      "file": "core/page-intercept.js",
+      "file": "core/page-intercept.ts",
       "category": "noop-guard",
       "lines": [
-        484
+        510
       ],
       "reason": "noop-guard: единственный no-op — штатный выход из цикла/функции без восстановления; пример: copy = resp.clone();"
     },
     {
-      "file": "core/page-intercept.js",
+      "file": "core/page-intercept.ts",
       "category": "timing-guard",
       "lines": [
-        128,
-        447,
-        638,
-        647
+        154,
+        473,
+        664,
+        673
       ],
       "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(fallbackTimer);"
     },
@@ -1437,7 +1437,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiInterceptLogic && type"
     },
     {
-      "file": "core/perplexity-intercept.js",
+      "file": "core/perplexity-intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
         25
@@ -1445,7 +1445,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDeb"
     },
     {
-      "file": "core/perplexity-intercept.js",
+      "file": "core/perplexity-intercept.ts",
       "category": "event-guard",
       "lines": [
         267,
@@ -1454,7 +1454,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
     },
     {
-      "file": "core/perplexity-intercept.js",
+      "file": "core/perplexity-intercept.ts",
       "category": "local-helper-guard",
       "lines": [
         278,
@@ -1464,17 +1464,17 @@
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
     },
     {
-      "file": "core/perplexity-intercept.js",
+      "file": "core/perplexity-intercept.ts",
       "category": "parse-guard",
       "lines": [
         114,
         178,
-        528
+        534
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: raw = decodeURIComponent(raw);"
     },
     {
-      "file": "core/qwen-files.js",
+      "file": "core/qwen-files.ts",
       "category": "guard-clause",
       "lines": [
         129,
@@ -1486,9 +1486,9 @@
       "file": "core/qwen-intercept.js",
       "category": "best-effort-guard",
       "lines": [
-        120,
-        209,
-        408
+        126,
+        215,
+        414
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: iterator.return();"
     },
@@ -1496,12 +1496,12 @@
       "file": "core/qwen-intercept.js",
       "category": "debug-instrumentation",
       "lines": [
-        74,
-        77,
-        144,
-        2374,
-        2406,
-        2421
+        79,
+        82,
+        150,
+        1892,
+        1924,
+        1939
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: for (var i = 0; i < diagRing.length; i++) printDiag(diagRing[i][0], diag"
     },
@@ -1509,8 +1509,8 @@
       "file": "core/qwen-intercept.js",
       "category": "event-guard",
       "lines": [
-        2459,
-        2481
+        1977,
+        1999
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); dis"
     },
@@ -1518,8 +1518,8 @@
       "file": "core/qwen-intercept.js",
       "category": "guard-clause",
       "lines": [
-        157,
-        164
+        163,
+        170
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof input === 'string') return input; if (input && typeof input.u"
     },
@@ -1527,7 +1527,7 @@
       "file": "core/qwen-intercept.js",
       "category": "host-api-guard",
       "lines": [
-        102
+        108
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof sessionStorage !== 'undefined' && sessionStorage && sessionSt"
     },
@@ -1535,9 +1535,9 @@
       "file": "core/qwen-intercept.js",
       "category": "local-helper-guard",
       "lines": [
-        2489,
-        2493,
-        2494
+        2007,
+        2011,
+        2012
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkChatChange();"
     },
@@ -1545,7 +1545,7 @@
       "file": "core/qwen-intercept.js",
       "category": "logging-guard",
       "lines": [
-        138
+        144
       ],
       "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: var f = fields || {}; diagLineCount++; if (typeof aiCmDiagLine === 'func"
     },
@@ -1553,8 +1553,8 @@
       "file": "core/qwen-intercept.js",
       "category": "parse-guard",
       "lines": [
-        194,
-        202
+        200,
+        208
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var m = /[?&]chat_id=([^&]+)/.exec(url); if (m) return decodeURIComponen"
     },

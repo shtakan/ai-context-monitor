@@ -1,5 +1,5 @@
 /**
- * core/qwen-files.js — R2: экспорт вложений Qwen с ТЕКСТОМ (MAIN-мир).
+ * core/qwen-files.ts — R2: экспорт вложений Qwen с ТЕКСТОМ (MAIN-мир).
  *
  * Зачем: сообщение Qwen с вложением несёт в истории только МЕТАДАННЫЕ файла
  * (node.files[]: id, name, file_type, size, status, url), а тело лежит на CDN
@@ -52,8 +52,8 @@
   if (typeof window !== 'undefined' && window.AiCmQwenFiles) return;
 
   // Зависимости ядра. Заполняется ровно один раз через __bind(...) из core/qwen-intercept.js.
-  var D = null;
-  var Fn = {};
+  var D: any = null;
+  var Fn: any = {};
 
   // ===== СЕКЦИЯ 1: КОНСТАНТЫ И СОСТОЯНИЕ =====
   // Лимиты R2: одно вложение не имеет права раздуть память (200 000 символов),
@@ -129,7 +129,7 @@
     } catch (eDiag) { /* ignore */ }
   }
 
-  function qfWarn(tag, msg, e) {
+  function qfWarn(tag, msg, e?: any) {
     if (typeof aiCmDiagWarn === 'function') aiCmDiagWarn(tag, msg, e);
   }
 
@@ -540,7 +540,7 @@
       if (res && res.ok === true) return res;
       var status = res && res.status;
       if (status !== 404 && status !== 403) return res;
-      var retry = { method: 'GET', credentials: 'include', cache: 'reload' };
+      var retry: any = { method: 'GET', credentials: 'include', cache: 'reload' };
       if (opts && opts.signal) retry.signal = opts.signal;
       return once(retry).then(function (res2) {
         return (res2 && res2.ok === true) ? res2 : (res2 || res);
@@ -563,7 +563,7 @@
       return Promise.resolve({ ok: false, reason: 'pdf-unavailable', text: '' });
     }
     var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
-    var opts = { method: 'GET', credentials: 'omit' };
+    var opts: any = { method: 'GET', credentials: 'omit' };
     if (ctrl && ctrl.signal) opts.signal = ctrl.signal;
     return new Promise(function (resolve) {
       var settled = false;
@@ -859,7 +859,7 @@
       try { meta = D.lastEmitMeta || null; } catch (eMeta) { meta = null; }
       var tokens = (meta && typeof meta.tokens === 'number') ? meta.tokens : 0;
       var complete = !(meta && meta.complete === false);
-      var s = {
+      var s: any = {
         usage: { input: tokens },
         complete: complete,
         chatId: (meta && qfStr(meta.chatId)) || '',

@@ -11,7 +11,34 @@
 // Контракт: AiCmPdfHost.parsePdf(bytes, {maxChars, maxPages}) → Promise<result>,
 // где result = { ok, text, pages, truncated, reason }. Причина — только код
 // (pdf-password / pdf-invalid / pdf-host-error), без текста исключения наружу.
-(function (root) {
+interface AiCmPdfHostResult {
+  ok: boolean;
+  text: string;
+  pages: number;
+  truncated: boolean;
+  reason: string;
+  size?: number;
+  ms?: number;
+  errorName?: string;
+}
+interface AiCmPdfHostOptions {
+  maxChars?: number;
+  maxPages?: number;
+}
+interface AiCmPdfTextHelper {
+  collectPages(pages: unknown, opts: { maxChars: number; maxPages: number }): { text: string; pages: number; truncated: boolean };
+}
+interface AiCmPdfHostApi {
+  parsePdf(bytes: ArrayBuffer | Uint8Array | null | undefined, opts?: AiCmPdfHostOptions): Promise<AiCmPdfHostResult>;
+  loadLib(): Promise<any>;
+  stop(): boolean;
+}
+interface AiCmPdfHostRoot {
+  chrome?: any;
+  AiCmPdfText?: AiCmPdfTextHelper;
+  AiCmPdfHost?: AiCmPdfHostApi;
+}
+(function (root: AiCmPdfHostRoot) {
   'use strict';
 
   var LIB_PATH = 'lib/pdf.min.mjs';
@@ -19,24 +46,24 @@
   var DEFAULT_MAX_CHARS = 200000;
   var DEFAULT_MAX_PAGES = 500;
 
-  var libPromise = null;
-  var activeTask = null;
+  var libPromise: Promise<any> | null = null;
+  var activeTask: any = null;
 
-  function warn(tag, e) {
+  function warn(tag: string, e: unknown): void {
     if (typeof console !== 'undefined' && typeof console.warn === 'function') {
       console.warn('[ai-cm-pdf-host] ' + tag + ':', e);
     }
   }
 
-  function num(v) {
-    var n = typeof v === 'number' ? v : parseInt(v, 10);
+  function num(v: unknown): number {
+    var n = typeof v === 'number' ? v : parseInt(String(v), 10);
     return (isFinite(n) && n > 0) ? n : 0;
   }
 
   // Фикс A: info-строка завершения парсинга (pages/длина текста/код причины).
   // console.log, а не warn: успешный разбор — не предупреждение, и страж
   // bare-console-warn (core/ и adapters/) этот файл не сканирует.
-  function infoDone(res) {
+  function infoDone(res: Partial<AiCmPdfHostResult> | null | undefined): void {
     if (typeof console === 'undefined' || typeof console.log !== 'function') return;
     var r = res || {};
     var text = (typeof r.text === 'string') ? r.text : '';
@@ -46,7 +73,7 @@
     try { console.log(line); } catch (eInfo) { }
   }
 
-  function extUrl(relPath) {
+  function extUrl(relPath: string): string {
     try {
       if (root.chrome && root.chrome.runtime && typeof root.chrome.runtime.getURL === 'function') {
         return root.chrome.runtime.getURL(relPath);
@@ -57,7 +84,7 @@
 
   // Загрузка библиотеки ровно один раз на контекст: повторный import() стоит
   // мегабайт разбора и на второй PDF не нужен.
-  function loadLib() {
+  function loadLib(): Promise<any> {
     if (libPromise) return libPromise;
     var url = extUrl(LIB_PATH);
     libPromise = import(url).then(function (mod) {
@@ -73,7 +100,7 @@
     return libPromise;
   }
 
-  function mapError(err) {
+  function mapError(err: any): string {
     var name = String((err && err.name) || '');
     if (name === 'PasswordException') return 'pdf-password';
     if (name === 'InvalidPDFException' || name === 'FormatError') return 'pdf-invalid';
@@ -82,14 +109,14 @@
     return 'pdf-host-error';
   }
 
-  function textHelper() {
+  function textHelper(): AiCmPdfTextHelper | null {
     var helper = root.AiCmPdfText;
     return (helper && typeof helper.collectPages === 'function') ? helper : null;
   }
 
   // Последовательный обход страниц: pdf.js не любит параллельный getPage на одном
   // документе, а память страницы освобождается сразу после выгрузки items.
-  function readPages(doc, maxPages) {
+  function readPages(doc: any, maxPages: number): Promise<Array<{ items: any[] }>> {
     var total = num(doc.numPages);
     var limit = Math.min(total, maxPages);
     var pages = [];
@@ -112,7 +139,7 @@
     return step();
   }
 
-  function fallbackCollect(pages, maxChars, maxPages) {
+  function fallbackCollect(pages: Array<{ items: any[] }>, maxChars: number, maxPages: number): { text: string; pages: number; truncated: boolean } {
     var text = '';
     for (var i = 0; i < pages.length; i++) {
       if (text) text += '\n';
@@ -126,11 +153,11 @@
     };
   }
 
-  function done(result) {
+  function done<T>(result: T): T {
     return result;
   }
 
-  function parsePdf(bytes, opts) {
+  function parsePdf(bytes: ArrayBuffer | Uint8Array | null | undefined, opts?: AiCmPdfHostOptions): Promise<AiCmPdfHostResult> {
     var o = opts || {};
     var maxChars = num(o.maxChars) || DEFAULT_MAX_CHARS;
     var maxPages = num(o.maxPages) || DEFAULT_MAX_PAGES;
@@ -185,7 +212,7 @@
 
   // destroy() убивает и документ, и воркер: иначе воркер живёт до закрытия
   // offscreen-документа и держит память распакованного PDF.
-  function destroyTask(task) {
+  function destroyTask(task: any): void {
     try {
       if (task && typeof task.destroy === 'function') {
         var p = task.destroy();
@@ -196,17 +223,18 @@
 
   // Отмена по сценарию провайдера (закрытие вкладки, смена чата): результат уже
   // никому не нужен, но воркер должен остановиться.
-  function stop() {
+  function stop(): boolean {
     var task = activeTask;
     activeTask = null;
     destroyTask(task);
     return true;
   }
 
-  root.AiCmPdfHost = {
+  var api: AiCmPdfHostApi = {
     parsePdf: parsePdf,
     loadLib: loadLib,
     stop: stop
   };
-  if (typeof module !== 'undefined' && module.exports) module.exports = root.AiCmPdfHost;
-}(typeof self !== 'undefined' ? self : globalThis));
+  root.AiCmPdfHost = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+}(typeof self !== 'undefined' ? (self as unknown as AiCmPdfHostRoot) : (globalThis as unknown as AiCmPdfHostRoot)));

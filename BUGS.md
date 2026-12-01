@@ -50,6 +50,17 @@ merge идёт только в пустой pending-ход по chatId + respons
 native-цепочка при восстановленном тексте не используется.
 Live-подтверждение в Chrome: save → F5 → автоматический restore → merge,
 `tailPending=false`, `recoveredLiveTail=true`, `recoveredFrom='live-tail'`.
+**Live-приёмка Firefox (2026-11-30): PASS (5/5).** Temporary add-on
+`dist-firefox` 2.4.1 (HEAD `2431f88` + Stage 10/stale-dom правки), Firefox 161,
+профиль `hJ2udkW2.Профиль 1`, без `-marionette`, чат `56131c00`:
+journal on → `restored=["FF-BASELINE"]`; restore после F5 →
+`tailPending=false`, `recoveredLiveTail=true`, `recoveredFrom='live-tail'`;
+opt-out off → `enabled=false`, `keys=[]`, `restored=[]`; opt-out on →
+`restored=["FF-REENABLED"]`. Evidence:
+`acceptance/BIG-2026-11/2.4/live-bug25/firefox-2026-11-30/` (`README.md`,
+`01`–`05` JSON, консольные логи). Наблюдение: после F5 при opt-out off бейдж
+~0,4 % до прихода истории Qwen (268 msgs / ~1,18 млн токенов), затем 19 % —
+провайдерская задержка, не дефект журнала.
 Evidence: `acceptance/BIG-2026-11/2.4/live-bug25/`, отчёт
 `acceptance/BIG-2026-11/2.4/BUG-25-FIX.md`. Регрессии закрыты
 `tests/qwen-bug25-tail-pending.test.js` и `tests/qwen-live-tail-journal.test.js`.
@@ -195,9 +206,11 @@ A: 270 сообщений / 1 186 431 ток. / **118.6 %**; B: 58 / 249 937 / *
 heldMs=10387` (разрешённый предохранитель). Пятый клик не дал смены чата
 (остался тот же разговор) — на результат не влияет.
 
-Наблюдение (не дефект): `heldMs` отсчитывается от hold предыдущего чата —
-`aiCmQwenStaleDomSince` не сбрасывается на chat-change; бейдж всё равно
-рисуется, сброс — кандидат на мелкую чистку.
+Наблюдение (закрыто 2026-11-30): `heldMs` отсчитывался от hold предыдущего
+чата — `aiCmQwenStaleDomSince` не сбрасывался на chat-change; бейдж всё равно
+рисовался. Теперь метка обнуляется в ветке смены `convId` (вместе с захватом
+эталона, до `resetConversationState()`): `heldMs` считается от hold нового
+чата; пин — `tests/qwen-spa-dom-settle.test.js` (BUG-28 chat-change reset).
 
 ---
 

@@ -36,7 +36,7 @@ const PIPELINE_SRC = read('utils/export-emit-pipeline.ts');
 // R1 (Ph2): utils/debug.ts — ESM-модуль, поэтому песочнице нужен classic-срез без
 // `export`-префиксов (loadAsClassic снимает их и разворачивает import'ы).
 const DEBUG_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/debug.ts');
-const OPTIONS_JS = read('options/options.js');
+const OPTIONS_JS = read('options/options.ts');
 const OPTIONS_HTML = read('options/options.html');
 const ru = JSON.parse(read('_locales/ru/messages.json'));
 

@@ -15,7 +15,7 @@
  *   loadEsmGlobal('utils/export-text-builders.ts', 'AiCmExportBuilders')
  *                                                      → публичное API, которое
  *                                                        модуль кладёт в window
- *   loadAsClassic('print/print.js')                    → исходник с уже
+ *   loadAsClassic('print/print.ts')                    → исходник с уже
  *                                                        втянутыми зависимостями,
  *                                                        для new Function(...)
  */

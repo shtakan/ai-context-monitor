@@ -16,7 +16,7 @@
     "reason": "legacy-pin"
   },
   "tests/adapters/aistudio-files-drain.test.js": {
-    "count": 14,
+    "count": 13,
     "reason": "vm-harness"
   },
   "tests/adapters/aistudio-files-module.test.js": {
@@ -160,7 +160,7 @@
     "reason": "legacy-pin"
   },
   "tests/adapters/qwen-files-module.test.js": {
-    "count": 25,
+    "count": 22,
     "reason": "vm-harness"
   },
   "tests/adapters/qwen-mcp-sync.test.js": {
@@ -364,7 +364,7 @@
     "reason": "static-linter"
   },
   "tests/o14-reset-popup-snapshot.test.js": {
-    "count": 8,
+    "count": 6,
     "reason": "legacy-pin"
   },
   "tests/o21-deepseek-dom-instrumentation.test.js": {
@@ -500,7 +500,7 @@
     "reason": "legacy-pin"
   },
   "tests/qwen-r4-files-only.test.js": {
-    "count": 2,
+    "count": 1,
     "reason": "legacy-pin"
   },
   "tests/qwen-reasoning-export-o37.test.js": {
@@ -554,5 +554,9 @@
   "tests/native-chain-stage6.test.js": {
     "count": 4,
     "reason": "static-linter"
+  },
+  "tests/helpers/qwen-source.js": {
+    "count": 1,
+    "reason": "vm-harness"
   }
 }

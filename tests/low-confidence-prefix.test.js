@@ -55,7 +55,7 @@ describe('источник content.js: живой флаг baseComplete', () => 
   });
 });
 
-// ---- поведение: низкоуровневая модель логики options.js:378 ----
+// ---- поведение: низкоуровневая модель логики options.ts:378 ----
 //   var lowConfPrefix = (hist && hist.isLowConfidenceBase === true) ? '[LOW CONFIDENCE]_' : '';
 function buildName(hist, ext) {
   var lowConfPrefix = (hist && hist.isLowConfidenceBase === true) ? '[LOW CONFIDENCE]_' : '';
