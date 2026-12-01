@@ -105,3 +105,73 @@ callback), потом перенос.
 - `qwen-files.ts` / `gemini-files.ts` — in-place TS (средний приоритет).
 - `with(D)`-цепочки не трогать.
 - Обновить `STATE.md`/handoff по итогам Stage 19, затем решать по релизу.
+
+## 7. Результат Stage 19 (2026-12-01)
+
+**Commit:** `4536929 refactor(2.4): extract qwen history parser to TypeScript (Stage 19)`.
+
+### Что фактически вынесено
+
+Карта зависимостей (Babel AST, 130 деклараций IIFE) дала **24 функции + 3
+константы / 568 строк** вместо ориентира «~54 / ~723»:
+
+- навигация payload: `contentListOf`, `isHistoryMessageNode`,
+  `walkHistoryMessages`, `historyMessageId`, `historyChatIdOf`,
+  `findHistoryChatId`, `historyFilesOf`;
+- reasoning: `thinkingTextOf`, `historyThinkingOf`, `qwenThinkingItem`,
+  `qwenContentText`, `qwenReasoningOf`;
+- tool/web (BUG-27/MCP): `TOOL_EXTRA_KEYS`, `TOOL_EXTRA_SKIP`,
+  `collectToolPayloadText`, `toolExtrasTextOf`, `isNonDialogPhase`,
+  `isWebToolName`, `extrasContainWebTool`, `dialogToolTextOf`,
+  `cleanQwenFileText`;
+- ответ/usage: `historyAnswerOf`, `historyUsageOf`;
+- форма/цепочка/вход: `qwenPayloadShapeOf`, `parseQwenHistory`,
+  `qwenParseFullChain`, `PHASE_THINKING`.
+
+`reindexByChain` (мутирует `turns`/`pq.orderFloor`) и `mergeRestoredLiveTail`
+(live-tail журнал + `currentChatId`/`userTurns`) **оставлены в ядре** — это
+состояние, а не разбор payload. `diagTag` передаётся как `deps.diag`;
+`PHASE_THINKING` импортируется из парсера (один литерал на SSE/history).
+
+### Файлы
+
+- `utils/qwen-history-parser.ts` — новый ESM-модуль (728 строк).
+- `core/qwen-intercept.js` — 2916 → 2296 строк; импорт + `deps.diag`;
+  удалены два региона (665–944 / 946–1155 и 2606–2745).
+- `tests/helpers/qwen-source.js` — stripped-исходник парсера для пинов.
+- `tests/qwen-pagination.test.js`, `tests/qwen-o39-history-reasoning.test.js`,
+  `tests/adapters/qwen-mcp-sync.test.js`, `tests/adapters/qwen-files-module.test.js`
+  — читают конкатенацию ядра и парсера; в песочницу добавлен `normalizeUsage`.
+- `tests/fixtures/catch-whitelist.json` — 20 записей Qwen перепривязаны
+  (`tools/_s19-repin-whitelist.js`, delta last −482); totalEntries 422.
+- `tests/fixtures/behavior-gate-whitelist.json` — новый helper (count 1);
+  у `qwen-files-module` count 25 → 22 (3 пина ушли в helper-property).
+
+### Гейты
+
+| Гейт | Результат |
+|---|---|
+| `tsc --noEmit` | 0 |
+| `eslint . --max-warnings 0` | 0 |
+| `lint:arch` | 0 (224 файла) |
+| Jest | 317/317 suites, 4832 passed, 7 skipped |
+| `build` / `build:prod` | exit 0, dist 53 `.js` |
+| runtime identity | 22/24 тел байтово равны; 2 — только `deps`/`diag` |
+
+### Live
+
+Chrome 158, bsk Agent Window, extension 2.4.1 из `dist/`; чат `56131c00`:
+
+- холодная загрузка: 348 сообщений / 362 узла / 174 хода / 49 reasonings,
+  `qwen-payload-shape` и `qwen-mcp-diag` на месте, бейдж 21.1 %/211 476;
+- F5: 350 / 364, `baseComplete=1`, снимок 348/174, модель Qwen3.7-Plus,
+  `qwen-export-snapshot native=1 nativeFresh=used lastSource=history`;
+- SSE: **N/A** — провайдер вернул «issue connecting to Qwen3.7-Plus» до
+  запроса; `qwen-sse`=0;
+- пагинация: **N/A** — history одним payload, старого курсора нет;
+- Firefox: отдельным логом не снимался (ручной temporary add-on).
+
+Evidence: `acceptance/BIG-2026-11/2.4/live/ts-stage19-2026-12-01/`
+(`README.md`, `chrome-console-load.json`, `chrome-console-f5.json`,
+`chrome-console-f5-complete.json`, `chrome-console-sse-attempt.json`,
+`chrome-live.json`, `chrome-qwen-stage19.png`).
