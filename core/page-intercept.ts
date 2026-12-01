@@ -1,4 +1,4 @@
-// core/page-intercept.js  (v14 = v13 + подавление ложных unhandled rejection от чужих прерванных fetch)
+// core/page-intercept.ts  (v14 = v13 + подавление ложных unhandled rejection от чужих прерванных fetch)
 // Мир сайта (world: "MAIN"), document_start — регистрация из background.js.
 //
 // Идея Олега, реализованная буквально: realtime берёт показания ТОГО ЖЕ полного
@@ -72,15 +72,41 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
   if (window.__aiCmInterceptInstalled) return;
   window.__aiCmInterceptInstalled = true;
 
+  /** Результат разбора полного снимка ChatGPT. */
+  interface ParsedHistory {
+    text: string;
+    count: number;
+    lastText: string;
+    lastModelSlug: string;
+    pieces: string[];
+    ids: string[];
+    roles: string[];
+    lastRole: string;
+    imgCount: number;
+    imgTokens: number;
+    strippedMarkers: number;
+    firstUserHead: string;
+    nodeCount: number;
+    chainMode: string;
+    native: any;
+  }
+
+  interface AttachBreak {
+    imgTokens: number;
+    docTokens: number;
+    imgCount: number;
+    docCount: number;
+  }
+
   // v31: флаг «Подробные логи» транслируется из content.js (ISOLATED) через CustomEvent
-  try { window.addEventListener('ai-cm-debug-logs', function (/** @type {CustomEvent} */ ev) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
+  try { window.addEventListener('ai-cm-debug-logs', function (ev: any) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
 
   var originalFetch = window.fetch;
   if (typeof originalFetch !== 'function') return;
 
   // ---- состояние для «виртуального F5» ----
-  var lastHeaders = null;       // свежий набор заголовков сайта (вкл. Authorization)
-  var lastSnapshotUrl = null;   // адрес последнего полного снимка, по которому сайт получил 200
+  var lastHeaders: Record<string, string> | null = null; // свежий набор заголовков сайта (вкл. Authorization)
+  var lastSnapshotUrl: string | null = null;   // адрес последнего полного снимка, по которому сайт получил 200
   var refreshBusy = false;
   var activeDisabled = false;   // если активный запрос не прошёл — выключаем его
   var dirty = false;            // был обмен с последнего снимка
@@ -89,35 +115,35 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
 
   // ---- учёт изображений в диалоге (включения, как в Gemini) ----
   var IMAGE_DEFAULT_TOKENS = 765;  // средняя оценка OpenAI high-detail, 1024×1024
-  var attachSeen = {};
+  var attachSeen: Record<string, number> = {};
   var attachTokens = 0;
-  var attachBreak = { imgTokens: 0, docTokens: 0, imgCount: 0, docCount: 0 };
+  var attachBreak: AttachBreak = { imgTokens: 0, docTokens: 0, imgCount: 0, docCount: 0 };
   var loggedAttach = false;
 
   // ---- v13: состояние для switch-refetch (in-memory cache ChatGPT) ----
   var lastLoadedConvId = '';
-  var switchRefetchTimer = null;
+  var switchRefetchTimer: any = null;
   var lastSnapshotCount = 0;
   var lastSnapshotLastRole = '';
 
   // ---- v15: follow-up после отправки (длинный стрим может завершиться позже 2.5с) ----
-  var postSendFollowUpTimer = null;
+  var postSendFollowUpTimer: any = null;
   var postSendFollowUpAttempt = 0;
   var postSendBaselineCount = -1;
   var activeHttpRetryCount = 0;
 
   var activeRetryCount = 0;       // счётчик ретраев activeRefresh при устаревшем JSON (последнее — user)
   var passiveGetInFlight = false; // флаг: пассивный GET полного снимка для текущего чата ещё в полёте
-  var fallbackTimer = null;       // таймер отложенного фолбэка снимка при открытии/переключении
+  var fallbackTimer: any = null;  // таймер отложенного фолбэка снимка при открытии/переключении
 
   // ============== v11: детектор смены чата в SPA (образец: gemini-intercept.js v17) ==============
   // ChatGPT URL: https://chatgpt.com/c/<conversation-id> — регексп живёт в ESM-модуле.
-  function getConvId() {
+  function getConvId(): string {
     return getConvIdFromPath(location.pathname);
   }
   var currentConvId = getConvId();
 
-  function resetForNewConversation() {
+  function resetForNewConversation(): void {
     lastSnapshotUrl = null;
     lastLoadedConvId = '';
     lastSnapshotCount = 0;
@@ -142,7 +168,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
     scheduleFallback(currentConvId, 2000);
   }
 
-  function checkConvChange() {
+  function checkConvChange(): void {
     var newId = getConvId();
     // O-34 (N1): сброс и при ПОТЕРЕ convId — уход на URL без /c/<id> (корень чата,
     // /gpts, новый чат) обязан очистить состояние прошлого разговора: иначе
@@ -179,7 +205,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
   // ============================================================================================
 
   // ---- v12: извлечь convId из URL бэкенд-запроса (для проверки гонки) ----
-  function convIdFromBackendUrl(url) {
+  function convIdFromBackendUrl(url: string): string {
     try {
       // URL: /backend-api/conversation/<convId>  или  .../backend-api/conversation/<convId>?...
       var m = url.match(/\/backend-api\/conversation\/([A-Za-z0-9_-]+)/);
@@ -187,21 +213,21 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
     } catch (e) { return ''; }
   }
 
-  function urlOf(input) {
+  function urlOf(input: any): string {
     try { if (typeof input === 'string') return input; if (input && input.url) return input.url; } catch (e) { /* ignore */ }
     return '';
   }
-  function methodOf(input, init) {
+  function methodOf(input: any, init: any): string {
     try { if (init && init.method) return String(init.method).toUpperCase(); if (input && input.method) return String(input.method).toUpperCase(); } catch (e) { /* ignore */ }
     return 'GET';
   }
-  function tail(url) {
+  function tail(url: string): string {
     var i = url.indexOf('/backend-api/');
     var s = (i !== -1) ? url.slice(i) : url;
     return s.length > 72 ? s.slice(0, 72) + '…' : s;
   }
 
-  function isFullSnapshotGet(url, m) {
+  function isFullSnapshotGet(url: string, m: string): boolean {
     return !!url && m === 'GET' &&
       url.indexOf('/backend-api/conversation/') !== -1 &&
       url.indexOf('/stream') === -1 &&
@@ -209,17 +235,17 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
       url.indexOf('/textdocs') === -1 &&
       url.indexOf(guardToken) === -1;
   }
-  function isBackend(url) { return !!url && url.indexOf('/backend-api/') !== -1; }
-  function isSendPost(url, m) {
+  function isBackend(url: string): boolean { return !!url && url.indexOf('/backend-api/') !== -1; }
+  function isSendPost(url: string, m: string): boolean {
     return !!url && m === 'POST' && url.indexOf('/f/conversation') !== -1 && url.indexOf('/prepare') === -1;
   }
-  function isStreamEnd(url, m) {
+  function isStreamEnd(url: string, m: string): boolean {
     return !!url && m === 'GET' && url.indexOf('/backend-api/conversation/') !== -1 && url.indexOf('/stream') !== -1;
   }
 
   // ---- запоминаем заголовки сайта (включая пропуск) из его исходящих запросов ----
-  function captureHeaders(input, init) {
-    var h = {};
+  function captureHeaders(input: any, init: any): Record<string, string> {
+    var h: Record<string, string> = {};
     try {
       if (typeof Request !== 'undefined' && input instanceof Request && input.headers && typeof input.headers.forEach === 'function') {
         input.headers.forEach(function (v, k) { h[k] = v; });
@@ -235,14 +261,14 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
     } catch (e) { swallow(e, 'page-intercept:captureHeaders-init'); }
     return h;
   }
-  function hasAuth(h) {
+  function hasAuth(h: Record<string, string> | null): boolean {
     if (!h) return false;
     for (var k in h) if (k.toLowerCase() === 'authorization' && h[k]) return true;
     return false;
   }
 
   // ---- разбор полного снимка (тот же, что при F5) ----
-  function parseHistory(data) {
+  function parseHistory(data: any): ParsedHistory {
     var mapping = (data && data.mapping) ? data.mapping : {};
     var nodeCount = 0;
     try { nodeCount = Object.keys(mapping).length; } catch (e) { nodeCount = 0; }
@@ -259,7 +285,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
     var nativeNodes = [];
     var nativeIdSet = {};
     var sanitizeText = sanitizeChatGPTText;
-    function countMarkers(s) {
+    function countMarkers(s: unknown): number {
       if (typeof s !== 'string') return 0;
       var n = 0; var m;
       m = s.match(/\uE200(?:entity|cite|image_group)\uE202[^\uE200\uE201]*?\uE201/g); if (m) n += m.length; // PUA-токены
@@ -365,7 +391,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
     }
     return { text: pieces.join('\n'), count: count, lastText: lastText, lastModelSlug: lastModelSlug, pieces: pieces, ids: ids, roles: roles, lastRole: lastRole, imgCount: imgCount, imgTokens: imgTokens, strippedMarkers: strippedMarkers, firstUserHead: firstUserHead, nodeCount: nodeCount, chainMode: chainMode, native: nativeBuilt ? { nodes: nativeNodes, currentId: String((data && data.current_node) || ''), linear: false } : null };
   }
-  function emitSnapshot(parsed, when) {
+  function emitSnapshot(parsed: ParsedHistory, when: string): void {
     if (!parsed.text) return;
     lastLoadedConvId = currentConvId;
     lastSnapshotCount = parsed.count || 0;
@@ -411,7 +437,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
       }));
     } catch (e) { /* ignore */ }
   }
-  function handleSnapshot(response, when, expectedConvId) {
+  function handleSnapshot(response: Response, when: string, expectedConvId?: string): void {
     var copy = response.clone();
     copy.json().then(function (data) {
       // v12: проверка гонки — ответ от старого чата игнорируем
@@ -425,7 +451,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
 
   // v15: не ходим активным GET на placeholder/пустой convId (после account switch
   // ChatGPT сначала живёт как local-chatgpt, реальный id приходит позже).
-  function isRealConvId(id) {
+  function isRealConvId(id: any): boolean {
     var s = String(id || '');
     if (!s || /^local-chatgpt$/i.test(s)) return false;
     return /^[A-Za-z0-9_-]{16,}$/.test(s);
@@ -433,7 +459,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
 
   // v15: lastSnapshotUrl мог остаться от прошлого чата/аккаунта; для активного
   // снимка берём его только если convId совпадает с текущим, иначе строим URL.
-  function snapshotUrlForConv(url, convId) {
+  function snapshotUrlForConv(url: any, convId: any): string | null {
     if (!isRealConvId(convId)) return null;
     var clean = String(url || '').split('?')[0];
     if (clean && convIdFromBackendUrl(clean) === convId) return clean;
@@ -443,7 +469,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
   // v15: после отправки длинный ответ может завершиться позже первого 2.5с-снимка.
   // Держим follow-up, пока в истории не появится assistant после нового хода.
   var postSendFollowUpDelays = [8000, 18000, 35000, 60000];
-  function schedulePostSendFollowUp() {
+  function schedulePostSendFollowUp(): void {
     try { clearTimeout(postSendFollowUpTimer); } catch (e) { /* ignore */ }
     postSendBaselineCount = lastSnapshotCount;
     postSendFollowUpAttempt = 0;
@@ -476,7 +502,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
 
   // v15: точно ждём завершения тела POST /f/conversation (clone().text()),
   // затем просим активный снимок. Follow-up выше — страховка, если clone недоступен.
-  function scheduleActiveAfterResponse(responsePromise) {
+  function scheduleActiveAfterResponse(responsePromise: Promise<any>): void {
     try {
       responsePromise.then(function (resp) {
         if (!resp || !resp.ok) return;
@@ -492,7 +518,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
   }
 
   // ---- «виртуальный F5»: активный GET полного снимка заголовками сайта ----
-  function activeRefresh(reason) {
+  function activeRefresh(reason: string): void {
     if (activeDisabled || refreshBusy) return;
     if (!isRealConvId(currentConvId)) {
       dirty = true;
@@ -510,7 +536,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
     // v12: запоминаем convId на момент отправки для проверки гонки
     var sentConvId = currentConvId;
     refreshBusy = true;
-    var /** @type {Record<string, string>} */ headers = {};
+    var /** @type {Record<string, string>} */ headers: Record<string, string> = {};
     for (var k in lastHeaders) headers[k] = lastHeaders[k]; // воспроизводим свежий набор сайта
     // помечаем URL, чтобы наша обёртка не словила свой же запрос как входящий снимок
     var sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
@@ -593,14 +619,14 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
       .finally(function () { refreshBusy = false; });
   }
 
-  function scheduleActive(reason, delay) {
+  function scheduleActive(reason: string, delay: number): void {
     if (activeDisabled) return;
     dirty = true;
     setTimeout(function () { activeRefresh(reason); }, delay);
   }
 
   // ---- отложенный фолбэк активного снимка (для аккаунтов, где сайт не делает пассивный GET) ----
-  function fallbackSnapshot(convId) {
+  function fallbackSnapshot(convId: string): void {
     if (!isRealConvId(convId)) return;
     // Пропуск: пассивный снимок для текущего convId уже получен
     if (lastLoadedConvId === convId) {
@@ -614,9 +640,9 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
     }
     console.log('[ai-cm-intercept] fallback: активный снимок');
     var url = location.origin + '/backend-api/conversation/' + convId;
-    var /** @type {RequestInit} */ init = { method: 'GET', credentials: 'include' };
+    var /** @type {RequestInit} */ init: RequestInit = { method: 'GET', credentials: 'include' };
     if (lastHeaders && hasAuth(lastHeaders)) {
-      var /** @type {Record<string, string>} */ fh = {};
+      var /** @type {Record<string, string>} */ fh: Record<string, string> = {};
       for (var fk in lastHeaders) fh[fk] = lastHeaders[fk];
       init.headers = fh;
     }
@@ -634,7 +660,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
       .catch(function () { /* тихо */ });
   }
 
-  function scheduleFallback(convId, delay) {
+  function scheduleFallback(convId: string, delay: number): void {
     try { clearTimeout(fallbackTimer); } catch (e) { /* ignore */ }
     fallbackTimer = setTimeout(function () {
       if (!isRealConvId(convId)) return;
@@ -643,7 +669,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
   }
 
   // ---- v13: switch-refetch — покрывает случай, когда сайт не ходит в сеть при SPA-переключении ----
-  function scheduleSwitchRefetch() {
+  function scheduleSwitchRefetch(): void {
     try { clearTimeout(switchRefetchTimer); } catch (e) { /* ignore */ }
     switchRefetchTimer = setTimeout(function () {
       try {
@@ -665,7 +691,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
   }, 12000);
 
   // ---- подмена fetch (v14: тихий catch + устранение висячего Promise.reject) ----
-  window.fetch = function (input, init) {
+  window.fetch = function (input: any, init: any) {
     // v51 (R1): преамбула в try/catch — исключение здесь не должно ломать
     // window.fetch хост-страницы; silent-fallback на originalFetch (образец v14).
     var url = '';

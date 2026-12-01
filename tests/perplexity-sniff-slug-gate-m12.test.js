@@ -326,7 +326,7 @@ describe('M-12: аудит прочих интерцепторов — патт�
     return fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   };
   test('ChatGPT/Claude/DeepSeek/Gemini: у пассивной ловли снимка есть гард по convId', () => {
-    expect(at('core/page-intercept.js')).toContain('if (expectedConvId && expectedConvId !== currentConvId) {');
+    expect(at('core/page-intercept.ts')).toContain('if (expectedConvId && expectedConvId !== currentConvId) {');
     expect(at('core/claude-intercept.js')).toContain('if (isStaleSnapshotBody(data, String(when || \'passive\'))) return;');
     expect(at('core/deepseek-intercept.js')).toContain('if (resp && resp.ok && guardCheck(historyConvId)) {');
     // Phase 3 step 9: тело враппера fetch уехало в core/gemini-sse.js и читает состояние ядра

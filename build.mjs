@@ -183,7 +183,7 @@ const BACKGROUND_PRELUDE = [
 // (см. registration id -v4 в core/background.ts): копировать нечего, а старый
 // путь в dist больше не существует.
 const MAIN_INTERCEPTS = [
-  'core/page-intercept.js',
+  'core/page-intercept.ts',
   'core/claude-intercept.js',
   'core/perplexity-intercept.ts',
   'core/google-search-intercept.js',

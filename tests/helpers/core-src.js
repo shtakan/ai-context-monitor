@@ -49,7 +49,8 @@ const STRIPPED = new Set([
   'core/qwen-pagination.ts',
   'core/gemini-parse.ts',
   'core/gemini-rpc.ts',
-  'core/perplexity-intercept.ts'
+  'core/perplexity-intercept.ts',
+  'core/page-intercept.ts'
 ]);
 
 /**
