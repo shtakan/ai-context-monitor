@@ -77,7 +77,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'u
  * import из core/background.ts (заодно с уходом из prelude файл перестал быть
  * classic-скриптом в SW), поэтому в prelude остался только pdf-parser.
  */
-const BACKGROUND_PRELUDE = ['core/pdf-parser.js'];
+const BACKGROUND_PRELUDE = ['core/pdf-parser.ts'];
 
 const EXPECTED = {
   background: [...BACKGROUND_PRELUDE, manifest.background.service_worker],

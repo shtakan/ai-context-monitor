@@ -11,6 +11,35 @@
 // Гарантии: pdf.js в MAIN не попадает; при отсутствии моста (страница без content.js,
 // jsdom-тесты) запрос быстро отваливается с reason 'pdf-unavailable', и провайдер
 // остаётся на прежней ветке заглушки.
+interface AiCmPdfBridgeResult {
+  ok: boolean;
+  text: string;
+  pages: number;
+  truncated: boolean;
+  reason: string;
+  size?: number;
+  ms?: number;
+  id?: string;
+}
+interface AiCmPdfBridgeOptions {
+  maxChars?: number;
+  maxBytes?: number;
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  fetch?: typeof fetch;
+  credentials?: RequestCredentials;
+  headers?: Record<string, string>;
+}
+interface AiCmPdfBridge {
+  version: string;
+  MAX_BYTES: number;
+  CHUNK: number;
+  isReady(): boolean;
+  fromUrl(url: string, opts?: AiCmPdfBridgeOptions): Promise<AiCmPdfBridgeResult>;
+  fromBytes(buf: any, opts?: AiCmPdfBridgeOptions): Promise<AiCmPdfBridgeResult>;
+  parseLocal(buf: any, opts?: AiCmPdfBridgeOptions): Promise<AiCmPdfBridgeResult>;
+  cancel(id: unknown): void;
+}
 (function () {
   'use strict';
 
@@ -28,32 +57,32 @@
   var pending = {};
   var readyFlag = false;
 
-  function aiCmPdfWarn(tag, e) {
+  function aiCmPdfWarn(tag: string, e: unknown): void {
     if (typeof console !== 'undefined' && typeof console.warn === 'function') {
       console.warn('[ai-cm-pdf] ' + tag + ':', e);
     }
   }
 
-  function num(v) {
-    var n = typeof v === 'number' ? v : parseInt(v, 10);
+  function num(v: unknown): number {
+    var n = typeof v === 'number' ? v : parseInt(String(v), 10);
     return (isFinite(n) && n > 0) ? n : 0;
   }
 
-  function nowMs() {
+  function nowMs(): number {
     return (typeof Date !== 'undefined' && Date.now) ? Date.now() : 0;
   }
 
-  function fail(reason, size) {
+  function fail(reason: string, size?: unknown): AiCmPdfBridgeResult {
     return { ok: false, text: '', pages: 0, truncated: false, reason: reason, size: num(size) };
   }
 
-  function newId() {
+  function newId(): string {
     counter = (counter + 1) % 1000000;
     return 'pdf-' + nowMs().toString(36) + '-' + counter.toString(36) + '-' +
       Math.floor(Math.random() * 1296).toString(36);
   }
 
-  function emit(name, detail) {
+  function emit(name: string, detail?: unknown): boolean {
     try {
       window.dispatchEvent(new CustomEvent(name, { detail: JSON.stringify(detail || {}) }));
       return true;
@@ -63,7 +92,7 @@
     }
   }
 
-  function parseDetail(ev) {
+  function parseDetail(ev: any): any {
     var raw = (ev && ev.detail !== undefined) ? ev.detail : null;
     if (typeof raw !== 'string') return (raw && typeof raw === 'object') ? raw : null;
     try {
@@ -84,7 +113,7 @@
     emit('ai-cm-pdf-local-ready', { version: LOCAL_VERSION });
   });
 
-  function ensureReady(requestId) {
+  function ensureReady(requestId: string): Promise<boolean> {
     if (readyFlag) return Promise.resolve(true);
     return new Promise(function (resolve) {
       var settled = false;
@@ -132,7 +161,7 @@
   // типизированном массиве падает на чтении `constructor` («constructor error»).
   // Поэтому класс определяем через Object.prototype.toString, а байты сразу
   // копируем в свой буфер: только он гарантированно transferable из этого realm.
-  function isArrayBufferLike(buf) {
+  function isArrayBufferLike(buf: any): boolean {
     if (buf == null) return false;
     try {
       return Object.prototype.toString.call(buf) === '[object ArrayBuffer]';
@@ -142,7 +171,7 @@
     }
   }
 
-  function copyBytes(src, len) {
+  function copyBytes(src: any, len: number): Uint8Array {
     var out = new Uint8Array(len);
     try {
       out.set(src);
@@ -154,7 +183,7 @@
     return out;
   }
 
-  function toBytes(buf) {
+  function toBytes(buf: any): Uint8Array | null {
     try {
       if (!buf) return null;
       if (isArrayBufferLike(buf)) return copyBytes(new Uint8Array(buf), buf.byteLength);
@@ -170,7 +199,7 @@
 
   // Нарезка 512 КиБ с yield между сообщениями: MAIN не должен стоять дольше ~50 мс,
   // иначе провайдерский emit и редактирование страницы дёргаются.
-  function postChunks(id, u8, maxChars, done) {
+  function postChunks(id: string, u8: Uint8Array, maxChars: number, done: (total: number) => void): void {
     var total = Math.max(1, Math.ceil(u8.length / CHUNK));
     if (total > MAX_CHUNKS) {
       done(0);
@@ -192,7 +221,7 @@
         // чужим — такой ArrayBuffer нельзя передать в transfer.
         var copy = copyBytes(u8.subarray(start, end), end - start);
         var buf = copy.buffer;
-        var msg = { source: SRC, id: id, seq: seq, total: total, bytes: buf };
+        var msg: { source: string; id: string; seq: number; total: number; bytes: ArrayBufferLike; maxChars?: number } = { source: SRC, id: id, seq: seq, total: total, bytes: buf };
         if (maxChars > 0) msg.maxChars = maxChars;
         seq++;
         window.postMessage(msg, '*', [buf]);
@@ -212,7 +241,7 @@
   // заканчивался pdf-host-error / pdf-too-large. Поэтому в Firefox разбираем
   // PDF ЗДЕСЬ ЖЕ, в этом realm: ни base64, ни transfer, ни ожидания
   // 'ai-cm-pdf-ready' от изолированного мира. Chrome идёт прежним путём.
-  function isFirefoxRealm() {
+  function isFirefoxRealm(): boolean {
     try {
       if (typeof navigator === 'undefined' || !navigator) return false;
       var ua = (typeof navigator.userAgent === 'string') ? navigator.userAgent : '';
@@ -226,7 +255,7 @@
   // Локальный разбор с тем же контрактом ответа, что у моста: {ok, text, pages,
   // truncated, reason, size, ms}. Таймаут не отменяет разбор (он уже идёт), но
   // не даёт эмиссии висеть дольше положенного.
-  function runLocalOnly(buf, opts) {
+  function runLocalOnly(buf: any, opts?: AiCmPdfBridgeOptions): Promise<AiCmPdfBridgeResult> {
     var o = opts || {};
     var u8 = toBytes(buf);
     var started = nowMs();
@@ -255,7 +284,7 @@
     });
   }
 
-  function run(buf, opts) {
+  function run(buf: any, opts?: AiCmPdfBridgeOptions): Promise<AiCmPdfBridgeResult> {
     var o = opts || {};
     var maxBytes = num(o.maxBytes) || MAX_BYTES;
     var maxChars = num(o.maxChars);
@@ -311,7 +340,7 @@
     });
   }
 
-  function abortBody(res) {
+  function abortBody(res: any): void {
     try {
       if (res && res.body && typeof res.body.cancel === 'function') {
         var p = res.body.cancel();
@@ -325,7 +354,7 @@
   // Xray: Promise.resolve(чужой_promise) возвращает сам чужой promise (IsPromise
   // видит internal slot через обёртку), и следующий .then уходит за границу realm.
   // new Promise с явным .then забирает результат в этот realm — обе ветки целы.
-  function adopt(thenable) {
+  function adopt<T>(thenable: any): Promise<T> {
     return new Promise(function (resolve, reject) {
       try {
         thenable.then(resolve, reject);
@@ -335,13 +364,13 @@
     });
   }
 
-  function fromUrl(url, opts) {
+  function fromUrl(url: string, opts?: AiCmPdfBridgeOptions): Promise<AiCmPdfBridgeResult> {
     var o = opts || {};
     var impl = (typeof o.fetch === 'function') ? o.fetch : ((typeof window.fetch === 'function') ? window.fetch : null);
     if (!impl) return Promise.resolve(fail('pdf-unavailable', 0));
     if (typeof url !== 'string' || url === '') return Promise.resolve(fail('pdf-invalid', 0));
     var maxBytes = num(o.maxBytes) || MAX_BYTES;
-    var init = { method: 'GET', credentials: o.credentials || 'omit' };
+    var init: RequestInit = { method: 'GET', credentials: o.credentials || 'omit' };
     if (o.headers) init.headers = o.headers;
     var p;
     try {
@@ -350,7 +379,7 @@
       aiCmPdfWarn('fetch', eFetch);
       return Promise.resolve(fail('pdf-host-error', 0));
     }
-    return adopt(p).then(function (res) {
+    return adopt<any>(p).then(function (res: any) {
       if (!res || res.ok !== true) {
         abortBody(res);
         return fail('pdf-host-error', 0);
@@ -372,7 +401,7 @@
         abortBody(res);
         return fail('pdf-invalid', 0);
       }
-      return adopt(res.arrayBuffer()).then(function (buf) {
+      return adopt<any>(res.arrayBuffer()).then(function (buf: any) {
         if (!buf || !buf.byteLength) return fail('pdf-invalid', 0);
         return run(buf, o);
       }, function (eRead) {
@@ -401,7 +430,7 @@
   var LOCAL_MAX_SEGMENTS = 4096;
 
   /** Байты → строка latin1 (код символа === байт): так индексы строки совпадают с индексами PDF. */
-  function latin1(u8, from, to) {
+  function latin1(u8: Uint8Array, from: number, to?: number): string {
     var s = '';
     var step = 0x8000;
     var end = (to === undefined) ? u8.length : to;
@@ -412,7 +441,7 @@
   }
 
   /** zlib-поток → байты; null, если DecompressionStream недоступен или поток битый. */
-  function inflate(u8) {
+  function inflate(u8: Uint8Array): Promise<Uint8Array | null> {
     if (typeof DecompressionStream !== 'function') return Promise.resolve(null);
     var stream = null;
     try {
@@ -462,14 +491,14 @@
     });
   }
 
-  function segmentBytes(s) {
+  function segmentBytes(s: string): Uint8Array {
     var out = new Uint8Array(s.length);
     for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i) & 0xFF;
     return out;
   }
 
   /** PDF-строка: UTF-16BE по BOM (FE FF), иначе PDFDocEncoding ≈ latin1. */
-  function decodeTextString(raw) {
+  function decodeTextString(raw: string): string {
     if (raw.length >= 2 && raw.charCodeAt(0) === 0xFE && raw.charCodeAt(1) === 0xFF) {
       var out = '';
       for (var i = 2; i + 1 < raw.length; i += 2) {
@@ -481,7 +510,7 @@
   }
 
   /** Литерал `(...)` с балансом скобок и escape-последовательностями. */
-  function decodeLiteral(s, start) {
+  function decodeLiteral(s: string, start: number): { text: string; next: number } {
     var out = '';
     var depth = 1;
     var i = start + 1;
@@ -523,7 +552,7 @@
   }
 
   /** Hex-строка `<48656C6C6F>` (не путать с `<<`-словарём). */
-  function decodeHex(s, start) {
+  function decodeHex(s: string, start: number): { text: string; next: number } {
     var end = s.indexOf('>', start);
     if (end < 0) return { text: '', next: s.length };
     var hex = s.slice(start + 1, end).replace(/[^0-9A-Fa-f]/g, '');
@@ -543,7 +572,7 @@
   // двух байт, поэтому глифовые коды CID-шрифта приходят как U+FFFD, U+FFFE/FFFF
   // и U+E000–F8FF (зона приватного использования). Это не текст, а номера глифов:
   // раньше они проходили фильтр и раздували textLen. Теперь отбрасываются.
-  function isPrintableCode(code) {
+  function isPrintableCode(code: number): boolean {
     if (code === 0x09 || code === 0x0A || code === 0x0D) return true;
     if (code < 0x20) return false;
     if (code >= 0x7F && code <= 0x9F) return false;
@@ -556,7 +585,7 @@
   }
 
   /** Оставляет в строке потока только печатные символы. */
-  function filterPrintable(raw) {
+  function filterPrintable(raw: string): string {
     var out = '';
     for (var i = 0; i < raw.length; i++) {
       var code = raw.charCodeAt(i);
@@ -566,7 +595,7 @@
   }
 
   /** Бинарный поток (программа шрифта, objstm, XMP): серия управляющих байтов. */
-  function looksBinary(content) {
+  function looksBinary(content: string): boolean {
     var cap = Math.min(content.length, 8192);
     var run = 0;
     for (var i = 0; i < cap; i++) {
@@ -584,12 +613,12 @@
   var SHOW_OPS = { Tj: true, TJ: true, "'": true, '"': true };
   var BREAK_OPS = { BT: true, ET: true, Tm: true, Td: true, TD: true, 'T*': true };
 
-  function isOpChar(ch) {
+  function isOpChar(ch: string): boolean {
     return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || ch === '"' || ch === "'";
   }
 
   /** Текст content-стрима: строки, привязанные к операторам показа Tj/TJ/'/". */
-  function extractText(content, limit) {
+  function extractText(content: string, limit?: number): string {
     var cap = (typeof limit === 'number' && limit > 0) ? limit : LOCAL_MAX_CHARS;
     var out = '';
     var pending = '';
@@ -636,7 +665,7 @@
     return shown > 0 ? out : '';
   }
 
-  function countPages(all) {
+  function countPages(all: string): number {
     var m = all.match(/\/Type\s*\/Page(?![a-zA-Z])/g);
     return m ? m.length : 0;
   }
@@ -651,7 +680,7 @@
    * @param {string} text Собранный текст.
    * @returns {boolean} true — текст мусорный.
    */
-  function localTextIsGarbage(text) {
+  function localTextIsGarbage(text: string): boolean {
     if (!text) return true;
     var total = text.length;
     var bad = 0;
@@ -681,7 +710,7 @@
    * @param {string} text Проверяемый текст.
    * @returns {boolean} true — текст похож на язык.
    */
-  function localTextLooksLikeLanguage(text) {
+  function localTextLooksLikeLanguage(text: string): boolean {
     var sample = text.length > 20000 ? text.slice(0, 20000) : text;
     var words = sample.split(/\s+/);
     var words_n = 0;
@@ -697,7 +726,7 @@
   }
 
   /** EOL перед `endstream` — разделитель, а не данные: иначе zlib видит хвост. */
-  function trimStreamEol(s) {
+  function trimStreamEol(s: string): string {
     var end = s.length;
     if (end > 0 && s.charAt(end - 1) === '\n') end--;
     if (end > 0 && s.charAt(end - 1) === '\r') end--;
@@ -705,7 +734,7 @@
   }
 
   /** Стримы PDF со словарём (последние 4 КиБ перед `stream`) и телом. */
-  function collectSegments(all) {
+  function collectSegments(all: string): Array<{ dict: string; body: string }> {
     var out = [];
     var from = 0;
     while (out.length < LOCAL_MAX_SEGMENTS) {
@@ -724,7 +753,7 @@
     return out;
   }
 
-  function parseLocal(buf, opts) {
+  function parseLocal(buf: any, opts?: AiCmPdfBridgeOptions): Promise<AiCmPdfBridgeResult> {
     var o = opts || {};
     var maxChars = num(o.maxChars) || LOCAL_MAX_CHARS;
     var u8 = toBytes(buf);

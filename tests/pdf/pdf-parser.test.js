@@ -1,12 +1,12 @@
 'use strict';
 
-// Брокер SW (core/pdf-parser.js) — единственное место, где выбирается хост
+// Брокер SW (core/pdf-parser.ts) — единственное место, где выбирается хост
 // разбора: offscreen-документ Chrome или event page Firefox. Тесты гоняют обе
 // ветки через поддельные Port'ы: контракт сообщений важнее самого pdf.js.
 
 const path = require('path');
 
-const BROKER_PATH = path.join(__dirname, '..', '..', 'core', 'pdf-parser.js');
+const BROKER_PATH = path.join(__dirname, '..', '..', 'core', 'pdf-parser.ts');
 
 function fakePort(name) {
   const handlers = {};

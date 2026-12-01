@@ -48,8 +48,8 @@ const { DecompressionStream: RealDecompressionStream } = require('stream/web');
 
 const ROOT = path.join(__dirname, '..', '..');
 const CONTENT_PATH = path.join(ROOT, 'core', 'content-pdf.ts');
-const BYTES_PATH = path.join(ROOT, 'core', 'pdf-bytes.js');
-const BROKER_PATH = path.join(ROOT, 'core', 'pdf-parser.js');
+const BYTES_PATH = path.join(ROOT, 'core', 'pdf-bytes.ts');
+const BROKER_PATH = path.join(ROOT, 'core', 'pdf-parser.ts');
 const PARSER_PATH = path.join(ROOT, 'utils', 'gemini-batchexecute-parser.ts');
 const START_MARK = '// [pdf-bridge:start]';
 const END_MARK = '// [pdf-bridge:end]';
@@ -225,7 +225,7 @@ function createPage(options) {
     page.results.push(JSON.parse(ev.detail));
   });
 
-  vm.runInContext(fs.readFileSync(BYTES_PATH, 'utf8'), page.context, { filename: BYTES_PATH });
+  vm.runInContext(stripTypesKeepComments(fs.readFileSync(BYTES_PATH, 'utf8'), 'core/pdf-bytes.ts'), page.context, { filename: BYTES_PATH });
   vm.runInContext(readBridgeSource(), page.context, { filename: CONTENT_PATH });
   return page;
 }
@@ -455,7 +455,7 @@ describe('A2: резервный разбор PDF в странице (Firefox p
     expect(localRequests(page)).toEqual([]);
 
     // Offscreen-хост Chrome не тронут: решение о нём осталось в брокере.
-    const broker = fs.readFileSync(BROKER_PATH, 'utf8');
+    const broker = stripTypesKeepComments(fs.readFileSync(BROKER_PATH, 'utf8'), 'core/pdf-parser.ts');
     expect(broker).toContain("HOST_URL = 'parser/offscreen.html'");
     expect(broker).toContain('hasOffscreenHost');
     expect(broker).toContain('createDocument');
@@ -602,7 +602,7 @@ describe('A2: резервный разбор PDF в странице (Firefox p
     expect(bridge).toContain('function aiCmPdfAfterLocal(id, res)');
     expect(bridge).toContain("reason: 'pdf-aborted'");
     // Резерв читает байты из pdf-bytes.js, а не из брокера.
-    const bytes = fs.readFileSync(BYTES_PATH, 'utf8');
+    const bytes = stripTypesKeepComments(fs.readFileSync(BYTES_PATH, 'utf8'), 'core/pdf-bytes.ts');
     expect(bytes).toContain('function parseLocal(buf, opts)');
     expect(bytes).toContain("emit('ai-cm-pdf-local-result'");
     expect(bytes).toContain("emit('ai-cm-pdf-local-ready'");
