@@ -166,12 +166,16 @@ Chrome 158, bsk Agent Window, extension 2.4.1 из `dist/`; чат `56131c00`:
   `qwen-payload-shape` и `qwen-mcp-diag` на месте, бейдж 21.1 %/211 476;
 - F5: 350 / 364, `baseComplete=1`, снимок 348/174, модель Qwen3.7-Plus,
   `qwen-export-snapshot native=1 nativeFresh=used lastSource=history`;
-- SSE: **N/A** — провайдер вернул «issue connecting to Qwen3.7-Plus» до
-  запроса; `qwen-sse`=0;
+- SSE: Chrome **N/A** — провайдер вернул «issue connecting to Qwen3.7-Plus»
+  до запроса; Firefox **PASS** — `serverTokens=30342`, `output=266`,
+  `total=30608`, tooltip 3.0 %;
 - пагинация: **N/A** — history одним payload, старого курсора нет;
-- Firefox: отдельным логом не снимался (ручной temporary add-on).
+- Firefox: **PASS** (лог владельца) — 350/364, бейдж 21.2 %/212 010,
+  `baseComplete=1`, live-tail restore; один site-side `TypeError`
+  (`configFYEx`) и уведомление о замедлении (см. STATE §6).
 
 Evidence: `acceptance/BIG-2026-11/2.4/live/ts-stage19-2026-12-01/`
 (`README.md`, `chrome-console-load.json`, `chrome-console-f5.json`,
 `chrome-console-f5-complete.json`, `chrome-console-sse-attempt.json`,
-`chrome-live.json`, `chrome-qwen-stage19.png`).
+`chrome-live.json`, `chrome-qwen-stage19.png`,
+`console-export-2026-12-1_18-47-20.log` — Firefox).

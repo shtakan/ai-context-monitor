@@ -7,7 +7,7 @@
 
 - workspace: `ai-context-monitor-clean`
 - branch: `feature/2.2`; HEAD — docs-коммит поверх **`4536929`** (Stage 19);
-  `origin/feature/2.2` = **`28fbd8f`**; ahead 8, behind 0
+  `origin/feature/2.2` = **`f8aacff`**; ahead 1, behind 0
 - `main` = `origin/main` = **`2431f88`**
 - version: `2.4.1` (`manifest.json`, `package.json`, `package-lock.json`)
 - релиз **`v2.4.1`** опубликован 2026-11-30:
@@ -58,8 +58,10 @@ Stages 15–19 закрыты и закоммичены:
   (2916 → 2296 строк). Chrome live PASS: холодная загрузка (348 сообщений /
   362 узла, 174 хода, 49 reasonings) и F5 (350 / 364, `baseComplete=1`,
   снимок 348 сообщений / 174 хода), бейдж 21.1 % / 211 476, модель
-  Qwen3.7-Plus. `reindexByChain` и `mergeRestoredLiveTail` осознанно
-  оставлены в ядре (состояние `turns`/`pq` и live-tail).
+  Qwen3.7-Plus. Firefox live PASS (лог владельца): 350 / 364, бейдж
+  21.2 % / 212 010, SSE `serverTokens=30342` / `output=266` / `total=30608`.
+  `reindexByChain` и `mergeRestoredLiveTail` осознанно оставлены в ядре
+  (состояние `turns`/`pq` и live-tail).
 
 **Следующая задача — `qwen-files.ts` / `gemini-files.ts` in-place TS
 (средний приоритет), затем решение по релизу.** `with(D)`-цепочки не трогать.
@@ -99,10 +101,11 @@ Stages 15–19 закрыты и закоммичены:
 - TS Stage 19 live 2026-12-01: Chrome **PASS** — Qwen-чат `56131c00`,
   холодная загрузка 348 сообщений/362 узла/174 хода/49 reasonings,
   F5 350/364, `baseComplete=1`, снимок 348/174, бейдж 21.1 %/211 476,
-  модель Qwen3.7-Plus, ошибок JS нет. SSE нового ответа — **N/A**:
-  провайдер вернул «issue connecting to Qwen3.7-Plus» до запроса
-  (`qwen-sse`=0 строк). Пагинация — **N/A**: history пришёл одним payload.
-  Firefox отдельным логом не снимался; паритет type-stripped 22/24.
+  модель Qwen3.7-Plus, ошибок JS нет. Firefox **PASS** (лог владельца):
+  350/364, бейдж 21.2 %/212 010, `baseComplete=1`, SSE
+  `serverTokens=30342` / `output=266` / `total=30608`, live-tail restore.
+  Chrome-попытка SSE — N/A (провайдер вернул «issue connecting»).
+  Пагинация — N/A: history пришёл одним payload.
 - Evidence Stages 15–19:
   `acceptance/BIG-2026-11/2.4/live/ts-stage15-2026-12-01/`,
   `ts-stage16-2026-12-01/`, `ts-stage17-2026-12-01/`,
@@ -150,10 +153,14 @@ Stages 15–19 закрыты и закоммичены:
 - PDF Firefox: temporary add-on; профиль-копия `C:\Temp\firefox-aicm`.
 - Stage 18b: Firefox SPA-переход не попал в присланный лог; SPA проверен
   в Chrome, runtime-текст байтово равен HEAD.
-- Stage 19: Firefox-лог не снимался; паритет 22/24 тел байтовый, два
-  отличия — только `deps`-параметр/diag-callback. Приёмка Chrome полная.
-- Stage 19: 2026-12-01 Qwen отдал «issue connecting to Qwen3.7-Plus»
-  на новый запрос до SSE (`qwen-sse`=0 строк) — провайдерская ошибка,
-  SSE-код stage не менял.
+- Stage 19: Firefox live PASS (лог владельца). Один `Uncaught TypeError`
+  на старте — код сайта Qwen (`configFYEx`), не перехватчик.
+- Stage 19 / производительность: Firefox показывает «расширение замедляет
+  работу» на чате 350 сообщений / 4 МБ; между `qwen-payload-shape` и
+  `qwen-history emit` ~10 с (Chrome ~2 с). Это стоимость синхронного
+  `applyHistoryPayload`/`emitSnapshot`, не регресс Stage 19; кандидат в
+  отдельную перформанс-задачу.
+- Stage 19: 2026-12-01 Chrome-попытка SSE не дошла до провайдера
+  («issue connecting to Qwen3.7-Plus»), SSE закрыт Firefox-логом.
 - Dependabot: все 5 обновлений в дереве — eslint 10.15.0, globals
   17.14.0, jsdom 30.5.2, TS 7.0.2, pdfjs 6.5.438.
