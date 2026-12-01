@@ -160,7 +160,7 @@
     "reason": "legacy-pin"
   },
   "tests/adapters/qwen-files-module.test.js": {
-    "count": 25,
+    "count": 22,
     "reason": "vm-harness"
   },
   "tests/adapters/qwen-mcp-sync.test.js": {
@@ -554,5 +554,9 @@
   "tests/native-chain-stage6.test.js": {
     "count": 4,
     "reason": "static-linter"
+  },
+  "tests/helpers/qwen-source.js": {
+    "count": 1,
+    "reason": "vm-harness"
   }
 }

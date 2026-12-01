@@ -1486,9 +1486,9 @@
       "file": "core/qwen-intercept.js",
       "category": "best-effort-guard",
       "lines": [
-        120,
-        209,
-        408
+        126,
+        215,
+        414
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: iterator.return();"
     },
@@ -1496,12 +1496,12 @@
       "file": "core/qwen-intercept.js",
       "category": "debug-instrumentation",
       "lines": [
-        74,
-        77,
-        144,
-        2374,
-        2406,
-        2421
+        79,
+        82,
+        150,
+        1892,
+        1924,
+        1939
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: for (var i = 0; i < diagRing.length; i++) printDiag(diagRing[i][0], diag"
     },
@@ -1509,8 +1509,8 @@
       "file": "core/qwen-intercept.js",
       "category": "event-guard",
       "lines": [
-        2459,
-        2481
+        1977,
+        1999
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); dis"
     },
@@ -1518,8 +1518,8 @@
       "file": "core/qwen-intercept.js",
       "category": "guard-clause",
       "lines": [
-        157,
-        164
+        163,
+        170
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof input === 'string') return input; if (input && typeof input.u"
     },
@@ -1527,7 +1527,7 @@
       "file": "core/qwen-intercept.js",
       "category": "host-api-guard",
       "lines": [
-        102
+        108
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof sessionStorage !== 'undefined' && sessionStorage && sessionSt"
     },
@@ -1535,9 +1535,9 @@
       "file": "core/qwen-intercept.js",
       "category": "local-helper-guard",
       "lines": [
-        2489,
-        2493,
-        2494
+        2007,
+        2011,
+        2012
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkChatChange();"
     },
@@ -1545,7 +1545,7 @@
       "file": "core/qwen-intercept.js",
       "category": "logging-guard",
       "lines": [
-        138
+        144
       ],
       "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: var f = fields || {}; diagLineCount++; if (typeof aiCmDiagLine === 'func"
     },
@@ -1553,8 +1553,8 @@
       "file": "core/qwen-intercept.js",
       "category": "parse-guard",
       "lines": [
-        194,
-        202
+        200,
+        208
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var m = /[?&]chat_id=([^&]+)/.exec(url); if (m) return decodeURIComponen"
     },
