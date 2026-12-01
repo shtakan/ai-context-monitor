@@ -200,6 +200,6 @@ npm test
 
 Посмотрите AI Context Monitor в действии:
 
-[![AI Context Monitor Demo](docs/videos/ai-context-monitor-demo-v2.0.13.mp4)](docs/videos/ai-context-monitor-demo-v2.0.13.mp4)
+**[▶ Смотреть демо-видео (MP4, 31 МБ)](https://github.com/shtakan/ai-context-monitor/releases/download/v2.0.13/ai-context-monitor-demo-v2.0.13.mp4)**
 
-*Примечание: если видео не воспроизводится прямо на GitHub, его можно [скачать здесь](https://github.com/shtakan/ai-context-monitor/raw/main/docs/videos/ai-context-monitor-demo-v2.0.13.mp4).*
+*Видео хранится в ассетах релиза `v2.0.13`, а не в git-репозитории.*
