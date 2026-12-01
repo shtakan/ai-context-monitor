@@ -345,7 +345,7 @@ describe('M-14 (г): маркеры источника и неприкоснов
   test('M-13 settings-путь и остальные адаптеры не тронуты, имена файлов прежние', () => {
     expect(read('options/options.ts')).toContain('// v1.19.2 (M-13a)');
     expect(require('./helpers/content-source.js').contentSource).toContain('флаг enabled отсутствует — автоэкспорт выключен');
-    expect(read('core/page-intercept.js')).toContain('if (expectedConvId && expectedConvId !== currentConvId) {');
+    expect(read('core/page-intercept.ts')).toContain('if (expectedConvId && expectedConvId !== currentConvId) {');
     expect(read('core/deepseek-intercept.js')).toContain('if (resp && resp.ok && guardCheck(historyConvId)) {');
     ['core/perplexity-intercept.ts', 'utils/perplexity-parser.ts', 'tests/perplexity-sniff-slug-gate-m12.test.js']
       .forEach(function (rel) { expect(fs.existsSync(path.join(__dirname, '..', rel))).toBe(true); });

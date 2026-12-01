@@ -49,6 +49,7 @@
 
 const fs = require('fs');
 const { readCore } = require('./helpers/core-src.js');
+const { stripTypesKeepComments } = require('./helpers/read-module-source.js');
 const read = function (rel) { return readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')); };
 const path = require('path');
 
@@ -62,7 +63,7 @@ const ROOT = path.join(__dirname, '..');
 const CONTENT = H.contentSource;                                  // модули + content.js (единый скоуп)
 const WIDGET_SRC = H.moduleSource('core/widget.ts');
 const PARSER_SRC = fs.readFileSync(path.join(ROOT, 'utils', 'chatgpt-conversation-parser.ts'), 'utf8');
-const PAGE_SRC = fs.readFileSync(path.join(ROOT, 'core', 'page-intercept.js'), 'utf8');
+const PAGE_SRC = stripTypesKeepComments(fs.readFileSync(path.join(ROOT, 'core', 'page-intercept.ts'), 'utf8'), 'core/page-intercept.ts');
 const BG_SRC = fs.readFileSync(path.join(ROOT, 'core', 'background.ts'), 'utf8');
 const MGR_SRC = read('core/export-manager.ts');
 const TOKENIZER_SRC = fs.readFileSync(path.join(ROOT, 'utils', 'tokenizer.ts'), 'utf8');
@@ -658,14 +659,14 @@ describe('O-34 R3: пины проводки и границ', () => {
 
   test('R3: новое решение живёт ровно в двух точках (парсер + перехватчик), дублей нет', () => {
     const files = [
-      'utils/chatgpt-conversation-parser.ts', 'core/page-intercept.js', 'core/content.ts',
+      'utils/chatgpt-conversation-parser.ts', 'core/page-intercept.ts', 'core/content.ts',
       'core/content-url.ts', 'core/widget.ts', 'core/state.ts', 'core/export-manager.ts',
       'utils/export-emit-pipeline.ts', 'utils/tokenizer.ts', 'manifest.json'
     ];
     const withSymbol = files.filter(function (rel) {
       return readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')).indexOf('shouldResetConversationOnNav') !== -1;
     });
-    expect(withSymbol).toEqual(['utils/chatgpt-conversation-parser.ts', 'core/page-intercept.js']);
+    expect(withSymbol).toEqual(['utils/chatgpt-conversation-parser.ts', 'core/page-intercept.ts']);
     const withHelper = files.filter(function (rel) {
       return readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')).indexOf('function aiCmResetStaleStateOnChatlessChatGptUrl') !== -1;
     });
