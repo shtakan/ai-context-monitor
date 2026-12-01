@@ -170,7 +170,7 @@ function readJSON(relPath) {
 // utils/platform.ts (Ph2, шаг 3).
 const BACKGROUND_PRELUDE = [
   // v2.0.37 (PDF): SW-брокер pdf.js вшивается в бандл статически.
-  'core/pdf-parser.js',
+  'core/pdf-parser.ts',
 ];
 
 // Ph2: MAIN-перехватчики, перешедшие на ESM (intercept-common). Их исходники

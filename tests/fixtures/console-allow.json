@@ -56,12 +56,12 @@
       "reason": "diag-zone: migration deferred per §4.3.6 plan (3 funcs without internal gate + 2 inverse)"
     },
     {
-      "file": "core/pdf-bytes.js",
+      "file": "core/pdf-bytes.ts",
       "category": "main-world-logger",
       "lines": [
-        33
+        62
       ],
-      "reason": "MAIN-мир страницы: core/pdf-bytes.js грузится как content script с world:\"MAIN\", где нет ни debugLog (SW/isolated), ни aiCmDiagWarn — каналы A/B недоступны по определению. Единственный сайт warn — локальный шим aiCmPdfWarn для ошибок хелпера (загрузка байтов, postMessage) при недоступном pdf.js; гейтить нечем, ring-буфера в мире страницы нет."
+      "reason": "MAIN-мир страницы: core/pdf-bytes.ts грузится как content script с world:\"MAIN\", где нет ни debugLog (SW/isolated), ни aiCmDiagWarn — каналы A/B недоступны по определению. Единственный сайт warn — локальный шим aiCmPdfWarn для ошибок хелпера (загрузка байтов, postMessage) при недоступном pdf.js; гейтить нечем, ring-буфера в мире страницы нет."
     }
   ]
 }

@@ -11,7 +11,38 @@
 // Все обращения к chrome.* обёрнуты typeof-гардами: тесты и jsdom-песочницы
 // грузят background.js с частичным стабом chrome, и модуль обязан оставаться
 // загружаемым (иначе развалится весь SW-бандл в тестах).
-(function (root) {
+interface AiCmPdfBrokerResult {
+  ok?: boolean;
+  text?: string;
+  pages?: number;
+  truncated?: boolean;
+  reason?: string;
+  size?: number;
+  ms?: number;
+  id?: string;
+}
+interface AiCmPdfBrokerSession {
+  id: string;
+  port: any;
+  total: number;
+  name: string;
+  maxChars: number;
+  maxPages: number;
+  chunks: string[];
+  bytes: number;
+  timer: ReturnType<typeof setTimeout> | null;
+  started: number;
+}
+interface AiCmPdfBrokerRoot {
+  chrome?: any;
+  atob?(value: string): string;
+  AiCmPdfHost?: {
+    parsePdf(bytes: Uint8Array, opts: { maxChars: number; maxPages: number }): Promise<AiCmPdfBrokerResult>;
+    stop(): boolean;
+  };
+  AiCmPdfBroker?: any;
+}
+(function (root: AiCmPdfBrokerRoot) {
   'use strict';
 
   var PORT_PREFIX = 'ai-cm-pdf:';
@@ -27,47 +58,47 @@
   var DEFAULT_MAX_CHARS = 200000;
   var DEFAULT_MAX_PAGES = 500;
 
-  var hostPort = null;
-  var hostWaiters = [];
-  var sessions = {};
-  var idleTimer = null;
-  var offscreenPromise = null;
+  var hostPort: any = null;
+  var hostWaiters: Array<(port: any) => void> = [];
+  var sessions: Record<string, AiCmPdfBrokerSession> = {};
+  var idleTimer: ReturnType<typeof setTimeout> | null = null;
+  var offscreenPromise: Promise<boolean> | null = null;
 
   // Брокер всегда живёт внутри бандла background.js (BACKGROUND_PRELUDE), где
   // debugLog уже определён function-декларацией; отдельного console.warn здесь
   // быть не должно — tests/no-bare-console-warn.test.js сканирует core/.
-  function warn(tag, e) {
+  function warn(tag: string, e: unknown): void {
     if (typeof debugLog === 'function') debugLog('warn', '[ai-cm-pdf] ' + tag + ':', e);
   }
 
-  function num(v) {
-    var n = typeof v === 'number' ? v : parseInt(v, 10);
+  function num(v: unknown): number {
+    var n = typeof v === 'number' ? v : parseInt(String(v), 10);
     return (isFinite(n) && n > 0) ? n : 0;
   }
 
-  function runtimeApi() {
+  function runtimeApi(): any {
     if (typeof chrome === 'undefined' || !chrome) return null;
     return chrome.runtime || null;
   }
 
-  function offscreenApi() {
+  function offscreenApi(): any {
     if (typeof chrome === 'undefined' || !chrome) return null;
     return chrome.offscreen || null;
   }
 
-  function hasOffscreenHost() {
+  function hasOffscreenHost(): boolean {
     var off = offscreenApi();
     return !!(off && typeof off.createDocument === 'function');
   }
 
-  function hasFirefoxHost() {
+  function hasFirefoxHost(): boolean {
     var host = root.AiCmPdfHost;
     return !!(host && typeof host.parsePdf === 'function');
   }
 
   /* ------------------------------- offscreen ------------------------------- */
 
-  function hasDocument() {
+  function hasDocument(): Promise<boolean> {
     var off = offscreenApi();
     if (!off || typeof off.hasDocument !== 'function') return Promise.resolve(false);
     try {
@@ -83,7 +114,7 @@
     }
   }
 
-  function isOffscreenOpen() {
+  function isOffscreenOpen(): Promise<boolean> {
     var rt = runtimeApi();
     if (rt && typeof rt.getContexts === 'function') {
       var url = (typeof rt.getURL === 'function') ? rt.getURL(HOST_URL) : HOST_URL;
@@ -104,7 +135,7 @@
     return hasDocument();
   }
 
-  function createOffscreen() {
+  function createOffscreen(): Promise<any> {
     var off = offscreenApi();
     if (!off || typeof off.createDocument !== 'function') {
       return Promise.reject(new Error('offscreen-api-missing'));
@@ -123,7 +154,7 @@
 
   // Лестница «уже открыт → создать → перепроверить»: гонка двух вкладок не должна
   // валить парсинг, второй createDocument отвергается платформой.
-  function ensureOffscreen() {
+  function ensureOffscreen(): Promise<boolean> {
     if (hostPort) return Promise.resolve(true);
     if (offscreenPromise) return offscreenPromise;
     offscreenPromise = isOffscreenOpen().then(function (open) {
@@ -145,7 +176,7 @@
     return offscreenPromise;
   }
 
-  function closeHost() {
+  function closeHost(): Promise<boolean> {
     if (idleTimer !== null) { clearTimeout(idleTimer); idleTimer = null; }
     if (hostPort) {
       try { hostPort.disconnect(); } catch (eDisc) { warn('host-disconnect', eDisc); }
@@ -172,7 +203,7 @@
     }
   }
 
-  function scheduleIdle() {
+  function scheduleIdle(): void {
     if (idleTimer !== null) return;
     if (Object.keys(sessions).length > 0) return;
     idleTimer = setTimeout(function () {
@@ -184,7 +215,7 @@
 
   /* --------------------------------- порты --------------------------------- */
 
-  function flushHostWaiters(port) {
+  function flushHostWaiters(port: any): void {
     var waiters = hostWaiters;
     hostWaiters = [];
     if (port) {
@@ -192,7 +223,7 @@
     }
   }
 
-  function waitHostPort(timeoutMs) {
+  function waitHostPort(timeoutMs?: number): Promise<any> {
     if (hostPort) return Promise.resolve(hostPort);
     return new Promise(function (resolve, reject) {
       var done = false;
@@ -212,7 +243,7 @@
 
   /* -------------------------------- сессии -------------------------------- */
 
-  function startSession(id, port) {
+  function startSession(id: string, port: any): AiCmPdfBrokerSession {
     return {
       id: id,
       port: port,
@@ -227,7 +258,7 @@
     };
   }
 
-  function armWatchdog(session) {
+  function armWatchdog(session: AiCmPdfBrokerSession): void {
     if (session.timer !== null) clearTimeout(session.timer);
     session.timer = setTimeout(function () {
       session.timer = null;
@@ -235,7 +266,7 @@
     }, WATCHDOG_MS);
   }
 
-  function finishSession(id, res) {
+  function finishSession(id: string, res: AiCmPdfBrokerResult | null | undefined): void {
     var session = sessions[id];
     if (!session) return;
     delete sessions[id];
@@ -274,7 +305,7 @@
     scheduleIdle();
   }
 
-  function cancelHost(id) {
+  function cancelHost(id: string): void {
     if (hostPort) {
       try { hostPort.postMessage({ t: 'cancel', id: id }); } catch (eCancel) { warn('host-cancel', eCancel); }
       return;
@@ -287,7 +318,7 @@
 
   /* ------------------------------- парсинг -------------------------------- */
 
-  function b64ToBytes(b64) {
+  function b64ToBytes(b64: unknown): Uint8Array | null {
     var atobFn = root.atob || (typeof atob === 'function' ? atob : null);
     if (typeof atobFn !== 'function') return null;
     var bin;
@@ -302,7 +333,7 @@
     return out;
   }
 
-  function concatChunks(chunks) {
+  function concatChunks(chunks: string[]): Uint8Array | null {
     var parts = [];
     var total = 0;
     for (var i = 0; i < chunks.length; i++) {
@@ -321,7 +352,7 @@
     return out;
   }
 
-  function parseChrome(session) {
+  function parseChrome(session: AiCmPdfBrokerSession): Promise<any> {
     return ensureOffscreen().then(function () {
       return waitHostPort(HOST_PORT_WAIT_MS);
     }).then(function (port) {
@@ -346,9 +377,9 @@
     });
   }
 
-  function parseFirefox(session) {
+  function parseFirefox(session: AiCmPdfBrokerSession): Promise<AiCmPdfBrokerResult> {
     var bytes = concatChunks(session.chunks);
-    if (!bytes) return { ok: false, reason: 'pdf-invalid' };
+    if (!bytes) return Promise.resolve({ ok: false, reason: 'pdf-invalid' });
     var started = Date.now();
     return root.AiCmPdfHost.parsePdf(bytes, {
       maxChars: session.maxChars,
@@ -361,7 +392,7 @@
     });
   }
 
-  function startParse(session) {
+  function startParse(session: AiCmPdfBrokerSession): void {
     var pending;
     if (hasOffscreenHost()) {
       pending = parseChrome(session);
@@ -382,7 +413,7 @@
 
   /* ------------------------------- сообщения ------------------------------- */
 
-  function onContentMessage(session, msg) {
+  function onContentMessage(session: AiCmPdfBrokerSession | null | undefined, msg: any): void {
     if (!msg || typeof msg !== 'object') return;
     // Сессия могла завершиться раньше (pdf-too-large, отмена, watchdog), а порт
     // вкладки ещё досылает чанки: такие сообщения не должны поднимать хост заново.
@@ -418,7 +449,7 @@
     }
   }
 
-  function onHostMessage(msg) {
+  function onHostMessage(msg: any): void {
     if (!msg || typeof msg !== 'object') return;
     var type = String(msg.t || '');
     if (type === 'result') {
@@ -430,7 +461,7 @@
 
   // Единая точка входа: chrome.runtime.onConnect SW. Имя порта — единственный
   // маршрутизатор (аналог onConnect-паттерна из соседних модулей).
-  function onConnect(port) {
+  function onConnect(port: any): void {
     if (!port || typeof port !== 'object') return;
     var name = String(port.name || '');
     if (name === HOST_PORT) {
@@ -506,4 +537,4 @@
   } catch (eListen) {
     warn('onConnect-register', eListen);
   }
-}(typeof self !== 'undefined' ? self : globalThis));
+}(typeof self !== 'undefined' ? (self as unknown as AiCmPdfBrokerRoot) : (globalThis as unknown as AiCmPdfBrokerRoot)));
