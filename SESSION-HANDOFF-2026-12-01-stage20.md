@@ -64,7 +64,8 @@
 
 ## 5. Что дальше
 
-1. Решение по релизу 2.4.x: версия/`CHANGELOG`/release-gate.
+1. Релиз **2.4.2** выполнен 2026-12-01: PR #6 → CI → merge `a8889ed`,
+   tag `v2.4.2`, GitHub Release + AMO 2.4.2 (одобрена, 0 errors/5 warnings).
 2. `with(D)`-цепочки Gemini/DeepSeek не трогать — осознанно classic.
 3. При желании — отдельная перформанс-задача по Qwen/Firefox (медленный
    `applyHistoryPayload`/`emitSnapshot` на 350 сообщениях, ~10 с).
