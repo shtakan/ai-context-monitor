@@ -1,5 +1,5 @@
 /**
- * core/gemini-files.js — экспорт вложений Gemini с ТЕКСТОМ (MAIN-мир).
+ * core/gemini-files.ts — экспорт вложений Gemini с ТЕКСТОМ (MAIN-мир).
  *
  * Gemini отдаёт вложения не как inlineData/base64, а списком узлов в
  * turn[2][0][4][0][4]. У документов (pdf/docx) есть download-URL
@@ -43,8 +43,8 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmGeminiFiles) return;
 
-  var D = null;
-  var Fn = {};
+  var D: any = null;
+  var Fn: any = {};
 
   // ===== СЕКЦИЯ 1: КОНСТАНТЫ И СОСТОЯНИЕ =====
   var GF_CONCURRENCY = 2;
@@ -138,7 +138,7 @@
     } catch (eDiag) { /* ignore */ }
   }
 
-  function gfWarn(tag, msg, e) {
+  function gfWarn(tag, msg, e?: any) {
     if (typeof aiCmDiagWarn === 'function') aiCmDiagWarn(tag, msg, e);
   }
 
@@ -357,7 +357,7 @@
     return n;
   }
 
-  function gfPendingCount(convId) {
+  function gfPendingCount(convId?: string) {
     var cid = gfStr(convId);
     var n = 0;
     for (var i = 0; i < gfQueue.length; i++) {
@@ -646,7 +646,7 @@
       maxChars: GF_TEXT_CAP,
       timeoutMs: GF_PDF_TIMEOUT_MS
     })).then(function (r) {
-      var res = r || {};
+      var res: any = r || {};
       var clean = gfSanitizePdfText(gfStr(res.text));
       var text = (res.ok === true) ? clean.text : '';
       return {
@@ -672,7 +672,7 @@
     if (!url) return Promise.resolve({ ok: false, reason: 'no-url', text: '' });
     var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
     var isPdf = gfIsPdf(item && item.ref);
-    var opts = { method: 'GET', credentials: 'include' };
+    var opts: any = { method: 'GET', credentials: 'include' };
     // v2.1: PDF не тянем целиком — просим первый байт. Сервер отвечает 206 и
     // content-range с полным размером; Range «bytes=0-0» — safelisted (без preflight).
     if (isPdf) opts.headers = { 'Range': 'bytes=0-0' };
@@ -745,7 +745,7 @@
             if (u8.length > GF_BODY_MAX) { done({ ok: false, reason: 'too-large', text: '' }); return; }
             gfDocxText(u8).then(function (parsed) {
               // v2.8: размер контейнера нужен метке крупного вложения.
-              var p = parsed || {};
+              var p: any = parsed || {};
               if (!gfNum(p.size)) p.size = gfNum(gfHeader(res, 'content-length'));
               done(p);
             }, function (eDocx) {
@@ -759,7 +759,7 @@
         }
         // v2.3 (A3): текст читается потоком до GF_TEXT_CAP символов; прежний
         // отброс по text.length > 200 КБ (это и был «лимит DOCX») снят.
-        return gfReadTextCapped(res).then(function (rr) {
+        return gfReadTextCapped(res).then(function (rr: any) {
           var text = gfStr(rr && rr.text);
           if (!text) { done({ ok: false, reason: (rr && rr.error) ? 'body-error' : 'empty-body', text: '' }); return; }
           done({ ok: true, text: text, truncated: (rr && rr.truncated) === true, size: gfNum(gfHeader(res, 'content-length')) || 0 });
@@ -916,7 +916,7 @@
     }
     if (entry.method === 0) return Promise.resolve(fromXml(gfUtf8(entry.data)));
     if (entry.method !== 8) return Promise.resolve({ ok: false, reason: 'zip-method-' + entry.method, text: '' });
-    return gfInflateRaw(entry.data).then(function (inf) {
+    return gfInflateRaw(entry.data).then(function (inf: any) {
       if (!inf || inf.ok !== true) return { ok: false, reason: (inf && inf.reason) || 'inflate-fail', text: '' };
       return fromXml(gfUtf8(inf.bytes));
     }, function () {
@@ -1103,7 +1103,7 @@
       var refs = [];
       var seen = {};
       for (var i = 0; i < list.length; i++) {
-        var ref = gfNormalizeRef(list[i]);
+        var ref: any = gfNormalizeRef(list[i]);
         if (!ref) continue;
         ref.dk = gfDedupeKey(cid, ref);
         // v2.4 (B): владелец в модуле больше не нужен — парсер отдаёт дельту

@@ -24,8 +24,8 @@ const vm = require('vm');
 const Tokenizer = require('../helpers/load-esm.js').loadEsm('utils/tokenizer.ts');
 
 const ROOT = path.join(__dirname, '..', '..');
-const MODULE_SRC = fs.readFileSync(path.join(ROOT, 'core', 'qwen-files.js'), 'utf8');
 const read = function (rel) { return readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')); };
+const MODULE_SRC = read('core/qwen-files.ts');
 
 const CHAT = 'chat-1';
 const URL_MD = 'https://cdn.qwenlm.ai/u1/f1_%D0%9F%D1%80%D0%BE%D1%82%D0%BE%D0%BA%D0%BE%D0%BB.md?key=JWT.SIGNATURE';

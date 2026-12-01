@@ -118,5 +118,11 @@ interface Window {
    * core/background.ts (Wave 4), где JSDoc-каст `/** @type {any} *\/(window)` перестал
    * действовать (в .ts он не типизирует выражение).
    */
-  AiCmPdf?: { fromUrl?: (url: string) => any; ready?: boolean; [key: string]: any };
+  AiCmPdf?: { fromUrl?: (url: string, opts?: any) => any; ready?: boolean; [key: string]: any };
+  /** core/qwen-files.ts — очередь текста вложений Qwen (MAIN-мир). */
+  AiCmQwenFiles?: any;
+  /** core/gemini-files.ts — очередь вложений Gemini (MAIN-мир). */
+  AiCmGeminiFiles?: any;
+  /** utils/tokenizer.ts / utils/tokenizer.js — оценка токенов (MAIN-мир). */
+  Tokenizer?: any;
 }

@@ -352,7 +352,7 @@ export function findHistoryChatId(node: any, depth: number, visited: any[]): str
  * R2: вложения сообщения истории. Живой протокол Qwen кладёт их в node.files[]
  * (объект: id/name/url/file_type/size/status/type/file_class); встречается и форма, где
  * ссылка лежит прямо в content_list элементе с url. Разбор защитный: берём всё, что похоже
- * на файл, а нормализацию/отсев мусора делает core/qwen-files.js (qfRefFromEntry).
+ * на файл, а нормализацию/отсев мусора делает core/qwen-files.ts (qfRefFromEntry).
  * Пустой массив — вложений нет (поле остаётся, чтобы форма сообщения была стабильной).
  */
 export function historyFilesOf(node: any): any[] {
@@ -535,7 +535,7 @@ export function parseQwenHistory(payload: unknown, deps?: QwenHistoryDeps): Qwen
       model: (typeof node.model === 'string') ? node.model : '',
       parentId: (typeof node.parent_id === 'string') ? node.parent_id
         : ((typeof node.parentId === 'string') ? node.parentId : ''),
-      // R2: вложения хода. Уходят в core/qwen-files.js уже на recordTurn (ниже).
+      // R2: вложения хода. Уходят в core/qwen-files.ts уже на recordTurn (ниже).
       files: nodeFiles,
       // v97 (диагностика qwen-mcp-diag): символы tool-вклада extras в тексте хода.
       toolChars: toolStats.toolChars,
