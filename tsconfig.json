@@ -55,6 +55,8 @@
     "core/background.ts",
     "core/gemini-diag-dump.ts",
     "core/aistudio-intercept.ts",
+    "core/gemini-payload.ts",
+    "core/qwen-pagination.ts",
     "core/page-intercept.js"
   ],
   "exclude": [

@@ -1,5 +1,5 @@
 // =============================================================================
-// core/qwen-pagination.js — O-53: курсорная пагинация истории chat.qwen.ai (вариант B).
+// core/qwen-pagination.ts — O-53: курсорная пагинация истории chat.qwen.ai (вариант B).
 //
 // Замер probe (2026-10-29, чат ab45dc99-cbab-435e-b0d3-f0440f6422df):
 //   data.chat.history.pagination = { enabled, oldest_id, newest_id,
@@ -15,6 +15,38 @@
 // =============================================================================
 (function () {
   if (typeof window !== 'undefined' && window.AiCmQwenPagination) return;
+
+  /** Итог разбора data.chat.history.pagination. */
+  interface PaginationInfo {
+    found: boolean;
+    hasMoreOlder: boolean | null;
+    oldest: string;
+  }
+
+  interface PageStepState {
+    hasCursor?: boolean;
+    pages?: number;
+    elapsedMs?: number;
+    added?: number;
+    failedPage?: boolean;
+    finishReason?: string;
+  }
+
+  interface PageCaps {
+    pageCap?: number;
+    timeCapMs?: number;
+  }
+
+  type PageAction = 'continue' | 'complete' | 'cap' | 'incomplete';
+
+  interface PageStepDecision {
+    action: PageAction;
+    reason: string;
+    reachedStart: boolean;
+    baseComplete: boolean;
+    complete?: boolean;
+    warn: string;
+  }
 
   // Курсор Qwen — UUID (поле pagination.oldest_id, а не generic next_cursor).
   var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -34,18 +66,18 @@
   // Классификация причин живёт ТОЛЬКО здесь — в пайплайн/export-manager уходит булев.
   var SOFT_PARTIAL_REASONS = ['time-cap', 'page-cap', 'no-gain'];
 
-  function isUuid(v) {
+  function isUuid(v: unknown): boolean {
     return typeof v === 'string' && UUID_RE.test(v);
   }
 
   // R1: причина финала пагинации относится к «мягким» (см. SOFT_PARTIAL_REASONS).
-  function isSoftPartialReason(reason) {
+  function isSoftPartialReason(reason: unknown): boolean {
     return SOFT_PARTIAL_REASONS.indexOf(String(reason || '')) !== -1;
   }
 
   // Обход JSON в порядке появления ключей; visit(node) === false останавливает обход.
   // Массивы не посещаются (visit только для объектов), но их элементы — да.
-  function walkObjects(root, maxDepth, visit) {
+  function walkObjects(root: any, maxDepth: number, visit: (node: any) => boolean | void): void {
     var seen = [];
     var stopped = false;
     function walk(node, depth) {
@@ -63,7 +95,7 @@
   }
 
   // Декодирование части query без падения на битой последовательности: имя/значение как есть.
-  function decodePart(raw) {
+  function decodePart(raw: unknown): string {
     var s = String(raw == null ? '' : raw);
     try { return decodeURIComponent(s); } catch (eDec) { return s; }
   }
@@ -73,7 +105,7 @@
   // ?cursor=<oldest_id>&direction=up, метаданных цикла нет — направление читаем из URL.
   // Курсор без направления тоже считается «старше» (курсор Qwen эксклюзивный, только вверх);
   // явное direction вниз/к новым — не наша страница.
-  function isOlderPageUrl(url) {
+  function isOlderPageUrl(url: unknown): boolean {
     var s = String(url == null ? '' : url);
     var q = s.indexOf('?');
     if (q === -1) return false;
@@ -98,7 +130,7 @@
 
   // URL следующей (более старой) страницы. Пустой курсор — базовая страница как есть.
   // Базовый URL уже несёт direction=up&limit=10 — параметры перезаписываются, не дублируются.
-  function historyPageUrl(baseUrl, cursor) {
+  function historyPageUrl(baseUrl: unknown, cursor?: unknown): string {
     var base = String(baseUrl == null ? '' : baseUrl);
     var cur = (typeof cursor === 'string') ? cursor : '';
     if (!cur) return base;
@@ -118,7 +150,7 @@
 
   // Единственный авторитетный источник: data.chat.history.pagination.
   // { found, hasMoreOlder: true|false|null, oldest: <uuid|''> }
-  function paginationInfo(payload) {
+  function paginationInfo(payload: any): PaginationInfo {
     var out = { found: false, hasMoreOlder: null, oldest: '' };
     walkObjects(payload, PAGE_DEPTH_CAP, function (obj) {
       var hasFlag = (typeof obj.has_more_older === 'boolean');
@@ -135,7 +167,7 @@
   // Курсор следующей страницы: '' означает «дальше не идём».
   //   1) pagination.oldest_id (UUID) при has_more_older !== false;
   //   2) иначе — generic-имена с UUID-значением (дрейф схемы), has_more === false — вето.
-  function nextCursorOf(payload) {
+  function nextCursorOf(payload: any): string {
     var info = paginationInfo(payload);
     if (info.found) {
       if (info.hasMoreOlder === false) return '';
@@ -160,7 +192,7 @@
 
   // Фолбэк, когда pagination в payload нет вовсе (дрейф схемы): самый старый id страницы.
   // Опора — timestamp (у user-сообщений он есть); без timestamp — первый по порядку обхода.
-  function oldestMessageId(payload) {
+  function oldestMessageId(payload: any): string {
     var bestId = '';
     var bestTs = null;
     var firstId = '';
@@ -185,7 +217,7 @@
   // 'no-cursor' (сервер не дал курсор и не сказал has_more_older=false) НЕ является концом.
   // Возвращает { action: 'continue'|'complete'|'cap'|'incomplete', reason, reachedStart,
   // baseComplete, complete?, warn }.
-  function pageStepDecision(state, caps, finishReason) {
+  function pageStepDecision(state: PageStepState | null | undefined, caps?: PageCaps | null, finishReason?: string): PageStepDecision {
     caps = caps || {};
     var pageCap = (typeof caps.pageCap === 'number' && caps.pageCap > 0) ? caps.pageCap : DEFAULT_PAGE_CAP;
     var timeCapMs = (typeof caps.timeCapMs === 'number' && caps.timeCapMs > 0) ? caps.timeCapMs : DEFAULT_TIME_CAP_MS;
@@ -226,7 +258,7 @@
   // Перенумерация ходов страницы: более старая страница получает МЕНЬШИЕ order
   // (сортировка turns по order даёт oldest→newest). created — [{turn, created}] или turns.
   // Возвращает новый «пол» (минимальный занятый order) для следующей страницы.
-  function assignPageOrders(created, floor) {
+  function assignPageOrders(created: any, floor: number): number {
     var list = Array.isArray(created) ? created : [];
     var n = list.length;
     var start = (typeof floor === 'number' && isFinite(floor)) ? floor : 0;
@@ -242,7 +274,7 @@
   // O-55: «пол» страницы — минимальный order уже известных ходов, которых НЕТ на этой странице.
   // Их перенумерация не трогает, поэтому блок страницы обязан встать строго ниже пола; при
   // перекрытии (adopted-ходы на странице) пол считается по остальным ходам базы, а не по ним.
-  function floorOf(turns, pageTurns) {
+  function floorOf(turns: any, pageTurns: any): number {
     var known = Array.isArray(turns) ? turns : [];
     var page = Array.isArray(pageTurns) ? pageTurns : [];
     var floor = null;
