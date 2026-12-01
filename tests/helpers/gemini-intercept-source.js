@@ -121,8 +121,8 @@ const ROOT = path.join(__dirname, '..', '..');
 const MODULES = [
   'core/gemini-hidden-scroll.js',
   'core/gemini-diag.js',
-  'core/gemini-rpc.js',
-  'core/gemini-parse.js',
+  'core/gemini-rpc.ts',
+  'core/gemini-parse.ts',
   'core/gemini-sse.js',
   'core/pagination/pagination.js',
   'core/gemini-loader-scroll.js',

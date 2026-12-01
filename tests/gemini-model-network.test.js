@@ -20,7 +20,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const Rpc = require('../core/gemini-rpc.js');
+const Rpc = require('../core/gemini-rpc.ts');
 const ModelConfig = require('./helpers/load-esm.js').loadEsm('utils/model-config.ts');
 
 const CONTENT = fs.readFileSync(path.join(__dirname, '..', 'core', 'content.ts'), 'utf8');

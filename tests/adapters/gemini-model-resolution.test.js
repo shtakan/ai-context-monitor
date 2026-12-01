@@ -28,7 +28,7 @@ const loadEsmModule = require('../helpers/load-esm.js').loadEsmModule;
 const ModelConfig = loadEsm('utils/model-config.ts');
 const ui = loadEsmModule('utils/gemini-ui-model.ts');
 const parser = loadEsmModule('utils/gemini-batchexecute-parser.ts');
-const Rpc = require('../../core/gemini-rpc.js');
+const Rpc = require('../../core/gemini-rpc.ts');
 const CONTENT = require('../helpers/content-source.js').contentSource;
 const CONTENT_MODEL = require('../helpers/content-source.js').moduleSource('content-model.ts');
 
