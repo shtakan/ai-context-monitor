@@ -6,9 +6,9 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.2`; HEAD — **`6ee235e`** (Stage 13) + docs-коммит
-  сверху; `origin/feature/2.2` = `2431f88`; ahead 9 до docs-коммита
-  (после — 10), behind 0
+- branch: `feature/2.2`; HEAD — **`526e4e0`** (Stage 14) + docs-коммит
+  сверху; `origin/feature/2.2` = `2431f88`; ahead 11 до docs-коммита
+  (после — 12), behind 0
 - `main` = `origin/main` = **`2431f88`**
 - version: `2.4.1` (`manifest.json`, `package.json`, `package-lock.json`)
 - релиз **`v2.4.1`** опубликован 2026-11-30:
@@ -39,6 +39,11 @@
   `dist/parser/*.js` (offscreen.html и Firefox background.scripts не менялись).
   Live PDF в Firefox: `parsePdf` реального PDF → `"Hello PDF Stage 13"` PASS
   (evidence `acceptance/BIG-2026-11/2.4/live/ts-stage13-2026-11-30/`)
+- TS Stage 14 (2026-12-01): `core/pdf-bytes.ts`, `core/pdf-parser.ts`;
+  PDF-тема закрыта полностью. Live: `AiCmPdf.fromBytes` на Qwen →
+  `"Hello PDF Stage 13"`; `AiCmPdfBroker` в Firefox background —
+  `hasFirefoxHost=true`, `hasOffscreenHost=false` (evidence
+  `acceptance/BIG-2026-11/2.4/live/ts-stage14-2026-12-01/`)
 - tests: **317 suites / 4831 passed / 7 skipped / 0 failed**
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
@@ -64,7 +69,8 @@ P3 (коммит/тег/Release/AMO ZIP) закрыты.
 `processAndSend` 397), Stage 11 — шесть `content-*` модулей переведены
 на TS (live smoke PASS), Stage 12 — options/print/i18n переведены на TS
 (live options/popup PASS), Stage 13 — parser/pdf переведён на TS
-(live PDF `parsePdf` PASS); `pdf-bytes`/`pdf-parser` — отдельный заход.
+(live PDF `parsePdf` PASS), Stage 14 — `pdf-bytes`/`pdf-parser` переведены
+на TS (live `fromBytes` + broker PASS); PDF-тема закрыта.
 
 Desktop apps обновлены и выпущены 2026-11-30:
 `DeepSeek-Monitor 1.3.1` (встроенное расширение 2.4.1) и
@@ -95,6 +101,11 @@ Desktop apps обновлены и выпущены 2026-11-30:
   dynamic import, `AiCmPdfText.collectPages`, `AiCmPdfHost.parsePdf`
   реального PDF → `"Hello PDF Stage 13"`; evidence
   `acceptance/BIG-2026-11/2.4/live/ts-stage13-2026-11-30/`.
+- TS Stage 14 live 2026-12-01: pdf-bytes/pdf-parser Firefox **PASS** —
+  `AiCmPdf.fromBytes` на Qwen → `"Hello PDF Stage 13"` (локальный путь),
+  `AiCmPdfBroker` в background: `hasFirefoxHost=true`,
+  `hasOffscreenHost=false`; evidence
+  `acceptance/BIG-2026-11/2.4/live/ts-stage14-2026-12-01/`.
 - BUG-27 live: нормализованные MD↔TXT и JSON↔JSON — 268/268, diff 0.
 - BUG-28 Firefox live 2026-11-29 15:55: PASS — A 118.6 %, B 25 %,
   cache-replay ×3, бейдж за 0.7–1.1 с, один max-hold 10.4 с; вечного
