@@ -1,4 +1,4 @@
-# Build instructions — AI Context Monitor 2.4.1
+# Build instructions - AI Context Monitor 2.4.2
 
 Один и тот же исходник собирается в две цели:
 
@@ -73,7 +73,7 @@ cd dist-firefox && tar -a -c -f ../ai-context-monitor-firefox.zip *
 логов и посторонних `.zip`/`.diff`/`.txt`. Страница помощи и её скриншоты в пакет входят:
 `docs/index.html` и `docs/screenshots/` сборка копирует в `dist/docs/`.
 
-PowerShell из корня репозитория (команда проверена на этом дереве: 119 файлов, посторонних нет):
+PowerShell из корня репозитория (команда проверена на этом дереве: 158 файлов, посторонних нет):
 
 ```powershell
 $inc = '^(build\.mjs|package\.json|package-lock\.json|manifest\.json|tsconfig\.json|eslint\.config\.mjs|LICENSE|README\.md|README\.en\.md|BUILD_INSTRUCTIONS\.md)$|^(core|utils|adapters|options|print|parser|types|icons|_locales|privacy)/|^docs/index\.html$|^docs/screenshots/'
@@ -82,9 +82,9 @@ $files = git ls-files | Where-Object {
 }
 # список путей пишется с LF: CRLF ломает имена файлов в bsdtar -T
 [System.IO.File]::WriteAllText("$PWD\source-files.txt", (($files -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding($false)))
-tar -a -c -f source-code-2.4.1.zip -T source-files.txt
+tar -a -c -f source-code-2.4.2.zip -T source-files.txt
 Remove-Item source-files.txt
-tar -tf source-code-2.4.1.zip | Select-String -Pattern 'videos|PROJECT_HANDOFF|node_modules|\.zip$'
+tar -tf source-code-2.4.2.zip | Select-String -Pattern 'videos|PROJECT_HANDOFF|node_modules|\.zip$'
 ```
 
 `parser/` и `docs/index.html` + `docs/screenshots/` обязательны: `build.mjs` копирует `parser/*.js` как runtime-registered файлы и читает обе docs-цели для `dist/docs/`; без них сборка падает на `verify`.
@@ -99,7 +99,7 @@ tar -tf source-code-2.4.1.zip | Select-String -Pattern 'videos|PROJECT_HANDOFF|n
 ## Проверки (опционально, но так проверялся пакет)
 
 ```bash
-npx jest                 # 270 suites / 4 388 passed / 7 skipped
+npx jest                 # 317 suites / 4 832 passed / 7 skipped
 npx tsc --noEmit         # exit 0 (JavaScript под checkJs)
 ```
 
