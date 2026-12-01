@@ -1,5 +1,5 @@
 /**
- * core/gemini-payload.js — структурные предикаты и хелперы payload Gemini (Phase 3, шаг 1).
+ * core/gemini-payload.ts — структурные предикаты и хелперы payload Gemini (Phase 3, шаг 1).
  *
  * ЧТО ЗДЕСЬ. Двенадцать чистых функций, отвечающих на один вопрос: что в кадре Gemini
  * является ДАННЫМИ, а что — обвязкой интерфейса, и как эти данные вытащить из дерева.
@@ -48,25 +48,38 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmGeminiPayload) return;
 
-  var Fn = {};
+  /** Блок вложения Gemini в payload (сигнатура узла описана ниже). */
+  interface GeminiAttachment {
+    name: string;
+    mime: string;
+    /** 1=image, 10=docx, 11=pdf. */
+    type: number;
+    token: string;
+    img: string;
+    /** contribution.usercontent.google.com/download… */
+    dl: string;
+    urls: string[];
+  }
+
+  var Fn: any = {};
 
   // ---- фильтры мусора ----
-  function isIdLike(s) { return typeof s === 'string' && /^(c_|r_|rc_|fbb[0-9a-f]|[0-9a-f]{16})/.test(s); }
-  function isFileLike(s) { return typeof s === 'string' && /\.(pdf|png|jpe?g|gif|docx?|txt|webp|csv|xlsx?)(\b|$)/i.test(s); }
-  function isUrlLike(s) { return typeof s === 'string' && /^https?:\/\//i.test(s); }
-  function isTokenLike(s) { return typeof s === 'string' && /^\$?AVuib/.test(s); }
-  function isMimeLike(s) { return typeof s === 'string' && /^(image|application|video|audio)\//i.test(s); }
-  var UI_BLACKLIST = {
+  function isIdLike(s: unknown): boolean { return typeof s === 'string' && /^(c_|r_|rc_|fbb[0-9a-f]|[0-9a-f]{16})/.test(s); }
+  function isFileLike(s: unknown): boolean { return typeof s === 'string' && /\.(pdf|png|jpe?g|gif|docx?|txt|webp|csv|xlsx?)(\b|$)/i.test(s); }
+  function isUrlLike(s: unknown): boolean { return typeof s === 'string' && /^https?:\/\//i.test(s); }
+  function isTokenLike(s: unknown): boolean { return typeof s === 'string' && /^\$?AVuib/.test(s); }
+  function isMimeLike(s: unknown): boolean { return typeof s === 'string' && /^(image|application|video|audio)\//i.test(s); }
+  var UI_BLACKLIST: Record<string, number> = {
     'DE': 1, 'ru': 1, 'mk': 1, 'generic': 1, 'personal_context': 1, 'google': 1,
     'Ищу в интернете': 1, 'Персональный контекст': 1, 'Google Search': 1, 'true': 1, 'false': 1
   };
-  function isJunk(s) {
+  function isJunk(s: unknown): boolean {
     if (typeof s !== 'string') return true;
     if (s.length === 0) return true;
     if (UI_BLACKLIST[s]) return true;
     return isIdLike(s) || isFileLike(s) || isUrlLike(s) || isTokenLike(s) || isMimeLike(s);
   }
-  function isThinking(s) {
+  function isThinking(s: unknown): boolean {
     if (typeof s !== 'string' || s.length < 30) return false;
     var cyr = 0, lat = 0;
     for (var i = 0; i < s.length; i++) {
@@ -86,12 +99,12 @@
   // у документов node[3]=null, а opaque-токен теперь "$AfW07I…". MIME — главный
   // признак; type держим справочно и как допуск для документов без MIME.
   // Рекурсивно обходим дерево — не привязываемся к жёсткому пути.
-  function collectAttachmentUrls(v, out) {
+  function collectAttachmentUrls(v: any, out: string[]): void {
     if (typeof v === 'string') { if (v) out.push(v); return; }
     if (!Array.isArray(v)) return;
     for (var i = 0; i < v.length; i++) collectAttachmentUrls(v[i], out);
   }
-  function collectAttachments(node, localSeen, items) {
+  function collectAttachments(node: any, localSeen: Set<string>, items: GeminiAttachment[]): void {
     if (!Array.isArray(node)) return;
     var name = (typeof node[2] === 'string') ? node[2] : '';
     var mime = (typeof node[11] === 'string') ? node[11] : '';
@@ -122,7 +135,7 @@
   }
 
   // ---- рекурсивный сбор текста хода ----
-  function collectContent(node, out) {
+  function collectContent(node: any, out: string[]): void {
     if (typeof node === 'string') {
       if (!isJunk(node) && !isThinking(node) && !isMimeLike(node)) out.push(node);
       return;
@@ -130,7 +143,7 @@
     if (!Array.isArray(node)) return;
     for (var k = 0; k < node.length; k++) collectContent(node[k], out);
   }
-  function structureMap(node, depth, out, counter) {
+  function structureMap(node: any, depth: number, out: string[], counter: { n: number }): void {
     if (counter.n >= 40) return;
     if (typeof node === 'string') {
       var kind = isJunk(node) ? 'junk' : (isThinking(node) ? 'think' : 'TEXT');
@@ -143,7 +156,7 @@
   // Скелет непарсящейся страницы: рекурсивно до глубины 6.
   // массив → {"arr": <len>, "items": [...]}; строка → "s<len>: <до 30 символов>";
   // число/булевы/null — как есть. items ограничены 8 элементами для компактности.
-  function buildJsonSkeleton(node, depth) {
+  function buildJsonSkeleton(node: any, depth: number): any {
     if (node === null || node === undefined) return null;
     var t = typeof node;
     if (t === 'string') return 's' + node.length + ': ' + node.slice(0, 30);

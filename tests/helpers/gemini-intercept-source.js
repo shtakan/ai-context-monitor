@@ -126,7 +126,7 @@ const MODULES = [
   'core/gemini-sse.js',
   'core/pagination/pagination.js',
   'core/gemini-loader-scroll.js',
-  'core/gemini-payload.js',
+  'core/gemini-payload.ts',
   'core/gemini-ingest.js',
   'core/gemini-overlay.js',
   'core/gemini-archive.js',

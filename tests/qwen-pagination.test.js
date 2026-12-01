@@ -22,7 +22,7 @@ const { readCore } = require('./helpers/core-src.js');
 const read = function (rel) { return readCore(rel, fs.readFileSync(path.join(__dirname, '..', rel), 'utf8')); };
 const path = require('path');
 
-const P = require('../core/qwen-pagination.js');
+const P = require('../core/qwen-pagination.ts');
 const Gate = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');
 
 const INTERCEPT_SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'qwen-intercept.js'), 'utf8');
