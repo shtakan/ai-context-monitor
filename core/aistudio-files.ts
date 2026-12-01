@@ -26,8 +26,8 @@
 
   if (typeof window !== 'undefined' && window.AiCmAistudioFiles) return;
 
-  var D = null;
-  var Fn = {};
+  var D: AfBindings | null = null;
+  var Fn: any = {};
 
   var AF_CONCURRENCY = 2;
   var AF_TEXT_CAP = 200000;          // символов на файл
@@ -48,33 +48,33 @@
 
   // ===== СЕКЦИЯ 1: СОСТОЯНИЕ =====
 
-  var afToken = '';            // 'ya29…', только в памяти
-  var afText = {};             // '<chatId>|<fileId>' -> запись файла
-  var afQueue = [];            // FIFO {chatId,fileId,key,epoch,state}
-  var afQueueByKey = {};       // дубль очереди по ключу
-  var afKnown = {};            // дедуп уже поставленных в очередь
+  var afToken: string = '';            // 'ya29…', только в памяти
+  var afText: Record<string, AfFileRecord> = {};             // '<chatId>|<fileId>' -> запись файла
+  var afQueue: AfQueueItem[] = [];            // FIFO {chatId,fileId,key,epoch,state}
+  var afQueueByKey: Record<string, AfQueueItem> = {};       // дубль очереди по ключу
+  var afKnown: Record<string, boolean> = {};            // дедуп уже поставленных в очередь
   var afActive = 0;            // сколько fetch'ей в полёте
-  var afCharsByChat = {};      // израсходованный лимит символов на чат
-  var afEmitTimer = null;      // дебаунс ре-эмита
+  var afCharsByChat: Record<string, number> = {};      // израсходованный лимит символов на чат
+  var afEmitTimer: ReturnType<typeof setTimeout> | null = null;      // дебаунс ре-эмита
   var afEmitChat = '';
   var afEpoch = 0;             // сброс SPA: результаты старых fetch'ей в мусор
-  var afDrainWaiters = [];     // ожидающие экспорта
-  var afStatsObj = { queued: 0, done: 0, failed: 0, chars: 0 };
+  var afDrainWaiters: AfDrainWaiter[] = [];     // ожидающие экспорта
+  var afStatsObj: AfStatsCounters = { queued: 0, done: 0, failed: 0, chars: 0 };
 
-  function afStr(v) {
+  function afStr(v: unknown): string {
     return typeof v === 'string' ? v : '';
   }
 
-  function afNum(v) {
+  function afNum(v: unknown): number {
     var n = Number(v);
     return isFinite(n) && n > 0 ? n : 0;
   }
 
-  function afKey(chatId, fileId) {
+  function afKey(chatId: unknown, fileId: unknown): string {
     return afStr(chatId) + '|' + afStr(fileId);
   }
 
-  function afCurrentChatId() {
+  function afCurrentChatId(): string {
     try {
       if (D) {
         if (typeof D.currentChatId === 'function') return afStr(D.currentChatId());
@@ -88,12 +88,12 @@
     }
   }
 
-  function afChatIdFrom(chatId) {
+  function afChatIdFrom(chatId?: unknown): string {
     var cid = afStr(chatId);
     return cid || afCurrentChatId();
   }
 
-  function afBridgeDetail(ev) {
+  function afBridgeDetail(ev: CustomEvent | null): any {
     try {
       var d = ev && ev.detail;
       if (typeof d === 'string') return JSON.parse(d);
@@ -104,18 +104,18 @@
     return null;
   }
 
-  function afDiag(tag, fields) {
+  function afDiag(tag: string, fields?: any): void {
     try {
       if (typeof aiCmDiagLine === 'function') { aiCmDiagLine('aistudio-files-' + tag, fields); return; }
       if (D && typeof D.diagLine === 'function') D.diagLine('files-' + tag, fields);
     } catch (eD) { /* ignore */ }
   }
 
-  function afWarn(tag, msg, e) {
+  function afWarn(tag: string, msg: string, e?: unknown): void {
     if (typeof aiCmDiagWarn === 'function') aiCmDiagWarn('aistudio-files:' + tag, msg, e);
   }
 
-  function afDispatch(name, detail) {
+  function afDispatch(name: string, detail?: any): void {
     try {
       if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
       if (typeof CustomEvent !== 'function') return;
@@ -127,7 +127,7 @@
 
   // ===== СЕКЦИЯ 2: MIME, РАЗМЕР, СЕКЦИЯ =====
 
-  function afIsTextual(mime) {
+  function afIsTextual(mime: unknown): boolean {
     var m = afStr(mime).toLowerCase();
     if (!m) return false;
     if (AF_TEXT_MIME_RE.test(m)) return true;
@@ -135,25 +135,25 @@
     return /(\+json|\+xml)$/.test(m);
   }
 
-  function afBytes(n) {
+  function afBytes(n: unknown): string {
     var v = afNum(n);
     return v > 0 ? String(v) + ' Б' : 'размер неизвестен';
   }
 
   // v2.0.37: PDF опознаём и по mime, и по расширению (Drive иногда отдаёт
   // octet-stream). Текст достаёт pdf.js; без хелпера остаётся прежняя заглушка.
-  function afIsPdf(mime, name) {
+  function afIsPdf(mime: unknown, name?: unknown): boolean {
     var m = afStr(mime).toLowerCase();
     if (/application\/pdf/.test(m)) return true;
     return /\.pdf$/i.test(afStr(name));
   }
 
-  function afPdfAvailable() {
+  function afPdfAvailable(): boolean {
     return typeof window !== 'undefined' && !!window.AiCmPdf &&
       typeof window.AiCmPdf.fromUrl === 'function';
   }
 
-  function afNoteText(rec) {
+  function afNoteText(rec: AfFileRecord | null): string {
     if (!rec) return '';
     var mime = afStr(rec.mime);
     if (mime && !afIsTextual(mime)) {
@@ -162,11 +162,11 @@
     return '';
   }
 
-  function afFallbackName(rec) {
+  function afFallbackName(rec: Partial<AfFileRecord> | null): string {
     return afStr(rec && rec.name) || ('файл ' + afStr(rec && rec.fileId));
   }
 
-  function afSection(rec) {
+  function afSection(rec: AfFileRecord | null): string {
     if (!rec) return '';
     var name = afFallbackName(rec);
     if (afStr(rec.text) !== '') return '\n\n[FILE: ' + name + ']\n' + rec.text;
@@ -176,7 +176,7 @@
     return '';
   }
 
-  function afSectionsFor(ids, chatId) {
+  function afSectionsFor(ids: unknown, chatId?: unknown): string {
     var list = Array.isArray(ids) ? ids : [];
     if (!list.length) return '';
     var cid = afChatIdFrom(chatId);
@@ -192,7 +192,7 @@
 
   // ===== СЕКЦИЯ 3: ТОКЕН =====
 
-  function afSetToken(tok) {
+  function afSetToken(tok: unknown): boolean {
     var t = afStr(tok).trim();
     if (!t || t.length < 20) return false;
     if (t === afToken) return false;
@@ -213,7 +213,7 @@
 
   // ===== СЕКЦИЯ 4: ОЧЕРЕДЬ =====
 
-  function afEnsureEntry(cid, fid) {
+  function afEnsureEntry(cid: string, fid: string): AfFileRecord | null {
     var key = afKey(cid, fid);
     var rec = afText[key];
     if (rec) {
@@ -243,7 +243,7 @@
     return null;
   }
 
-  function afNote(chatId, ids) {
+  function afNote(chatId: unknown, ids: unknown): number {
     var cid = afChatIdFrom(chatId);
     var list = Array.isArray(ids) ? ids : [];
     if (!cid) return 0;
@@ -260,18 +260,18 @@
     return n;
   }
 
-  function afQueueFile(cid, fid) {
+  function afQueueFile(cid: string, fid: string): void {
     var key = afKey(cid, fid);
     if (afKnown[key] || afText[key]) return;
     afKnown[key] = true;
-    var item = { chatId: cid, fileId: fid, key: key, epoch: afEpoch, state: 'queued', startedAt: 0 };
+    var item: AfQueueItem = { chatId: cid, fileId: fid, key: key, epoch: afEpoch, state: 'queued', startedAt: 0 };
     afQueue.push(item);
     afQueueByKey[key] = item;
     afStatsObj.queued++;
     afPumpQueue();
   }
 
-  function afPumpQueue() {
+  function afPumpQueue(): void {
     while (afActive < AF_CONCURRENCY) {
       var item = null;
       for (var i = 0; i < afQueue.length; i++) {
@@ -285,7 +285,7 @@
     }
   }
 
-  function afFinishItem(item) {
+  function afFinishItem(item: AfQueueItem): void {
     var idx = afQueue.indexOf(item);
     if (idx !== -1) afQueue.splice(idx, 1);
     if (afQueueByKey[item.key] === item) delete afQueueByKey[item.key];
@@ -294,13 +294,13 @@
 
   // ===== СЕКЦИЯ 5: DRIVE API =====
 
-  function afFetchImpl() {
+  function afFetchImpl(): typeof fetch | null {
     if (D && typeof D.originalFetch === 'function') return D.originalFetch;
     if (typeof window !== 'undefined' && typeof window.fetch === 'function') return window.fetch;
     return null;
   }
 
-  function afAuthHeaders() {
+  function afAuthHeaders(): Record<string, string> {
     return { 'Authorization': 'Bearer ' + afToken };
   }
 
@@ -308,16 +308,16 @@
    * Один GET с Bearer. Возвращает {ok, reason, body} — без URL и токена
    * в причинах/диагностике: наружу уходят только коды.
    */
-  function afFetchRaw(url, headers) {
+  function afFetchRaw(url: string, headers?: Record<string, string>): Promise<AfFetchResult> {
     var impl = afFetchImpl();
     if (typeof impl !== 'function') return Promise.resolve({ ok: false, reason: 'no-fetch' });
-    var opts = { method: 'GET', credentials: 'omit', headers: headers || {} };
+    var opts: RequestInit = { method: 'GET', credentials: 'omit', headers: headers || {} };
     var ctrl = null;
     var timer = null;
     var done = false;
 
-    return new Promise(function (resolve) {
-      function finish(res) {
+    return new Promise<AfFetchResult>(function (resolve) {
+      function finish(res: AfFetchResult): void {
         if (done) return;
         done = true;
         if (timer !== null) { clearTimeout(timer); timer = null; }
@@ -367,14 +367,14 @@
     });
   }
 
-  function afParseJson(text) {
+  function afParseJson(text: unknown): any {
     var s = afStr(text);
     if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
     s = s.replace(/^\s*\)\]\}'\s*/, '');
     try { return JSON.parse(s); } catch (ePj) { return null; }
   }
 
-  function afFetchMeta(item) {
+  function afFetchMeta(item: AfQueueItem): Promise<AfMeta> {
     var url = AF_DRIVE_BASE + encodeURIComponent(item.fileId) +
       '?fields=' + AF_META_FIELDS + '&supportsAllDrives=true';
     return afFetchRaw(url, afAuthHeaders()).then(function (r) {
@@ -392,7 +392,7 @@
     });
   }
 
-  function afFetchText(item, meta) {
+  function afFetchText(item: AfQueueItem, meta: AfMeta): Promise<AfFetchOutcome> {
     var url = AF_DRIVE_BASE + encodeURIComponent(item.fileId) +
       '?alt=media&supportsAllDrives=true';
     return afFetchRaw(url, afAuthHeaders()).then(function (r) {
@@ -410,7 +410,7 @@
   // v2.0.37: PDF идёт мимо afFetchRaw — тот читает текст и режет тело по
   // AF_BODY_MAX. Байты отдаёт pdf-bytes.js (тот же originalFetch + Bearer),
   // а текст возвращается обычной записью, поэтому afOnFetched не меняется.
-  function afFetchPdf(item, meta) {
+  function afFetchPdf(item: AfQueueItem, meta: AfMeta): Promise<AfFetchOutcome> {
     var pdf = (typeof window !== 'undefined') ? window.AiCmPdf : null;
     var url = AF_DRIVE_BASE + encodeURIComponent(item.fileId) +
       '?alt=media&supportsAllDrives=true';
@@ -439,7 +439,7 @@
     });
   }
 
-  function afCapText(text, limitChars) {
+  function afCapText(text: unknown, limitChars?: unknown): AfCapResult {
     var limit = afNum(limitChars) || AF_TEXT_CAP;
     var s = afStr(text);
     if (s.length <= limit) return { text: s, truncated: false };
@@ -449,7 +449,7 @@
     return { text: s.slice(0, keep) + marker, truncated: true };
   }
 
-  function afStartFetch(item) {
+  function afStartFetch(item: AfQueueItem): void {
     var epoch = item.epoch;
     afFetchMeta(item).then(function (meta) {
       if (epoch !== afEpoch) return null;
@@ -478,10 +478,10 @@
     });
   }
 
-  function afOnFetched(item, res) {
+  function afOnFetched(item: AfQueueItem, res: AfFetchOutcome): void {
     var cid = item.chatId;
     var meta = (res && res.meta) || {};
-    var rec = {
+    var rec: AfFileRecord = {
       chatId: cid,
       fileId: item.fileId,
       name: afStr(meta.name) || afFallbackName({ fileId: item.fileId }),
@@ -528,7 +528,7 @@
 
   // ===== СЕКЦИЯ 6: РЕ-ЭМИТ =====
 
-  function afEmitNow() {
+  function afEmitNow(): void {
     if (afEmitTimer !== null) { clearTimeout(afEmitTimer); afEmitTimer = null; }
     afEmitChat = '';
     try {
@@ -538,7 +538,7 @@
     }
   }
 
-  function afScheduleEmit() {
+  function afScheduleEmit(): void {
     if (afEmitTimer !== null) return;
     afEmitChat = afCurrentChatId();
     afEmitTimer = setTimeout(function () {
@@ -549,7 +549,7 @@
 
   // ===== СЕКЦИЯ 7: ПРОТОКОЛ ОЖИДАНИЯ ОЧЕРЕДИ (A-лайт) =====
 
-  function afPendingCount(chatId) {
+  function afPendingCount(chatId?: unknown): number {
     var cid = afStr(chatId);
     var n = 0;
     for (var i = 0; i < afQueue.length; i++) {
@@ -561,11 +561,11 @@
     return n;
   }
 
-  function afPending(chatId) {
+  function afPending(chatId?: string): number {
     return afPendingCount(chatId);
   }
 
-  function afStateRespond() {
+  function afStateRespond(): void {
     afDispatch('ai-cm-deepseek-files-state-response', {
       pending: afPendingCount(''),
       active: afActive,
@@ -574,14 +574,14 @@
     });
   }
 
-  function afDrainRespond(requestId, detail) {
-    var payload = { requestId: requestId };
+  function afDrainRespond(requestId: string, detail?: any): void {
+    var payload: any = { requestId: requestId };
     var keys = Object.keys(detail || {});
     for (var i = 0; i < keys.length; i++) payload[keys[i]] = detail[keys[i]];
     afDispatch('ai-cm-deepseek-files-drain-done', payload);
   }
 
-  function afDrainSettle(w, reason) {
+  function afDrainSettle(w: AfDrainWaiter, reason?: string): void {
     var idx = afDrainWaiters.indexOf(w);
     if (idx === -1) return;
     afDrainWaiters.splice(idx, 1);
@@ -595,7 +595,7 @@
     });
   }
 
-  function afDrainKick(reason) {
+  function afDrainKick(reason?: string): void {
     if (!afDrainWaiters.length || afPendingCount('') > 0) return;
     var waiters = afDrainWaiters.slice();
     for (var i = 0; i < waiters.length; i++) afDrainSettle(waiters[i], reason || 'drained');
@@ -607,7 +607,7 @@
    * Загрузка при этом не отменяется — поздний ответ заменит заглушку и
    * вызовет ре-эмит (текст появится в следующем экспорте).
    */
-  function afMarkTimeout(chatId) {
+  function afMarkTimeout(chatId?: unknown): void {
     var cid = afStr(chatId);
     for (var i = 0; i < afQueue.length; i++) {
       var item = afQueue[i];
@@ -628,7 +628,7 @@
     }
   }
 
-  function afDrainHandle(detail) {
+  function afDrainHandle(detail: any): void {
     var d = detail || {};
     var reqId = d.requestId;
     if (!reqId) return;
@@ -637,7 +637,7 @@
       afDrainRespond(reqId, { ok: true, drained: true, reason: 'idle', pending: 0, waitedMs: 0 });
       return;
     }
-    var w = { requestId: String(reqId), at: Date.now(), timer: null };
+    var w: AfDrainWaiter = { requestId: String(reqId), at: Date.now(), timer: null };
     w.timer = setTimeout(function () {
       afMarkTimeout('');
       // Синхронно, ДО drain-done: экспорт сразу после ответа обязан увидеть
@@ -652,12 +652,12 @@
   // синхронно, CustomEvent в DOM доставляется в оба мира.
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('ai-cm-deepseek-files-state-request', function () { afStateRespond(); });
-    window.addEventListener('ai-cm-deepseek-files-drain', function (ev) { afDrainHandle(afBridgeDetail(ev)); });
+    window.addEventListener('ai-cm-deepseek-files-drain', function (ev) { afDrainHandle(afBridgeDetail(ev as CustomEvent)); });
   }
 
   // ===== СЕКЦИЯ 8: СБРОС И СТАТИСТИКА =====
 
-  function afReset(chatId) {
+  function afReset(chatId?: unknown): void {
     var cid = afStr(chatId);
     afEpoch++;
     afQueue = [];
@@ -684,7 +684,7 @@
     afDiag('reset', { chat: cid || '(все)', epoch: afEpoch });
   }
 
-  function afStats() {
+  function afStats(): any {
     return {
       token: afToken ? 'set' : 'absent',
       queued: afQueue.length,
@@ -698,7 +698,7 @@
 
   // ===== СЕКЦИЯ 9: СВЯЗКА С ЯДРОМ =====
 
-  function __bind(d) {
+  function __bind(d?: AfBindings | null): any {
     D = d || null;
     return Fn;
   }

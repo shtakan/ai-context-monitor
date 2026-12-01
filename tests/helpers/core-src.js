@@ -54,7 +54,10 @@ const STRIPPED = new Set([
   // Stage 20: classic MAIN-модули вложений переведены на TypeScript in-place;
   // тесты исполняют их в vm/new Function и потому читают stripped-текст.
   'core/qwen-files.ts',
-  'core/gemini-files.ts'
+  'core/gemini-files.ts',
+  // Stage 21: classic MAIN-модуль вложений AI Studio переведён на TypeScript
+  // in-place; тесты исполняют его в vm и потому читают stripped-текст.
+  'core/aistudio-files.ts'
 ]);
 
 /**
