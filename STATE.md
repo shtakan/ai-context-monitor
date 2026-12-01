@@ -28,7 +28,8 @@
 - tests: **317 suites / 4832 passed / 7 skipped / 0 failed**
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
-- architecture-lint: **0** (224 файла; +`utils/qwen-history-parser.ts`)
+- architecture-lint: **0** (225 файлов; +`types/aistudio-files.d.ts`,
+  `utils/qwen-history-parser.ts`)
 - `tsc --noEmit`: **0**
 - `build` / `build:prod`: exit 0; `dist/` verified 53 `.js`
 - `web-ext lint` (dist-firefox): **0 errors**, 5 warnings (3× PDF.js
@@ -37,7 +38,7 @@
 ## 3. Текущая задача
 
 MAIN-мир мигрирован на TypeScript в объёме, где типы дают эффект.
-Stages 15–19 закрыты и закоммичены:
+Stages 15–21 закрыты и закоммичены:
 
 - **Stage 15** `7861007`: `core/aistudio-intercept.ts`. Chrome live PASS
   (история/модель/F5/парсер usage); Firefox отдельным live-логом не
@@ -70,6 +71,15 @@ Stages 15–19 закрыты и закоммичены:
   `stage20-attach.txt` → `gemini-files-fetch-done chars=108`, `texts=1`,
   повтор после F5; Qwen-чат `56131c00` — `window.AiCmQwenFiles` 25 ключей,
   `qfStats()` работает, 352/366, бейдж 21.2 %/212 010, ошибок нет.
+- **Stage 21** `ae15f72` (ветка `feature/2.3-ts-candidates`):
+  `core/aistudio-files.ts` — in-place TS (classic-IIFE, `js[]`-путь
+  `core/aistudio-files.js` не менялся; типы в ambient
+  `types/aistudio-files.d.ts`). Type-stripped текст **байт-в-байт** равен
+  прежнему `.js` (24 080 байт). Live отдельным логом не снимался:
+  runtime-код не изменился, площадка — в общей live-матрице перед релизом.
+  Гейты: tsc 0, eslint 0, arch 0 (225), Jest 317/4832/7, build:prod 53 `.js`,
+  artifact smoke PASS. Evidence:
+  `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`.
 
 **Текущая задача — 2.4.2 опубликован.** PR #6 (`feature/2.2` → `main`)
 прошёл CI (`Lint / syntax-check`, 1m) и смержен (`a8889ed`); тег `v2.4.2`
@@ -133,15 +143,21 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
   бейдж 21.2 %/212 010, `baseComplete=1`, ошибок JS нет.
   Живая загрузка файла в Qwen не выполнялась (hidden file-input);
   путь покрыт 79 unit-тестами.
+- TS Stage 21 (2026-12-01, `ae15f72`): type-strip **байт-в-байт** равен
+  прежнему `core/aistudio-files.js` (24 080 байт); artifact smoke в vm
+  (meta → media → `[FILE: a.md]`) PASS. Live не снимался — runtime-код
+  не изменился; площадка в общей live-матрице перед релизом.
+  Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`.
 - Release 2.4.2 2026-12-01: PR #6 CI **PASS** (Lint 1m), merge
   `a8889ed`, tag `v2.4.2`, GitHub Release + asset
   `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена и опубликована**
   (0 errors, 5 warnings).
-- Evidence Stages 15–20:
+- Evidence Stages 15–21:
   `acceptance/BIG-2026-11/2.4/live/ts-stage15-2026-12-01/`,
   `ts-stage16-2026-12-01/`, `ts-stage17-2026-12-01/`,
   `ts-stage18a-2026-12-01/`, `ts-stage18b-2026-12-01/`,
-  `ts-stage19-2026-12-01/`, `ts-stage20-2026-12-01/`.
+  `ts-stage19-2026-12-01/`, `ts-stage20-2026-12-01/`,
+  `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`.
 - BUG-27 live: нормализованные MD↔TXT и JSON↔JSON — 268/268, diff 0.
 - BUG-28 Firefox live 2026-11-29 15:55: PASS — A 118.6 %, B 25 %,
   cache-replay ×3, бейдж за 0.7–1.1 с, один max-hold 10.4 с.
