@@ -6,21 +6,23 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.2`; код Stage 20 — **`5e59f2c`**; HEAD — release-prep
-  **2.4.2** (поверх Stage 20); `origin/feature/2.2` синхронизирован; ahead 0
-- `main` = `origin/main` = **`2431f88`**
-- version: **`2.4.2`** (`manifest.json`, `package.json`, `package-lock.json`) —
-  release-prep, тег/Release ещё не созданы
+- branch: `feature/2.2` (влита в `main` PR #6); `main` = `origin/main` =
+  **`a8889ed`** (merge commit); `feature/2.2` = `origin/feature/2.2` = `27c624b`
+- version: **`2.4.2`** (`manifest.json`, `package.json`, `package-lock.json`)
+- релиз **`v2.4.2`** опубликован 2026-12-01: тег `v2.4.2` → **`a8889ed`**;
+  GitHub Release + asset `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 — шаг
+  владельца (Firefox ZIP и source ZIP собраны локально)
 - предыдущий релиз **`v2.4.1`** опубликован 2026-11-30:
   GitHub Release `v2.4.1` (3 ассета) + AMO 2.4.1 одобрена (0 errors,
   5 warnings); `v2.4.0` — 2026-11-27, AMO 2.4.0 одобрена
-- теги: `v2.4.1` → `718bc1e`; `v2.4.0` → `f8c2a33`; `v2.4.0-bug25` →
-  `e85e063`; `v2.2.1` → `231a3fb`; `v2.2.0` → `ab9e7b7`
-- CI: последний зелёный Lint **#578 на `856dc9d`**. Stage 15–18b локально
-  не пушились; Stage 19–20 запушены 2026-12-01, CI-прогон на них — `?`
+- теги: `v2.4.2` → `a8889ed`; `v2.4.1` → `718bc1e`; `v2.4.0` → `f8c2a33`;
+  `v2.4.0-bug25` → `e85e063`; `v2.2.1` → `231a3fb`; `v2.2.0` → `ab9e7b7`
+- CI: PR #6 `Lint / syntax-check` **success** (1m, head `27c624b`); merge
+  `main` = `a8889ed`; Release ZIP workflow выложил asset. Прежний зелёный
+  Lint **#578 на `856dc9d`**
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-01, HEAD `5e59f2c`)
+## 2. Метрики (2026-12-01, HEAD `a8889ed` / release `v2.4.2`)
 
 - `content.ts`: **3 198** строк (цель ≤3 200 — выполнено)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
@@ -70,11 +72,14 @@ Stages 15–19 закрыты и закоммичены:
   повтор после F5; Qwen-чат `56131c00` — `window.AiCmQwenFiles` 25 ключей,
   `qfStats()` работает, 352/366, бейдж 21.2 %/212 010, ошибок нет.
 
-**Текущая задача — релиз 2.4.2.** Версия/CHANGELOG/README/docs обновлены;
-release-gate прогоняется локально. CI на `be8ede8` не запускался: workflow
-`.github/workflows/lint.yml` триггерится только на push в `main` и PR.
-План: PR `feature/2.2` → CI → merge `main` → tag `v2.4.2` → GitHub Release
-(+ AMO). Затем — обновить STATE/handoff по факту публикации.
+**Текущая задача — публикация 2.4.2 завершена.** PR #6 (`feature/2.2` →
+`main`) прошёл CI (`Lint / syntax-check`, 1m) и смержен (`a8889ed`); тег
+`v2.4.2` запушен; GitHub Release опубликован, release-workflow выложил
+`ai-context-monitor-v2.4.2.zip`. Осталось: AMO 2.4.2 (Firefox ZIP +
+source ZIP) и, при необходимости, обновление desktop apps. Артефакты
+release-gate: `C:\Temp\opencode\rel-2.4.2\`
+(`ai-context-monitor-v2.4.2.zip`, `ai-context-monitor-firefox-v2.4.2.zip`,
+`source-code-2.4.2.zip`).
 
 ## 4. Живая приёмка
 
@@ -122,6 +127,9 @@ release-gate прогоняется локально. CI на `be8ede8` не з�
   бейдж 21.2 %/212 010, `baseComplete=1`, ошибок JS нет.
   Живая загрузка файла в Qwen не выполнялась (hidden file-input);
   путь покрыт 79 unit-тестами.
+- Release 2.4.2 2026-12-01: PR #6 CI **PASS** (Lint 1m), merge
+  `a8889ed`, tag `v2.4.2`, GitHub Release + asset
+  `ai-context-monitor-v2.4.2.zip`; AMO — шаг владельца.
 - Evidence Stages 15–20:
   `acceptance/BIG-2026-11/2.4/live/ts-stage15-2026-12-01/`,
   `ts-stage16-2026-12-01/`, `ts-stage17-2026-12-01/`,

@@ -4,18 +4,19 @@
 
 **Правила браузерных задач:** docs/BROWSER-TASK-PROTOCOL.md, docs/BSK-CHEATSHEET.md.
 
-> **АКТУАЛЬНО 2026-12-01 (готовится 2.4.2).**
-> Ветка `feature/2.2`; код Stage 20 — `5e59f2c`, docs — `be8ede8`;
-> `origin/feature/2.2` синхронизирован; `main` = `2431f88` (2.4.1).
-> Версия manifest/package/lock — **2.4.2** (release-prep).
+> **АКТУАЛЬНО 2026-12-01 (2.4.2 выпущен).**
+> `main`/`origin/main` = **`a8889ed`** (merge PR #6); `feature/2.2` влит.
+> Версия manifest/package/lock — **2.4.2**; тег `v2.4.2` → `a8889ed`;
+> GitHub Release опубликован, asset `ai-context-monitor-v2.4.2.zip`;
+> AMO 2.4.2 — шаг владельца (Firefox ZIP + source ZIP).
 > TypeScript-миграция MAIN завершена (Stages 12–20): intercept-модули,
 > payload/parse/rpc/pagination, pdf/parser, options/print, qwen-history-parser
 > и qwen-files/gemini-files. Jest **317/4832** (7 skipped); eslint 0;
 > catch-hygiene 13/13 (422); architecture-lint 0 (224); `tsc` 0;
 > `build`/`build:prod` 0, dist 53 `.js`. Live: Chrome + Firefox Qwen
 > (`serverTokens=30342`), Gemini-вложение, ChatGPT/Perplexity/AI Studio.
-> Release-путь: PR `feature/2.2` → CI → merge `main` → tag `v2.4.2` →
-> GitHub Release + AMO. Evidence: `acceptance/BIG-2026-11/2.4/live/ts-stage15…20-*`.
+> PR #6 CI: `Lint / syntax-check` success (1m). Evidence:
+> `acceptance/BIG-2026-11/2.4/live/ts-stage15…20-*`.
 > История ниже сохранена как архив.
 
 > **АКТУАЛЬНО 2026-11-30 (2.4.1 выпущен и одобрен AMO).**
