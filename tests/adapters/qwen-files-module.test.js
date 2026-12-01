@@ -18,6 +18,7 @@
 
 const fs = require('fs');
 const { readCore } = require('../helpers/core-src.js');
+const qwenSource = require('../helpers/qwen-source.js');
 const path = require('path');
 const vm = require('vm');
 const Tokenizer = require('../helpers/load-esm.js').loadEsm('utils/tokenizer.ts');
@@ -580,9 +581,9 @@ describe('R2: source-пины связки (перехватчик, регист
   const exportManager = read('core/export-manager.ts');
 
   test('parseQwenHistory отдаёт вложения, applyHistoryPayload ставит их в очередь', function () {
-    expect(intercept).toContain('function historyFilesOf(node)');
-    expect(intercept).toContain('var nodeFiles = historyFilesOf(node);');
-    expect(intercept).toContain('files: nodeFiles');
+    expect(qwenSource.parserStripped).toContain('function historyFilesOf(node)');
+    expect(qwenSource.parserStripped).toContain('var nodeFiles = historyFilesOf(node);');
+    expect(qwenSource.parserStripped).toContain('files: nodeFiles');
     expect(intercept).toContain('pendingUserFiles = Array.isArray(msg.files) ? msg.files : [];');
     expect(intercept).toContain('aiCmQwenFiles.qfEnqueueUserFiles(chatId, rec.turn.userKey, pendingUserFiles);');
   });
