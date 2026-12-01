@@ -5,7 +5,7 @@
 **Правила браузерных задач:** docs/BROWSER-TASK-PROTOCOL.md, docs/BSK-CHEATSHEET.md.
 
 > **АКТУАЛЬНО 2026-12-01 (2.4.2 выпущен).**
-> `main`/`origin/main` = **`a8889ed`** (merge PR #6); `feature/2.2` влит.
+> `main`/`origin/main` — release 2.4.2 + docs (merge PR #6); `feature/2.2` влит.
 > Версия manifest/package/lock — **2.4.2**; тег `v2.4.2` → `a8889ed`;
 > GitHub Release опубликован, asset `ai-context-monitor-v2.4.2.zip`;
 > AMO 2.4.2 — шаг владельца (Firefox ZIP + source ZIP).

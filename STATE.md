@@ -6,8 +6,8 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.2` (влита в `main` PR #6); `main` = `origin/main` =
-  **`a8889ed`** (merge commit); `feature/2.2` = `origin/feature/2.2` = `27c624b`
+- branch: `feature/2.2` влита в `main` (PR #6) и синхронизирована с
+  `origin/main`; `main` = release 2.4.2 + docs-коммит
 - version: **`2.4.2`** (`manifest.json`, `package.json`, `package-lock.json`)
 - релиз **`v2.4.2`** опубликован 2026-12-01: тег `v2.4.2` → **`a8889ed`**;
   GitHub Release + asset `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 — шаг
@@ -17,9 +17,8 @@
   5 warnings); `v2.4.0` — 2026-11-27, AMO 2.4.0 одобрена
 - теги: `v2.4.2` → `a8889ed`; `v2.4.1` → `718bc1e`; `v2.4.0` → `f8c2a33`;
   `v2.4.0-bug25` → `e85e063`; `v2.2.1` → `231a3fb`; `v2.2.0` → `ab9e7b7`
-- CI: PR #6 `Lint / syntax-check` **success** (1m, head `27c624b`); merge
-  `main` = `a8889ed`; Release ZIP workflow выложил asset. Прежний зелёный
-  Lint **#578 на `856dc9d`**
+- CI: PR #6 `Lint / syntax-check` **success** (1m, head `27c624b`); Release
+  ZIP workflow выложил asset. Прежний зелёный Lint **#578 на `856dc9d`**
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
 ## 2. Метрики (2026-12-01, HEAD `a8889ed` / release `v2.4.2`)
