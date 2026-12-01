@@ -75,11 +75,17 @@ Stages 15–19 закрыты и закоммичены:
 прошёл CI (`Lint / syntax-check`, 1m) и смержен (`a8889ed`); тег `v2.4.2`
 запушен; GitHub Release опубликован, release-workflow выложил
 `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 одобрена и опубликована
-2026-12-01 (0 errors, 5 warnings). Осталось (опционально): обновить
-desktop apps встроенным расширением 2.4.2. Артефакты release-gate:
+2026-12-01 (0 errors, 5 warnings). Desktop apps обновлены 2026-12-01:
+DeepSeek-Monitor **1.3.2** (`4d8e6aa`) и Google-AI-Monitor **1.2.2**
+(`8b01c6c`), встроенное расширение **2.4.2**, бандлы и MSI пересобраны,
+MSI опубликованы в GitHub Releases. Артефакты release-gate:
 `acceptance/BIG-2026-11/2.4/release-2.4.2/`
 (`ai-context-monitor-v2.4.2.zip`, `ai-context-monitor-firefox-v2.4.2.zip`,
 `source-code-2.4.2.zip`, `SHA256SUMS.txt`).
+
+**Backlog:** автоапдейтер встроенного расширения для десктопных приложений —
+сейчас обновление 2.4.x → 2.4.y требует ручной синхронизации `dist` в оба
+репозитория, правки `polyfill.js`, пересборки бандла и MSI.
 
 ## 4. Живая приёмка
 
@@ -154,8 +160,11 @@ desktop apps встроенным расширением 2.4.2. Артефакт
   `hJ2udkW2.Профиль 1`.
 - Документация: `docs/README.md`, `PROJECT_HANDOFF.md`.
 - Acceptance 2.4: `acceptance/BIG-2026-11/2.4/`.
-- Desktop apps (2026-11-30): DeepSeek-Monitor **1.3.1**,
-  Google-AI-Monitor **1.2.1** (встроенное расширение 2.4.1).
+- Desktop apps (2026-12-01): DeepSeek-Monitor **1.3.2** (`4d8e6aa`),
+  Google-AI-Monitor **1.2.2** (`8b01c6c`); встроенное расширение **2.4.2**
+  (было 2.4.1). MSI: ProductVersion 1.3.2 / 1.2.2, опубликованы в GitHub
+  Releases. Теги `v1.3.2`/`v1.2.2` переставлены на релизные коммиты и
+  force-pushed 2026-12-01; GitHub Release показывает `4d8e6aa`/`8b01c6c`.
 
 ## 6. Известные ограничения
 
@@ -192,3 +201,8 @@ desktop apps встроенным расширением 2.4.2. Артефакт
   PDF/DOCX и Qwen-файлы покрыты unit/pdf-тестами (79 + 36).
 - Dependabot: все 5 обновлений в дереве — eslint 10.15.0, globals
   17.14.0, jsdom 30.5.2, TS 7.0.2, pdfjs 6.5.438.
+- Демо-видео (31 МБ) вынесено 2026-12-01 в ассет релиза `v2.0.13`
+  (`ai-context-monitor-demo-v2.0.13.mp4`), README/README.en ссылаются на
+  ассет; из HEAD файл удалён. Blob остаётся в истории (`a20fb59`), поэтому
+  `git clone` по-прежнему тянет 31 МБ: полное облегчение требует rewrite
+  истории (1061 коммит, все теги v2.0.15+), осознанно не делалось.
