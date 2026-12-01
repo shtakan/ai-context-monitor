@@ -6,11 +6,12 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.2`; код Stage 20 — **`5e59f2c`**; HEAD — docs-коммиты
-  Stage 19–20; `origin/feature/2.2` синхронизирован; ahead 0, behind 0
+- branch: `feature/2.2`; код Stage 20 — **`5e59f2c`**; HEAD — release-prep
+  **2.4.2** (поверх Stage 20); `origin/feature/2.2` синхронизирован; ahead 0
 - `main` = `origin/main` = **`2431f88`**
-- version: `2.4.1` (`manifest.json`, `package.json`, `package-lock.json`)
-- релиз **`v2.4.1`** опубликован 2026-11-30:
+- version: **`2.4.2`** (`manifest.json`, `package.json`, `package-lock.json`) —
+  release-prep, тег/Release ещё не созданы
+- предыдущий релиз **`v2.4.1`** опубликован 2026-11-30:
   GitHub Release `v2.4.1` (3 ассета) + AMO 2.4.1 одобрена (0 errors,
   5 warnings); `v2.4.0` — 2026-11-27, AMO 2.4.0 одобрена
 - теги: `v2.4.1` → `718bc1e`; `v2.4.0` → `f8c2a33`; `v2.4.0-bug25` →
@@ -69,10 +70,11 @@ Stages 15–19 закрыты и закоммичены:
   повтор после F5; Qwen-чат `56131c00` — `window.AiCmQwenFiles` 25 ключей,
   `qfStats()` работает, 352/366, бейдж 21.2 %/212 010, ошибок нет.
 
-**Следующая задача — решение по релизу 2.4.x.** Миграция MAIN закрыта:
-`qwen-files`/`gemini-files` переведены, остались только classic `with(D)`-
-цепочки (осознанно). Перед релизом — обновить версию/CHANGELOG и пройти
-release-gate. `with(D)`-цепочки не трогать.
+**Текущая задача — релиз 2.4.2.** Версия/CHANGELOG/README/docs обновлены;
+release-gate прогоняется локально. CI на `be8ede8` не запускался: workflow
+`.github/workflows/lint.yml` триггерится только на push в `main` и PR.
+План: PR `feature/2.2` → CI → merge `main` → tag `v2.4.2` → GitHub Release
+(+ AMO). Затем — обновить STATE/handoff по факту публикации.
 
 ## 4. Живая приёмка
 

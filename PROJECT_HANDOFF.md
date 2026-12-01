@@ -4,6 +4,20 @@
 
 **Правила браузерных задач:** docs/BROWSER-TASK-PROTOCOL.md, docs/BSK-CHEATSHEET.md.
 
+> **АКТУАЛЬНО 2026-12-01 (готовится 2.4.2).**
+> Ветка `feature/2.2`; код Stage 20 — `5e59f2c`, docs — `be8ede8`;
+> `origin/feature/2.2` синхронизирован; `main` = `2431f88` (2.4.1).
+> Версия manifest/package/lock — **2.4.2** (release-prep).
+> TypeScript-миграция MAIN завершена (Stages 12–20): intercept-модули,
+> payload/parse/rpc/pagination, pdf/parser, options/print, qwen-history-parser
+> и qwen-files/gemini-files. Jest **317/4832** (7 skipped); eslint 0;
+> catch-hygiene 13/13 (422); architecture-lint 0 (224); `tsc` 0;
+> `build`/`build:prod` 0, dist 53 `.js`. Live: Chrome + Firefox Qwen
+> (`serverTokens=30342`), Gemini-вложение, ChatGPT/Perplexity/AI Studio.
+> Release-путь: PR `feature/2.2` → CI → merge `main` → tag `v2.4.2` →
+> GitHub Release + AMO. Evidence: `acceptance/BIG-2026-11/2.4/live/ts-stage15…20-*`.
+> История ниже сохранена как архив.
+
 > **АКТУАЛЬНО 2026-11-30 (2.4.1 выпущен и одобрен AMO).**
 > Ветка `feature/2.2`; HEAD — **`526e4e0`** (Stage 14) + docs-коммит;
 > `origin/feature/2.2` = `2431f88`; ahead 11 до docs-коммита (после — 12),

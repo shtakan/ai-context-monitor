@@ -1,5 +1,41 @@
 # Changelog
 
+## [2.4.2] - 2026-12-01
+
+### Changed
+
+- **TypeScript-миграция MAIN завершена (Stages 12–20).** Переведены
+  `options/options.ts`, `options/i18n-apply.ts`, `print/print.ts`,
+  `parser/pdf-text.ts`, `parser/pdf-host.ts`, `parser/offscreen.ts`,
+  `core/pdf-bytes.ts`, `core/pdf-parser.ts`, `core/aistudio-intercept.ts`,
+  `core/gemini-payload.ts`, `core/qwen-pagination.ts`, `core/gemini-parse.ts`,
+  `core/gemini-rpc.ts`, `core/perplexity-intercept.ts`,
+  `core/page-intercept.ts`. Поведение не менялось: это типизация и
+  type-stripped сборка, а не новая логика.
+- **Qwen history parser вынесен в `utils/qwen-history-parser.ts` (Stage 19).**
+  `parseQwenHistory` + helper-семейство (thinking/tool-extras/files/chain)
+  вынесены из `core/qwen-intercept.js` (2916 → 2296 строк); диагностика
+  осталась в ядре и передаётся в парсер callback'ом. `reindexByChain` и
+  `mergeRestoredLiveTail` осознанно оставлены в ядре (состояние `turns`/`pq`
+  и live-tail).
+- **`core/qwen-files.ts` и `core/gemini-files.ts` — in-place TS (Stage 20).**
+  Classic-IIFE, `window.AiCmQwenFiles`/`AiCmGeminiFiles` и пути `js[]` не
+  менялись; `build.mjs` сам снимает типы в `dist/core/*.js`.
+- **Сборка MAIN-бандлов.** `.ts`-исходники MAIN-перехватчиков собираются
+  esbuild'ом в те же `dist/core/<name>.js`; classic runtime-скрипты
+  (`qwen-files`, `gemini-files`) проходят type-strip без смены формата.
+- **Документация.** Версия 2.4.2 в README/README.en, `docs/index.html`,
+  `BUILD_INSTRUCTIONS.md`; STATE/handoff Stages 12–20.
+
+### Tests
+
+- 317 suites / 4832 passed / 7 skipped; `tsc --noEmit` 0; eslint 0;
+  architecture-lint 0 (224 файла); `build`/`build:prod` exit 0,
+  `dist/` 53 `.js`.
+- Live Chrome + Firefox: AI Studio, Gemini, Qwen, Perplexity, ChatGPT;
+  Qwen 350/364, `baseComplete=1`, SSE `serverTokens=30342`;
+  Gemini-вложение `stage20-attach.txt` → `gemini-files-fetch-done`.
+
 ## [2.4.1] - 2026-11-29
 
 ### Fixed
