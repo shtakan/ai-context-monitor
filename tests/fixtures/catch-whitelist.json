@@ -1155,7 +1155,7 @@
       "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: var probes = [document.body, document.documentElement]; for (var pi = 0;"
     },
     {
-      "file": "core/gemini-rpc.js",
+      "file": "core/gemini-rpc.ts",
       "category": "debug-instrumentation",
       "lines": [
         203
@@ -1163,7 +1163,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof bodyStr !== 'string' || !bodyStr) return; var params = new UR"
     },
     {
-      "file": "core/gemini-rpc.js",
+      "file": "core/gemini-rpc.ts",
       "category": "guard-clause",
       "lines": [
         93,
@@ -1173,7 +1173,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiInterceptLogic && wind"
     },
     {
-      "file": "core/gemini-rpc.js",
+      "file": "core/gemini-rpc.ts",
       "category": "parse-guard",
       "lines": [
         57,

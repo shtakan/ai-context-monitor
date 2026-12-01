@@ -46,7 +46,9 @@ const STRIPPED = new Set([
   'core/content-metric-diag.ts',
   'core/aistudio-intercept.ts',
   'core/gemini-payload.ts',
-  'core/qwen-pagination.ts'
+  'core/qwen-pagination.ts',
+  'core/gemini-parse.ts',
+  'core/gemini-rpc.ts'
 ]);
 
 /**

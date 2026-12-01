@@ -1,4 +1,4 @@
-// core/gemini-parse.js — Phase 3 шаг 6: кластер парсеров кадра batchexecute вынесен из
+// core/gemini-parse.ts — Phase 3 шаг 6: кластер парсеров кадра batchexecute вынесен из
 // core/gemini-intercept.js (строки 1468–1865 на момент выноса) в отдельный модуль.
 //
 // ЧТО ЗДЕСЬ: парсер кадров batchexecute (parseByBytes / parseByLines / parseBatchExecute) вместе
@@ -31,8 +31,32 @@
 
 (function () {
   if (typeof window !== 'undefined' && window.AiCmGeminiParse) return;
-  var D = null;
-  function __bind(d) { D = d; }
+
+  /** Результат разбора кадра: ходы + их число (контракт ядра). */
+  interface ParseOut {
+    turns: any[];
+    total: number;
+  }
+
+  /** O-48: последний провал разбора — читает ingest/диагностика ядра. */
+  interface ParseFail {
+    where: string;
+    msg: string;
+    declaredN: number;
+    availableBytes: number;
+    reEncodedLen: number;
+    rawLen: number;
+    clamped: boolean;
+    salvaged: number;
+  }
+
+  interface FrameSlice {
+    text: string;
+    end: number;
+  }
+
+  var D: any = null;
+  function __bind(d: any): void { D = d; }
   // ---- парсер кадров batchexecute (O-50: единица префикса длины — СИМВОЛ декодированной строки) ----
   // O-50 (лог-свидетель 2026-09-25 15:20:35): префикс длины кадра дан в СИМВОЛАХ payload'а
   // (`declaredN=1093974` = `rawLen(1094077)` минус заголовок, `clamped=0`), а legacy-код
@@ -51,7 +75,7 @@
   // Диаг-числа O-48 (declaredN/availableBytes/reEncodedLen/rawLen/clamped/salvagedTurns)
   // считаются в БАЙТАХ: availableBytes/reEncodedLen — арифметикой utf8Len (без перекодировки
   // кадра), поэтому пины O-48 (16) и gemini-partial-frame-parse остаются целыми.
-  function parseByBytes(raw, out, src) {
+  function parseByBytes(raw: any, out: ParseOut, src: string): void {
     if (typeof raw !== 'string') raw = '';
     var rawLen = raw.length;
     var reEncodedLenMemo = -1;
@@ -61,7 +85,7 @@
     // изолированно (конвенция fnDecl) и верхнеуровневые имена им не видны.
     var JSON_FRAME_OVERRUN_MAX = 256;
     // Длина строки в байтах UTF-8 — арифметика по кодам символов (без TextEncoder).
-    function utf8Len(s) {
+    function utf8Len(s: unknown): number {
       if (typeof s !== 'string' || !s) return 0;
       var total = 0;
       for (var i = 0; i < s.length; i++) {
@@ -75,12 +99,12 @@
       }
       return total;
     }
-    function reEncodedLenOfRaw() {
+    function reEncodedLenOfRaw(): number {
       if (reEncodedLenMemo < 0) reEncodedLenMemo = utf8Len(raw);
       return reEncodedLenMemo;
     }
     // Вид кодов символов: длина равна числу символов строки (СИМВОЛЬНОЕ пространство среза).
-    function charCodeView(s) {
+    function charCodeView(s: string): Uint16Array {
       var a = new Uint16Array(s.length);
       for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
       return a;
@@ -89,7 +113,7 @@
     // ...» и объявленные длины сходятся с границами. Возвращает {score: число подтверждённых
     // кадров, complete: разметка сошлась до конца тела}; обрыв тела или разъезд единиц
     // останавливают счёт. По паре этих чисел выбирается пространство среза.
-    function framingStrictScore(seq) {
+    function framingStrictScore(seq: Uint16Array | Uint8Array | null | undefined): { score: number; complete: boolean } {
       var res = { score: 0, complete: false };
       if (!seq || !seq.length) return res;
       var p = 0;
@@ -116,12 +140,12 @@
     }
     var charCodes = charCodeView(raw);
     var charFit = framingStrictScore(charCodes);
-    var bytes = charCodes;
+    var bytes: Uint16Array | Uint8Array = charCodes;
     var hasUtf8 = false;
-    var dec = null;
+    var dec: TextDecoder | null = null;
     if (!charFit.complete) {
-      var utf8Try = null;
-      var utf8Dec = null;
+      var utf8Try: Uint8Array | null = null;
+      var utf8Dec: TextDecoder | null = null;
       try { utf8Try = new TextEncoder().encode(raw); utf8Dec = new TextDecoder('utf-8'); } catch (eLegacy) { utf8Try = null; utf8Dec = null; }
       if (utf8Try && utf8Dec && framingStrictScore(utf8Try).score > charFit.score) {
         bytes = utf8Try; hasUtf8 = true; dec = utf8Dec;
@@ -149,7 +173,7 @@
     // настоящий конверт потерялся бы) — при его отсутствии возвращается исходный срез.
     // Скан структурный (строковая маска экранирования), без разбора JSON: единственная точка
     // разбора кадра ниже не дублируется.
-    function jsonValueEnd(str, from) {
+    function jsonValueEnd(str: string, from: number): number {
       var i = from;
       while (i < str.length) {
         var w = str.charCodeAt(i);
@@ -180,14 +204,14 @@
       }
       return -1;
     }
-    function jsonTailIsBlank(str, from) {
+    function jsonTailIsBlank(str: string, from: number): boolean {
       for (var i = from; i < str.length; i++) {
         var c = str.charCodeAt(i);
         if (c !== 0x20 && c !== 0x09 && c !== 0x0A && c !== 0x0D) return false;
       }
       return true;
     }
-    function extractJsonPayload(slice, rawStr, start, stop, maxOverrun) {
+    function extractJsonPayload(slice: any, rawStr: string, start: number, stop: number, maxOverrun: number): FrameSlice {
       var limit = (typeof maxOverrun === 'number' && maxOverrun >= 0) ? maxOverrun : JSON_FRAME_OVERRUN_MAX;
       var from = start > 0 ? start : 0;
       var to = stop < rawStr.length ? stop : rawStr.length;
@@ -257,7 +281,7 @@
       }
     }
   }
-  function parseByLines(raw, out, src) {
+  function parseByLines(raw: string, out: ParseOut, src: string): void {
     var lines = raw.split('\n');
     for (var i = 0; i < lines.length; i++) {
       var ln = lines[i];
@@ -275,7 +299,7 @@
       }
     }
   }
-  function parseBatchExecute(raw, src) {
+  function parseBatchExecute(raw: any, src: string): any[] {
     var out = { turns: [], total: 0 };
     D.lastFrameParseFail = null; // O-48: обрыв фиксируется НА КАЖДЫЙ парс — читает вызвавший
     parseByBytes(raw, out, src);
@@ -295,13 +319,13 @@
   // Форма хода Gemini (utils/gemini-batchexecute-parser.ts): [null, [ids…], [[вопрос]],
   // [[[ответ]]], [ts]] — inner-массивы хода этому предикату не удовлетворяют (короче или
   // начинаются со строки), поэтому список ходов читается однозначно.
-  function isTurnLikeSpan(span) {
+  function isTurnLikeSpan(span: any): boolean {
     if (!span || span.kind !== 'arr' || span.closed !== true) return false;
     if (!(span.count >= 3)) return false;
     return span.firstIsString !== true;
   }
   // Учёт ЗАВЕРШЁННОГО значения на верхушке стека открытых контейнеров.
-  function noteJsonChild(stack, endIdx, child) {
+  function noteJsonChild(stack: any[], endIdx: number, child: any): void {
     var top = stack[stack.length - 1];
     if (!top) return;
     top.count++;
@@ -309,7 +333,7 @@
     if (top.count === 1) top.firstIsString = (child.kind === 'str');
     if (top.kind === 'arr' && isTurnLikeSpan(child)) top.lastTurnEnd = endIdx;
   }
-  function closeTruncatedJson(s) {
+  function closeTruncatedJson(s: unknown): string {
     if (typeof s !== 'string' || s.length < 2) return '';
     var stack = [];
     var inStr = false, esc = false;
@@ -355,7 +379,7 @@
   }
   // Терпимый разархиватор JSON-литерала: обрыв внутри \uXXXX или одиночный '\' в хвосте
   // отбрасываются (не бросаем), кавычка-терминатор не обязательна.
-  function unescapeJsonLiteralPrefix(raw) {
+  function unescapeJsonLiteralPrefix(raw: string): string {
     var res = '';
     for (var i = 0; i < raw.length; i++) {
       var c = raw.charAt(i);
@@ -379,7 +403,7 @@
   }
   // Inner-строка ходов (outer[0][2]) из ЧАСТИЧНОГО кадра: маркер "hNvQHb", затем ровно `,"`
   // (никаких догадок — при иной форме возвращаем ''), затем до кавычки-терминатора или конца.
-  function extractTruncatedInner(payloadStr) {
+  function extractTruncatedInner(payloadStr: string): string {
     var marker = payloadStr.indexOf('"hNvQHb"');
     if (marker === -1) return '';
     var q = payloadStr.indexOf('"', marker + 8);
@@ -397,7 +421,7 @@
   // Штатный handleOuter на ВОССТАНОВЛЕННОМ кадре + сохранение честности полноты: кадр обрезан,
   // поэтому флаги полноты откатываются к состоянию до вызова (страховка к v74-гарду выше).
   // Всё остальное (pendingCursor/olderHistorySeen/cursorEpoch/диагностика) — штатный путь.
-  function handleSalvagedOuter(outer, out, src) {
+  function handleSalvagedOuter(outer: any, out: ParseOut, src: string): void {
     var wasFull = D.historyFullByQuiet, wasReached = D.reachedStart;
     var wasQuiet = D.quietDecisionMade, wasNoStart = D.quietIncompleteNoStart;
     try { D.handleOuter(outer, out, src); } catch (eSalv) { swallowSoft(eSalv, 'gemini:handleSalvagedOuter'); }
@@ -412,7 +436,7 @@
       ' (ходов в out=' + out.turns.length + ', src=' + src + ') — полнота НЕ взводится');
   }
   // Возвращает число восстановленных ходов (0 — ничего не восстановлено, поведение прежнее).
-  function salvagePartialFrame(payloadStr, out, src) {
+  function salvagePartialFrame(payloadStr: unknown, out: ParseOut, src: string): number {
     if (typeof payloadStr !== 'string' || payloadStr.indexOf('hNvQHb') === -1) return 0;
     var before = out.turns.length;
     // (1) обрыв в служебной части кадра (inner цел, оборваны rest/хвост) — чиним сам кадр
