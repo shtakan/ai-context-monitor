@@ -1437,7 +1437,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiInterceptLogic && type"
     },
     {
-      "file": "core/perplexity-intercept.js",
+      "file": "core/perplexity-intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
         25
@@ -1445,7 +1445,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDeb"
     },
     {
-      "file": "core/perplexity-intercept.js",
+      "file": "core/perplexity-intercept.ts",
       "category": "event-guard",
       "lines": [
         267,
@@ -1454,7 +1454,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
     },
     {
-      "file": "core/perplexity-intercept.js",
+      "file": "core/perplexity-intercept.ts",
       "category": "local-helper-guard",
       "lines": [
         278,
@@ -1464,12 +1464,12 @@
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
     },
     {
-      "file": "core/perplexity-intercept.js",
+      "file": "core/perplexity-intercept.ts",
       "category": "parse-guard",
       "lines": [
         114,
         178,
-        528
+        534
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: raw = decodeURIComponent(raw);"
     },

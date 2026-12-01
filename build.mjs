@@ -185,7 +185,7 @@ const BACKGROUND_PRELUDE = [
 const MAIN_INTERCEPTS = [
   'core/page-intercept.js',
   'core/claude-intercept.js',
-  'core/perplexity-intercept.js',
+  'core/perplexity-intercept.ts',
   'core/google-search-intercept.js',
   'core/qwen-intercept.js',
 ];
@@ -1024,7 +1024,9 @@ async function copyAssets() {
     if (!fs.existsSync(abs(r))) fail(`asset tree "${r}" is missing`);
     copied.push(...(await copyTree(r, path.join(DIST, r))));
   }
-  const mainBundleSources = new Set(MAIN_INTERCEPTS);
+  // MAIN_INTERCEPTS may name a .ts source; Chrome still registers the runtime
+  // .js path, so compare against the output name (Stage 18a).
+  const mainBundleSources = new Set(MAIN_INTERCEPTS.map((r) => r.replace(/\.ts$/i, '.js')));
   for (const r of runtimeRegisteredFiles()) {
     // Ph2: эти четыре файла собираются esbuild'ом в dist/core/<name>.js,
     // копировать исходник поверх бандла нельзя.

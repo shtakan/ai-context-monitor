@@ -25,7 +25,7 @@ const { TextDecoder } = require('util');
 
 if (typeof global.TextDecoder === 'undefined') global.TextDecoder = TextDecoder;
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'perplexity-intercept.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'perplexity-intercept.ts'), 'utf8');
 const { interceptSource } = require('./helpers/main-intercept.js');
 
 const OWN = '5fe65fcb';       // slug своего треда
@@ -125,7 +125,7 @@ function installIntercept(pathname, handler) {
   delete window.__aiCmPerplexityInterceptInstalled;
 
   // Ph2: перехватчик — ESM; мост втягивает intercept-common в classic-исходник.
-  eval(interceptSource('core/perplexity-intercept.js'));
+  eval(interceptSource('core/perplexity-intercept.ts'));
   return { fetchMock: fetchMock, events: events, cleanup: function () { window.removeEventListener('ai-cm-full-history', onHist); } };
 }
 
@@ -347,7 +347,7 @@ describe('M-14 (г): маркеры источника и неприкоснов
     expect(require('./helpers/content-source.js').contentSource).toContain('флаг enabled отсутствует — автоэкспорт выключен');
     expect(read('core/page-intercept.js')).toContain('if (expectedConvId && expectedConvId !== currentConvId) {');
     expect(read('core/deepseek-intercept.js')).toContain('if (resp && resp.ok && guardCheck(historyConvId)) {');
-    ['core/perplexity-intercept.js', 'utils/perplexity-parser.ts', 'tests/perplexity-sniff-slug-gate-m12.test.js']
+    ['core/perplexity-intercept.ts', 'utils/perplexity-parser.ts', 'tests/perplexity-sniff-slug-gate-m12.test.js']
       .forEach(function (rel) { expect(fs.existsSync(path.join(__dirname, '..', rel))).toBe(true); });
   });
 });
