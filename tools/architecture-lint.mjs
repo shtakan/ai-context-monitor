@@ -34,7 +34,7 @@ const SKIP_DIRS = new Set([
 ]);
 
 /** MAIN-перехватчики: собираются отдельными IIFE (build.mjs MAIN_INTERCEPTS). */
-const MAIN_INTERCEPT_RE = /^core\/(?:page|[a-z0-9-]+)-intercept\.js$/;
+const MAIN_INTERCEPT_RE = /^core\/(?:page|[a-z0-9-]+)-intercept\.(?:js|ts)$/;
 
 /** Швы 2.2: чистые модули без DOM/host-API (появятся в фазах 1–4). */
 const SEAM_DIRS = ['utils/messages', 'utils/metrics', 'utils/export'];
