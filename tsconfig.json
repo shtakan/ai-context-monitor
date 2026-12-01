@@ -55,6 +55,7 @@
     "core/background.ts",
     "core/gemini-diag-dump.ts",
     "core/aistudio-intercept.ts",
+    "core/aistudio-files.ts",
     "core/qwen-files.ts",
     "core/gemini-files.ts",
     "core/gemini-payload.ts",

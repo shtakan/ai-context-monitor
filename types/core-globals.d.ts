@@ -315,7 +315,7 @@ interface Window {
   AiCmQwenPagination?: any;
   /** core/aistudio-intercept.ts: API MAIN-перехватчика AI Studio (_handlers/reset/stats). */
   AiCmAistudioIntercept?: any;
-  /** core/aistudio-files.js: модуль вложений AI Studio (__bind/afSectionsFor/afSetToken). */
+  /** core/aistudio-files.ts: модуль вложений AI Studio (__bind/afSectionsFor/afSetToken). */
   AiCmAistudioFiles?: any;
 }
 
