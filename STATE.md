@@ -174,6 +174,17 @@ history отдаёт `size_bytes` blob (113 563) против длины тек�
 `extracted_content`, или убрать fallback. Любой вариант — с тестами на
 несколько вставок. Evidence: `acceptance/02.12.26/claude-live/`.
 
+**Backlog (P1-хвост, полнота истории Qwen):** на чате 376 сообщений снимок остаётся
+`baseComplete=false`: страница истории отдаёт все сообщения, а запрос полной истории
+(`/api/v2/chats/<id>` без query) возвращает пустой ответ, который `applyHistoryPayload`
+трактует как `skip reason=no-messages` — не как «дошли до корня». Пагинация упирается в
+потолок → `partialSoft` → бейдж «~22.2 %», файл с префиксом `[LOW CONFIDENCE]`
+(`isLowConfidenceBase: baseComplete !== true`). Содержимое файла при этом совпадает с чатом.
+Пока решено оставить консервативно; отдельная задача — считать валидный 200 с пустым списком
+(и `has_more_older=false`) корнем и эмитить `complete=true`, с тестами на «пустая последняя
+страница» vs «сбой провайдера». Evidence: `acceptance/02.12.26/qwen-perf/ff-run-i1.log`,
+`[LOW CONFIDENCE]_ai-context-monitor-qwen-Qwen3.7-Plus-2026-12-02-17-11.md`.
+
 ## 4. Живая приёмка
 
 - P1 Qwen/Firefox live 2026-12-02 (Firefox, `dist-firefox`, чат `56131c00`, 376 сообщений):
