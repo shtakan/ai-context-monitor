@@ -255,6 +255,20 @@
     return { action: 'complete', reason: (rs ? 'end' : 'no-start'), reachedStart: rs, baseComplete: rs, warn: '' };
   }
 
+  // O-58: HTTP 200 + JSON — ещё не доказательство полной истории. Qwen отдаёт ошибку
+  // приложения тем же 200 (наблюдено: success:false, data.code=Not_Found, «диалог удалён»).
+  // Валиден только конверт с data.chat.history; иначе вызывающий уходит в пагинацию/фолбэк.
+  function fullHistoryEnvelope(payload: any): { ok: boolean; code: string } {
+    if (!payload || typeof payload !== 'object') return { ok: false, code: 'no-json' };
+    var d = payload.data;
+    if (payload.success === false) {
+      return { ok: false, code: (d && typeof d.code === 'string' && d.code) ? d.code : 'api' };
+    }
+    var h = d && d.chat && d.chat.history;
+    if (!h || typeof h !== 'object') return { ok: false, code: 'no-history' };
+    return { ok: true, code: '' };
+  }
+
   // Перенумерация ходов страницы: более старая страница получает МЕНЬШИЕ order
   // (сортировка turns по order даёт oldest→newest). created — [{turn, created}] или turns.
   // Возвращает новый «пол» (минимальный занятый order) для следующей страницы.
@@ -300,6 +314,7 @@
     historyPageUrl: historyPageUrl,
     paginationInfo: paginationInfo,
     nextCursorOf: nextCursorOf,
+    fullHistoryEnvelope: fullHistoryEnvelope,
     oldestMessageId: oldestMessageId,
     pageStepDecision: pageStepDecision,
     assignPageOrders: assignPageOrders,

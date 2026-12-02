@@ -301,6 +301,163 @@ describe('O-53: paginationInfo — авторитетный источник к�
   });
 });
 
+describe('O-58: fullHistoryEnvelope — 200 не равен успеху', function () {
+  test('ошибка приложения в 200 (Not_Found) не проходит', function () {
+    expect(P.fullHistoryEnvelope({ success: false, data: { code: 'Not_Found' } }))
+      .toEqual({ ok: false, code: 'Not_Found' });
+  });
+
+  test('success:false без кода — общий api-код', function () {
+    expect(P.fullHistoryEnvelope({ success: false, data: {} }))
+      .toEqual({ ok: false, code: 'api' });
+  });
+
+  test('валидный конверт с history проходит (даже пустой)', function () {
+    expect(P.fullHistoryEnvelope(pageOf({ has_more_older: false }, {})).ok).toBe(true);
+    expect(P.fullHistoryEnvelope(pageOf({ has_more_older: true }, [])).ok).toBe(true);
+  });
+
+  test('success без data.chat.history — no-history', function () {
+    expect(P.fullHistoryEnvelope({ success: true, data: { chat: {} } }))
+      .toEqual({ ok: false, code: 'no-history' });
+    expect(P.fullHistoryEnvelope({ success: true, data: {} }))
+      .toEqual({ ok: false, code: 'no-history' });
+  });
+
+  test('null/не-объект — no-json', function () {
+    expect(P.fullHistoryEnvelope(null)).toEqual({ ok: false, code: 'no-json' });
+    expect(P.fullHistoryEnvelope('nope')).toEqual({ ok: false, code: 'no-json' });
+  });
+});
+
+// O-58: ensureFullHistory — конверт проверяется ДО fh=done; ошибка/пусто уходят в
+// существующий фолбэк (пагинация или complete только при has_more_older=false базы).
+function makeFullHistoryStore(opts) {
+  const o = opts || {};
+  const state = { fh: {}, applied: [], started: [], emitted: [], diag: [] };
+  const ctx = {
+    fh: state.fh,
+    fhFallback: null,
+    pq: null,
+    qwenAuthHeaders: { authorization: 'Bearer test' },
+    originalFetch: function () {
+      if (o.httpFail) return Promise.resolve({ ok: false, status: 500 });
+      return Promise.resolve({
+        ok: true,
+        json: function () { return Promise.resolve(o.payload); }
+      });
+    },
+    fullHistoryUrlOf: function () { return 'https://chat.qwen.ai/api/v2/chats/' + CHAT; },
+    nativeFullHeaders: function () { return {}; },
+    applyHistoryPayload: function (json, meta) {
+      state.applied.push({ json: json, meta: meta });
+      return o.applyResult || { added: 1, messages: 2 };
+    },
+    startQwenPagination: function (meta, payload, count) {
+      state.started.push({ meta: meta, payload: payload, count: count });
+      return o.startResult === true;
+    },
+    emitSnapshot: function (s) { state.emitted.push(s); return true; },
+    qwenPaginationApi: function () { return P; },
+    diagTag: function (tag, obj) { state.diag.push(obj); },
+    swallow: function () {},
+    currentChatId: CHAT,
+    window: {}
+  };
+  const fn = new Function('ctx', 'with (ctx) { ' +
+    fnDecl(INTERCEPT_SRC, 'ensureFullHistory') + '\n return ensureFullHistory; }')(ctx);
+  return { ctx: ctx, state: state, ensure: fn };
+}
+
+function flushAsync() {
+  return new Promise(function (resolve) { setTimeout(resolve, 0); });
+}
+
+describe('O-58: ensureFullHistory — ошибка конверта не ставит fh=done', function () {
+  const BASE_ROOT = pageOf({ has_more_older: false }, {});
+  const BASE_ALIVE = pageOf({ oldest_id: CUR, has_more_older: true }, {});
+
+  test('success:false (Not_Found) → failed + фолбэк на базовую страницу', async function () {
+    const p = makeFullHistoryStore({
+      payload: { success: false, data: { code: 'Not_Found' } },
+      startResult: false
+    });
+    expect(p.ensure(CHAT, BASE_URL, BASE_ROOT, { chatId: CHAT, url: BASE_URL }, 1)).toBe('pending');
+    await flushAsync();
+
+    expect(p.state.fh[CHAT]).toBe('failed');
+    expect(p.state.applied.length).toBe(0);          // ошибочный конверт не применялся
+    expect(p.state.started.length).toBe(1);          // пагинация/фолбэк получили базу
+    expect(p.state.emitted.length).toBe(1);
+    expect(p.state.emitted[0].complete).toBe(true);  // база: has_more_older=false
+    expect(p.state.diag.some(function (d) {
+      return d.event === 'full-history-fail' && String(d.err).indexOf('Not_Found') !== -1;
+    })).toBe(true);
+  });
+
+  test('ошибка + база с живым курсором без старта → честно неполный снимок', async function () {
+    const p = makeFullHistoryStore({
+      payload: { success: false, data: { code: 'Not_Found' } },
+      startResult: false
+    });
+    p.ensure(CHAT, BASE_URL, BASE_ALIVE, { chatId: CHAT, url: BASE_URL }, 1);
+    await flushAsync();
+
+    expect(p.state.emitted.length).toBe(1);
+    expect(p.state.emitted[0].complete).toBe(false);
+    expect(p.state.emitted[0].partial.reason).toBe('full-history-fail');
+  });
+
+  test('валидный пустой ответ → failed, база решает корень', async function () {
+    const p = makeFullHistoryStore({
+      payload: pageOf({ has_more_older: false }, {}),
+      applyResult: { added: 0, messages: 0 },
+      startResult: false
+    });
+    p.ensure(CHAT, BASE_URL, BASE_ROOT, { chatId: CHAT, url: BASE_URL }, 1);
+    await flushAsync();
+
+    expect(p.state.fh[CHAT]).toBe('failed');
+    expect(p.state.applied.length).toBe(1);          // пустой документ дошёл до apply
+    expect(p.state.started.length).toBe(1);
+    expect(p.state.emitted[0].complete).toBe(true);
+  });
+
+  test('валидный непустой ответ → done, fallback не запускается', async function () {
+    const p = makeFullHistoryStore({
+      payload: pageOf({ has_more_older: false }, {}),
+      applyResult: { added: 3, messages: 6 }
+    });
+    p.ensure(CHAT, BASE_URL, BASE_ROOT, { chatId: CHAT, url: BASE_URL }, 1);
+    await flushAsync();
+
+    expect(p.state.fh[CHAT]).toBe('done');
+    expect(p.state.applied.length).toBe(1);
+    expect(p.state.started.length).toBe(0);
+  });
+
+  test('added=0 при messages>0 (дубли) — это не пустая история', async function () {
+    const p = makeFullHistoryStore({
+      payload: pageOf({ has_more_older: false }, {}),
+      applyResult: { added: 0, messages: 6 }
+    });
+    p.ensure(CHAT, BASE_URL, BASE_ROOT, { chatId: CHAT, url: BASE_URL }, 1);
+    await flushAsync();
+
+    expect(p.state.fh[CHAT]).toBe('done');
+    expect(p.state.started.length).toBe(0);
+  });
+
+  test('HTTP-ошибка → failed + фолбэк', async function () {
+    const p = makeFullHistoryStore({ payload: {}, httpFail: true, startResult: false });
+    p.ensure(CHAT, BASE_URL, BASE_ROOT, { chatId: CHAT, url: BASE_URL }, 1);
+    await flushAsync();
+
+    expect(p.state.fh[CHAT]).toBe('failed');
+    expect(p.state.started.length).toBe(1);
+  });
+});
+
 describe('O-53: nextCursorOf — курсор следующей страницы', function () {
   test('берёт pagination.oldest_id при has_more_older=true', function () {
     expect(P.nextCursorOf(pageOf({ oldest_id: CUR, has_more_older: true }))).toBe(CUR);
