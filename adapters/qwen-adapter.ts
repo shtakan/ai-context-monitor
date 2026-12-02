@@ -578,6 +578,7 @@ class QwenAdapter extends BaseAdapter {
           (window as unknown as {__aiCmDebugLogs?: boolean}).__aiCmDebugLogs === true) ||
           (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('aiCmDebug') === '1');
         perfT0 = aiCmPerfStart();
+        if (perfT0) aiCmPerfBegin();
       } catch (eDiagFlag) { swallowSoft(eDiagFlag, 'adapter:qwen:node-diag-flag'); }
       const diagRows: (string|number)[][] = [];
       let sumTC = 0, sumIT = 0, sumPanelRaw = 0, sumPanelRead = 0;
@@ -656,7 +657,8 @@ class QwenAdapter extends BaseAdapter {
         } catch (eDumpDiag) { swallowSoft(eDumpDiag, 'adapter:qwen:node-diag-dump'); }
       }
       aiCmPerfEnd(perfT0, 'qwen.extract', {
-        nodes: nodes.length, kept: messages.length, dropped: droppedContainers, diag: diagOn ? 1 : 0
+        nodes: nodes.length, kept: messages.length, dropped: droppedContainers, diag: diagOn ? 1 : 0,
+        steps: aiCmPerfStepsLine()
       });
       return messages;
     } catch (error) {
@@ -737,6 +739,61 @@ class QwenAdapter extends BaseAdapter {
 // недоступный sessionStorage просто не даёт марку и не меняет извлечение.
 let aiCmPerfSeq = 0; // номер вызова extractMessages за жизнь документа
 
+/** Агрегат внутренних шагов текущего extractMessages: key → [ms, calls]. Вне вызова — null. */
+let aiCmPerfSteps: Record<string, number[]> | null = null;
+
+/** Старт агрегата шагов (только под гейтом). Вне extractMessages обёртки — один null-check. */
+function aiCmPerfBegin(): void {
+  aiCmPerfSteps = Object.create(null);
+}
+
+/** Учёт шага: миллисекунды и число вызовов. */
+function aiCmPerfAdd(key: string, ms: number): void {
+  if (!aiCmPerfSteps) return;
+  const slot = aiCmPerfSteps[key] || (aiCmPerfSteps[key] = [0, 0]);
+  slot[0] += ms;
+  slot[1] += 1;
+}
+
+/** Строка шагов для perf-марки: readable:2100/720,reasoning:180/49,… (и сброс агрегата). */
+function aiCmPerfStepsLine(): string {
+  if (!aiCmPerfSteps) return '';
+  const parts: string[] = [];
+  for (const k in aiCmPerfSteps) {
+    if (!Object.prototype.hasOwnProperty.call(aiCmPerfSteps, k)) continue;
+    parts.push(k + ':' + Math.round(aiCmPerfSteps[k][0]) + '/' + aiCmPerfSteps[k][1]);
+  }
+  aiCmPerfSteps = null;
+  return parts.join(',');
+}
+
+/**
+ * P1-перф: разложение extractMessages по внутренним шагам.
+ * Обёртки ставятся на прототип ПОСЛЕ объявления класса: вставки внутрь методов сдвинули бы
+ * запиненные catch'и (catch-hygiene пинует file:line), а этот блок лежит ниже последней
+ * запиненной строки. Гейт выключен → обёртка делает один null-check и сразу зовёт оригинал.
+ */
+(function aiCmPerfWrapAdapter(): void {
+  const proto = QwenAdapter.prototype as unknown as Record<string, (...a: any[]) => any>;
+  const wrap = (name: string, label: string): void => {
+    const orig = proto[name];
+    if (typeof orig !== 'function') return;
+    proto[name] = function (this: unknown, ...args: any[]): any {
+      if (aiCmPerfSteps === null) return orig.apply(this, args);
+      const t0 = aiCmPerfNow();
+      const out = orig.apply(this, args);
+      aiCmPerfAdd(label, aiCmPerfNow() - t0);
+      return out;
+    };
+  };
+  wrap('_readableText', 'readable');    // innerText/фолбэк по одному узлу
+  wrap('_mcpPanelsOf', 'panels');       // querySelectorAll панелей реплики
+  wrap('_mcpPanelText', 'panelText');   // clone + detach + обход текста панели
+  wrap('_reasoningText', 'reasoning');  // текст панели размышлений
+  wrap('_detachJournal', 'detach');     // снятие узлов с живого DOM
+  wrap('_restoreJournal', 'restore');   // возврат узлов на место
+})();
+
 /** Гейт замеров: только явный флаг в sessionStorage страницы. */
 function aiCmPerfOn(): boolean {
   return typeof sessionStorage !== 'undefined' && !!sessionStorage && sessionStorage.getItem('aiCmPerf') === '1';
@@ -782,6 +839,7 @@ function aiCmPerfEnd(t0: number, tag: string, fields: Record<string, number | st
     tail += ' ' + k + '=' + String(fields[k]);
   }
   console.log('[AI CM][perf] ' + tag + ' n=' + aiCmPerfSeq + ' ms=' + ms + tail + ' caller=' + aiCmPerfCaller());
+  aiCmPerfSteps = null; // агрегат шагов принадлежит ровно этому вызову
 }
 
 // Экспорт как у BaseAdapter: браузер — глобальный класс, Node/jest — module.exports.
