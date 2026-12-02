@@ -34,14 +34,14 @@
 - `build` / `build:prod`: exit 0; `dist/` verified 53 `.js`
 - `web-ext lint` (dist-firefox): **0 errors**, 5 warnings (3× PDF.js
   dynamic import, `service_worker` для Chrome, desktop-only Android)
-- ветка `feature/2.3-ts-candidates` (Stage 21/22a/22b/23a/23b): tests
-  **318 suites / 4836 passed / 7 skipped**; arch 227; tsc 0;
+- ветка `feature/2.3-ts-candidates` (Stage 21/22/23/24): tests
+  **318 suites / 4836 passed / 7 skipped**; arch 228; tsc 0;
   build:prod 53 `.js`
 
 ## 3. Текущая задача
 
 MAIN-мир мигрирован на TypeScript в объёме, где типы дают эффект.
-Stages 15–23b закрыты и закоммичены:
+Stages 15–24 закрыты и закоммичены:
 
 - **Stage 15** `7861007`: `core/aistudio-intercept.ts`. Chrome live PASS
   (история/модель/F5/парсер usage); Firefox отдельным live-логом не
@@ -113,6 +113,15 @@ Stages 15–23b закрыты и закоммичены:
   же 116 155 байт; dist 57 438 байт отличается от 2.4.2 только именами
   minified-локалов. Гейты: tsc 0, eslint 0, arch 0 (227), Jest 318/4836/7.
   Live: см. общую матрицу перед релизом.
+- **Stage 24** `112b8da`: `core/google-search-intercept.ts` — in-place TS
+  (границы + типы в одном коммите). `types/google-search-intercept.d.ts`:
+  `GsaTurn` (совместим с `FolwrTurn`), `GsaMessage`, `GsaDetail`,
+  `GsaCacheEntry`; 61 аннотация состояния/сигнатур; 16 catch-строк re-pin;
+  19 тест-файлов переведены на `readCore`/`.ts`. Type-strip 126 722 байта;
+  код равен прежнему `.js` после удаления одного `@ts-expect-error`-комментария.
+  Гейты: tsc 0, eslint 0, arch 0 (228), Jest 318/4836/7, build:prod 53 `.js`;
+  dist 46 584 байта (только minified-имена). Live — в общей матрице.
+  Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage24-2026-12-02/`.
 
 **Текущая задача — 2.4.2 опубликован.** PR #6 (`feature/2.2` → `main`)
 прошёл CI (`Lint / syntax-check`, 1m) и смержен (`a8889ed`); тег `v2.4.2`
@@ -208,6 +217,13 @@ history отдаёт `size_bytes` blob (113 563) против длины тек�
   116 155 байт; dist 57 438 байт (различие — имена minified-локалов).
   Гейты 318/4836/7, arch 227. Live не снимался; Qwen — в общей матрице
   перед релизом.
+- TS Stage 24 (2026-12-02, `112b8da`): `core/google-search-intercept.ts` —
+  границы + типы (`GsaTurn`/`GsaMessage`/`GsaDetail`/`GsaCacheEntry`),
+  61 аннотация, 16 catch-строк re-pin; type-strip 126 722 байта, код равен
+  прежнему `.js` кроме одного `@ts-expect-error`-комментария. Гейты
+  318/4836/7, arch 228; dist 46 584 байта (только minified-имена).
+  Live — в общей матрице. Evidence:
+  `acceptance/BIG-2026-11/2.5/live/ts-stage24-2026-12-02/`.
 - Claude live 2026-12-02 (Chrome, unpacked `dist`, коммит `534ca03` +
   `ca20a8a`): inline-ветка **PASS** — вставка 120 строк (10 811 символов)
   → экспорт `[File pasted]:` 120/120, без обрезки; `msgs=13`,
@@ -220,14 +236,15 @@ history отдаёт `size_bytes` blob (113 563) против длины тек�
   `a8889ed`, tag `v2.4.2`, GitHub Release + asset
   `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена и опубликована**
   (0 errors, 5 warnings).
-- Evidence Stages 15–23b:
+- Evidence Stages 15–24:
   `acceptance/BIG-2026-11/2.4/live/ts-stage15-2026-12-01/`,
   `ts-stage16-2026-12-01/`, `ts-stage17-2026-12-01/`,
   `ts-stage18a-2026-12-01/`, `ts-stage18b-2026-12-01/`,
   `ts-stage19-2026-12-01/`, `ts-stage20-2026-12-01/`,
   `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`,
   `ts-stage22a-2026-12-02/`, `ts-stage22b-2026-12-02/`,
-  `ts-stage23-2026-12-02/`, `acceptance/02.12.26/claude-live/`.
+  `ts-stage23-2026-12-02/`, `ts-stage24-2026-12-02/`,
+  `acceptance/02.12.26/claude-live/`.
 - BUG-27 live: нормализованные MD↔TXT и JSON↔JSON — 268/268, diff 0.
 - BUG-28 Firefox live 2026-11-29 15:55: PASS — A 118.6 %, B 25 %,
   cache-replay ×3, бейдж за 0.7–1.1 с, один max-hold 10.4 с.
