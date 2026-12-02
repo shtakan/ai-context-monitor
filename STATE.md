@@ -129,10 +129,11 @@ Stages 15–24 закрыты и закоммичены:
 
 **2.4.3 опубликован 2026-12-02:** PR #8 смержен (`5166862`), тег `v2.4.3`,
 GitHub Release + 3 ассета (Chrome ZIP от workflow, Firefox/source — вручную).
+Desktop apps обновлены: DeepSeek-Monitor **1.3.3**, Google-AI-Monitor
+**1.2.3** (встроенное расширение 2.4.3, MSI в GitHub Releases).
 AMO 2.4.3 — загрузить владельцу (firefox/source ZIP в
-`acceptance/BIG-2026-11/2.4/release-2.4.3/`). После одобрения — desktop apps
-1.3.3 / 1.2.3. Гейты: 318/4836/7, tsc 0, eslint 0, arch 228, build 53 `.js`,
-web-ext 0 errors/5 warnings.
+`acceptance/BIG-2026-11/2.4/release-2.4.3/`). Гейты: 318/4836/7, tsc 0,
+eslint 0, arch 228, build 53 `.js`, web-ext 0 errors/5 warnings.
 
 **Предыдущий релиз — 2.4.2.** PR #6 (`feature/2.2` → `main`)
 прошёл CI (`Lint / syntax-check`, 1m) и смержен (`a8889ed`); тег `v2.4.2`
@@ -243,6 +244,11 @@ history отдаёт `size_bytes` blob (113 563) против длины тек�
   `paste-match miss`, `hist-attach source=inline`. Фикс корректен, но для
   текущего формата Claude дормантный; покрытие — unit-тест.
   Evidence: `acceptance/02.12.26/claude-live/`.
+- Release 2.4.3 2026-12-02: PR #8 CI **PASS**, merge `5166862`, tag `v2.4.3`;
+  GitHub Release + 3 assets; Release ZIP workflow success. Desktop apps:
+  DeepSeek-Monitor 1.3.3 (`289bda2`), Google-AI-Monitor 1.2.3 (`719c4cc`),
+  MSI в GitHub Releases. AMO 2.4.3 — загрузить владельцу. Evidence:
+  `acceptance/BIG-2026-11/2.4/release-2.4.3/`.
 - Release 2.4.2 2026-12-01: PR #6 CI **PASS** (Lint 1m), merge
   `a8889ed`, tag `v2.4.2`, GitHub Release + asset
   `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена и опубликована**
@@ -274,11 +280,11 @@ history отдаёт `size_bytes` blob (113 563) против длины тек�
   `hJ2udkW2.Профиль 1`.
 - Документация: `docs/README.md`, `PROJECT_HANDOFF.md`.
 - Acceptance 2.4: `acceptance/BIG-2026-11/2.4/`.
-- Desktop apps (2026-12-01): DeepSeek-Monitor **1.3.2** (`4d8e6aa`),
-  Google-AI-Monitor **1.2.2** (`8b01c6c`); встроенное расширение **2.4.2**
-  (было 2.4.1). MSI: ProductVersion 1.3.2 / 1.2.2, опубликованы в GitHub
-  Releases. Теги `v1.3.2`/`v1.2.2` переставлены на релизные коммиты и
-  force-pushed 2026-12-01; GitHub Release показывает `4d8e6aa`/`8b01c6c`.
+- Desktop apps (2026-12-02): DeepSeek-Monitor **1.3.3** (`289bda2`,
+  tag `v1.3.3`), Google-AI-Monitor **1.2.3** (`719c4cc`, tag `v1.2.3`);
+  встроенное расширение **2.4.3**. MSI: ProductVersion 1.3.3 / 1.2.3,
+  опубликованы в GitHub Releases; Lint на обоих репозиториях — success.
+  SHA256 MSI: `86ee6c9a…` / `124299fa…`.
 
 ## 6. Известные ограничения
 
