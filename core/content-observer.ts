@@ -6,6 +6,14 @@
  * ПЕРЕД core/content.ts.
  */
 // ========== НАБЛЮДЕНИЕ ==========
+// P1b: ревизия DOM для межпроходного кэша адаптера (core/content-process-prelude.ts).
+// Observer и так считает мутацию «новым текстом» для пересчёта — здесь тот же сигнал
+// двигает счётчик. Кэш сверяет ревизию: выросла → снимок адаптера строится заново.
+// Отдельный счётчик, а не текстовая сигнатура: не читает DOM и не зависит от baseCount.
+let aiCmDomRevision = 0;
+function aiCmDomRevisionBump(): void { aiCmDomRevision += 1; }
+function aiCmDomRevisionNow(): number { return aiCmDomRevision; }
+
 function startObserving(): void {
   if (observer) observer.disconnect();
   let mutationCount: number = 0;
@@ -24,6 +32,8 @@ function startObserving(): void {
       return mutation.type === 'characterData';
     });
     if (hasNewText) {
+      // typeof-гард: срез-песочницы исполняют startObserving без соседних объявлений observer'а.
+      if (typeof aiCmDomRevisionBump === 'function') aiCmDomRevisionBump();
       // O-24 (F6): сигнатурный гард. Сигнатура кэшируется по чату (site|convId), поэтому
       // SPA-возврат в тот же разговор видит СВОЮ сигнатуру, а смена модели/порога на том же
       // тексте проходит (см. ai-cm-dom-emit-request и пути настроек).
