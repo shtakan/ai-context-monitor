@@ -195,7 +195,7 @@
         467,
         680,
         730,
-        1462
+        1485
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: hdrs.forEach(function (hv, hk) { var hkl = String(hk).toLowerCase(); if"
     },
@@ -218,9 +218,9 @@
         24,
         141,
         264,
-        780,
-        819,
-        913
+        799,
+        839,
+        933
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (window.__aiCmDebugLogs) console.info('[AI CM][Claude][trace] ' + msg"
     },
@@ -232,13 +232,13 @@
         219,
         243,
         476,
-        847,
-        1090,
-        1132,
-        1237,
-        1459,
-        1662,
-        1682
+        867,
+        1113,
+        1155,
+        1260,
+        1482,
+        1685,
+        1705
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: st = response.status;"
     },
@@ -248,10 +248,10 @@
       "lines": [
         542,
         578,
-        1203,
-        1224,
-        1228,
-        1231
+        1226,
+        1247,
+        1251,
+        1254
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
     },
@@ -259,7 +259,7 @@
       "file": "core/claude-intercept.ts",
       "category": "feature-detect",
       "lines": [
-        1685
+        1708
       ],
       "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var blen = -1; try { blen = (typeof xhr.responseText === 'string') ? xhr"
     },
@@ -267,9 +267,9 @@
       "file": "core/claude-intercept.ts",
       "category": "guard-clause",
       "lines": [
-        1434,
-        1466,
-        1494
+        1457,
+        1489,
+        1517
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof Uint8Array !== 'undefined' && body instanceof Uint8Array) ret"
     },
