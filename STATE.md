@@ -159,20 +159,20 @@ Stages 15–24 закрыты и закоммичены:
 fallback на базовую страницу (`has_more_older=false`) → `baseComplete=1`, файл без
 `[LOW CONFIDENCE]`, тело экспорта не изменилось.
 
-**P1-1 adapter gateway — код готов 2026-12-02 (`e9ee377` + docs `7c2c241`):**
-контракт `Adapter.countMessages()` (база — extract, Qwen — `countMessageNodes`),
-gateway `aiCmAdapterCount()` в prelude, `GET_STATS` (`baseSeen && baseCount` →
-gateway), `staleTimer`, терминал Qwen и диагностика DeepSeek переведены на него;
-Gemini DOM-base и ChatGPT visible не тронуты. Новое 6-е правило architecture-lint
-`adapter-extract-via-gateway`. Гейты: **324/4 895/7**, tsc 0, eslint 0,
-catch 13/13, arch 6/228/0, build 53 `.js`. Live Chrome: Qwen `56131c00` — 376
-сообщений, виджет 22.2 %, `baseCount=376`; GET_STATS (service worker владельца)
-— `messageCount=376`, `percentage=22.2`, новых `qwen.extract` после вызова нет;
-Gemini `6fbcb956` — 1.1 %. Экспорт Firefox — 678 167 B, тело 594 645,
-SHA-256 `3a08eada…` (**PASS**); Chrome-экспорт владельца был частичным
-(`metric-partial: 1`, reasoning ON) — нужен повтор. Отдельный фикс `0c8e82f`:
-Qwen добавлен в chatless-сброс O-34 — на новом чате `/` попап больше не держит
-`aiCmState` прошлого чата (live: `O-34`-сброс, виджет `—`). Evidence:
+**P1-1 adapter gateway — код готов 2026-12-02 (`e9ee377`, docs `7c2c241`,
+`21b4c6c`):** контракт `Adapter.countMessages()` (база — extract, Qwen —
+`countMessageNodes`), gateway `aiCmAdapterCount()` в prelude, `GET_STATS`
+(`baseSeen && baseCount` → gateway), `staleTimer`, терминал Qwen и диагностика
+DeepSeek переведены на него; Gemini DOM-base и ChatGPT visible не тронуты. Новое
+6-е правило architecture-lint `adapter-extract-via-gateway`. Гейты:
+**324/4 895/7**, tsc 0, eslint 0, catch 13/13, arch 6/228/0, build 53 `.js`.
+Live Chrome: Qwen `56131c00` — 376 сообщений, виджет 22.2 %, `baseCount=376`;
+GET_STATS (service worker владельца) — `messageCount=376`, `percentage=22.2`,
+новых `qwen.extract` после вызова нет; Gemini `6fbcb956` — 1.1 %. Экспорт
+Qwen Chrome + Firefox — 678 167 B, тело 594 645, SHA-256 `3a08eada…` (**PASS**,
+побайтово равны эталону). Отдельный фикс `0c8e82f`: Qwen добавлен в
+chatless-сброс O-34 — на новом чате `/` попап больше не держит `aiCmState`
+прошлого чата (live: `O-34`-сброс, виджет `—`). Push выполнен. Evidence:
 `acceptance/02.12.26/p1-adapter-gateway/RESULT.md`.
 
 **2.4.4 опубликован 2026-12-02:** release commit `1ec1e8d` (`chore(release): bump to 2.4.4`),
