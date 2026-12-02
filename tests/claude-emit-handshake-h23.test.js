@@ -162,8 +162,8 @@ describe('H23 (c) SPA-смена чата: ретейн чужого чата н
 
 describe('H23 (d) пины контракта (каналы только CustomEvent, миры не меняются)', () => {
   test('MAIN: ретейн последнего detail + слушатели content-ready/request-emit', () => {
-    expect(INTERCEPT_SRC).toContain('var lastEmitDetail = null;');
-    expect(INTERCEPT_SRC).toContain('var lastEmitDetailConvId = \'\';');
+    expect(INTERCEPT_SRC).toContain('var lastEmitDetail: ClaudeSnapshotDetail | null = null;');
+    expect(INTERCEPT_SRC).toContain('var lastEmitDetailConvId: string = \'\';');
     expect(INTERCEPT_SRC).toContain('lastEmitDetail = detail;');
     expect(INTERCEPT_SRC).toContain('lastEmitDetail = null; // H23: ретейн старого чата не ре-эмитится в новый чат');
     expect(INTERCEPT_SRC).toContain("window.addEventListener('ai-cm-content-ready', function () { reEmitLastSnapshot('content-ready'); });");

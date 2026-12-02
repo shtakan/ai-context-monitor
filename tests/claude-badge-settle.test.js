@@ -387,7 +387,7 @@ describe('v61: settle-цикл эмита после POST /completion', () => {
     // (б) source-пины замены точки +2с на settle-цикл
     expect(INTERCEPT_SRC).not.toContain("activeRefresh('после отправки')");
     expect(INTERCEPT_SRC).toContain('settleSchedule(urlConvAtSched);');
-    expect(INTERCEPT_SRC).toContain('var SETTLE_DELAYS = [2000, 5000, 10000, 15000, 30000];');
+    expect(INTERCEPT_SRC).toContain('var SETTLE_DELAYS: number[] = [2000, 5000, 10000, 15000, 30000];');
 
     // (в) живая проба: интерцептор POST-ответ не потребляет и возвращает его странице как есть
     const base = completionBodyRead;
@@ -581,7 +581,7 @@ describe('v65: settle-цель из СЖАТОГО тела POST /completion (gz
     expect(liveLine.length).toBe(1);
     expect(liveLine[0].trim().indexOf('//')).not.toBe(0);
     // неизменность расписания, фолбэка и точки сверки (:1314)
-    expect(INTERCEPT_SRC).toContain('var SETTLE_DELAYS = [2000, 5000, 10000, 15000, 30000];');
+    expect(INTERCEPT_SRC).toContain('var SETTLE_DELAYS: number[] = [2000, 5000, 10000, 15000, 30000];');
     expect(INTERCEPT_SRC).toContain('var settled = isAssistant && (!settle_target_uuid || lastId === settle_target_uuid);');
   });
 });

@@ -9,10 +9,21 @@
 interface ClaudeBlock {
   type?: string;
   text?: string;
+  thinking?: string;
+  thinking_summary?: string;
   input?: any;
   name?: string;
   structured_content?: any;
   display_content?: any;
+  content?: any;
+  [key: string]: any;
+}
+
+interface ClaudeFilePreviewAsset {
+  image_width?: number;
+  image_height?: number;
+  width?: number;
+  height?: number;
   [key: string]: any;
 }
 
@@ -23,6 +34,8 @@ interface ClaudeFile {
   size_bytes?: number;
   file_size?: number;
   preview_url?: string;
+  preview_asset?: ClaudeFilePreviewAsset;
+  previewAsset?: ClaudeFilePreviewAsset;
   path?: string;
   extracted_content?: string;
   [key: string]: any;
@@ -87,6 +100,43 @@ interface ClaudeSSEParsed {
   stopDetected: boolean;
   text: string;
   rateLimit5h: number;
+}
+
+interface ClaudeSSEEvent {
+  type?: string;
+  message?: { model?: string; [key: string]: any };
+  delta?: {
+    type?: string;
+    text?: string;
+    thinking?: string;
+    thinking_summary?: string;
+    [key: string]: any;
+  };
+  message_limit?: {
+    windows?: Record<string, { utilization?: number; [key: string]: any }>;
+    [key: string]: any;
+  };
+  [key: string]: any;
+}
+
+interface ClaudeSnapshotDetail {
+  text: string;
+  count: number;
+  lastMessageText: string;
+  modelSlug: string;
+  messageTexts: string[];
+  messageIds: string[];
+  messages: ClaudeParsedMessage[];
+  convId: string;
+  attachTokens: number;
+  attachBreak: ClaudeAttachBreak;
+  historyComplete: boolean;
+  serverTokens: number;
+}
+
+interface ClaudePasteEntry {
+  text: string;
+  ts: number;
 }
 
 interface ClaudeApplyFilesStats {
