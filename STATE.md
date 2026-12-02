@@ -138,8 +138,9 @@ Firefox: снимок `payload-shape → history emit` **12 943 → 3 482 мс**
 вызовов шли из `aiCmProcessPrelude`) устранён. Фиксы: `countMessageNodes` вместо извлечения
 в prelude; один снимок DOM на task (`aiCmAdapterPassGet/Text`); canonical и `tryInit` на том
 же снимке; бейдж перерисовывается на границе окна «Загрузка истории…» (20 с); токенизатор
-на `charCodeAt`. Осталось отдельной задачей: кэш снимка **между** task'ами для окна ожидания
-истории (~30 с у провайдера) и гейт `qwen-dom-diag` (38 мс FF / 242 мс Chrome).
+на `charCodeAt`. `qwen-dom-diag` (`b8e21b9`) собирает данные только под `aiCmDebug`
+(было 38 мс FF / 242 мс Chrome на каждый emit). Осталось отдельной задачей: кэш снимка
+**между** task'ами для окна ожидания истории (~30 с у провайдера).
 
 **2.4.3 опубликован 2026-12-02:** PR #8 смержен (`5166862`), тег `v2.4.3`,
 GitHub Release + 3 ассета (Chrome ZIP от workflow, Firefox/source — вручную).
