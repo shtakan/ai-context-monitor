@@ -28,12 +28,15 @@
 - tests: **317 suites / 4832 passed / 7 skipped / 0 failed**
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
-- architecture-lint: **0** (226 файлов; +`types/aistudio-files.d.ts`,
-  `types/claude-intercept.d.ts`, `utils/qwen-history-parser.ts`)
+- architecture-lint: **0** (224 на релизе; **226** на ветке Stage 21/22a:
+  +`types/aistudio-files.d.ts`, +`types/claude-intercept.d.ts`)
 - `tsc --noEmit`: **0**
 - `build` / `build:prod`: exit 0; `dist/` verified 53 `.js`
 - `web-ext lint` (dist-firefox): **0 errors**, 5 warnings (3× PDF.js
   dynamic import, `service_worker` для Chrome, desktop-only Android)
+- ветка `feature/2.3-ts-candidates` (Stage 21/22a + fix): tests
+  **318 suites / 4836 passed / 7 skipped**; arch 226; tsc 0;
+  build:prod 53 `.js`
 
 ## 3. Текущая задача
 
@@ -83,11 +86,13 @@ Stages 15–22a закрыты и закоммичены:
 - **Stage 22a** `3056964` (ветка `feature/2.3-ts-candidates`):
   `core/claude-intercept.ts` — in-place TS, границы 61 функции; ambient
   `types/claude-intercept.d.ts`; `MAIN_INTERCEPTS` → `.ts`, `js[]` не менялся.
-  Type-stripped код совпадает с прежним `.js` строка-в-строку (кроме
-  добавленного TODO-комментария). 42 catch-строки переставлены re-pin.
-  Найден дефект: `applyMessageFiles` использует необъявленный `ptext`
-  (см. Backlog). Гейты: tsc 0, eslint 0, arch 0 (226), Jest 317/4832/7,
-  build:prod 53 `.js`, load smoke PASS. Evidence:
+  Type-stripped код совпадал с прежним `.js` строка-в-строку на момент
+  type-only коммита (TODO-комментарий позже удалён фиксом). 42 catch-строки
+  переставлены re-pin. Найден дефект: `applyMessageFiles` использовал
+  необъявленный `ptext`; исправлен `ca20a8a` (`aptext`) + регресс-тест
+  `tests/claude-attachments-paste-queue.test.js` (4 теста). Гейты после
+  фикса: tsc 0, eslint 0, arch 0 (226), Jest **318/4836/7**, build:prod
+  53 `.js`, load smoke PASS. Evidence:
   `acceptance/BIG-2026-11/2.5/live/ts-stage22a-2026-12-02/`.
 
 **Текущая задача — 2.4.2 опубликован.** PR #6 (`feature/2.2` → `main`)
@@ -105,13 +110,6 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
 **Backlog:** автоапдейтер встроенного расширения для десктопных приложений —
 сейчас обновление 2.4.x → 2.4.y требует ручной синхронизации `dist` в оба
 репозитория, правки `polyfill.js`, пересборки бандла и MSI.
-
-**Backlog (BUG, найден Stage 22a):** `core/claude-intercept.ts`
-`applyMessageFiles`, ветка paste-queue для `attachments[]` — условие
-`if (ptext)` и присваивание `atext = ptext` ссылаются на необъявленную
-переменную (рядом объявлена `aptext`). Путь уходит в `ReferenceError` и
-ловится внешним catch: вложение остаётся заглушкой. Поведение сохранено в
-22a (`@ts-expect-error` + TODO). Нужен отдельный фикс + тест.
 
 ## 4. Живая приёмка
 
@@ -164,10 +162,11 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
   (meta → media → `[FILE: a.md]`) PASS. Live не снимался — runtime-код
   не изменился; площадка в общей live-матрице перед релизом.
   Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`.
-- TS Stage 22a (2026-12-02, `3056964`): type-strip совпадает с прежним
-  `core/claude-intercept.js` строка-в-строку (кроме TODO-комментария);
-  load smoke в vm (guard, fetch hook, 5 listeners) PASS. Live не снимался —
-  runtime-код не изменился; Claude в общей live-матрице перед релизом.
+- TS Stage 22a (2026-12-02, `3056964`): type-strip совпал с прежним
+  `core/claude-intercept.js` строка-в-строку (type-only коммит); load smoke
+  в vm (guard, fetch hook, 5 listeners) PASS. Отдельный фикс `ca20a8a`:
+  `ptext` → `aptext` (поведение ветки paste-queue) + 4 регресс-теста.
+  Live не снимался; Claude в общей live-матрице перед релизом.
   Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage22a-2026-12-02/`.
 - Release 2.4.2 2026-12-01: PR #6 CI **PASS** (Lint 1m), merge
   `a8889ed`, tag `v2.4.2`, GitHub Release + asset
