@@ -643,10 +643,10 @@ window.addEventListener('ai-cm-full-history', function (/** @type {CustomEvent} 
   if (!detail || !detail.text) return;
   // v98 (диагностика, ТОЛЬКО измерение): независимый замер DOM на том же эмите — сумма
   // innerText реплик + textContent скрытых MCP-панелей. Нужен, чтобы сравнить сетевой текст
-  // с живым DOM в СИМВОЛАХ (max по токенам запрещён — эвристика нелинейна).
+  // с живым DOM в СИМВОЛАХ. P1: сбор работает ТОЛЬКО под aiCmDebug (38 мс FF / 242 мс Chrome).
   try {
     var domNodes = document.querySelectorAll('.qwen-chat-message');
-    if (domNodes && domNodes.length) {
+    if (domNodes && domNodes.length && (typeof aiCmDiagOn !== 'function' || aiCmDiagOn())) {
       var domInner = 0, domAll = 0;
       var domDiagOn = (typeof aiCmDiagLine === 'function');
       var domRows: (string|number)[][] = [];
