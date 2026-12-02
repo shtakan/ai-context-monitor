@@ -1005,11 +1005,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
         } else {
           // paste-очередь — запасной канал после inline/req-cache
           var aptext = takePastedFromQueue(a.file_uuid || aname, fileSizeOf(a));
-          // TODO(BUG): fallback ссылается на ptext, которого нет в области видимости —
-          // путь уходит в ReferenceError и ловится внешним catch. Сохраняем поведение
-          // Stage 22a (type-only); исправление — отдельной задачей.
-          // @ts-expect-error — осознанно: имя чинится не в этой миграции.
-          if (ptext) { atext = ptext; asrc = 'paste-queue'; }
+          if (aptext) { atext = aptext; asrc = 'paste-queue'; }
         }
         debugLog('log', '[AI CM][Claude][pasted] hist-attach name=' + String(aname).slice(0, 40) +
           ' textLen=' + atext.length + ' source=' + asrc + ' key=' + attKey.slice(0, 60));
