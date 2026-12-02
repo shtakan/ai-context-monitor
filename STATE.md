@@ -1,13 +1,12 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-01.
+Обновлено 2026-12-02.
 
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.3-ts-candidates` (PR #8, 2.4.3); `main` = release 2.4.2
-  + docs-коммит
+- branch: `main` (HEAD `d5b3b42`); release 2.4.3 = merge `5166862`
 - version: **`2.4.3`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.3** published 2026-12-02: tag `v2.4.3` → **`5166862`**
   (merge PR #8); GitHub Release + 3 assets (`ai-context-monitor-v2.4.3.zip`
@@ -25,13 +24,17 @@
 - CI: PR #8 Lint **success**; main Lint **success** (`5166862`);
   Release ZIP workflow **success** (event `release`); прежний PR #6 Lint
   success (head `27c624b`)
+- P1 Qwen/Firefox (2026-12-02): 7 коммитов в `main` до `d5b3b42`
+  (`141b660`, `88eda4e`, `5e0f06f`, `c0bfe34`, `1753100`, `2a10bb2`); Lint
+  #600 **success** (и #597–599); рабочее дерево чистое
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
 ## 2. Метрики (2026-12-02, HEAD `5166862` / release `v2.4.3`)
 
 - `content.ts`: **3 198** строк (цель ≤3 200 — выполнено)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
-- tests: **318 suites / 4836 passed / 7 skipped / 0 failed**
+- tests: **319 suites / 4841 passed / 7 skipped / 0 failed** (+`tokenizer-feature-equivalence`,
+  +2 теста `countMessageNodes`)
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
 - architecture-lint: **0** (228 файлов; +`types/aistudio-files.d.ts`,
@@ -127,6 +130,17 @@ Stages 15–24 закрыты и закоммичены:
   dist 46 584 байта (только minified-имена). Live — в общей матрице.
   Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage24-2026-12-02/`.
 
+**P1 Qwen/Firefox — закрыт 2026-12-02** (7 коммитов в `main` до `d5b3b42`). Профиль,
+бюджет и логи: `acceptance/02.12.26/qwen-perf/` (`PLAN.md`, `summary.md`, `perf-report.mjs`,
+`profile-report.js`, `ff-run-{c1,c2,d1,e1,f1,g1,h1}.log`). Чат 376 сообщений / 4.1 МБ,
+Firefox: снимок `payload-shape → history emit` **12 943 → 3 482 мс**; обходов DOM на снимок
+**3–4 → 1**; токенизация 4 МБ **229 → 32 мс**; steady-state цикл «3 с каждые 4 с» (19 из 40
+вызовов шли из `aiCmProcessPrelude`) устранён. Фиксы: `countMessageNodes` вместо извлечения
+в prelude; один снимок DOM на task (`aiCmAdapterPassGet/Text`); canonical и `tryInit` на том
+же снимке; бейдж перерисовывается на границе окна «Загрузка истории…» (20 с); токенизатор
+на `charCodeAt`. Осталось отдельной задачей: кэш снимка **между** task'ами для окна ожидания
+истории (~30 с у провайдера) и гейт `qwen-dom-diag` (38 мс FF / 242 мс Chrome).
+
 **2.4.3 опубликован 2026-12-02:** PR #8 смержен (`5166862`), тег `v2.4.3`,
 GitHub Release + 3 ассета (Chrome ZIP от workflow, Firefox/source — вручную).
 Desktop apps обновлены: DeepSeek-Monitor **1.3.3**, Google-AI-Monitor
@@ -161,6 +175,10 @@ history отдаёт `size_bytes` blob (113 563) против длины тек�
 
 ## 4. Живая приёмка
 
+- P1 Qwen/Firefox live 2026-12-02 (Firefox, `dist-firefox`, чат `56131c00`, 376 сообщений):
+  PASS — бейдж оживает на 3–4-й секунде после истории, «Загрузка полной истории…» сменяется
+  числом на 20-й секунде, steady-state без обходов DOM. Логи
+  `ff-run-{c1,c2,d1,e1,f1,g1,h1}.log`. Evidence: `acceptance/02.12.26/qwen-perf/`.
 - 2.3: 8 площадок PASS.
 - 2.4 smoke: Gemini, ChatGPT, Qwen, AI Studio, Claude, Perplexity, GSA — PASS.
 - PDF Chrome: PASS; PDF Firefox: PASS (pdf.js local fallback на Qwen после F5).
@@ -310,11 +328,10 @@ history отдаёт `size_bytes` blob (113 563) против длины тек�
   в Chrome, runtime-текст байтово равен HEAD.
 - Stage 19: Firefox live PASS (лог владельца). Один `Uncaught TypeError`
   на старте — код сайта Qwen (`configFYEx`), не перехватчик.
-- Stage 19 / производительность: Firefox показывает «расширение замедляет
-  работу» на чате 350 сообщений / 4 МБ; между `qwen-payload-shape` и
-  `qwen-history emit` ~10 с (Chrome ~2 с). Это стоимость синхронного
-  `applyHistoryPayload`/`emitSnapshot`, не регресс Stage 19; кандидат в
-  отдельную перформанс-задачу.
+- P1 Qwen/Firefox закрыт 2026-12-02: снимок истории 12.9 → 3.5 с, один обход DOM на снимок,
+  steady-state без обходов (см. §3). Остаток: один честный обход DOM ~3 с на 376 сообщениях
+  и окно ожидания истории у провайдера (~30 с), в течение которого timer-проходы снова
+  снимают DOM — кэш между task'ами вынесен в отдельную задачу.
 - Stage 19: 2026-12-01 Chrome-попытка SSE не дошла до провайдера
   («issue connecting to Qwen3.7-Plus»), SSE закрыт Firefox-логом.
 - Stage 20: живая загрузка файла проверена на Gemini (txt), Qwen —
