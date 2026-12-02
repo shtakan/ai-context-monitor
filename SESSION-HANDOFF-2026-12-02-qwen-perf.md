@@ -2,13 +2,13 @@
 
 **Читать первым:** `STATE.md` (метрики, коммиты, ограничения).
 **Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
-**Ветка:** `main`, HEAD `1d6042b` (серия P1 `2a10bb2`…`1d6042b`), CI Lint #603 success;
-`1d6042b` — на пуш.
+**Ветка:** `main`, HEAD `9a028da` (P1 `2a10bb2`…`1d6042b` + Claude `9a028da`),
+CI Lint #605 success; `9a028da` — на пуш.
 
 ## 1. Состояние
 
 - Версия **2.4.3** (не менялась); релиз `v2.4.3` = `5166862`.
-- Гейты: Jest **320 / 4862 / 7 skipped**, tsc 0, eslint 0, catch-hygiene 13/13 (422),
+- Гейты: Jest **320 / 4867 / 7 skipped**, tsc 0, eslint 0, catch-hygiene 13/13 (422),
   architecture-lint 0 (228), build 53 `.js`.
 - Рабочее дерево после docs-коммита чистое; push — шаг владельца.
 
@@ -50,8 +50,8 @@ Evidence: `acceptance/02.12.26/qwen-perf/` (`PLAN.md`, `summary.md`, логи `c
    Риск: слепое пятно на правках той же длины.
 2. **`qwen-dom-diag`** — закрыто `b8e21b9`; **кэш между task'ами** — закрыто `9c42229`;
    **полнота истории** — закрыто `1d6042b`.
-3. P2 backlog: автоапдейтер встроенного расширения desktop apps;
-   Claude paste-queue matching (дормантен на текущем формате).
+3. P2 backlog: автоапдейтер встроенного расширения desktop apps; **Claude paste-queue** —
+   закрыто `9a028da` (single-blob fallback для `attachments[]`; `files[]` — exact/preview).
 4. `aiCmPerf`-диагностика осталась в коде (выключена по умолчанию; один
    `sessionStorage.getItem` на вызов) — решить, оставлять ли в релизе.
 
