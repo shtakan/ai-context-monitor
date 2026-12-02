@@ -38,6 +38,9 @@ node tools/sync-desktop-apps.mjs --msi
 
 # Нестандартные пути к app-репозиториям
 node tools/sync-desktop-apps.mjs --deepseek <path> --google <path>
+
+# Нестандартный dist (например, для теста инструмента)
+node tools/sync-desktop-apps.mjs --dist <path>
 ```
 
 ## Границы
