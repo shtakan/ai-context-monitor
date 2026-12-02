@@ -58,12 +58,13 @@ const APPS = [
 ];
 
 function parseArgs(argv) {
-  const opts = { dryRun: false, msi: false, help: false, dirs: {} };
+  const opts = { dryRun: false, msi: false, help: false, dirs: {}, dist: '' };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--dry-run') opts.dryRun = true;
     else if (arg === '--msi') opts.msi = true;
     else if (arg === '--help' || arg === '-h') opts.help = true;
+    else if (arg === '--dist') opts.dist = argv[++i];
     else if (arg === '--deepseek') opts.dirs.deepseek = argv[++i];
     else if (arg === '--google') opts.dirs.google = argv[++i];
     else throw new Error('unknown argument: ' + arg);
@@ -135,7 +136,7 @@ function replaceVersion(file, regex, version, dryRun, label) {
   return { file, before: before || version, after: version, changed, matches };
 }
 
-function syncApp(app, extVersion, opts) {
+function syncApp(app, distDir, extVersion, opts) {
   const dirArg = opts.dirs[app.id];
   const appDir = dirArg ? path.resolve(dirArg) : app.dir;
   const appExt = path.join(appDir, 'ai-context-monitor');
@@ -156,7 +157,7 @@ function syncApp(app, extVersion, opts) {
       '); this syncs code under the same version');
   }
 
-  const copied = copyContents(DIST, appExt, opts.dryRun);
+  const copied = copyContents(distDir, appExt, opts.dryRun);
 
   const polyfill = replaceVersion(
     path.join(appExt, 'polyfill.js'),
@@ -245,12 +246,13 @@ function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
     console.log('Usage: node tools/sync-desktop-apps.mjs [--dry-run] [--msi] ' +
-      '[--deepseek <path>] [--google <path>]');
+      '[--dist <path>] [--deepseek <path>] [--google <path>]');
     return;
   }
 
+  const distDir = opts.dist ? path.resolve(opts.dist) : DIST;
   const pkg = readJson(path.join(ROOT, 'package.json'));
-  const distManifest = readJson(path.join(DIST, 'manifest.json'));
+  const distManifest = readJson(path.join(distDir, 'manifest.json'));
   const extVersion = String(distManifest.version || '');
   if (!/^\d+\.\d+\.\d+$/.test(extVersion)) throw new Error('dist/manifest.json: bad version');
   if (String(pkg.version) !== extVersion) {
@@ -262,7 +264,7 @@ function main() {
   const results = [];
   for (const app of APPS) {
     console.log('\n== ' + app.label + ' ==');
-    const r = syncApp(app, extVersion, opts);
+    const r = syncApp(app, distDir, extVersion, opts);
     results.push(r);
     console.log('  app ' + r.appVersion + ', extension ' + r.oldExt + ' → ' + r.extVersion +
       ', files ' + r.copied);
