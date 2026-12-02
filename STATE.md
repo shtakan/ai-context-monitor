@@ -9,36 +9,38 @@
 - branch: `feature/2.3-ts-candidates` (PR #8, 2.4.3); `main` = release 2.4.2
   + docs-коммит
 - version: **`2.4.3`** (`manifest.json`, `package.json`, `package-lock.json`)
-- релиз **2.4.3 готовится**: version bump `4cf3ade`, PR #8
-  (`feature/2.3-ts-candidates` → `main`); тег/Release/AMO — после merge
+- release **2.4.3** published 2026-12-02: tag `v2.4.3` → **`5166862`**
+  (merge PR #8); GitHub Release + 3 assets (`ai-context-monitor-v2.4.3.zip`
+  from workflow, firefox/source ZIPs uploaded manually); AMO 2.4.3 —
+  загрузить владельцу
 - релиз **`v2.4.2`** опубликован 2026-12-01: тег `v2.4.2` → **`a8889ed`**;
   GitHub Release + asset `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена
   и опубликована** 2026-12-01 (0 errors, 5 warnings)
 - предыдущий релиз **`v2.4.1`** опубликован 2026-11-30:
   GitHub Release `v2.4.1` (3 ассета) + AMO 2.4.1 одобрена (0 errors,
   5 warnings); `v2.4.0` — 2026-11-27, AMO 2.4.0 одобрена
-- теги: `v2.4.2` → `a8889ed`; `v2.4.1` → `718bc1e`; `v2.4.0` → `f8c2a33`;
-  `v2.4.0-bug25` → `e85e063`; `v2.2.1` → `231a3fb`; `v2.2.0` → `ab9e7b7`
-- CI: PR #6 `Lint / syntax-check` **success** (1m, head `27c624b`); Release
-  ZIP workflow выложил asset. Прежний зелёный Lint **#578 на `856dc9d`**
+- теги: `v2.4.3` → `5166862`; `v2.4.2` → `a8889ed`; `v2.4.1` → `718bc1e`;
+  `v2.4.0` → `f8c2a33`; `v2.4.0-bug25` → `e85e063`; `v2.2.1` → `231a3fb`;
+  `v2.2.0` → `ab9e7b7`
+- CI: PR #8 Lint **success**; main Lint **success** (`5166862`);
+  Release ZIP workflow **success** (event `release`); прежний PR #6 Lint
+  success (head `27c624b`)
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-01, HEAD `a8889ed` / release `v2.4.2`)
+## 2. Метрики (2026-12-02, HEAD `5166862` / release `v2.4.3`)
 
 - `content.ts`: **3 198** строк (цель ≤3 200 — выполнено)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
-- tests: **317 suites / 4832 passed / 7 skipped / 0 failed**
+- tests: **318 suites / 4836 passed / 7 skipped / 0 failed**
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
-- architecture-lint: **0** (224 на релизе; **226** на ветке Stage 21/22a:
-  +`types/aistudio-files.d.ts`, +`types/claude-intercept.d.ts`)
+- architecture-lint: **0** (228 файлов; +`types/aistudio-files.d.ts`,
+  `types/claude-intercept.d.ts`, `types/qwen-intercept.d.ts`,
+  `types/google-search-intercept.d.ts`)
 - `tsc --noEmit`: **0**
 - `build` / `build:prod`: exit 0; `dist/` verified 53 `.js`
 - `web-ext lint` (dist-firefox): **0 errors**, 5 warnings (3× PDF.js
   dynamic import, `service_worker` для Chrome, desktop-only Android)
-- ветка `feature/2.3-ts-candidates` (Stage 21/22/23/24): tests
-  **318 suites / 4836 passed / 7 skipped**; arch 228; tsc 0;
-  build:prod 53 `.js`
 
 ## 3. Текущая задача
 
@@ -125,10 +127,11 @@ Stages 15–24 закрыты и закоммичены:
   dist 46 584 байта (только minified-имена). Live — в общей матрице.
   Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage24-2026-12-02/`.
 
-**2.4.3 подготовлен 2026-12-02:** version bump `4cf3ade`, PR #8
-(`feature/2.3-ts-candidates` → `main`); в него входят Stages 21–24 и фикс
-Claude `ptext`→`aptext`. После merge: тег `v2.4.3`, GitHub Release, AMO.
-Гейты ветки: 318/4836/7, tsc 0, eslint 0, arch 228, build 53 `.js`,
+**2.4.3 опубликован 2026-12-02:** PR #8 смержен (`5166862`), тег `v2.4.3`,
+GitHub Release + 3 ассета (Chrome ZIP от workflow, Firefox/source — вручную).
+AMO 2.4.3 — загрузить владельцу (firefox/source ZIP в
+`acceptance/BIG-2026-11/2.4/release-2.4.3/`). После одобрения — desktop apps
+1.3.3 / 1.2.3. Гейты: 318/4836/7, tsc 0, eslint 0, arch 228, build 53 `.js`,
 web-ext 0 errors/5 warnings.
 
 **Предыдущий релиз — 2.4.2.** PR #6 (`feature/2.2` → `main`)
