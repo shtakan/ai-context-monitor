@@ -6,11 +6,14 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `2a3862e`); release 2.4.3 = merge `5166862`
-- version: **`2.4.3`** (`manifest.json`, `package.json`, `package-lock.json`)
+- branch: `main` (HEAD `1ec1e8d`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
+- release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
+  GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
+  firefox/source ZIPs uploaded manually, `SHA256SUMS.txt`); AMO 2.4.4 —
+  **на проверке**; Chrome 8/8 + Firefox 3/3 live PASS
 - release **2.4.3** published 2026-12-02: tag `v2.4.3` → **`5166862`**
-  (merge PR #8); GitHub Release + 3 assets (`ai-context-monitor-v2.4.3.zip`
-  from workflow, firefox/source ZIPs uploaded manually); AMO 2.4.3
+  (merge PR #8); GitHub Release + 3 assets; AMO 2.4.3
   **одобрена и опубликована** 2026-12-02 (0 errors, 5 warnings)
 - релиз **`v2.4.2`** опубликован 2026-12-01: тег `v2.4.2` → **`a8889ed`**;
   GitHub Release + asset `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена
@@ -18,19 +21,18 @@
 - предыдущий релиз **`v2.4.1`** опубликован 2026-11-30:
   GitHub Release `v2.4.1` (3 ассета) + AMO 2.4.1 одобрена (0 errors,
   5 warnings); `v2.4.0` — 2026-11-27, AMO 2.4.0 одобрена
-- теги: `v2.4.3` → `5166862`; `v2.4.2` → `a8889ed`; `v2.4.1` → `718bc1e`;
-  `v2.4.0` → `f8c2a33`; `v2.4.0-bug25` → `e85e063`; `v2.2.1` → `231a3fb`;
-  `v2.2.0` → `ab9e7b7`
-- CI: PR #8 Lint **success**; main Lint **success** (`5166862`);
-  Release ZIP workflow **success** (event `release`); прежний PR #6 Lint
-  success (head `27c624b`)
+- теги: `v2.4.4` → `1ec1e8d`; `v2.4.3` → `5166862`; `v2.4.2` → `a8889ed`;
+  `v2.4.1` → `718bc1e`; `v2.4.0` → `f8c2a33`; `v2.4.0-bug25` → `e85e063`;
+  `v2.2.1` → `231a3fb`; `v2.2.0` → `ab9e7b7`
+- CI: 2.4.4 Lint #607 **success** (`1ec1e8d`); Release ZIP #60 **success**;
+  2.4.3 PR #8 Lint **success**; main Lint **success** (`5166862`)
 - P1 Qwen (2026-12-02): серия `2a10bb2`…`1d6042b` в `main` (HEAD `1d6042b`),
   Chrome live PASS; Lint #597–#603 **success** (`1d6042b` — на пуш); дерево чистое
 - P2 Claude paste-queue (2026-12-02): `9a028da` — узкий single-blob fallback;
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-02, HEAD `2a3862e` / release `v2.4.3`)
+## 2. Метрики (2026-12-02, HEAD `1ec1e8d` / release `v2.4.4`)
 
 - `content.ts`: **3 198** строк (цель ≤3 200 — выполнено)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
@@ -156,6 +158,16 @@ Stages 15–24 закрыты и закоммичены:
 fallback на базовую страницу (`has_more_older=false`) → `baseComplete=1`, файл без
 `[LOW CONFIDENCE]`, тело экспорта не изменилось.
 
+**2.4.4 опубликован 2026-12-02:** release commit `1ec1e8d` (`chore(release): bump to 2.4.4`),
+тег `v2.4.4`; CI Lint #607 **success**, Release ZIP #60 **success**. GitHub Release:
+3 ассета + `SHA256SUMS.txt`:
+`ai-context-monitor-v2.4.4.zip` (3 435 506 B, `4130f654…`),
+`ai-context-monitor-firefox-v2.4.4.zip` (3 438 266 B, `8aa1d26f…`),
+`source-code-2.4.4.zip` (3 693 751 B, `5e28d1b5…`). Live: Chrome 8/8,
+Firefox 3/3; Qwen `baseComplete=1`, экспорт без `[LOW CONFIDENCE]`, тело
+побайтово равно 2.4.3. AMO 2.4.4 — **на проверке**; desktop apps 1.3.4/1.2.4 —
+после одобрения. Evidence: `acceptance/02.12.26/release-2.4.4/`.
+
 **2.4.3 опубликован 2026-12-02:** PR #8 смержен (`5166862`), тег `v2.4.3`,
 GitHub Release + 3 ассета (Chrome ZIP от workflow, Firefox/source — вручную).
 Desktop apps обновлены: DeepSeek-Monitor **1.3.3**, Google-AI-Monitor
@@ -203,6 +215,11 @@ Live `ff-run-k1.log`: `full-history-fail err=api Not_Found`, затем `baseCom
 
 ## 4. Живая приёмка
 
+- **2.4.4 live 2026-12-02:** Chrome **8/8 PASS** (ChatGPT, Gemini, DeepSeek, Claude,
+  Perplexity, GSA, Qwen, AI Studio) + Firefox **3/3 PASS** (Qwen 22.2 %, Claude 11 %,
+  Gemini 29.3 %). Qwen FF/Chrome: `baseComplete=1`, экспорт без `[LOW CONFIDENCE]`,
+  тело побайтово равно 2.4.3 (594 645 символов, SHA-256 `3a08eada…`).
+  Evidence: `acceptance/02.12.26/release-2.4.4/` (`LIVE-MATRIX.md`, `ff-*.log`).
 - P1 Qwen/Firefox live 2026-12-02 (Firefox, `dist-firefox`, чат `56131c00`, 376 сообщений):
   PASS — бейдж оживает на 3–4-й секунде после истории, «Загрузка полной истории…» сменяется
   числом на 20-й секунде, steady-state без обходов DOM. Логи

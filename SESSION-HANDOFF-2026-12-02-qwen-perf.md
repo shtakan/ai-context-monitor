@@ -1,13 +1,13 @@
-# SESSION HANDOFF — 2026-12-02 — P1 Qwen закрыт (Firefox + Chrome + P1b)
+# SESSION HANDOFF — 2026-12-02 — P1 Qwen + 2.4.4 (Firefox + Chrome + P1b)
 
 **Читать первым:** `STATE.md` (метрики, коммиты, ограничения).
 **Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
-**Ветка:** `main`, HEAD `2a3862e` (P1 `2a10bb2`…`1d6042b` + Claude/desktop `2a3862e`),
-CI Lint #605 success; `2a3862e` — на пуш.
+**Ветка:** `main`, HEAD `1ec1e8d` (release 2.4.4), CI Lint #607 success;
+Release ZIP #60 success.
 
 ## 1. Состояние
 
-- Версия **2.4.3** (не менялась); релиз `v2.4.3` = `5166862`.
+- Версия **2.4.4**; релиз `v2.4.4` = `1ec1e8d`; AMO 2.4.4 — на проверке.
 - Гейты: Jest **321 / 4870 / 7 skipped**, tsc 0, eslint 0, catch-hygiene 13/13 (422),
   architecture-lint 0 (228), build 53 `.js`.
 - Рабочее дерево после docs-коммита чистое; push — шаг владельца.
