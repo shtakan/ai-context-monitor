@@ -57,7 +57,9 @@ const STRIPPED = new Set([
   'core/gemini-files.ts',
   // Stage 21: classic MAIN-модуль вложений AI Studio переведён на TypeScript
   // in-place; тесты исполняют его в vm и потому читают stripped-текст.
-  'core/aistudio-files.ts'
+  'core/aistudio-files.ts',
+  // Stage 22a: ESM MAIN-перехватчик Claude; vm/eval-тесты читают stripped-текст.
+  'core/claude-intercept.ts'
 ]);
 
 /**

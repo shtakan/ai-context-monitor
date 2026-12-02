@@ -255,7 +255,7 @@ describe('НЕ трогать: маркеры неизменности оста�
     expect(s).toContain("aiCmFlushDeferredHistWrite(cid79, 'base-complete')");
   });
   test('claude-intercept.js и perplexity-parser.ts на месте', () => {
-    expect(fs.readFileSync(path.join(root, 'core', 'claude-intercept.js'), 'utf8').length).toBeGreaterThan(0);
+    expect(fs.readFileSync(path.join(root, 'core', 'claude-intercept.ts'), 'utf8').length).toBeGreaterThan(0);
     expect(fs.readFileSync(path.join(root, 'utils', 'perplexity-parser.ts'), 'utf8').length).toBeGreaterThan(0);
   });
 });
