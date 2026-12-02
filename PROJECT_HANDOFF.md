@@ -8,8 +8,9 @@
 > Ветка `main`; release commit **`1ec1e8d`**, тег `v2.4.4`; GitHub Release
 > с 3 ассетами + `SHA256SUMS.txt` (Chrome ZIP от workflow, Firefox/source — вручную).
 > Версия: 2.4.4 (`manifest.json` / `package.json` / `package-lock.json`).
-> AMO 2.4.4 одобрена и опубликована; desktop apps 1.3.4/1.2.4 синхронизированы
-> с 2.4.4, MSI собраны и проверены; GitHub Releases — шаг владельца.
+> AMO 2.4.4 одобрена и опубликована; desktop apps **1.3.4 / 1.2.4**
+> (tag `v1.3.4` → `299bbb0`, `v1.2.4` → `c4bac8f`) выпущены с MSI; установка
+> и футер v2.4.4 проверены.
 > 2.4.4: P1/P1b Qwen (12.9→3.4 с FF, 3.8→1.3 с Chrome), полнота истории Qwen
 > (нет ложного `[LOW CONFIDENCE]`), Claude paste-queue fallback.
 > Jest **321/4870** (7 skipped); eslint 0; catch-hygiene 13/13; arch 0 (228);
