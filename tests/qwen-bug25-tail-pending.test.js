@@ -27,7 +27,7 @@ const { derivePartial, PARTIAL_REASONS } = require('../utils/export/completeness
 const { makeProbe } = require('./helpers/process-and-send-probe.js');
 const { loadAsClassic } = require('./helpers/load-esm.js');
 
-const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.js');
+const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.ts');
 const DEBUG_SRC = loadAsClassic('utils/debug.ts');
 const QWEN_FILES_SRC = loadAsClassic('core/qwen-files.ts');
 const NATIVE_FIXTURE = path.join(

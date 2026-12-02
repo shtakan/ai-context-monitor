@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * core/aistudio-files.js — контракт модуля вложений AI Studio.
+ * core/aistudio-files.ts — контракт модуля вложений AI Studio.
  *
  * Проверяем ровно то, что обещает plan-aistudio-files.md §5-§7:
  *  - Drive API: meta (`fields=...`) и тело (`alt=media`) c Bearer, БЕЗ `key=`;
@@ -18,9 +18,11 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { readCore } = require('../helpers/core-src.js');
 
 const ROOT = path.join(__dirname, '..', '..');
-const MODULE_SRC = fs.readFileSync(path.join(ROOT, 'core', 'aistudio-files.js'), 'utf8');
+const MODULE_SRC = readCore('core/aistudio-files.ts',
+  fs.readFileSync(path.join(ROOT, 'core', 'aistudio-files.ts'), 'utf8'));
 
 const CHAT = 'chat-1';
 const TOKEN = 'ya29.' + 'a'.repeat(64);

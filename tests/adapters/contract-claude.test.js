@@ -47,7 +47,7 @@ describe('§п.8-A: ClaudeAdapter — C-zero (DOM пуст по дизайну, 
     expect(adapter.extractMessages()).toEqual([]);
 
     // рабочий путь на месте: сетевой перехватчик существует и не пуст
-    const intercept = path.join(REPO_ROOT, 'core', 'claude-intercept.js');
+    const intercept = path.join(REPO_ROOT, 'core', 'claude-intercept.ts');
     expect(fs.existsSync(intercept)).toBe(true);
     expect(fs.statSync(intercept).size).toBeGreaterThan(10000);
     expect(fs.readFileSync(intercept, 'utf8')).toContain('claude');

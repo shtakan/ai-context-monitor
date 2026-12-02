@@ -26,7 +26,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const CONTENT = require('./helpers/content-source.js').contentSource;
 const EXPORT_MANAGER_SRC = read('core/export-manager.ts');
-const AISTUDIO_FILES_SRC = fs.readFileSync(path.join(ROOT, 'core', 'aistudio-files.js'), 'utf8');
+const AISTUDIO_FILES_SRC = read('core/aistudio-files.ts');
 
 // Рез по балансу фигурных скобок (как в tests/autoexport-export-isolation-e1.test.js).
 function fnDecl(src, name) {

@@ -17,28 +17,28 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   window.__aiCmClaudeInterceptInstalled = true;
 
   // v31: флаг «Подробные логи» транслируется из content.js (ISOLATED) через CustomEvent
-  try { window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
+  try { window.addEventListener('ai-cm-debug-logs', function (ev: any) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
 
   // v36: trace-логи для диагностики регрессий (видны ТОЛЬКО при флаге «Подробные логи»)
-  function traceLog(msg) {
+  function traceLog(msg: string): void {
     try { if (window.__aiCmDebugLogs) console.info('[AI CM][Claude][trace] ' + msg); } catch (e) { /* ignore */ }
   }
 
-  var originalFetch = window.fetch;
+  var originalFetch: typeof fetch = window.fetch;
   if (typeof originalFetch !== 'function') return;
 
   // ---- состояние ----
-  var lastHistoryUrl = null;       // адрес последнего GET снимка чата
-  var lastOrgPrefix = '';          // v49: /api/organizations/<uuid>/chat_conversations/ — для построения URL в новом чате
-  var lastModel = '';              // модель из последнего ответа
-  var refreshBusy = false;
-  var activeDisabled = false;
+  var lastHistoryUrl: string | null = null;       // адрес последнего GET снимка чата
+  var lastOrgPrefix: string = '';          // v49: /api/organizations/<uuid>/chat_conversations/ — для построения URL в новом чате
+  var lastModel: string = '';              // модель из последнего ответа
+  var refreshBusy: boolean = false;
+  var activeDisabled: boolean = false;
   // v31: retry с backoff вместо вечного latch — при сбое vf5 планируем сброс 30s→60s→120s (кап 2 мин)
-  var activeRetryTimer = null;
-  var activeRetryDelay = 30000;
-  var dirty = false;
-  var loggedActiveStatus = false;
-  var guardToken = '__aicm_claude__';
+  var activeRetryTimer: ReturnType<typeof setTimeout> | null = null;
+  var activeRetryDelay: number = 30000;
+  var dirty: boolean = false;
+  var loggedActiveStatus: boolean = false;
+  var guardToken: string = '__aicm_claude__';
 
   function scheduleActiveRetry() {
     if (activeRetryTimer) return; // один страховой интервал
@@ -58,31 +58,31 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // ---- bootstrap: активный снимок при загрузке (сервер рендерит HTML без fetch) ----
-  var orgId = '';
-  var snapshotReceived = false;
-  var bootstrapTimer = null;
+  var orgId: string = '';
+  var snapshotReceived: boolean = false;
+  var bootstrapTimer: ReturnType<typeof setTimeout> | null = null;
   // v37: последний ВАЛИДНЫЙ снимок (msgs>0) текущего чата — гард от обнуления
   // бейджа пустыми повторными GET (msgs=0, model='-')
-  var validEmitConvId = '';
-  var validEmitCount = 0;
+  var validEmitConvId: string = '';
+  var validEmitCount: number = 0;
 
   // ---- токены вложений (оценка) ----
-  var IMAGE_DEFAULT_TOKENS = 516;   // как в Gemini
-  var DOC_EST_TOKENS = 2500;
-  var attachSeen = {};
-  var attachTokens = 0;
-  var attachBreak = { imgTokens: 0, docTokens: 0, imgCount: 0, docCount: 0 };
-  var loggedAttach = false;
+  var IMAGE_DEFAULT_TOKENS: number = 516;   // как в Gemini
+  var DOC_EST_TOKENS: number = 2500;
+  var attachSeen: Record<string, number> = {};
+  var attachTokens: number = 0;
+  var attachBreak: ClaudeAttachBreak = { imgTokens: 0, docTokens: 0, imgCount: 0, docCount: 0 };
+  var loggedAttach: boolean = false;
   // Вложения из msg.files (PASTED-тексты, картинки): кэш текста файла по file_uuid,
   // чтобы повторные эмиты не ре-фетчили. null = файл не текстовый (заглушка).
-  var fileTextCache = {};
-  var fileFetchInFlight = {};
+  var fileTextCache: Record<string, string | null> = {};
+  var fileFetchInFlight: Record<string, boolean> = {};
   // v51 (M1): строгий LRU-лимит на fileTextCache — не даём кэшу текстов вложений расти
   // бесконечно. fileTextCacheOrder хранит ключи по возрастанию давности использования;
   // insert/touch освежают запись, вытесняется самая старая.
-  var fileTextCacheMax = 50;
-  var fileTextCacheOrder = [];
-  function fileTextCacheInsert(uuid, val) {
+  var fileTextCacheMax: number = 50;
+  var fileTextCacheOrder: string[] = [];
+  function fileTextCacheInsert(uuid: string, val: string | null): void {
     try {
       var idx = fileTextCacheOrder.indexOf(uuid);
       if (idx !== -1) fileTextCacheOrder.splice(idx, 1);
@@ -96,7 +96,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
   // v51 (M1): true-LRU — попадание в кэш освежает запись, чтобы вытеснялись давно
   // не использованные тексты, а не только давно записанные.
-  function fileTextCacheTouch(uuid) {
+  function fileTextCacheTouch(uuid: string): void {
     try {
       var idx = fileTextCacheOrder.indexOf(uuid);
       if (idx !== -1) {
@@ -105,27 +105,27 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
       }
     } catch (e) { swallow(e, 'claude:fileTextCacheTouch'); }
   }
-  var lastHistoryRaw = null; // сырые данные последней истории для пере-эмита после догрузки файлов
-  var lastHistoryRawConvId = ''; // v48: чат, которому принадлежит lastHistoryRaw (stale-защита)
-  var postSendTimer = null; // v48: страховочный refetch истории после отправки completion
+  var lastHistoryRaw: ClaudeHistoryPayload | null = null; // сырые данные последней истории для пере-эмита после догрузки файлов
+  var lastHistoryRawConvId: string = ''; // v48: чат, которому принадлежит lastHistoryRaw (stale-защита)
+  var postSendTimer: ReturnType<typeof setTimeout> | null = null; // v48: страховочный refetch истории после отправки completion
   // H23: РЕТЕЙН последнего ЭМИТА — готовый detail (не raw) + его convId. Нужен для ре-эмита
   // по handshake 'ai-cm-content-ready'/'ai-cm-request-emit', когда снимок ушёл раньше, чем
   // content.js (ISOLATED, document_idle) успел зарегистрировать слушатель ai-cm-full-history.
   // Храним готовый detail: повторный parseHistoryWithEffects имел бы сайд-эффекты
   // (attachTokens/collectAttachments/кэш вложений) и мог бы изменить пейлоад, а ре-эмит
   // обязан быть БАЙТОВО тем же снимком (идемпотентность без перепарса).
-  var lastEmitDetail = null;
-  var lastEmitDetailConvId = '';
+  var lastEmitDetail: ClaudeSnapshotDetail | null = null;
+  var lastEmitDetailConvId: string = '';
 
   // v34: внутренние fetch (по path вложений) не должны проходить через наш wrapper как события страницы
-  var internalFetchUrls = {};
+  var internalFetchUrls: Record<string, boolean> = {};
   function markInternalUrl(u) {
     internalFetchUrls[u] = true;
     setTimeout(function () { try { delete internalFetchUrls[u]; } catch (e) { /* ignore */ } }, 60000);
   }
   // v34-C: скан тел запросов на предмет pasted-текста
   var PASTED_TEXT_FIELDS = ['extracted_text', 'preview_text', 'text_content', 'content_text', 'pasted_text', 'paste', 'text', 'content', 'body', 'value', 'contents'];
-  function findPastedInValue(val, depth, found) {
+  function findPastedInValue(val: any, depth: number, found: any[]): void {
     if (!val || typeof val !== 'object' || depth > 6) return;
     if (Array.isArray(val)) {
       for (var ai = 0; ai < val.length; ai++) findPastedInValue(val[ai], depth + 1, found);
@@ -155,7 +155,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
       }
     } catch (e) { swallow(e, 'claude:find-pasted-keys'); }
   }
-  function applyFoundPasted(found) {
+  function applyFoundPasted(found: any[]): boolean {
     if (!found || !found.length) return false;
     var applied = false;
     for (var i = 0; i < found.length; i++) {
@@ -175,7 +175,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
   // v41: структура тела чат-POST — ТОЛЬКО ключи и типы, глубина 2 (корень + дети).
   // Значения не логируются; списки ≤20 ключей, каждый ≤40 символов; всё в try/catch.
-  function clipKeyList(obj) {
+  function clipKeyList(obj: any): string {
     var out = '';
     try {
       var ks = Object.keys(obj || {}).slice(0, 20);
@@ -184,7 +184,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     } catch (eK) { out = '(err)'; }
     return out;
   }
-  function traceBodyStruct(url, rawText) {
+  function traceBodyStruct(url: any, rawText: string): void {
     try {
       var data = JSON.parse(rawText);
       if (!data || typeof data !== 'object' || Array.isArray(data)) return;
@@ -210,8 +210,8 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     } catch (e) { /* молча: диагностика не должна влиять на запрос */ }
   }
   // v45-A1: в Chrome stable DecompressionStream поддерживает только gzip/deflate/deflate-raw
-  var DECOMP_FORMATS = ['gzip', 'deflate', 'deflate-raw'];
-  function decompressProbe(url, u8) {
+  var DECOMP_FORMATS: CompressionFormat[] = ['gzip', 'deflate', 'deflate-raw'];
+  function decompressProbe(url: any, u8: any): void {
     // v44-A1: след старта probe — всегда
     var dLen = -1;
     try { dLen = (u8 && typeof u8.byteLength === 'number') ? u8.byteLength : ((u8 && u8.length) || -1); } catch (eLen) { /* ignore */ }
@@ -278,7 +278,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // v51: структура декомпрессированного completion-тела (глубина 1, только ключи/типы)
-  function traceDecompStruct(text) {
+  function traceDecompStruct(text: string): void {
     try {
       var data = JSON.parse(text);
       if (!data || typeof data !== 'object' || Array.isArray(data)) return;
@@ -304,7 +304,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     } catch (e) { /* диагностика — молча */ }
   }
 
-  function processPostBody(url, rawText) {
+  function processPostBody(url: any, rawText: any): number {
     var jsonOk = 0;
     try {
       if (!rawText || typeof rawText !== 'string') return 0;
@@ -339,9 +339,9 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // v39: скан тел ТОЛЬКО безопасных типов — строка / FormData / URLSearchParams.
   // ReadableStream и Request-тела НЕ читаем и НЕ клонируем: чтение клона Request
   // ломало запрос сайта (retry «This response didn't load»). Оригинал не изменяем никогда.
-  function capturePostBody(input, init) {
+  function capturePostBody(input: any, init: any): void {
     try {
-      var url = '', method = 'GET', body = null;
+      var url: string = '', method: string = 'GET', body: any = null;
       var hasInitBody = !!(init && init.body != null);
       if (typeof input === 'string') {
         url = input;
@@ -488,7 +488,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // ---- SPA: детектор смены чата (по образцу page-intercept.js v11) ----
-  function getConvId() {
+  function getConvId(): string {
     try {
       // Claude URL: https://claude.ai/chat/<uuid>  или  /project/<pid>/chat/<uuid>
       var parts = location.pathname.split('/');
@@ -497,23 +497,23 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
       return '';
     } catch (e) { return ''; }
   }
-  var currentConvId = getConvId();
+  var currentConvId: string = getConvId();
 
   // v54: жёсткая привязка снимка к convId — convId читаем ИЗ ТЕЛА ответа (data.uuid),
   // а не из текущего URL: за время полёта fetch мог случиться SPA-переход, и тогда
   // чужой снимок помечался бы текущим convId и протекал в бейдж/экспорт.
-  function snapshotConvIdOf(data) {
+  function snapshotConvIdOf(data: ClaudeHistoryPayload): string {
     try { return String((data && data.uuid) || ''); } catch (e) { return ''; }
   }
   // Возвращает true, если тело ответа принадлежит ДРУГОМУ чату (игнорируем целиком).
-  function isStaleSnapshotBody(data, where) {
+  function isStaleSnapshotBody(data: ClaudeHistoryPayload, where?: string): boolean {
     var dConv = snapshotConvIdOf(data);
     if (!dConv || dConv === currentConvId) return false;
     traceLog('tape-restore convId=' + currentConvId + ' cacheConvId=' + dConv + ' action=ignored (' + where + ')');
     return true;
   }
 
-  function resetForNewConversation() {
+  function resetForNewConversation(): void {
     try {
       lastHistoryUrl = null;
     lastModel = '';
@@ -549,7 +549,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     }
   }
 
-  function checkConvChange() {
+  function checkConvChange(): void {
     var newId = getConvId();
     if (newId !== currentConvId) {
       currentConvId = newId;
@@ -578,7 +578,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   } catch (e) { /* ignore */ }
 
   // ---- bootstrap: активный запрос снимка при загрузке (сервер рендерит HTML без fetch) ----
-  function bootstrapSnapshot() {
+  function bootstrapSnapshot(): void {
     if (bootstrapTimer) { clearTimeout(bootstrapTimer); bootstrapTimer = null; }
     if (!currentConvId) { debugLog('log', '[claude-intercept] bootstrap: нет convId — не чат'); return; }
     if (snapshotReceived) { debugLog('log', '[claude-intercept] bootstrap: не нужен (снимок уже получен для ' + currentConvId + ')'); return; }
@@ -639,7 +639,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
 
   // ---- сбор вложений из блоков ----
   // v53: seenLocal — локальный dedup на каждый парс (идемпотентность)
-  function collectAttachments(messages, seenLocal) {
+  function collectAttachments(messages: ClaudeMessage[], seenLocal: any): void {
     try {
     if (!Array.isArray(messages)) return;
     if (!seenLocal || typeof seenLocal !== 'object') seenLocal = {};
@@ -671,7 +671,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // Оценка токенов картинки из files: ceil(w*h/750), фолбэк 1500 без размеров.
-  function estimateImageTokensFromFile(f) {
+  function estimateImageTokensFromFile(f: ClaudeFile): number {
     try {
       var pa = f.preview_asset || f.previewAsset || {};
       var w = pa.image_width || pa.width;
@@ -683,7 +683,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
 
   // v33: нормализация pasted-текстовых вложений Claude — у PASTED-файлов может не быть
   // preview_url, но текст лежит в одном из строковых полей самого объекта файла.
-  function extractPastedText(f) {
+  function extractPastedText(f: ClaudeFile): string {
     var fields = ['extracted_text', 'preview_text', 'text_content', 'content_text', 'text', 'content', 'body', 'value'];
     for (var i = 0; i < fields.length; i++) {
       try {
@@ -693,7 +693,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     }
     return '';
   }
-  function logPastedDebug(f, uuid, textLen, phase) {
+  function logPastedDebug(f: ClaudeFile, uuid: any, textLen: number, phase?: string): void {
     var keys = '';
     try { keys = Object.keys(f).join('|'); } catch (e) { keys = '(err)'; }
     var hasPreviewUrl = !!(f && f.preview_url);
@@ -707,32 +707,32 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // Асинхронная догрузка текста файла (не-картинки). По завершении — пере-эмит снимка.
-  var fetchAttempted = {}; // v33.2: защита от повторных fetch по uuid
+  var fetchAttempted: Record<string, boolean> = {}; // v33.2: защита от повторных fetch по uuid
 
   // v44-B4: очередь pasted-текстов из content.js (paste-capture через postMessage), ≤5, FIFO
   // v47: очередь pasted-текстов — элементы живут ДО совпадения (TTL 10 мин),
   // cap 5 с вытеснением старшего; miss очередь НЕ дренирует; успех — удаляет элемент.
-  function fileSizeOf(f) {
+  function fileSizeOf(f: ClaudeFile): number {
     try { return Number(f.file_size || f.size_bytes || f.size || 0) || 0; } catch (eS) { return 0; }
   }
-  function fileKindOf(f) {
+  function fileKindOf(f: ClaudeFile): string {
     try { return String(f.file_kind || f.kind || ''); } catch (eK) { return ''; }
   }
-  var PASTE_TTL_MS = 10 * 60 * 1000;
-  var pasteQueue = []; // элементы { text, ts }
+  var PASTE_TTL_MS: number = 10 * 60 * 1000;
+  var pasteQueue: ClaudePasteEntry[] = []; // элементы { text, ts }
   // v52-3: кэш extracted_content из декомпрессированного completion-запроса
   // (ключ file_name|file_size; cap 5 с вытеснением старшего; текст ≤500000 символов)
-  var reqAttachCache = {};
-  function pasteQueuePrune() {
+  var reqAttachCache: Record<string, string> = {};
+  function pasteQueuePrune(): void {
     try {
       var now = Date.now();
       while (pasteQueue.length && now - pasteQueue[0].ts > PASTE_TTL_MS) pasteQueue.shift();
     } catch (eP) { /* ignore */ }
   }
-  function utf8ByteLen(s) {
+  function utf8ByteLen(s: string): number {
     try { return new TextEncoder().encode(s).length; } catch (eE) { return -1; }
   }
-  function takePastedFromQueue(uuid, sizeBytes) {
+  function takePastedFromQueue(uuid: any, sizeBytes: number): string {
     try {
       pasteQueuePrune();
       for (var i = 0; i < pasteQueue.length; i++) {
@@ -779,7 +779,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
       });
     } catch (eM) { /* ignore */ }
   }
-  function scheduleFileTextFetch(f, fileName) {
+  function scheduleFileTextFetch(f: ClaudeFile, fileName?: string): void {
     var uuid = f.file_uuid || '';
     if (!uuid) return;
     // v47-5: dedup ТОЛЬКО по строке в кэше (null от html-reject не блокирует новые попытки)
@@ -883,7 +883,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // v33: пере-эмит базового снимка после появления текста вложения
-  function reEmitWithFileText(fileName) {
+  function reEmitWithFileText(fileName?: string): void {
     debugLog('log', '[claude-intercept] файл догружен: ' + fileName);
     if (lastHistoryRaw) {
       // v48 stale-защита: сырые данные чужого/старого чата не пере-эмитятся
@@ -901,8 +901,8 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // v53-3: пере-эмиты из applyMessageFiles/scheduleFileTextFetch — ОТЛОЖЕННЫЕ и
   // одноразовые (один ожидающий): синхронный reEmit внутри парса порождал каскад
   // вложенных парсов того же lastHistoryRaw → блок [Файл …] умножался ×N.
-  var reEmitPending = false;
-  function scheduleReEmit(fileName) {
+  var reEmitPending: boolean = false;
+  function scheduleReEmit(fileName?: string): void {
     try {
       if (reEmitPending) return;
       reEmitPending = true;
@@ -917,7 +917,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // Индексация через uuidIdx из parseHistory (system-сообщения пропущены там же).
   // v53: seenLocal — СТРОГО локальный dedup на каждый парс; возвращает
   // { extrasBlocks, histAttachCount } для parse-summary.
-  function applyMessageFiles(parsed, messages, seenLocal) {
+  function applyMessageFiles(parsed: ClaudeParsed, messages: ClaudeMessage[], seenLocal: any): ClaudeApplyFilesStats {
     var stats = { extrasBlocks: 0, histAttachCount: 0 };
     try {
     if (!Array.isArray(messages) || !parsed || !parsed.uuidIdx) return stats;
@@ -1005,7 +1005,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
         } else {
           // paste-очередь — запасной канал после inline/req-cache
           var aptext = takePastedFromQueue(a.file_uuid || aname, fileSizeOf(a));
-          if (ptext) { atext = ptext; asrc = 'paste-queue'; }
+          if (aptext) { atext = aptext; asrc = 'paste-queue'; }
         }
         debugLog('log', '[AI CM][Claude][pasted] hist-attach name=' + String(aname).slice(0, 40) +
           ' textLen=' + atext.length + ' source=' + asrc + ' key=' + attKey.slice(0, 60));
@@ -1042,7 +1042,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // ---- чистый разбор истории (без сайд-эффектов, переиспользуется в тестах) ----
-  function parseHistory(data) {
+  function parseHistory(data: ClaudeHistoryPayload): ClaudeParsed {
     var messages = data.chat_messages;
     if (!Array.isArray(messages)) messages = [];
     var model = data.model || '';
@@ -1095,7 +1095,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
       }
       if (text || hasFiles || msgArtifacts.length) {
         if (msg.uuid) uuidIdx[String(msg.uuid)] = resultMessages.length;
-        var resultMsg = { role: sender === 'assistant' ? 'assistant' : 'human', text: text }; if (msgArtifacts.length) resultMsg.artifacts = msgArtifacts; resultMessages.push(resultMsg);
+        var resultMsg: ClaudeParsedMessage = { role: sender === 'assistant' ? 'assistant' : 'human', text: text }; if (msgArtifacts.length) resultMsg.artifacts = msgArtifacts; resultMessages.push(resultMsg);
         // attach-only узел кладёт пустую строку — параллельность pieces/ids сохранена,
         // пустая строка в экспорт не выводится (normalize отфильтрует)
         pieces.push(text);
@@ -1109,7 +1109,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // ---- обёртка с сайд-эффектами для боевого кода ----
-  function parseHistoryWithEffects(data) {
+  function parseHistoryWithEffects(data: ClaudeHistoryPayload): ClaudeParsed {
     var parsed = parseHistory(data);
     var model = parsed.model || lastModel || '';
     if (model) lastModel = model;
@@ -1151,7 +1151,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     return parsed;
   }
 
-  function emitSnapshot(parsed, when) {
+  function emitSnapshot(parsed: ClaudeParsed, when?: string): void {
     if (!parsed.text) return;
     // v54: trace источника снимка — экспорт/бейдж строятся ТОЛЬКО из сети текущего convId
     traceLog('snapshot source=network convId=' + (parsed.convId || '-') + ' msgs=' + (parsed.count || 0));
@@ -1175,7 +1175,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
       ' (без скролла)');
     // H23: пейлоад строится ОДИН раз и одновременно становится ретейном — ре-эмит по
     // handshake отдаёт ровно этот объект (байтово тот же снимок, без перепарса).
-    var detail = {
+    var detail: ClaudeSnapshotDetail = {
       text: parsed.text,
       count: parsed.count,
       lastMessageText: parsed.lastText,
@@ -1210,7 +1210,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // 'ai-cm-request-emit' (3с без badge-recv при сетевом адаптере) отдаём последний снимок
   // повторно. Гарды: чужой чат в ретейне не ре-эмитится; гейты автоэкспорта
   // (baseComplete/latch) не меняются — событие идёт обычным путём слушателя content.js.
-  function reEmitLastSnapshot(reason) {
+  function reEmitLastSnapshot(reason: string): void {
     if (!lastEmitDetail) { traceLog('re-emit skip (' + reason + ') — ретейна нет'); return; }
     if (lastEmitDetailConvId && currentConvId && lastEmitDetailConvId !== currentConvId) {
       traceLog('re-emit skip (' + reason + ') — ретейн чужого чата (' +
@@ -1231,7 +1231,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   } catch (eRe) { /* ignore */ }
 
   // ---- обработка ответа истории ----
-  function handleHistoryResponse(response, when, expectedConvId) {
+  function handleHistoryResponse(response: Response, when?: string, expectedConvId?: string): void {
     var copy = response.clone();
     var st = 0;
     try { st = response.status; } catch (e) { /* ignore */ }
@@ -1239,7 +1239,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     copy.text().then(function (rawText) {
       var bodyLen = (rawText || '').length;
       traceLog('intercept-resp (' + when + ') status=' + st + ' bodyLen=' + bodyLen);
-      var data = null;
+      var data: ClaudeHistoryPayload | null = null;
       try { data = JSON.parse(rawText); } catch (pj) {
         debugLog('log', '[claude-intercept] не-JSON история (' + when + ') status=' + st + ' bodyLen=' + bodyLen);
         return;
@@ -1286,7 +1286,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // ---- «виртуальный F5»: активный GET полного снимка ----
-  function activeRefresh(reason) {
+  function activeRefresh(reason?: string): void {
     if (activeDisabled || refreshBusy) return;
     if (!currentConvId) { traceLog('vf5 skip (' + reason + ') — не в чате'); return; } // v37
     // v49: URL снимка — из lastHistoryUrl ТОЛЬКО если его convId совпадает с актуальным;
@@ -1355,7 +1355,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
       .finally(function () { refreshBusy = false; });
   }
 
-  function scheduleActive(reason, delay) {
+  function scheduleActive(reason: string, delay: number): void {
     if (activeDisabled) return;
     dirty = true;
     var schedConvId = currentConvId; // v37: vf5 «после стрима» старого чата — не для нового
@@ -1367,7 +1367,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // ---- чистый парсинг SSE-стрима (без сайд-эффектов, переиспользуется в тестах) ----
-  function parseSSEStream(text, url) {
+  function parseSSEStream(text: string, url?: string): ClaudeSSEParsed {
     var lines = text.split('\n');
     var model = '';
     var stopDetected = false;
@@ -1380,7 +1380,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
 
       var jsonStr = line.substring(6);
       try {
-        var data = JSON.parse(jsonStr);
+        var data: ClaudeSSEEvent = JSON.parse(jsonStr);
         if (data.type === 'message_start' && data.message && data.message.model) {
           model = data.message.model;
         }
@@ -1406,7 +1406,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // ---- обёртка с сайд-эффектами для боевого кода ----
-  function parseSSEWithEffects(fullText, url) {
+  function parseSSEWithEffects(fullText: string, url?: string): ClaudeSSEParsed {
     var parsed = parseSSEStream(fullText, url);
     if (parsed.model) lastModel = parsed.model;
     return parsed;
@@ -1420,11 +1420,11 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   var UPLOAD_URL_RE = /upload|file|files|blob|store|attachment|pasted/i;
   // v42: решающая диагностика бинарных тел (Uint8Array/ArrayBuffer/typed array):
   // первые 400 байт → utf-8 с заменой ошибок → печатные пробеги ≥4 через '|', итог ≤150.
-  function binaryPreviewLen(body) {
+  function binaryPreviewLen(body: any): number {
     try { return body && typeof body.byteLength === 'number' ? body.byteLength : -1; } catch (eL) { return -1; }
   }
   // v44-A2: бинарное тело → Uint8Array-вид (или null); realm-безопасно, всё в try/catch
-  function asUint8View(body) {
+  function asUint8View(body: any): Uint8Array | null {
     try {
       if (typeof Uint8Array !== 'undefined' && body instanceof Uint8Array) return body;
       if (typeof ArrayBuffer !== 'undefined' && body instanceof ArrayBuffer) return new Uint8Array(body);
@@ -1434,7 +1434,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     } catch (e) { /* ignore */ }
     return null;
   }
-  function binaryPreview(body) {
+  function binaryPreview(body: any): string {
     try {
       var u8 = null;
       if (typeof Uint8Array !== 'undefined' && body instanceof Uint8Array) u8 = body;
@@ -1449,7 +1449,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
       return runs.join('|').slice(0, 150);
     } catch (e) { return ''; }
   }
-  function observeUpload(method, url, promise) {
+  function observeUpload(method: string, url: any, promise: any): void {
     try {
       if (!promise || typeof promise.then !== 'function') return;
       if (!UPLOAD_URL_RE.test(String(url || ''))) return;
@@ -1467,7 +1467,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // ---- перехват fetch ----
-  function makeUrlMatcher(url) {
+  function makeUrlMatcher(url: any): { full: string; isHistory: boolean; isCompletion: boolean; hasGuard: boolean } {
     try {
       var u = typeof url === 'string' ? url : (url && url.url ? url.url : '');
       return {
@@ -1482,7 +1482,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     } catch (e) { return { full: '', isHistory: false, isCompletion: false, hasGuard: false }; }
   }
 
-  window.fetch = function (input, init) {
+  window.fetch = function (input: any, init: any) {
     var m = makeUrlMatcher(input);
 
     // v34: внутренние fetch по path вложений — не события страницы
@@ -1587,7 +1587,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
             try {
               if (result.done) {
                 var fullText = chunks.join('');
-                var parsed = null;
+                var parsed: ClaudeSSEParsed | null = null;
                 var stopDetected = false;
                 try {
                   parsed = parseSSEWithEffects(fullText, m.full);
@@ -1629,7 +1629,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
         try { this.__aicm_method = method; this.__aicm_url = url; } catch (e) { swallow(e, 'claude:xhr-open-hook'); }
         return origOpen.apply(this, arguments);
       };
-      OrigXHR.prototype.send = function (bodyValue) {
+      OrigXHR.prototype.send = function (bodyValue: any) {
         try {
           var method = String(this.__aicm_method || 'GET').toUpperCase();
           var url = String(this.__aicm_url || '');
@@ -1711,15 +1711,15 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // (turn_message_uuids.assistant_message_uuid), поэтому снимок повторяем по расписанию, пока
   // последний ход снимка не станет assistant с этим uuid. Тело POST-ОТВЕТА по-прежнему не
   // читается (v40): источник цели — только request-body.
-  var SETTLE_DELAYS = [2000, 5000, 10000, 15000, 30000]; // абс. расписание от POST, ≤5 попыток
-  var settle_target_uuid = '';
-  var settle_attempt = 0; // 0 = цикл не активен
-  var settle_timer = null;
-  var settle_conv_id = '';
+  var SETTLE_DELAYS: number[] = [2000, 5000, 10000, 15000, 30000]; // абс. расписание от POST, ≤5 попыток
+  var settle_target_uuid: string = '';
+  var settle_attempt: number = 0; // 0 = цикл не активен
+  var settle_timer: ReturnType<typeof setTimeout> | null = null;
+  var settle_conv_id: string = '';
 
-  function settleShort(s) { return String(s || '-').slice(0, 8); }
+  function settleShort(s: any): string { return String(s || '-').slice(0, 8); }
 
-  function captureSettleTarget(url, rawText) {
+  function captureSettleTarget(url: any, rawText: string): void {
     try {
       if (String(url).indexOf('/completion') === -1) return;
       var obj = JSON.parse(rawText);
@@ -1732,7 +1732,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     }
   }
 
-  function settleStop(reason) {
+  function settleStop(reason?: string): void {
     if (settle_timer) { clearTimeout(settle_timer); settle_timer = null; }
     if (settle_attempt) traceLog('settle stop attempt=' + settle_attempt + ' reason=' + reason);
     settle_attempt = 0;
@@ -1740,13 +1740,13 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     dirty = false;
   }
 
-  function settleReset(reason) {
+  function settleReset(reason?: string): void {
     if (!settle_timer && settle_attempt < 1) return;
     settleStop(reason);
     traceLog('settle reset (' + reason + ') — таймер отменён, чужой снимок не эмитится');
   }
 
-  function settleCheckSnapshot(parsed) {
+  function settleCheckSnapshot(parsed: ClaudeParsed): void {
     if (settle_attempt < 1) return; // цикл не активен
     var ids = (parsed && parsed.ids) || [];
     var msgs = (parsed && parsed.messages) || [];
@@ -1767,7 +1767,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     if (settled) settleStop('settled');
   }
 
-  function settleAttemptNow(att) {
+  function settleAttemptNow(att: number): void {
     try {
       if (settle_attempt !== att) return; // цикл перезапущен или остановлен
       if (!currentConvId || getConvId() !== settle_conv_id || currentConvId !== settle_conv_id) {
@@ -1794,7 +1794,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     } catch (eS) { debugLog('error', '[AI CM][Claude][error] settle attempt: ' + eS.message); }
   }
 
-  function settleSchedule(convId) {
+  function settleSchedule(convId?: any): void {
     settleStop('restart');
     settle_conv_id = String(convId || '') || currentConvId;
     settle_attempt = 1;
@@ -1822,13 +1822,13 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // печатают artifacts верхнеуровнево, тело ответа не меняется.
   // Функция объявлена в конце IIFE (hoisted): строки catch-пинов не сдвинуты.
   // =====================================================================================
-  function claudeArtifactBaseName(path) {
+  function claudeArtifactBaseName(path: any): string {
     var s = String(path == null ? '' : path);
     var parts = s.split(/[\\/]/);
     return parts.length ? String(parts[parts.length - 1] || '') : '';
   }
 
-  function claudeArtifactMime(path, explicit) {
+  function claudeArtifactMime(path: any, explicit?: any): string {
     var mime = String(explicit == null ? '' : explicit).trim();
     if (mime) return mime;
     var p = String(path == null ? '' : path).toLowerCase();
@@ -1844,7 +1844,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     return '';
   }
 
-  function claudeArtifactsFromBlocks(blocks, msg) {
+  function claudeArtifactsFromBlocks(blocks: ClaudeBlock[], msg?: ClaudeMessage): ClaudeArtifact[] {
     var list = Array.isArray(blocks) ? blocks : [];
     var metas = [];
     var files = [];
@@ -1941,7 +1941,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
       }
       var artifactName = item.title || (file ? claudeArtifactBaseName(file.path) : '') || claudeArtifactBaseName(item.path) || item.id;
       if (!artifactName) continue;
-      var artifact = { name: artifactName };
+      var artifact: ClaudeArtifact = { name: artifactName };
       var mime = claudeArtifactMime(file ? file.path : item.path, file ? file.mime : '');
       if (mime) artifact.mime = mime;
       if (file && file.content) artifact.content = file.content;

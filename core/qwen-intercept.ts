@@ -66,10 +66,10 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   window.__aiCmQwenInterceptInstalled = true;
 
   // ---- флаг «Подробные логи» из content.js (ISOLATED) — как у DeepSeek/Claude ----
-  var DEBUG_LOGS = false;
-  var GATE_SEEN = false;
+  var DEBUG_LOGS: boolean = false;
+  var GATE_SEEN: boolean = false;
   try {
-    window.addEventListener('ai-cm-debug-logs', function (ev) {
+    window.addEventListener('ai-cm-debug-logs', function (ev: any) {
       DEBUG_LOGS = !!(ev && ev.detail);
       GATE_SEEN = true;
       // O-35 (ДИАГНОСТИКА, только измерение): канон utils/debug.ts получает флаг тем же
@@ -81,19 +81,19 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     });
   } catch (eGate) { /* ignore */ }
 
-  var originalFetch = window.fetch;
+  var originalFetch: typeof fetch = window.fetch;
 
   // ---- константы протокола ----
-  var REASONING_TAG = '[REASONING]';
-  var ANSWER_TAG = '[ANSWER]';
+  var REASONING_TAG: string = '[REASONING]';
+  var ANSWER_TAG: string = '[ANSWER]';
   // R4: текст-заместитель для хода, у которого есть вложение, но нет текста вопроса.
   // Это ДАННЫЕ (как [FILE: ...]/[REASONING]), не UI-перевод: по строке экспорт отличает
   // пользовательский ход от пустого assistant и строит user-блок без «висячего» ASSISTANT.
-  var FILE_ONLY_PLACEHOLDER = '[Вложение]';
+  var FILE_ONLY_PLACEHOLDER: string = '[Вложение]';
   // Прежний дефолт модели удалён: 'qwen3.8-max' из тела /chats/new нельзя подставлять как id модели.
   // Phase reasoning приходит из utils/qwen-history-parser.ts (Stage 19): там же,
   // где разбирается payload истории, — один литерал на SSE- и history-ветки.
-  var PHASE_ANSWER = 'answer';
+  var PHASE_ANSWER: string = 'answer';
 
   // ===== ДИАГНОСТИКА: строки ТОЛЬКО под гейтом aiCmDebug =====
   // Гейт — тот же, что у utils/debug.ts: sessionStorage 'aiCmDebug' === '1' ИЛИ флаг
@@ -108,9 +108,9 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     } catch (eSess) { /* ignore */ }
     return DEBUG_LOGS === true;
   }
-  var DIAG_RING_MAX = 50;
-  var diagRing = [];
-  var diagLineCount = 0;
+  var DIAG_RING_MAX: number = 50;
+  var diagRing: any[] = [];
+  var diagLineCount: number = 0;
   // Исторические теги перехватчика: полный тег = 'qwen-' + tag. Форма вызова НЕ меняется —
   // она прошита пинами (tests/qwen-provider-wiring.test.js:214-229).
   function diagLine(tag, fields) { emitDiag('qwen-' + tag, fields); }
@@ -187,7 +187,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   // Служебные сегменты того же префикса (POST /chats/new — создание чата) историей не являются:
   // GET-матчер их и так не увидит, но id-литерал исключаем явно — «шестой чат» не должен
   // подменить базу снимком создания чата.
-  var QWEN_HISTORY_NOT_ID = { 'new': true, 'list': true, 'folders': true, 'tags': true, 'models': true };
+  var QWEN_HISTORY_NOT_ID: Record<string, boolean> = { 'new': true, 'list': true, 'folders': true, 'tags': true, 'models': true };
   function isQwenHistory(url, method) {
     if (method !== 'GET') return false;
     var id = historyChatIdFromUrl(url);
@@ -208,7 +208,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     } catch (eQ) { /* ignore */ }
     return '';
   }
-  function chrOf(url) {
+  function chrOf(url?: any) {
     try {
       var m = /\/c\/([A-Za-z0-9_-]+)/.exec(String(location.pathname || ''));
       if (m) return m[1];
@@ -216,35 +216,35 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     return '';
   }
   // Текущий чат: id из пути /c/<id> (SPA-адрес) либо из query последнего запроса страницы.
-  var currentChatId = chrOf();
-  var lastReqChatId = '';
+  var currentChatId: string = chrOf();
+  var lastReqChatId: string = '';
 
   // R2: модуль вложений (core/qwen-files.ts грузится ПЕРЕД перехватчиком). null — срезанная
   // сборка без модуля/старый манифест: каждое касание ниже проверяет наличие и молчит.
-  var aiCmQwenFiles = (typeof window !== 'undefined' && window.AiCmQwenFiles) ? window.AiCmQwenFiles : null;
+  var aiCmQwenFiles: any = (typeof window !== 'undefined' && window.AiCmQwenFiles) ? window.AiCmQwenFiles : null;
   // Ph2: каркас кадров импортирован статически. Фасад повторяет прежний контракт вызовов
   // (SF.frames / SF.normUsage / SF.mergeUsage), чтобы остальная логика не менялась.
-  var SF = { frames: framesApi, normUsage: normalizeUsage, mergeUsage: mergeUsage };
+  var SF: any = { frames: framesApi, normUsage: normalizeUsage, mergeUsage: mergeUsage };
   // R2: метаданные ПОСЛЕДНЕГО снимка. Ре-эмит после прихода текста вложения повторяет прежние
   // serverTokens/complete: токены не пересчитываются, а незавершённая пагинация не «закрывается».
-  var lastEmitMeta = { tokens: 0, complete: true, chatId: '', responseId: '' };
+  var lastEmitMeta: { tokens: number; complete: boolean; chatId: string; responseId: string } = { tokens: 0, complete: true, chatId: '', responseId: '' };
 
   // ===== Состояние разбора одного потока =====
-  var sse = null;                 // активный стрим или null
-  var turns = [];                 // assistant-ходы: [{key, order, model, answer, reasoning, text, userKey}]
-  var userTurns = [];             // user-ходы: [{key, text}] — пары по parentId/fid запроса
+  var sse: any = null;                 // активный стрим или null
+  var turns: QwenTurn[] = [];                 // assistant-ходы: [{key, order, model, answer, reasoning, text, userKey}]
+  var userTurns: QwenUserTurn[] = [];             // user-ходы: [{key, text}] — пары по parentId/fid запроса
   // Stage 6: последняя ПОЛНАЯ нативная цепочка (chat.history.messages + currentId).
   // Это не turns: узлы платформы с parentId, включая abandoned (offChain) — файл
   // выбирает активную ветку сам (utils/export/native-chain.ts).
-  var lastNativeChain = null;
+  var lastNativeChain: any = null;
   // BUG-28 (Firefox): Qwen при SPA-возврате в чат отдаёт только виртуализированные
   // 20 сообщений и не повторяет запрос полной истории — бейдж застревал на 0.4 %.
   // Кэшируем ПОЛНЫЙ payload истории по chatId (до 3 чатов) и переигрываем его
   // после события смены чата. TTL не нужен: это данные текущей сессии страницы.
-  var historyCache = Object.create(null);
-  var historyCacheOrder = [];
-  var HISTORY_CACHE_MAX = 3;
-  function rememberHistory(chatId, payload) {
+  var historyCache: Record<string, any> = Object.create(null);
+  var historyCacheOrder: string[] = [];
+  var HISTORY_CACHE_MAX: number = 3;
+  function rememberHistory(chatId: string, payload: unknown): void {
     if (!chatId || !payload) return;
     var key = String(chatId);
     historyCache[key] = { payload: payload, savedAt: Date.now() };
@@ -256,7 +256,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
       try { delete historyCache[old]; } catch (eDel) { historyCache[old] = null; }
     }
   }
-  function replayHistoryCache(chatId) {
+  function replayHistoryCache(chatId: string): boolean {
     if (!chatId) return false;
     var cached = historyCache[String(chatId)];
     if (!cached || !cached.payload) return false;
@@ -269,16 +269,16 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
       return false;
     }
   }
-  var lastParsedSummary = [];     // BUG-24 (диагностика): последний разбор истории — ключи/роли/длины
+  var lastParsedSummary: QwenParsedSummaryEntry[] = [];     // BUG-24 (диагностика): последний разбор истории — ключи/роли/длины
   // BUG-25 (follow-up): последний живой ответ, сохранённый в chrome.storage.local
   // до F5. Применяется ТОЛЬКО к пустому pending-ходу с тем же responseId/userKey/
   // вопросом; непустую историю не перезаписывает.
-  var restoredLiveTail = null;
-  var turnSeq = 0;
-  var dispatchSig = null;
-  var lastDispatchResult = false;
+  var restoredLiveTail: any = null;
+  var turnSeq: number = 0;
+  var dispatchSig: string | null = null;
+  var lastDispatchResult: boolean = false;
 
-  function beginStream(meta) {
+  function beginStream(meta: QwenHistoryMeta): void {
     sse = {
       chatId: meta.chatId || '',
       url: meta.url || '',        // только для диагностики qwen-sse (в detail не уходит)
@@ -301,7 +301,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   }
 
   // ===== Приёмка кадра =====
-  function applyMeta(obj) {
+  function applyMeta(obj: any): void {
     if (!sse) return;
     var meta = obj['response.created'];
     if (!meta || typeof meta !== 'object') return;
@@ -315,7 +315,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     });
   }
 
-  function applyUsage(obj) {
+  function applyUsage(obj: any): void {
     if (!sse || !obj || !obj.usage || typeof obj.usage !== 'object') return;
     var next = normalizeUsage(obj.usage);
     if (!next) return;
@@ -331,7 +331,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     });
   }
 
-  function applyDelta(obj) {
+  function applyDelta(obj: any): void {
     if (!sse) return;
     var choices = obj.choices;
     var d = (choices && choices[0] && choices[0].delta) ? choices[0].delta : null;
@@ -354,7 +354,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     }
   }
 
-  function feedFrame(f) {
+  function feedFrame(f: any): void {
     if (!sse || f.data == null) return;
     var raw = String(f.data).trim();
     if (!raw) return;
@@ -371,7 +371,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   // ---- чтение потока: ТОЛЬКО через clone(); фолбэк без чтения тела ----
   // Ph2: каркас кадров вшит в бандл статическим import'ом — разрешать его лениво не нужно,
   // поэтому ветка «stream-frames-missing» удалена (модуль есть всегда, если собрался бандл).
-  function consumeStream(resp, meta) {
+  function consumeStream(resp: Response, meta?: QwenHistoryMeta): void {
     beginStream(meta);
     diagLine('consume-enter', { chat: String(meta.chatId || '').slice(0, 8) });
     var clone = null;
@@ -398,7 +398,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
       });
   }
 
-  function readFrames(resp) {
+  function readFrames(resp: Response): Promise<void> {
     var iterator = SF.frames(resp);
     if (!iterator || typeof iterator.next !== 'function') return Promise.resolve();
     var stopped = false;
@@ -421,7 +421,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   }
 
   // ===== Завершение потока (идемпотентно — пин D6) =====
-  function endStream(reason) {
+  function endStream(reason?: string): void {
     if (!sse || sse.ended) return;
     sse.ended = true;
     var s = sse;
@@ -462,19 +462,19 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     emitSnapshot(s);
   }
 
-  function composeTurnText(answer, reasoning) {
+  function composeTurnText(answer: any, reasoning: any): string {
     if (!reasoning) return answer;
     return REASONING_TAG + '\n' + reasoning + '\n\n' + ANSWER_TAG + '\n' + answer;
   }
 
   // BUG-25 (follow-up): нормализация текста для сверки вопроса журнала с историей.
-  function liveTailNorm(value) {
+  function liveTailNorm(value: any): any {
     return String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
   }
 
   // Живой ход завершён → отдать ISOLATED-миру запись журнала. Только текст,
   // без URL/вложений: безопасный манифест сохраняется.
-  function dispatchLiveTail(s) {
+  function dispatchLiveTail(s: any): void {
     try {
       if (!s || (!s.answer && !s.reasoning)) return;
       var chatId = s.chatId || currentChatId || '';
@@ -497,7 +497,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
 
   // Подставить сохранённый живой ответ в пустой pending-ход. Никогда не трогает
   // завершённый/непустой ход; сверяет chatId, responseId/userKey/текст вопроса.
-  function applyRestoredTailToTurn(turn) {
+  function applyRestoredTailToTurn(turn: QwenTurn): boolean {
     try {
       var t = restoredLiveTail;
       if (!t || !turn || turn.pending !== true) return false;
@@ -543,7 +543,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   }
 
   // Поздний restore: журнал пришёл после записи pending-хода — ищем его по turns.
-  function mergeRestoredLiveTail() {
+  function mergeRestoredLiveTail(): any {
     if (!restoredLiveTail) return false;
     for (var i = 0; i < turns.length; i++) {
       if (applyRestoredTailToTurn(turns[i])) return true;
@@ -564,7 +564,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   // BUG-25 (follow-up): попросить ISOLATED прочитать журнал. Вызывается после
   // применения истории: к этому моменту currentChatId уже известен, а pending-ход
   // создан — restore listener сам вызовет mergeRestoredLiveTail().
-  function requestLiveTail() {
+  function requestLiveTail(): void {
     try {
       window.dispatchEvent(new CustomEvent('ai-cm-qwen-live-tail-request'));
     } catch (eReqTail) { swallow(eReqTail, 'qwen:live-tail-request'); }
@@ -572,7 +572,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
 
   // O-53: возвращает { turn, created } — пагинации нужно знать, какие ходы добавлены
   // ИМЕННО этой страницей (их order перенумеровывается под более старую страницу).
-  function recordTurn(s) {
+  function recordTurn(s: any): { turn: QwenTurn; created: boolean } {
     var chatId = s.chatId || lastReqChatId || currentChatId || '';
     var userKey = s.userKey || (s.parentId ? ('p:' + s.parentId) : '');
     if (s.userPrompt && userKey) {
@@ -648,7 +648,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     for (var oi = 0; oi < turns.length; oi++) {
       if (typeof turns[oi].order === 'number' && turns[oi].order > maxOrder) maxOrder = turns[oi].order;
     }
-    var added = {
+    var added: any = {
       key: key,
       order: maxOrder + 1,
       model: model,
@@ -675,9 +675,9 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   // Ходы истории → то же состояние turns (recordTurn) и ТОТ ЖЕ снимок (emitSnapshot): reasoning
   // уезжает в detail.messages[].reasoning и в текст хода секциями [REASONING]/[ANSWER].
   // usage для снимка — usage ПОСЛЕДНЕГО assistant-хода (как у стрима: последний кумулятивный).
-  function applyHistoryPayload(payload, meta) {
+  function applyHistoryPayload(payload: any, meta?: QwenHistoryMeta): QwenApplyResult {
     var m = meta || {}; var pgRaw = payload && payload.data && payload.data.chat && payload.data.chat.history ? payload.data.chat.history.pagination : null; var fullDoc = (m.full === true) || (typeof isFullHistoryUrl === 'function' && isFullHistoryUrl(m.url) && !pgRaw); /* O-57: полная история принята → страницу пагинации не применяем (до парсинга и recordTurn) */ if (fullHistoryBlocksPage(m.chatId || currentChatId || lastReqChatId, m.url, m)) return skipFullHistoryPage(m);
-    var parsed = parseQwenHistory(payload, { diag: diagTag });
+    var parsed: QwenParsedHistory = parseQwenHistory(payload, { diag: diagTag });
     // BUG-24 (диагностика): что именно пришло в разборе — до записи turns/userTurns.
     try {
       lastParsedSummary = parsed.messages.map(function (pm) {
@@ -973,7 +973,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   // ---- O-39: чтение истории — ТОЛЬКО через clone() (тело страницы не трогаем) ----
   // Тело истории — JSON: resp.clone().json() (эквивалент потоковой ветки с clone()): страница
   // читает свой ответ, мы — свой клон. Сбой clone()/json() — тихий фолбэк на DOM-базу.
-  function consumeHistory(resp, meta) {
+  function consumeHistory(resp: Response, meta?: QwenHistoryMeta): any {
     var clone = null;
     try { clone = resp.clone(); } catch (eClone) { clone = null; }
     if (!clone) {
@@ -1022,7 +1022,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   // читаем УЖЕ готовое (responseText/response), своих запросов не делаем.
   // Любое исключение здесь ловится и глушится: ответ, статус, события и порядок
   // колбэков страницы не меняются.
-  function consumeHistoryXhr(xhr, meta) {
+  function consumeHistoryXhr(xhr: any, meta?: QwenHistoryMeta): any {
     var m = meta || {};
     try { /* O-57: полная история уже в базе → пагинацию сайта не читаем и не применяем (до разбора тела) */ if (fullHistoryBlocksPage(m.chatId || currentChatId || lastReqChatId, m.url, m)) return skipFullHistoryPage(m, 'xhr');
       var status = 0;
@@ -1089,7 +1089,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   }
 
   // ===== EMIT: контракт ai-cm-full-history (как у DeepSeek, только нужные Qwen поля) =====
-  function buildSignature(serverTokens, complete, soft) {
+  function buildSignature(serverTokens: number, complete: any, soft: any): string | null {
     try {
       var parts = [String(currentChatId || ''), String(turns.length), String(serverTokens || 0)];
       // O-53: полнота — часть сигнатуры. Иначе промежуточный (complete=false) и финальный
@@ -1121,7 +1121,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     } catch (eSig) { return null; }
   }
 
-  function userTextOf(key) {
+  function userTextOf(key: string): string {
     if (!key) return '';
     for (var i = 0; i < userTurns.length; i++) {
       if (userTurns[i].key === key) return userTurns[i].text;
@@ -1214,7 +1214,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
         // Пустая строка — валидный fileText (служебный ход), поэтому проверяем тип, не truthy.
         var fileAnswer = (typeof t.fileText === 'string') ? t.fileText : t.answer;
         var fileMsgText = composeTurnText(fileAnswer, t.reasoning);
-        var msg = { role: 'assistant', text: fileMsgText, reasoning: t.reasoning || '' };
+        var msg: any = { role: 'assistant', text: fileMsgText, reasoning: t.reasoning || '' };
         // hiddenReasoning — та же пометка, что у DeepSeek: сырой режим экспорта
         // (utils/export-emit-pipeline.ts:includeHiddenExportBlocks) читает её,
         // обычный режим урезает секции до [ANSWER] (stripReasoningSections).
@@ -1274,7 +1274,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
           catch (eNativeFiles) { if (typeof swallow === 'function') swallow(eNativeFiles, 'qwen:native-files-sections'); }
         }
         if (!sec) { nativeNodes.push(nn); continue; }
-        var nodeCopy = {};
+        var nodeCopy: any = {};
         for (var nk in nn) {
           if (Object.prototype.hasOwnProperty.call(nn, nk)) nodeCopy[nk] = nn[nk];
         }
@@ -1331,7 +1331,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     };
   }
 
-  function emitSnapshot(s) {
+  function emitSnapshot(s: QwenSnapshotInput): any {
     var usage = s.usage || {};
     var serverTokens = (typeof usage.input === 'number' && usage.input > 0) ? usage.input : 0;
     // O-53: полнота приходит из источника снимка. Дефолт — true: живой SSE авторитетен
@@ -1369,7 +1369,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     }
     var text = pieces.join('\n');
     if (!text) { diagLine('emit-skip', { reason: 'empty-text' }); return false; }
-    var detail = {
+    var detail: QwenEmitDetail = {
       convId: currentChatId || lastReqChatId || '',
       text: text,
       count: pieces.length,
@@ -1629,7 +1629,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
       ts: Date.now(), event: 'paginate-request', chat: String(pq.chatId).slice(0, 8),
       page: pq.pages + 1, cursor: String(pq.cursor).slice(0, 8), src: pq.cursorSrc
     });
-    var opts = { method: 'GET', credentials: 'include' };
+    var opts: RequestInit = { method: 'GET', credentials: 'include' };
     if (pq.headers) opts.headers = pq.headers;
     var promise;
     try { promise = originalFetch.call(window, url, opts); }
@@ -1637,7 +1637,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     Promise.resolve(promise).then(function (resp) {
       if (!pq || !pq.running || pq.aborted) return null;
       if (!resp || !resp.ok) {
-        var eHttp = new Error('http ' + (resp ? resp.status : 'none'));
+        var eHttp: any = new Error('http ' + (resp ? resp.status : 'none'));
         eHttp.status = resp ? resp.status : 0;
         throw eHttp;
       }
@@ -2081,7 +2081,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   // присылает последний завершённый живой ход; применяем его только к пустому
   // pending-ходу. detail — JSON-строка (Xray Firefox, как у archive-restore).
   try {
-    window.addEventListener('ai-cm-qwen-live-tail-restore', function (ev) {
+    window.addEventListener('ai-cm-qwen-live-tail-restore', function (ev: any) {
       var d = ev && ev.detail;
       if (typeof d === 'string') { try { d = JSON.parse(d); } catch (eTailParse) { swallow(eTailParse, 'qwen:live-tail-restore-parse'); return; } }
       if (!d || typeof d !== 'object' || (d.site && d.site !== 'qwen')) return;
@@ -2176,9 +2176,9 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
 
   // O-57: единая точка пропуска страницы, когда полная история уже принята (диагностика
   // и форма ответа applyHistoryPayload — в одном месте).
-  function skipFullHistoryPage(meta, transport) {
+  function skipFullHistoryPage(meta: any, transport?: any) {
     var m = meta || {};
-    var ev = { ts: Date.now(), event: 'skip', reason: 'full-history-applied', url: m.url || '' };
+    var ev: any = { ts: Date.now(), event: 'skip', reason: 'full-history-applied', url: m.url || '' };
     if (transport) ev.transport = transport;
     diagTag('qwen-history', ev);
     return { added: 0, foreign: false, blocked: 'full-history' };
@@ -2215,7 +2215,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     mergeQwenHeaders(collectRequestHeaders(input, init));
   }
   function nativeFullHeaders() {
-    var out = {};
+    var out: any = {};
     for (var k in qwenAuthHeaders) {
       if (Object.prototype.hasOwnProperty.call(qwenAuthHeaders, k)) out[k] = qwenAuthHeaders[k];
     }

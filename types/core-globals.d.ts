@@ -278,6 +278,8 @@ declare function debugLog(level: string, ...args: unknown[]): void;
 declare function swallow(error: unknown, tag: string): void;
 declare function swallowSoft(error: unknown, tag: string): void;
 declare function aiCmDiagWarn(tag: string, message: string, detail?: unknown): void;
+/** utils/debug.ts: короткий превью-заголовок тела (MAIN-мир). */
+declare function aiCmDiagHead(v: unknown, n?: number): string;
 declare function aiCmDiagDownload(trigger: string, content: unknown, fileName: string, extra?: unknown): boolean;
 declare function aiCmDiagDownloadBlocked(trigger: string, content: unknown, fileName: string, reason: string, extra?: unknown): boolean;
 declare function __aiCmSetDebugLogs(v: unknown): void;
@@ -295,6 +297,16 @@ interface Window {
   __aiCmInterceptInstalled?: boolean;
   /** perplexity-intercept.ts: гвард повторной установки IIFE. */
   __aiCmPerplexityInterceptInstalled?: boolean;
+  /** claude-intercept.ts: гвард повторной установки IIFE. */
+  __aiCmClaudeInterceptInstalled?: boolean;
+  /** claude-intercept.ts: гвард одноразовой регистрации paste-message listener. */
+  __aiCmPasteMsgListenerInstalled?: boolean;
+  /** qwen-intercept.ts: гвард повторной установки IIFE. */
+  __aiCmQwenInterceptInstalled?: boolean;
+  /** qwen-intercept.ts: отладочный мост (isQwenCompletions/isQwenHistory/…). */
+  __aiCmQwenBridge?: any;
+  /** google-search-intercept.ts: гвард повторной установки IIFE. */
+  __aiCmGoogleSearchInterceptInstalled?: boolean;
   /** UMD-зеркала модулей (инструменты/отладка/тесты); типизация — Фаза 3. */
   AiCmState?: any;
   AiCmWidget?: any;
@@ -315,7 +327,7 @@ interface Window {
   AiCmQwenPagination?: any;
   /** core/aistudio-intercept.ts: API MAIN-перехватчика AI Studio (_handlers/reset/stats). */
   AiCmAistudioIntercept?: any;
-  /** core/aistudio-files.js: модуль вложений AI Studio (__bind/afSectionsFor/afSetToken). */
+  /** core/aistudio-files.ts: модуль вложений AI Studio (__bind/afSectionsFor/afSetToken). */
   AiCmAistudioFiles?: any;
 }
 

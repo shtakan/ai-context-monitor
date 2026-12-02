@@ -100,7 +100,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof AiCmExportBuilders !== 'undefined' && AiCmExportBuilders && t"
     },
     {
-      "file": "core/aistudio-files.js",
+      "file": "core/aistudio-files.ts",
       "category": "guard-clause",
       "lines": [
         111
@@ -189,7 +189,7 @@
       "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(timer);"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "best-effort-guard",
       "lines": [
         467,
@@ -200,7 +200,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: hdrs.forEach(function (hv, hk) { var hkl = String(hk).toLowerCase(); if"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "cleanup-guard",
       "lines": [
         124,
@@ -211,7 +211,7 @@
       "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete internalFetchUrls[u];"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
         20,
@@ -225,7 +225,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (window.__aiCmDebugLogs) console.info('[AI CM][Claude][trace] ' + msg"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "defensive-assignment",
       "lines": [
         217,
@@ -243,7 +243,7 @@
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: st = response.status;"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "event-guard",
       "lines": [
         542,
@@ -256,7 +256,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "feature-detect",
       "lines": [
         1685
@@ -264,7 +264,7 @@
       "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var blen = -1; try { blen = (typeof xhr.responseText === 'string') ? xhr"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "guard-clause",
       "lines": [
         1434,
@@ -274,7 +274,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof Uint8Array !== 'undefined' && body instanceof Uint8Array) ret"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "local-helper-guard",
       "lines": [
         565,
@@ -284,7 +284,7 @@
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "noop-guard",
       "lines": [
         196,
@@ -293,7 +293,7 @@
       "reason": "noop-guard: единственный no-op — штатный выход из цикла/функции без восстановления; пример: v = data[k];"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "parse-guard",
       "lines": [
         326
@@ -1241,67 +1241,67 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof Request !== 'undefined' && input instanceof Request) { input."
     },
     {
-      "file": "core/google-search-intercept.js",
+      "file": "core/google-search-intercept.ts",
       "category": "cleanup-guard",
       "lines": [
-        1212,
-        1263
+        1213,
+        1264
       ],
       "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: var tgReB = /<!--TgQPHd\\|[\\s\\S]*?-->/g; var tgMatchB; while ((tgMatchB ="
     },
     {
-      "file": "core/google-search-intercept.js",
+      "file": "core/google-search-intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
         25,
-        2099
+        2100
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDeb"
     },
     {
-      "file": "core/google-search-intercept.js",
+      "file": "core/google-search-intercept.ts",
       "category": "defensive-assignment",
       "lines": [
         159,
-        2106
+        2107
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: lastFolwrOpenUrl = url;"
     },
     {
-      "file": "core/google-search-intercept.js",
+      "file": "core/google-search-intercept.ts",
       "category": "dom-read-guard",
       "lines": [
         290,
-        1633
+        1634
       ],
       "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: var el = document.querySelector('[data-session-thread-id]'); if (el) { v"
     },
     {
-      "file": "core/google-search-intercept.js",
+      "file": "core/google-search-intercept.ts",
       "category": "event-guard",
       "lines": [
-        592,
-        1755
+        593,
+        1756
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-full-history', { detail: det"
     },
     {
-      "file": "core/google-search-intercept.js",
+      "file": "core/google-search-intercept.ts",
       "category": "guard-clause",
       "lines": [
         254,
         389,
-        553,
-        589,
-        1110
+        554,
+        590,
+        1111
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (window.GoogleFolwrUtils && window.GoogleFolwrUtils.classifyFolwrCont"
     },
     {
-      "file": "core/google-search-intercept.js",
+      "file": "core/google-search-intercept.ts",
       "category": "parse-guard",
       "lines": [
-        1277
+        1278
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var u = new URL(rawUrl, location.href); var a = u.searchParams.get('auth"
     },
@@ -1483,7 +1483,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmDiagLine === 'function') { aiCmDiagLine('qwen-files-' + t"
     },
     {
-      "file": "core/qwen-intercept.js",
+      "file": "core/qwen-intercept.ts",
       "category": "best-effort-guard",
       "lines": [
         126,
@@ -1493,7 +1493,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: iterator.return();"
     },
     {
-      "file": "core/qwen-intercept.js",
+      "file": "core/qwen-intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
         79,
@@ -1506,7 +1506,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: for (var i = 0; i < diagRing.length; i++) printDiag(diagRing[i][0], diag"
     },
     {
-      "file": "core/qwen-intercept.js",
+      "file": "core/qwen-intercept.ts",
       "category": "event-guard",
       "lines": [
         1977,
@@ -1515,7 +1515,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); dis"
     },
     {
-      "file": "core/qwen-intercept.js",
+      "file": "core/qwen-intercept.ts",
       "category": "guard-clause",
       "lines": [
         163,
@@ -1524,7 +1524,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof input === 'string') return input; if (input && typeof input.u"
     },
     {
-      "file": "core/qwen-intercept.js",
+      "file": "core/qwen-intercept.ts",
       "category": "host-api-guard",
       "lines": [
         108
@@ -1532,7 +1532,7 @@
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof sessionStorage !== 'undefined' && sessionStorage && sessionSt"
     },
     {
-      "file": "core/qwen-intercept.js",
+      "file": "core/qwen-intercept.ts",
       "category": "local-helper-guard",
       "lines": [
         2007,
@@ -1542,7 +1542,7 @@
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkChatChange();"
     },
     {
-      "file": "core/qwen-intercept.js",
+      "file": "core/qwen-intercept.ts",
       "category": "logging-guard",
       "lines": [
         144
@@ -1550,7 +1550,7 @@
       "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: var f = fields || {}; diagLineCount++; if (typeof aiCmDiagLine === 'func"
     },
     {
-      "file": "core/qwen-intercept.js",
+      "file": "core/qwen-intercept.ts",
       "category": "parse-guard",
       "lines": [
         200,

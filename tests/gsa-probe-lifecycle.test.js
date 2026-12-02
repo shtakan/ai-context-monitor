@@ -19,7 +19,7 @@ const { readCore } = require('./helpers/core-src.js');
 const { Parser, makeApi, makeFetch } = SANDBOX;
 
 const ROOT = path.join(__dirname, '..');
-const INTERCEPT = fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.js'), 'utf8');
+const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
 const MGR = readCore('core/export-manager.ts',
   fs.readFileSync(path.join(ROOT, 'core', 'export-manager.ts'), 'utf8'));
 

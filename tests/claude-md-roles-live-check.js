@@ -54,6 +54,6 @@ if (typeof fn === 'function') {
 }
 
 // 5. Ищем фактический role, который кладёт claude-путь (для контекста)
-const claudeSrc = fs.readFileSync(path.join(__dirname, '../core/claude-intercept.js'), 'utf-8');
+const claudeSrc = fs.readFileSync(path.join(__dirname, '../core/claude-intercept.ts'), 'utf-8');
 const roles = Array.from(new Set((claudeSrc.match(/role\s*[:=]\s*'[^']+'/g) || [])));
 console.log('role-литералы в core/claude-intercept.js:', roles.join(' | ') || 'нет');

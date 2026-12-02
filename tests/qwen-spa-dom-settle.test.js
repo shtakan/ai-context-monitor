@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const { moduleSource } = require('./helpers/content-source.js');
+const { readCore } = require('./helpers/core-src.js');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -97,7 +98,8 @@ describe('BUG-26: resolveQwenDomSettle', function () {
 
 describe('BUG-26: проводка в content.ts', function () {
   const CONTENT = fs.readFileSync(path.join(ROOT, 'core', 'content.ts'), 'utf8');
-const INTERCEPT = fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.js'), 'utf8');
+const INTERCEPT = readCore('core/qwen-intercept.ts',
+  fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.ts'), 'utf8'));
 
   test('эталон назначается ДО resetConversationState и не читает DOM события', function () {
     const listener = CONTENT.slice(CONTENT.indexOf("addEventListener('ai-cm-conversation-changed'"));
