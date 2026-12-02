@@ -30,7 +30,7 @@
 `core/claude-intercept.js` строка-в-строку, если убрать единственный
 добавленный TODO-комментарий (4 строки). Код не изменился.
 
-## 3. Найденный дефект (сохранён как есть)
+## 3. Найденный дефект (исправлен)
 
 `applyMessageFiles`, ветка paste-queue для `attachments[]`:
 
@@ -39,9 +39,11 @@ var aptext = takePastedFromQueue(...);
 if (ptext) { atext = ptext; asrc = 'paste-queue'; }   // ptext не объявлен
 ```
 
-`ReferenceError` → внешний catch → вложение остаётся заглушкой. tsc: TS2552.
-В 22a помечено `// @ts-expect-error` + TODO; поведение сохранено. Фикс и тест —
-отдельная задача (STATE, Backlog).
+`ReferenceError` → внешний catch → вложение оставалось заглушкой. tsc: TS2552.
+В type-only коммите поведение сохранено (`@ts-expect-error` + TODO), затем
+исправлено **`ca20a8a`** (`aptext` ×2) + регресс-тест
+`tests/claude-attachments-paste-queue.test.js` (4 теста). Catch-whitelist
+переставлен повторно (42 строки).
 
 ## 4. Гейты
 
@@ -50,7 +52,7 @@ if (ptext) { atext = ptext; asrc = 'paste-queue'; }   // ptext не объявл
 | `tsc --noEmit` | 0 |
 | `eslint . --max-warnings 0` | 0 |
 | `lint:arch` | 0 (226 файлов) |
-| Jest | 317/317 suites, 4832 passed, 7 skipped |
+| Jest | 318/318 suites, 4836 passed, 7 skipped |
 | `build:prod` | exit 0, dist 53 `.js` |
 | `node --check dist/core/claude-intercept.js` | OK |
 | load smoke (vm) | guard=true, fetch hooked, 5 listeners, 1 timer |
@@ -61,7 +63,6 @@ Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage22a-2026-12-02/`.
 
 1. **Stage 22b** — углубить payload-типы (`ClaudeHistoryPayload` /
    `ClaudeBlock` / SSE) и сузить `any`, не меняя логику. ~2–3 ч.
-2. Отдельный фикс `ptext` + тест (Backlog).
-3. Live-матрица Claude перед релизом: история, F5, SPA, вложение/паста,
-   бейдж, settle.
-4. Stage 23 — `qwen-intercept` (2–2.5 дня), Stage 24 — `google-search-intercept`.
+2. Live-матрица Claude перед релизом: история, F5, SPA, вложение/паста,
+   бейдж, settle (включая исправленную paste-queue ветку).
+3. Stage 23 — `qwen-intercept` (2–2.5 дня), Stage 24 — `google-search-intercept`.
