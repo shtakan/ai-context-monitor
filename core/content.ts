@@ -2014,7 +2014,7 @@ function processAndSend(): void {
       if (isGeminiLike) {
         messageCount = 0;
       } else {
-        var adapterMsgs: any[] = currentAdapter.extractMessages() || [];
+        var adapterMsgs: any[] = (typeof aiCmAdapterPassGet === 'function') ? aiCmAdapterPassGet(function () { return currentAdapter.extractMessages() || []; }) : (currentAdapter.extractMessages() || []);
         messageCount = adapterMsgs.length;
         // BUG-28: запоминаем отпечаток КАЖДОГО прохода — на следующей смене чата
         // именно он станет эталоном «покинутого» разговора (DOM в событии читать нельзя).
@@ -2051,7 +2051,7 @@ function processAndSend(): void {
         fullText = '';
         countForTokens = 0;
       } else {
-        fullText = currentAdapter.getFullDialogText();
+        fullText = (typeof aiCmAdapterPassText === 'function') ? aiCmAdapterPassText() : currentAdapter.getFullDialogText();
         countForTokens = messageCount;
       }
     }

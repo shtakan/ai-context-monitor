@@ -436,7 +436,7 @@ function aiCmCollectExportSource(): AiCmExportMessage[] {
   // v82 (D2): ветка DOM-адаптера — ТОЛЬКО при baseSeen=false
   try {
     if (currentAdapter && typeof currentAdapter.extractMessages === 'function') {
-      var raw = currentAdapter.extractMessages() || [];
+      var raw = (typeof aiCmAdapterPassGet === 'function') ? aiCmAdapterPassGet(function () { return currentAdapter.extractMessages() || []; }) : (currentAdapter.extractMessages() || []);
       var hasRoles = false;
       // FIX (Claude md): role='human' (парсер Claude) — тоже «роль есть»: иначе Claude-база
       // уходила бы фолбэком чередования и теряла настоящие роли ходов.

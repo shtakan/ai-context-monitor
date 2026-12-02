@@ -66,3 +66,44 @@ function aiCmProcessPrelude(): any[] | null {
   // 2.4 Stage 8: восстановление ленты Gemini — core/content-tape-restore.ts.
   return aiCmDomListS1;
 }
+
+// ===== P1-2: один снимок DOM на проход processAndSend =========================================
+// Холодный проход (baseSeen=false) вытаскивал адаптер ТРИЖДЫ за один task:
+//   processAndSend (messageCount) → getFullDialogText (effective пуст) → экспортный фолбэк.
+// На истории 350+ сообщений это 3×~3 с в Firefox. Список первого вызова живёт ровно до конца
+// текущего task (микрозадача его чистит), поэтому следующий проход снимает DOM заново.
+// Семантика прежняя: каждый потребитель получает те же сообщения, что получил бы сам.
+var aiCmAdapterPassList: any[] | null = null;
+
+/** Список адаптера текущего task (или результат extract) — один обход DOM на проход. */
+function aiCmAdapterPassGet(extract: any): any[] {
+  if (aiCmAdapterPassList) return aiCmAdapterPassList;
+  var list = (typeof extract === 'function') ? extract() : [];
+  if (!Array.isArray(list)) list = [];
+  aiCmAdapterPassList = list;
+  if (typeof Promise !== 'undefined' && Promise && typeof Promise.resolve === 'function') {
+    Promise.resolve().then(function () { aiCmAdapterPassList = null; });
+  }
+  return list;
+}
+
+/** Текст полного диалога из того же снимка (getFullDialogText без второго обхода DOM). */
+function aiCmAdapterPassText(): string {
+  var list = aiCmAdapterPassList;
+  if (!list) {
+    if (typeof currentAdapter === 'undefined' || !currentAdapter ||
+        typeof currentAdapter.extractMessages !== 'function') {
+      return (typeof currentAdapter !== 'undefined' && currentAdapter &&
+        typeof currentAdapter.getFullDialogText === 'function') ? currentAdapter.getFullDialogText() : '';
+    }
+    // Текст — тот же extract → join('\n'), но снимок попадает в кэш: следующий потребитель
+    // в этом task (экспортный фолбэк) уже не обходит DOM.
+    list = aiCmAdapterPassGet(function () { return currentAdapter.extractMessages(); });
+  }
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    var m = list[i];
+    out.push(m && m.content != null ? String(m.content) : '');
+  }
+  return out.join('\n');
+}
