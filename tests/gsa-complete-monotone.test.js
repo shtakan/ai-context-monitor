@@ -24,7 +24,7 @@ const HELPER = require('./helpers/content-source.js');
 const ROOT = HELPER.ROOT;
 const CONTENT = HELPER.contentSource;
 const MGR_SRC = HELPER.readSource('core/export-manager.ts');
-const INTERCEPT_SRC = fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.js'), 'utf8');
+const INTERCEPT_SRC = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
 
 // Рез по балансу фигурных скобок (как в tests/o43-gsa-autoexport-race.test.js).
 function fnDecl(src, name) {

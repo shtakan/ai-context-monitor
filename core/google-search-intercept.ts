@@ -22,41 +22,41 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   window.__aiCmGoogleSearchInterceptInstalled = true;
 
   // v31: флаг «Подробные логи» транслируется из content.js (ISOLATED) через CustomEvent
-  try { window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
+  try { window.addEventListener('ai-cm-debug-logs', function (ev: any) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
 
-  var MAX_CACHE_ENTRIES = 10;
+  var MAX_CACHE_ENTRIES: number = 10;
 
   // ---- хранилище ----
-  var seenKeys = {};
-  var detectedModelSlug = null;
-  var lastFullTurns = [];       // turns последнего активного снимка
-  var lastFullMessages = [];    // messages последнего активного снимка
-  var lastFullSnapshot = null;  // detail последнего активного снимка
-  var currentThreadId = '';     // threadId активного треда (по DOM)
-  var emittedThreadId = '';     // threadId, на котором зафиксирована база
-  var baseThreadId = '';        // v1.27 (O-31): разговор, которому принадлежит активная база
-  var lastFolwrOpenUrl = '';    // полный URL последнего GET /async/folwr (шаблон для активной загрузки)
-  var activeFolwrBusy = false;  // защита от параллельной активной загрузки
+  var seenKeys: Record<string, boolean> = {};
+  var detectedModelSlug: string | null = null;
+  var lastFullTurns: GsaTurn[] = [];       // turns последнего активного снимка
+  var lastFullMessages: GsaMessage[] = [];    // messages последнего активного снимка
+  var lastFullSnapshot: GsaDetail | null = null;  // detail последнего активного снимка
+  var currentThreadId: string = '';     // threadId активного треда (по DOM)
+  var emittedThreadId: string = '';     // threadId, на котором зафиксирована база
+  var baseThreadId: string = '';        // v1.27 (O-31): разговор, которому принадлежит активная база
+  var lastFolwrOpenUrl: string = '';    // полный URL последнего GET /async/folwr (шаблон для активной загрузки)
+  var activeFolwrBusy: boolean = false;  // защита от параллельной активной загрузки
   // v1.5.2: сериализация активных folwr и дедуп пассивных по ключу threadId|authuser.
-  var activeFolwrInFlight = {}; // ключ -> true, пока активная загрузка этого threadId|authuser в полёте
-  var lastPassiveFolwrTs = {};  // ключ -> ts последнего пассивного folwr (для защиты от гонки <3с)
-  var lastFolwrSig = '';        // сигнатура последнего напечатанного folwr-open (антиспам)
+  var activeFolwrInFlight: Record<string, boolean> = {}; // ключ -> true, пока активная загрузка этого threadId|authuser в полёте
+  var lastPassiveFolwrTs: Record<string, number> = {};  // ключ -> ts последнего пассивного folwr (для защиты от гонки <3с)
+  var lastFolwrSig: string = '';        // сигнатура последнего напечатанного folwr-open (антиспам)
 
   // v1.24: circuit-breaker антилимита Google (429 + редирект /sorry/index).
   // До sorryCooldownUntil собственные запросы расширения (досбор по курсору,
   // рефетч folwr) отключены; пассивный перехват и EMIT/DRAW работают как раньше.
-  var SORRY_COOLDOWN_MS = 10 * 60 * 1000;
-  var FOLWR_PAGE_DELAY_MS = 400; // вежливость досбора: пауза между страничными запросами
-  var FOLWR_MAX_PAGES = 12;      // не более 12 страниц за одно открытие
+  var SORRY_COOLDOWN_MS: number = 10 * 60 * 1000;
+  var FOLWR_PAGE_DELAY_MS: number = 400; // вежливость досбора: пауза между страничными запросами
+  var FOLWR_MAX_PAGES: number = 12;      // не более 12 страниц за одно открытие
   // Петля GSA (наблюдения владельца, вердикт High): капы FOLWR_MAX_PAGES/FOLWR_PROBE_MAX_STEPS
   // ограничивали ОДИН прогон, а не тред и не время, а тело folwr на 1.36–1.97 МБ приходило
   // каденсом 400 мс = FOLWR_PAGE_DELAY_MS. Два порога ниже — границы прогонов НА ТРЕД:
   //   FOLWR_RUN_MIN_COOLDOWN_MS — «один прогон на тред за окно» (безусловный барьер);
   //   FOLWR_NO_GAIN_COOLDOWN_MS — тот же тред ПОСЛЕ прогона без прироста базы: cooldown
   //   держится дольше, снимается досрочно только РЕАЛЬНЫМ приростом (markFolwrRunGain).
-  var FOLWR_RUN_MIN_COOLDOWN_MS = 2000;
-  var FOLWR_NO_GAIN_COOLDOWN_MS = 30000;
-  var sorryCooldownUntil = 0;    // timestamp, до которого свои запросы запрещены
+  var FOLWR_RUN_MIN_COOLDOWN_MS: number = 2000;
+  var FOLWR_NO_GAIN_COOLDOWN_MS: number = 30000;
+  var sorryCooldownUntil: number = 0;    // timestamp, до которого свои запросы запрещены
 
   function ownRequestsAllowed() {
     return Date.now() > sorryCooldownUntil;
@@ -79,9 +79,9 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // кэш полных снимков по threadId (порядок вставки сохраняем для вытеснения)
-  var threadCache = new Map(); // threadId -> { turns, messages, snapshot }
+  var threadCache: Map<string, GsaCacheEntry> = new Map(); // threadId -> { turns, messages, snapshot }
 
-  function cacheSet(threadId, entry) {
+  function cacheSet(threadId: string, entry: GsaCacheEntry): void {
     if (!threadId) return;
     if (threadCache.has(threadId)) {
       threadCache.delete(threadId);
@@ -209,7 +209,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     } catch (eDiagStateG) { return false; }
   }
   // Антиспам диагностических строк опроса DOM (checkThreadSwitch зовётся раз в 1с).
-  var lastDiagSwitchSig = '';
+  var lastDiagSwitchSig: string = '';
 
   // Строка гарда виртуального скролла (петля GSA): печатается ТОЛЬКО при срабатывании
   // гарда — re-entrancy (skip-active) или смена треда внутри скролла (abort).
@@ -237,7 +237,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // (utils/google-search-folwr-parser.classifyFolwrContinuation), НЕ по длине тела.
   // Возврат: { cls, line } — line всегда печатается (status/ok/len/ходы/курсор + raw-превью),
   // полное raw-превью уходит в ring-буфер через debugLog у вызывающего кода.
-  function describeFolwrPage(resp, txt, newTurns, cursor, sentCursor) {
+  function describeFolwrPage(resp: Response, txt: string, newTurns: number, cursor?: any, sentCursor?: any): any {
     var body = (txt == null) ? '' : String(txt);
     var cls = null;
     try {
@@ -314,14 +314,14 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
       s.charCodeAt(2) === 125 && s.charCodeAt(3) === 39;
   }
 
-  function isUsableTurn(t) {
+  function isUsableTurn(t: GsaTurn): boolean {
     if (!t) return false;
     var u = (t.userText == null) ? '' : String(t.userText).trim();
     var a = (t.assistantText == null) ? '' : String(t.assistantText).trim();
     return !!(u || a);
   }
 
-  function hasUsableTurns(turns) {
+  function hasUsableTurns(turns: GsaTurn[]): boolean {
     if (!turns || !turns.length) return false;
     for (var i = 0; i < turns.length; i++) {
       if (isUsableTurn(turns[i])) return true;
@@ -350,7 +350,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // перехватчика поимённо (обращение к необъявленному хелперу дало бы ReferenceError).
   // Правило ключа: normalized(userText | вопрос из обёртки) + '||' + normalized(тело ответа).
   // Текст хода при этом НЕ меняется: reference 12255 знаков / 5658 токенов / 4.4% сохранён.
-  function gsaTurnKeyOfLocal(turn) {
+  function gsaTurnKeyOfLocal(turn: any): string {
     if (!turn) return '';
     function squash(s) {
       return String(s == null ? '' : s).toLowerCase().replace(/\u00a0/g, ' ').replace(/[^a-zа-яё0-9]+/g, '');
@@ -380,7 +380,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
 
   // Канонический ключ через единый парсер (window.GoogleFolwrUtils), фолбэк — локальный
   // дубль. Возврат — строка ключа; ход без содержимого даёт '||'.
-  function gsaTurnKey(turn) {
+  function gsaTurnKey(turn: any): string {
     try {
       if (window.GoogleFolwrUtils && typeof window.GoogleFolwrUtils.canonicalTurnKeyOf === 'function') {
         var k = window.GoogleFolwrUtils.canonicalTurnKeyOf(turn);
@@ -393,7 +393,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // Сид накопителя ключей ходов: единая точка для activateThread/applySnapshot/mergeTurns/
   // applyTurns (раньше одна и та же пара строк дублировалась в четырёх местах — и одна из
   // форм хода в них не учитывалась).
-  function seedSeenKeys(turns) {
+  function seedSeenKeys(turns: GsaTurn[]): Record<string, boolean> {
     seenKeys = {};
     for (var i = 0; i < turns.length; i++) {
       var key = gsaTurnKey(turns[i]);
@@ -407,7 +407,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // отсекаться ДО записи: иначе раздутая база переживает навигацию. Схлопывает точные И
   // префикс-совместимые дубли (прерванный стрим / маркеры цитат) единый парсер — dedupeTurns;
   // объекты ходов и их id не переписываются. Локальный фолбэк — только точный ключ.
-  function dedupeTurnsForCache(turns) {
+  function dedupeTurnsForCache(turns: GsaTurn[]): GsaTurn[] {
     var list = Array.isArray(turns) ? turns : [];
     try {
       if (window.GoogleFolwrUtils && typeof window.GoogleFolwrUtils.dedupeTurns === 'function') {
@@ -429,7 +429,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // ---- плоские messages из turns (fallback) ----
-  function messagesFromTurns(turns) {
+  function messagesFromTurns(turns: GsaTurn[]): GsaMessage[] {
     var msgs = [];
     for (var i = 0; i < turns.length; i++) {
       var t = turns[i];
@@ -440,7 +440,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // ---- сборка detail снимка ----
-  function buildDetail(turns, messages, threadId, historyComplete, historyCompleteReason) {
+  function buildDetail(turns: GsaTurn[], messages?: GsaMessage[] | null, threadId?: string, historyComplete?: boolean, historyCompleteReason?: string): GsaDetail {
     if (!messages) messages = messagesFromTurns(turns);
     // BUG-H: у хода есть вопрос, если он в userText ИЛИ в обёртке-эхе ответа. Ход без
     // вопроса (A-only) делает снимок неполным, даже если сеть объявила базу полной.
@@ -466,6 +466,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     // Реестр живёт в замыкании перехватчика (MAIN); срез-песочница без него получает
     // реестр на самой функции — форма снимка и вердикт те же.
     var doneReg = (typeof completedTids === 'object' && completedTids) ||
+      // @ts-expect-error — функция-объект buildDetail хранит реестр завершённых тредов.
       (buildDetail.__completedTids || (buildDetail.__completedTids = Object.create(null)));
     if (historyComplete === true && tidKey && allHaveQuestion) {
       if (doneReg[tidKey] !== true) {
@@ -492,7 +493,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
       if (t.assistantText) messageIds.push(t.id + '_assistant');
     }
     var text = messageTexts.join('\n');
-    var detail = {
+    var detail: any = {
       convId: '',
       threadId: threadId || '',
       text: text,
@@ -536,7 +537,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // отпечаток одного и того же треда обязан совпасть на холодном старте, F5 и SPA-возврате
   // (живой дефект 2026-09-23 давал hash(6 ключей) на старте и hash(12 ключей) после
   // SPA-возврата при count 18 против 6). Локальные функции — ради срез-песочниц тестов.
-  function emitDetail(detail) {
+  function emitDetail(detail: GsaDetail): void {
     try {
       if (typeof aiCmDiagLine === 'function') {
         aiCmDiagLine('gsa-net-finalize', {
@@ -557,9 +558,9 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
         var fpTurns = (detail && Array.isArray(detail.messageTexts) && Array.isArray(detail.messages))
           ? detail.messages : [];
         for (var fpI = 0; fpI < fpTurns.length; fpI++) {
-          var fpM = fpTurns[fpI] || {};
+          var fpM: any = fpTurns[fpI] || {};
           if (fpM.role === 'user') {
-            var fpNext = fpTurns[fpI + 1] || {};
+            var fpNext: any = fpTurns[fpI + 1] || {};
             fpKeys.push(gsaTurnKey({
               userText: (detail.messageTexts[fpI] == null) ? null : detail.messageTexts[fpI],
               assistantText: (fpNext.role === 'assistant' && detail.messageTexts[fpI + 1] != null) ? detail.messageTexts[fpI + 1] : null
@@ -665,7 +666,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // ---- установка активной базы из готового снимка (для сетевого и кэш-эмита) ----
-  function applySnapshot(parsed, threadId) {
+  function applySnapshot(parsed: any, threadId?: string): void {
     if (!parsed || !parsed.turns || parsed.turns.length === 0) return;
     var rawTurns = parsed.turns.slice();
     // O-32 (фикс C): в кэш/base дубли не попадают — ни точные, ни префикс-совместимые.
@@ -685,7 +686,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // пользователя рядом с эхом h3.iMqumd. Добор ТОЛЬКО заполняет пустые userText уже
   // имеющихся ходов по каноническому ключу: состав, порядок, id и байты assistantText —
   // из сети, новых ходов не появляется. Чужой тред / нет документа / бросил разбор — skip.
-  function fillUserTextFromLiveDom(turns, threadId) {
+  function fillUserTextFromLiveDom(turns: GsaTurn[], threadId?: string): any {
     if (!Array.isArray(turns) || turns.length === 0) return turns;
     var need = false;
     for (var i = 0; i < turns.length; i++) {
@@ -708,7 +709,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // ---- слияние стрим-ходов с полной базой (без уменьшения) ----
-  function mergeStreamTurns(streamTurns, threadId) {
+  function mergeStreamTurns(streamTurns: GsaTurn[], threadId?: string): any {
     // BUG-F: неполная ветка сливается по КАНОНИЧЕСКОМУ ключу с ПОВЫШЕНИЕМ формы: стрим-ход
     // того же вопроса в A-only форме больше не отбрасывается как «уже виденный» дубль, а
     // замещает бедную форму на месте (id и байты assistantText — богатой формы).
@@ -739,10 +740,10 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // вердикт — passive-incomplete:stream; по таймеру снимок переэмитится как полный ТЕМ ЖЕ
   // emitDetail, поэтому baseComplete, латч O-43, бейдж и автоэкспорт обновляются штатным
   // путём контент-скрипта (правок в core/content.ts не требуется).
-  var SETTLE_MS = 1000;
-  var SETTLE_MAX_TIDS = 50;
-  var gsaSettleRows = Object.create(null);   // tid → отпечаток/курсор/признак тишины
-  var gsaSettleTimers = Object.create(null); // tid → таймер debounce
+  var SETTLE_MS: number = 1000;
+  var SETTLE_MAX_TIDS: number = 50;
+  var gsaSettleRows: Record<string, any> = Object.create(null);   // tid → отпечаток/курсор/признак тишины
+  var gsaSettleTimers: Record<string, any> = Object.create(null); // tid → таймер debounce
 
   // Отпечаток состава: длина текста + число сообщений + fnv1a по текстам сообщений.
   // Изменение отпечатка после взвода таймера = поток ещё не успокоился (снимок вырос).
@@ -992,7 +993,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // ---- слияние новых ходов ----
   // tidOfResponse — threadId из ТЕЛА ответа (parseWithParser), если он там есть.
   // bodyText — СЫРОЕ тело ответа (O-27): по нему решается, что тело — форма мусора.
-  function mergeTurns(newTurns, isFull, tidOfResponse, bodyText) {
+  function mergeTurns(newTurns: GsaTurn[], isFull?: boolean, tidOfResponse?: string, bodyText?: string): any {
     // O-27 (защитный фикс): тело ТОЧНОЙ формы мусора (XSSI-префикс Google + 0 непустых
     // ходов) базой не является — ни запись, ни эмит, ни baseComplete. Причина видна в
     // диаг-строке (reason=xssi-prefix); живой путь — captcha-страница GSA (`f.txt`).
@@ -1099,7 +1100,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   }
 
   // ---- парсинг через единый парсер ----
-  function parseWithParser(htmlText) {
+  function parseWithParser(htmlText: string): any {
     try {
       if (window.parseGoogleFolwrOpen) {
         var p = window.parseGoogleFolwrOpen(htmlText);
@@ -1119,7 +1120,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     };
   }
 
-  function parseTurns(htmlText) {
+  function parseTurns(htmlText: string): any {
     var doc;
     try {
       doc = new DOMParser().parseFromString(htmlText, 'text/html');
@@ -1303,11 +1304,11 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // Теперь приём данных (applyTurns) НЕ гейтится никогда — гард стоит ровно на ДОРОГИХ
   // прогонах треда (пагинация курсором / probe / невидимый скролл), поэтому потерять ходы
   // он не может по построению.
-  var folwrRunAtMap = {};       // threadAuthKey (threadId|authuser) -> ts старта последнего прогона
-  var folwrNoGainMap = {};      // threadAuthKey -> ts последнего прогона БЕЗ прироста базы
-  var folwrRunLiveMap = {};     // threadAuthKey -> прогонов уже в полёте (гард «один прогон на тред»)
-  var folwrRunLastVerdict = {}; // threadAuthKey -> причина подавления последнего прогона
-  var folwrGainSeenAtMap = {};  // threadAuthKey -> ts последнего РЕАЛЬНОГО прироста базы
+  var folwrRunAtMap: Record<string, number> = {};       // threadAuthKey (threadId|authuser) -> ts старта последнего прогона
+  var folwrNoGainMap: Record<string, number> = {};      // threadAuthKey -> ts последнего прогона БЕЗ прироста базы
+  var folwrRunLiveMap: Record<string, number> = {};     // threadAuthKey -> прогонов уже в полёте (гард «один прогон на тред»)
+  var folwrRunLastVerdict: Record<string, string> = {}; // threadAuthKey -> причина подавления последнего прогона
+  var folwrGainSeenAtMap: Record<string, number> = {};  // threadAuthKey -> ts последнего РЕАЛЬНОГО прироста базы
 
   // Диагностика под гейтом aiCmDebug (utils/debug.ts: aiCmDiagOn/aiCmDiagLine, MAIN-мир):
   // одна строка на попытку прогона — path / threadId / sincePrevRunMs / gained / verdict.
@@ -1413,7 +1414,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // Применяет готовые turns к базе + эмит (единая точка для folwr-open и пагинации).
   // bodyText — СЫРОЕ тело ответа (O-27): по нему решается, что тело — форма мусора.
   // direction — см. unionTurnsByDirection: куда встаёт incoming относительно lastFullTurns.
-  function applyTurns(turns, tid, historyComplete, bodyText, direction) {
+  function applyTurns(turns: GsaTurn[], tid?: string, historyComplete?: boolean, bodyText?: string, direction?: string): any {
     if (!turns || turns.length === 0) {
       if (typeof gsaDiagBaseWrite === 'function') gsaDiagBaseWrite('applyTurns', turns, 'reject-empty', tid, { complete: (historyComplete === true) ? 1 : 0 });
       return;
@@ -1609,17 +1610,17 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // scrollable-контейнер чата к началу (scrollTop = 0), пока растёт scrollHeight.
   // Контейнер на время скролла делается прозрачным (opacity: 0). Новые ходы
   // мержатся в базу по ключу (дедуп), эмит после каждого пополнения.
-  var VS_MAX_ITERATIONS = 20;
-  var VS_STEP_WAIT_MS = 800;
-  var VS_STALL_LIMIT = 3; // итераций без роста scrollHeight = конец истории
+  var VS_MAX_ITERATIONS: number = 20;
+  var VS_STEP_WAIT_MS: number = 800;
+  var VS_STALL_LIMIT: number = 3; // итераций без роста scrollHeight = конец истории
   // Петля GSA (High): re-entrancy треда. Нулевой прогон пагинации уходил в невидимый
   // скролл (до ~16 с) БЕЗ гарда, и каждый следующий перехваченный /async/folwr запускал
   // ещё один скролл поверх активного. Флаг — ключ треда активного скролла.
-  var vsActive = null;
+  var vsActive: string | null = null;
   // Точка подмены Варианта Б для срез-песочниц тестов (в браузере — всегда сам скролл).
   // Нужна потому, что заглушка с именем virtualScrollBackfill в песочнице перекрыла бы
   // реальную функцию: bare-идентификатор внутри `with (ctx)` разрешается в пользу ctx.
-  var vsDispatch = function (reason) { return virtualScrollBackfill(reason); };
+  var vsDispatch: any = function (reason: any) { return virtualScrollBackfill(reason); };
 
   function findChatScroller() {
     try {
@@ -1644,7 +1645,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
       console.log('[ai-cm-google-search] виртуальный скролл пропущен: cooldown (' + reason + ')');
       return false;
     }
-    var scroller = findChatScroller();
+    var scroller: any = findChatScroller();
     if (!scroller) {
       console.log('[ai-cm-google-search] виртуальный скролл: контейнер не найден (' + reason + ')');
       return false;
@@ -1666,7 +1667,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     }
 
     // Терминальные выходы: снять флаг активного скролла (ровно один раз) + вернуть контейнер.
-    function finishVs(logLine) {
+    function finishVs(logLine?: string): void {
       if (done) return;
       done = true;
       vsActive = null;
@@ -1737,11 +1738,11 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // новых ходов нет / тот же курсор / пустое тело при ok → ПОЛНАЯ=true и baseComplete=true
   // (итог виден в обычной строке folwr-open, которая печатается всегда); +ходов>0 и новый
   // курсор → продолжать тихий цикл (кап 10 шагов). Детальные логи probe — под debugLog.
-  var FOLWR_PROBE_MAX_STEPS = 10;
-  var probedTids = {}; // v43: гард «один probe на threadId» (handshake-реэмит / собственный probe-запрос не перезапускают probe)
+  var FOLWR_PROBE_MAX_STEPS: number = 10;
+  var probedTids: Record<string, boolean> = {}; // v43: гард «один probe на threadId» (handshake-реэмит / собственный probe-запрос не перезапускают probe)
   // BUG-L: доказанная полнота по треду — вердикт buildDetail не регрессирует поздним open
   // с historyComplete=0. Размер ограничен (см. buildDetail), ключи — те же threadId.
-  var completedTids = Object.create(null);
+  var completedTids: Record<string, boolean> = Object.create(null);
 
   // v1.18 (F5): состояние probe-полноты наружу (MAIN → ISOLATED через CustomEvent, как
   // у ai-cm-full-history). Нужен ровно для ярлыка причины skip автоэкспорта: пока probe
@@ -2017,15 +2018,15 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   currentThreadId = readDomThreadId();
   baseThreadId = currentThreadId; // v1.27 (O-31): база с самого старта привязана к разговору страницы
   // ESM (Roadmap Ph2): импорт setIntervalVisible статический; фолбэк не нужен.
-  var aiCmPoll = setIntervalVisible;
+  var aiCmPoll: any = setIntervalVisible;
   aiCmPoll(function () {
     checkThreadSwitch();
   }, 1000);
 
   // ---- 1. Перехват window.fetch ----
-  var origFetch = window.fetch;
+  var origFetch: typeof fetch = window.fetch;
 
-  window.fetch = function (input, init) {
+  window.fetch = function (input: any, init: any) {
     var url = '';
     try { url = (typeof input === 'string') ? input : (input && input.url) || ''; } catch (e) { swallow(e, 'gsa:fetch-url-read'); }
     var method = '';
@@ -2267,7 +2268,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   };
 
   // ---- 2. Перехват XMLHttpRequest ----
-  var OrigXHR = window.XMLHttpRequest;
+  var OrigXHR: typeof XMLHttpRequest = window.XMLHttpRequest;
   if (OrigXHR) {
     var origOpen = OrigXHR.prototype.open;
     var origSend = OrigXHR.prototype.send;
@@ -2348,7 +2349,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
   // пассивный снимок ЭТОГО треда: probe идёт прежним жизненным циклом (folwrRunPermit →
   // probedTids → watchdog 5с → applyTurns(..., true) → complete/latch), т.е. без новых таймеров.
   // ===========================================================================================
-  var pendingProbeTid = '';
+  var pendingProbeTid: string = '';
 
   function gsaProbeAfterPassiveSnapshot(isFull, url, turns, tid, bodyText) {
     try {
