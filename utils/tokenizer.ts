@@ -62,22 +62,51 @@ export function estimateTokensFromFeatures(f: TokenizerFeatureCounts): number {
 }
 
 /**
+ * Белое пространство ровно в объёме JS `\s` (WhiteSpace + LineTerminator).
+ * Нужен для побайтовой эквивалентности прежней regex-классификации.
+ */
+function isTokenizerWhitespace(code: number): boolean {
+  if (code === 0x20 || (code >= 0x09 && code <= 0x0D)) return true;
+  if (code === 0xA0 || code === 0x1680 || code === 0x2028 || code === 0x2029 ||
+      code === 0x202F || code === 0x205F || code === 0x3000 || code === 0xFEFF) return true;
+  return code >= 0x2000 && code <= 0x200A;
+}
+
+/** Пунктуация модели v3: . , ! ? ; : ( ) [ ] { } " ' « » - — */
+function isTokenizerPunct(code: number): boolean {
+  switch (code) {
+    case 0x2E: case 0x2C: case 0x21: case 0x3F: case 0x3B: case 0x3A:
+    case 0x28: case 0x29: case 0x5B: case 0x5D: case 0x7B: case 0x7D:
+    case 0x22: case 0x27: case 0xAB: case 0xBB: case 0x2D: case 0x2014:
+      return true;
+    default:
+      return false;
+  }
+}
+
+/**
  * Классификация символов — ровно те же корзины, что пишет
  * `o23-calibration` в core/content.ts: полный кириллический блок,
  * CJK, ASCII-латиница/цифры, пробелы (бесплатны), пунктуация с «»/—,
- * остальное — other. Общая классификация для фита и production-пути.
+ * остальное — other.
+ *
+ * P1 (производительность): сравнения кодов вместо regex на каждый символ.
+ * На 4 МБ (история Qwen) прежняя версия стоила ~230 мс в Firefox на trace и
+ * ~1 с в idle-архиве; разбиение то же — эквивалентность держит
+ * tests/tokenizer-feature-equivalence.test.js (обход всех BMP-кодов против regex-оракула).
  */
 export function countTokenizerFeatures(text: string): TokenizerFeatureCounts {
   const f: TokenizerFeatureCounts = { cyr: 0, latin: 0, digit: 0, cjk: 0, punct: 0, other: 0 };
   if (!text) return f;
   for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (/[\u0400-\u04FF]/.test(ch)) f.cyr++;
-    else if (/[\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/.test(ch)) f.cjk++;
-    else if (/[A-Za-z]/.test(ch)) f.latin++;
-    else if (/[0-9]/.test(ch)) f.digit++;
-    else if (/\s/.test(ch)) continue;
-    else if (/[.,!?;:()\[\]{}"'«»\-—]/.test(ch)) f.punct++;
+    const code = text.charCodeAt(i);
+    if (code >= 0x0400 && code <= 0x04FF) f.cyr++;
+    else if ((code >= 0x4E00 && code <= 0x9FFF) || (code >= 0x3040 && code <= 0x30FF) ||
+      (code >= 0xAC00 && code <= 0xD7AF)) f.cjk++;
+    else if ((code >= 0x41 && code <= 0x5A) || (code >= 0x61 && code <= 0x7A)) f.latin++;
+    else if (code >= 0x30 && code <= 0x39) f.digit++;
+    else if (isTokenizerWhitespace(code)) continue;
+    else if (isTokenizerPunct(code)) f.punct++;
     else f.other++;
   }
   return f;
