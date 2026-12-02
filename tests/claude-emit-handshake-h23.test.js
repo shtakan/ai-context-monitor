@@ -22,7 +22,7 @@ const { readCore } = require('./helpers/core-src.js');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const INTERCEPT = path.join(ROOT, 'core', 'claude-intercept.js');
+const INTERCEPT = path.join(ROOT, 'core', 'claude-intercept.ts');
 const CONTENT_SRC = require('./helpers/content-source.js').contentSource;
 const INTERCEPT_SRC = fs.readFileSync(INTERCEPT, 'utf8');
 const { interceptSource } = require('./helpers/main-intercept.js');
@@ -78,7 +78,7 @@ beforeAll(() => {
   global.__aiCmSetDebugLogs = jest.fn();
   global.__aiCmDebugLogs = false;
   // Ph2: перехватчик — ESM; мост разворачивает import intercept-common в classic-код.
-  (0, eval)(interceptSource('core/claude-intercept.js'));
+  (0, eval)(interceptSource('core/claude-intercept.ts'));
 });
 
 describe('H23 (a) гонка: снимок ушёл ДО регистрации слушателя', () => {
@@ -162,8 +162,8 @@ describe('H23 (c) SPA-смена чата: ретейн чужого чата н
 
 describe('H23 (d) пины контракта (каналы только CustomEvent, миры не меняются)', () => {
   test('MAIN: ретейн последнего detail + слушатели content-ready/request-emit', () => {
-    expect(INTERCEPT_SRC).toContain('var lastEmitDetail = null;');
-    expect(INTERCEPT_SRC).toContain('var lastEmitDetailConvId = \'\';');
+    expect(INTERCEPT_SRC).toContain('var lastEmitDetail: ClaudeSnapshotDetail | null = null;');
+    expect(INTERCEPT_SRC).toContain('var lastEmitDetailConvId: string = \'\';');
     expect(INTERCEPT_SRC).toContain('lastEmitDetail = detail;');
     expect(INTERCEPT_SRC).toContain('lastEmitDetail = null; // H23: ретейн старого чата не ре-эмитится в новый чат');
     expect(INTERCEPT_SRC).toContain("window.addEventListener('ai-cm-content-ready', function () { reEmitLastSnapshot('content-ready'); });");
@@ -191,7 +191,7 @@ describe('H23 (d) пины контракта (каналы только CustomE
     expect(CONTENT_SRC).toContain('if (!aiCmH23Site()) return; // прочие сервисы — байтово прежнее поведение');
     // handshake-событие H23 объявлено ТОЛЬКО в claude-intercept.js (MAIN) и content.js
     const others = ['core/gemini-intercept.js', 'core/deepseek-intercept.js', 'core/perplexity-intercept.ts',
-      'core/google-search-intercept.js', 'core/page-intercept.ts', 'adapters/gemini-adapter.ts',
+      'core/google-search-intercept.ts', 'core/page-intercept.ts', 'adapters/gemini-adapter.ts',
       'adapters/chatgpt-adapter.ts', 'adapters/deepseek-adapter.ts', 'adapters/perplexity-adapter.ts',
       'adapters/google-search-adapter.ts', 'adapters/claude-adapter.ts'];
     others.forEach(function (rel) {
@@ -203,7 +203,7 @@ describe('H23 (d) пины контракта (каналы только CustomE
       expect(src).not.toContain('ai-cm-request-emit');
     });
     // GSA-handshake (другой контракт) не тронут
-    const gsa = fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.js'), 'utf8');
+    const gsa = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
     expect(gsa).toContain("window.addEventListener('ai-cm-google-search-ready', function () {");
   });
 

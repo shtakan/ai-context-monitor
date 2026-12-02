@@ -6,9 +6,11 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.2` влита в `main` (PR #6) и синхронизирована с
-  `origin/main`; `main` = release 2.4.2 + docs-коммит
-- version: **`2.4.2`** (`manifest.json`, `package.json`, `package-lock.json`)
+- branch: `feature/2.3-ts-candidates` (PR #8, 2.4.3); `main` = release 2.4.2
+  + docs-коммит
+- version: **`2.4.3`** (`manifest.json`, `package.json`, `package-lock.json`)
+- релиз **2.4.3 готовится**: version bump `4cf3ade`, PR #8
+  (`feature/2.3-ts-candidates` → `main`); тег/Release/AMO — после merge
 - релиз **`v2.4.2`** опубликован 2026-12-01: тег `v2.4.2` → **`a8889ed`**;
   GitHub Release + asset `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена
   и опубликована** 2026-12-01 (0 errors, 5 warnings)
@@ -28,16 +30,20 @@
 - tests: **317 suites / 4832 passed / 7 skipped / 0 failed**
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
-- architecture-lint: **0** (224 файла; +`utils/qwen-history-parser.ts`)
+- architecture-lint: **0** (224 на релизе; **226** на ветке Stage 21/22a:
+  +`types/aistudio-files.d.ts`, +`types/claude-intercept.d.ts`)
 - `tsc --noEmit`: **0**
 - `build` / `build:prod`: exit 0; `dist/` verified 53 `.js`
 - `web-ext lint` (dist-firefox): **0 errors**, 5 warnings (3× PDF.js
   dynamic import, `service_worker` для Chrome, desktop-only Android)
+- ветка `feature/2.3-ts-candidates` (Stage 21/22/23/24): tests
+  **318 suites / 4836 passed / 7 skipped**; arch 228; tsc 0;
+  build:prod 53 `.js`
 
 ## 3. Текущая задача
 
 MAIN-мир мигрирован на TypeScript в объёме, где типы дают эффект.
-Stages 15–19 закрыты и закоммичены:
+Stages 15–24 закрыты и закоммичены:
 
 - **Stage 15** `7861007`: `core/aistudio-intercept.ts`. Chrome live PASS
   (история/модель/F5/парсер usage); Firefox отдельным live-логом не
@@ -70,8 +76,62 @@ Stages 15–19 закрыты и закоммичены:
   `stage20-attach.txt` → `gemini-files-fetch-done chars=108`, `texts=1`,
   повтор после F5; Qwen-чат `56131c00` — `window.AiCmQwenFiles` 25 ключей,
   `qfStats()` работает, 352/366, бейдж 21.2 %/212 010, ошибок нет.
+- **Stage 21** `ae15f72` (ветка `feature/2.3-ts-candidates`):
+  `core/aistudio-files.ts` — in-place TS (classic-IIFE, `js[]`-путь
+  `core/aistudio-files.js` не менялся; типы в ambient
+  `types/aistudio-files.d.ts`). Type-stripped текст **байт-в-байт** равен
+  прежнему `.js` (24 080 байт). Live отдельным логом не снимался:
+  runtime-код не изменился, площадка — в общей live-матрице перед релизом.
+  Гейты: tsc 0, eslint 0, arch 0 (225), Jest 317/4832/7, build:prod 53 `.js`,
+  artifact smoke PASS. Evidence:
+  `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`.
+- **Stage 22a** `3056964` (ветка `feature/2.3-ts-candidates`):
+  `core/claude-intercept.ts` — in-place TS, границы 61 функции; ambient
+  `types/claude-intercept.d.ts`; `MAIN_INTERCEPTS` → `.ts`, `js[]` не менялся.
+  Type-stripped код совпадал с прежним `.js` строка-в-строку на момент
+  type-only коммита (TODO-комментарий позже удалён фиксом). 42 catch-строки
+  переставлены re-pin. Найден дефект: `applyMessageFiles` использовал
+  необъявленный `ptext`; исправлен `ca20a8a` (`aptext`) + регресс-тест
+  `tests/claude-attachments-paste-queue.test.js` (4 теста). Гейты после
+  фикса: tsc 0, eslint 0, arch 0 (226), Jest **318/4836/7**, build:prod
+  53 `.js`, load smoke PASS. Evidence:
+  `acceptance/BIG-2026-11/2.5/live/ts-stage22a-2026-12-02/`.
+- **Stage 22b** `534ca03`: углублены payload-типы Claude —
+  `ClaudeSSEEvent`, `ClaudeSnapshotDetail`, `ClaudePasteEntry`, расширенные
+  `ClaudeBlock`/`ClaudeFile`; 49 аннотаций состояния/локальных значений.
+  Type-stripped исходник **байт-в-байт** равен состоянию до 22b (95 519 байт,
+  sha256 `e39ce4d7…`). Гейты: tsc 0, eslint 0, arch 0 (226), Jest
+  **318/4836/7**, build:prod 53 `.js`, load smoke PASS. Evidence:
+  `acceptance/BIG-2026-11/2.5/live/ts-stage22b-2026-12-02/`.
+- **Stage 23a** `e4a36d6`: `core/qwen-intercept.ts` — in-place TS, границы
+  (11 точечных аннотаций), `MAIN_INTERCEPTS` → `.ts`, `js[]` не менялся.
+  Type-strip **байт-в-байт** равен прежнему `.js` (116 155 байт); 20 catch-строк
+  переставлены re-pin. 17 тест-файлов переведены на `.ts`/`readCore`.
+  Гейты: tsc 0, eslint 0, arch 0 (226), Jest 318/4836/7, build:prod 53 `.js`.
+  Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage23-2026-12-02/`.
+- **Stage 23b** `33a6d96`: `types/qwen-intercept.d.ts` (`QwenTurn`,
+  `QwenUserTurn`, `QwenHistoryMeta`, `QwenApplyResult`, `QwenSnapshotInput`,
+  `QwenEmitDetail`), 53 аннотации состояния/сигнатур. Type-strip сохранил те
+  же 116 155 байт; dist 57 438 байт отличается от 2.4.2 только именами
+  minified-локалов. Гейты: tsc 0, eslint 0, arch 0 (227), Jest 318/4836/7.
+  Live: см. общую матрицу перед релизом.
+- **Stage 24** `112b8da`: `core/google-search-intercept.ts` — in-place TS
+  (границы + типы в одном коммите). `types/google-search-intercept.d.ts`:
+  `GsaTurn` (совместим с `FolwrTurn`), `GsaMessage`, `GsaDetail`,
+  `GsaCacheEntry`; 61 аннотация состояния/сигнатур; 16 catch-строк re-pin;
+  19 тест-файлов переведены на `readCore`/`.ts`. Type-strip 126 722 байта;
+  код равен прежнему `.js` после удаления одного `@ts-expect-error`-комментария.
+  Гейты: tsc 0, eslint 0, arch 0 (228), Jest 318/4836/7, build:prod 53 `.js`;
+  dist 46 584 байта (только minified-имена). Live — в общей матрице.
+  Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage24-2026-12-02/`.
 
-**Текущая задача — 2.4.2 опубликован.** PR #6 (`feature/2.2` → `main`)
+**2.4.3 подготовлен 2026-12-02:** version bump `4cf3ade`, PR #8
+(`feature/2.3-ts-candidates` → `main`); в него входят Stages 21–24 и фикс
+Claude `ptext`→`aptext`. После merge: тег `v2.4.3`, GitHub Release, AMO.
+Гейты ветки: 318/4836/7, tsc 0, eslint 0, arch 228, build 53 `.js`,
+web-ext 0 errors/5 warnings.
+
+**Предыдущий релиз — 2.4.2.** PR #6 (`feature/2.2` → `main`)
 прошёл CI (`Lint / syntax-check`, 1m) и смержен (`a8889ed`); тег `v2.4.2`
 запушен; GitHub Release опубликован, release-workflow выложил
 `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 одобрена и опубликована
@@ -86,6 +146,14 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
 **Backlog:** автоапдейтер встроенного расширения для десктопных приложений —
 сейчас обновление 2.4.x → 2.4.y требует ручной синхронизации `dist` в оба
 репозитория, правки `polyfill.js`, пересборки бандла и MSI.
+
+**Backlog (P2, Claude paste-queue):** live 2026-12-02 показал, что fallback
+`paste-queue` для `attachments[]` дормантный на текущем формате Claude:
+history отдаёт `size_bytes` blob (113 563) против длины текста (10 811/14 771),
+`paste-match miss`, работает inline `extracted_content`. Варианты: оставить
+защитным (текущее решение), матчить единственный blob-кандидат при пустом
+`extracted_content`, или убрать fallback. Любой вариант — с тестами на
+несколько вставок. Evidence: `acceptance/02.12.26/claude-live/`.
 
 ## 4. Живая приёмка
 
@@ -133,15 +201,58 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
   бейдж 21.2 %/212 010, `baseComplete=1`, ошибок JS нет.
   Живая загрузка файла в Qwen не выполнялась (hidden file-input);
   путь покрыт 79 unit-тестами.
+- TS Stage 21 (2026-12-01, `ae15f72`): type-strip **байт-в-байт** равен
+  прежнему `core/aistudio-files.js` (24 080 байт); artifact smoke в vm
+  (meta → media → `[FILE: a.md]`) PASS. Live не снимался — runtime-код
+  не изменился; площадка в общей live-матрице перед релизом.
+  Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`.
+- TS Stage 22a (2026-12-02, `3056964`): type-strip совпал с прежним
+  `core/claude-intercept.js` строка-в-строку (type-only коммит); load smoke
+  в vm (guard, fetch hook, 5 listeners) PASS. Отдельный фикс `ca20a8a`:
+  `ptext` → `aptext` (поведение ветки paste-queue) + 4 регресс-теста.
+  Live: см. Claude live 2026-12-02 ниже.
+  Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage22a-2026-12-02/`.
+- TS Stage 22b (2026-12-02, `534ca03`): углублённые payload-типы Claude
+  (SSE, snapshot detail, paste-entry, block/file); type-strip байт-в-байт
+  равен pre-22b. Гейты 318/4836/7; live: см. Claude live 2026-12-02 ниже.
+  Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage22b-2026-12-02/`.
+- TS Stage 23a (2026-12-02, `e4a36d6`): `core/qwen-intercept.ts` — границы;
+  type-strip байт-в-байт равен прежнему `.js` (116 155 байт); 20 catch-строк
+  re-pin. Гейты 318/4836/7, arch 226. Live не снимался (runtime равен).
+  Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage23-2026-12-02/`.
+- TS Stage 23b (2026-12-02, `33a6d96`): типы состояния/payload Qwen
+  (`QwenTurn`, `QwenHistoryMeta`, `QwenEmitDetail` и др.); type-strip те же
+  116 155 байт; dist 57 438 байт (различие — имена minified-локалов).
+  Гейты 318/4836/7, arch 227. Live не снимался; Qwen — в общей матрице
+  перед релизом.
+- TS Stage 24 (2026-12-02, `112b8da`): `core/google-search-intercept.ts` —
+  границы + типы (`GsaTurn`/`GsaMessage`/`GsaDetail`/`GsaCacheEntry`),
+  61 аннотация, 16 catch-строк re-pin; type-strip 126 722 байта, код равен
+  прежнему `.js` кроме одного `@ts-expect-error`-комментария. Гейты
+  318/4836/7, arch 228; dist 46 584 байта (только minified-имена).
+  Live — в общей матрице. Evidence:
+  `acceptance/BIG-2026-11/2.5/live/ts-stage24-2026-12-02/`.
+- Claude live 2026-12-02 (Chrome, unpacked `dist`, коммит `534ca03` +
+  `ca20a8a`): inline-ветка **PASS** — вставка 120 строк (10 811 символов)
+  → экспорт `[File pasted]:` 120/120, без обрезки; `msgs=13`,
+  `textLen=121952`, бейдж 6.8 %. Paste-queue ветка **не упражнялась**:
+  Claude отдаёт `size_bytes=113563` (blob) против текста 10 811/14 771 →
+  `paste-match miss`, `hist-attach source=inline`. Фикс корректен, но для
+  текущего формата Claude дормантный; покрытие — unit-тест.
+  Evidence: `acceptance/02.12.26/claude-live/`.
 - Release 2.4.2 2026-12-01: PR #6 CI **PASS** (Lint 1m), merge
   `a8889ed`, tag `v2.4.2`, GitHub Release + asset
   `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена и опубликована**
   (0 errors, 5 warnings).
-- Evidence Stages 15–20:
+- Evidence Stages 15–24:
   `acceptance/BIG-2026-11/2.4/live/ts-stage15-2026-12-01/`,
   `ts-stage16-2026-12-01/`, `ts-stage17-2026-12-01/`,
   `ts-stage18a-2026-12-01/`, `ts-stage18b-2026-12-01/`,
-  `ts-stage19-2026-12-01/`, `ts-stage20-2026-12-01/`.
+  `ts-stage19-2026-12-01/`, `ts-stage20-2026-12-01/`,
+  `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`,
+  `ts-stage22a-2026-12-02/`, `ts-stage22b-2026-12-02/`,
+  `ts-stage23-2026-12-02/`, `ts-stage24-2026-12-02/`,
+  `acceptance/02.12.26/claude-live/`.
 - BUG-27 live: нормализованные MD↔TXT и JSON↔JSON — 268/268, diff 0.
 - BUG-28 Firefox live 2026-11-29 15:55: PASS — A 118.6 %, B 25 %,
   cache-replay ×3, бейдж за 0.7–1.1 с, один max-hold 10.4 с.

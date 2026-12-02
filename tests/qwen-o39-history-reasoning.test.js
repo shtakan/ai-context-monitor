@@ -75,14 +75,15 @@ const P = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipe
 const Builders = require('./helpers/load-esm.js').loadEsmGlobal('utils/export-text-builders.ts', 'AiCmExportBuilders');
 
 const ROOT = path.join(__dirname, '..');
-const INTERCEPT_SRC = fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.js'), 'utf8') +
+const INTERCEPT_SRC = readCore('core/qwen-intercept.ts',
+  fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.ts'), 'utf8')) +
   '\n' + require('./helpers/qwen-source.js').parserStripped;
 // R1 (Ph2): utils/debug.ts — ESM-модуль, поэтому песочнице нужен classic-срез без
 // `export`-префиксов (loadAsClassic снимает их и разворачивает import'ы).
 const DEBUG_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/debug.ts');
 const { loadAsClassic } = require('./helpers/load-esm.js');
 // Ph2: stream-frames.js — ESM; перехватчик исполняется с втянутыми импортами.
-const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.js');
+const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.ts');
 const MGR_SRC = read('core/export-manager.ts');
 const BASE_HANDLER_SRC = read('core/base-handler.ts');
 

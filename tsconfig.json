@@ -55,6 +55,7 @@
     "core/background.ts",
     "core/gemini-diag-dump.ts",
     "core/aistudio-intercept.ts",
+    "core/aistudio-files.ts",
     "core/qwen-files.ts",
     "core/gemini-files.ts",
     "core/gemini-payload.ts",
@@ -62,7 +63,10 @@
     "core/gemini-parse.ts",
     "core/gemini-rpc.ts",
     "core/perplexity-intercept.ts",
-    "core/page-intercept.ts"
+    "core/page-intercept.ts",
+    "core/claude-intercept.ts",
+    "core/qwen-intercept.ts",
+    "core/google-search-intercept.ts"
   ],
   "exclude": [
     "node_modules",

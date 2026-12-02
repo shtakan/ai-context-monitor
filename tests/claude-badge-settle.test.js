@@ -19,7 +19,7 @@ const path = require('path');
 const zlib = require('zlib');
 
 const ROOT = path.join(__dirname, '..');
-const INTERCEPT = path.join(ROOT, 'core', 'claude-intercept.js');
+const INTERCEPT = path.join(ROOT, 'core', 'claude-intercept.ts');
 const INTERCEPT_SRC = fs.readFileSync(INTERCEPT, 'utf8');
 const { interceptSource } = require('./helpers/main-intercept.js');
 
@@ -210,7 +210,7 @@ beforeAll(async () => {
   snapshotFor[OTHER_CONV_ID] = snap(4, 'assistant', OTHER_TAIL_UUID, OTHER_CONV_ID);
   installDecompressionGlobals(); // v65: сжатая ветка тела POST достижима в jsdom
   // Ph2: перехватчик — ESM; мост разворачивает import intercept-common в classic-код.
-  (0, eval)(interceptSource('core/claude-intercept.js'));
+  (0, eval)(interceptSource('core/claude-intercept.ts'));
   jest.advanceTimersByTime(1600); // bootstrap-снимок (1500мс)
   await flush();
 });
@@ -387,7 +387,7 @@ describe('v61: settle-цикл эмита после POST /completion', () => {
     // (б) source-пины замены точки +2с на settle-цикл
     expect(INTERCEPT_SRC).not.toContain("activeRefresh('после отправки')");
     expect(INTERCEPT_SRC).toContain('settleSchedule(urlConvAtSched);');
-    expect(INTERCEPT_SRC).toContain('var SETTLE_DELAYS = [2000, 5000, 10000, 15000, 30000];');
+    expect(INTERCEPT_SRC).toContain('var SETTLE_DELAYS: number[] = [2000, 5000, 10000, 15000, 30000];');
 
     // (в) живая проба: интерцептор POST-ответ не потребляет и возвращает его странице как есть
     const base = completionBodyRead;
@@ -581,7 +581,7 @@ describe('v65: settle-цель из СЖАТОГО тела POST /completion (gz
     expect(liveLine.length).toBe(1);
     expect(liveLine[0].trim().indexOf('//')).not.toBe(0);
     // неизменность расписания, фолбэка и точки сверки (:1314)
-    expect(INTERCEPT_SRC).toContain('var SETTLE_DELAYS = [2000, 5000, 10000, 15000, 30000];');
+    expect(INTERCEPT_SRC).toContain('var SETTLE_DELAYS: number[] = [2000, 5000, 10000, 15000, 30000];');
     expect(INTERCEPT_SRC).toContain('var settled = isAssistant && (!settle_target_uuid || lastId === settle_target_uuid);');
   });
 });

@@ -23,7 +23,8 @@ const { TextDecoder } = require('util');
 const ROOT = path.join(__dirname, '..', '..');
 // Stage 15: core/aistudio-intercept.ts — TS-исходник, в vm уходит без типов.
 const INTERCEPT_SRC = readModuleSource(path.join(ROOT, 'core', 'aistudio-intercept.ts'));
-const FILES_SRC = fs.readFileSync(path.join(ROOT, 'core', 'aistudio-files.js'), 'utf8');
+const FILES_SRC = readCore('core/aistudio-files.ts',
+  fs.readFileSync(path.join(ROOT, 'core', 'aistudio-files.ts'), 'utf8'));
 
 const CHAT = '1gHphBl1b-Km9KknOAD5t2fJ3mfec8T3g';
 const MAKER_SUITE = 'https://alkalimakersuite-pa.clients6.google.com/$rpc/google.internal.alkali.applications.makersuite.v1.MakerSuiteService/';

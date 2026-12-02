@@ -18,7 +18,7 @@ const path = require('path');
 const Parser = require('../../helpers/load-esm.js').loadEsmModule('utils/google-search-folwr-parser.ts');
 
 const ROOT = path.join(__dirname, '..', '..', '..');
-const INTERCEPT = fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.js'), 'utf8');
+const INTERCEPT = require('../../helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
 
 // Рез по балансу фигурных скобок (как в tests/o32-gsa-canonical-thread-invariant.test.js).
 // ОГРАНИЧЕНИЕ: счётчик не различает скобки в строках/комментариях, поэтому функции с

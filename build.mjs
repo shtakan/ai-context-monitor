@@ -184,10 +184,10 @@ const BACKGROUND_PRELUDE = [
 // путь в dist больше не существует.
 const MAIN_INTERCEPTS = [
   'core/page-intercept.ts',
-  'core/claude-intercept.js',
+  'core/claude-intercept.ts',
   'core/perplexity-intercept.ts',
-  'core/google-search-intercept.js',
-  'core/qwen-intercept.js',
+  'core/google-search-intercept.ts',
+  'core/qwen-intercept.ts',
 ];
 
 /**

@@ -38,10 +38,12 @@ const Tokenizer = require('./helpers/load-esm.js').loadEsm('utils/tokenizer.ts')
 const ModelConfig = require('./helpers/load-esm.js').loadEsm('utils/model-config.ts');
 const Parser = require('./helpers/load-esm.js').loadEsmModule('utils/google-search-folwr-parser.ts');
 const H = require('./helpers/content-source.js');
+const { readCore } = require('./helpers/core-src.js');
 
 const ROOT = path.join(__dirname, '..');
 const CONTENT = H.contentSource;
-const INTERCEPT_SRC = fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.js'), 'utf8');
+const INTERCEPT_SRC = readCore('core/qwen-intercept.ts',
+  fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.ts'), 'utf8'));
 const WIDGET_SRC = H.readSource('core/widget.ts');
 
 // =====================================================================================

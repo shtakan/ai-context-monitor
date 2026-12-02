@@ -47,7 +47,7 @@ const { parseClaudeConversation } = require('./helpers/parse-claude-conversation
 
 const ROOT = path.join(__dirname, '..');
 const BUILDERS_SRC = fs.readFileSync(path.join(ROOT, 'utils', 'export-text-builders.ts'), 'utf8');
-const CLAUDE_INTERCEPT_SRC = fs.readFileSync(path.join(ROOT, 'core', 'claude-intercept.js'), 'utf8');
+const CLAUDE_INTERCEPT_SRC = read('core/claude-intercept.ts');
 
 const CLAUDE_FIXTURE = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'claude-conversation.json'), 'utf8')

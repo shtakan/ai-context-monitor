@@ -4,19 +4,17 @@
 
 **Правила браузерных задач:** docs/BROWSER-TASK-PROTOCOL.md, docs/BSK-CHEATSHEET.md.
 
-> **АКТУАЛЬНО 2026-12-01 (2.4.2 выпущен).**
-> `main`/`origin/main` — release 2.4.2 + docs (merge PR #6); `feature/2.2` влит.
-> Версия manifest/package/lock — **2.4.2**; тег `v2.4.2` → `a8889ed`;
-> GitHub Release опубликован, asset `ai-context-monitor-v2.4.2.zip`;
-> AMO 2.4.2 одобрена и опубликована 2026-12-01 (0 errors, 5 warnings).
-> TypeScript-миграция MAIN завершена (Stages 12–20): intercept-модули,
-> payload/parse/rpc/pagination, pdf/parser, options/print, qwen-history-parser
-> и qwen-files/gemini-files. Jest **317/4832** (7 skipped); eslint 0;
-> catch-hygiene 13/13 (422); architecture-lint 0 (224); `tsc` 0;
-> `build`/`build:prod` 0, dist 53 `.js`. Live: Chrome + Firefox Qwen
-> (`serverTokens=30342`), Gemini-вложение, ChatGPT/Perplexity/AI Studio.
-> PR #6 CI: `Lint / syntax-check` success (1m). Evidence:
-> `acceptance/BIG-2026-11/2.4/live/ts-stage15…20-*`.
+> **АКТУАЛЬНО 2026-12-02 (2.4.3 готовится).**
+> Ветка `feature/2.3-ts-candidates`; Версия: 2.4.3
+> (`manifest.json` / `package.json` / `package-lock.json`); тег/Release/AMO —
+> после merge PR.
+> TypeScript-миграция MAIN завершена (Stages 12–24): к прежним модулям
+> добавлены `core/aistudio-files.ts`, `core/claude-intercept.ts`,
+> `core/qwen-intercept.ts`, `core/google-search-intercept.ts`.
+> Jest **318/4836** (7 skipped); eslint 0; catch-hygiene 13/13; arch 0 (228);
+> `tsc` 0; `build`/`build:prod` 0, dist 53 `.js`.
+> Claude live: inline-вставка 120 строк → `[File pasted]:` 120/120;
+> paste-queue ветка дормантна (backlog).
 > История ниже сохранена как архив.
 
 > **АКТУАЛЬНО 2026-11-30 (2.4.1 выпущен и одобрен AMO).**
@@ -267,7 +265,7 @@ O-24 ЗАКРЫТ (2026-09-22, живая приёмка): сигнатурны�
 
 ## Состояние проекта
 
-- **Версия: 2.4.1** (`manifest.json` / `package.json`; релизный бамп 2.4.1 от 2026-11-28 — BUG-25: pending-assistant, live-tail журнал, opt-out и TTL sweep; предыдущая версия 2.4.0 опубликована 2026-11-27)
+- **версия 2.4.1** (`manifest.json` / `package.json`; релизный бамп 2.4.1 от 2026-11-28 — BUG-25: pending-assistant, live-tail журнал, opt-out и TTL sweep; предыдущая версия 2.4.0 опубликована 2026-11-27)
 - **Тесты: 311 suites / 4762 passed / 7 skipped / 0 failed**
 - **HEAD:** `a1acd28` (docs: appendix v138 closure), origin/main = `a1acd28`, ahead = 0, behind = 0; истина = `git log -1`; **состояние относительно origin** проверять командой `git rev-list --count origin/main..HEAD` (на момент последнего доксинка было 22 → после docs-доксинка и push: ahead = 0; HEAD = `e19864d`; push origin main выполнен 2026-09-29, origin/main = `e19864d`); последний содержательный HEAD — `24c51ed` (Minor-подбатч B UI-аудита — options #19/#20/#21, коммит владельца 2026-09-29), перед ним `8939339` (Minor-подбатч A UI-аудита — widget #17/#18/#22/#23, коммит владельца 2026-09-29), перед ним `ee2b572` (O-53 — пины гигиены docs), `a0574e6` (docs: аномалия `--acm-safe-bottom` закрыта как by design), `d3d41ce` (docs), `6e51838` (подбатч 3 — tooltip #4/#8), `269806d` (Major-подбатч 2 UI-аудита — panel #9/#11, коммит владельца 2026-09-29), перед ним содержательный `9a33ea9` (Major-подбатч 1 — options), ещё раньше `deab423` (Critical-батч UI-аудита), далее docs-синки (`67d4e90`, `34549d5`, `a9d6bac`), после подбатчей — `d70eb67`, `58d384b`, `dfc01b7`, `b848693`; последний содержательный HEAD — `6e51838` (подбатч 3 UI-аудита — tooltip #4/#8 + доксинк живой приёмки с регрессом #9, коммит владельца 2026-09-29), перед ним `b848693` (docs: sync SHA dfc01b7); предыдущий HEAD-коммит (docs: sync SHA FLAKE-D7 + финальный docs-синк релиза v2.0.12; предыдущий HEAD: `17a47c7` — docs: sync SHA релиза v2.0.12 + amend с фактическим SHA; версия 2.0.12 в manifest/package/docs-футере, CHANGELOG [2.0.12]); предыдущий содержательный HEAD: `2301079` (fix(Qwen-селекторы): замены по живому DOM-снимку 26.09.26 — точные классы реплик `.qwen-chat-message.qwen-chat-message-user/assistant`, контейнер-чистка turn-selection, guard карточек инструментов, класс-токен роли, многострочный текст `_readableText`; ✅ **Живая приёмка пройдена 2026-09-26 14:20–14:26**); предыдущий содержательный HEAD: `1dc6a1e` (feat(GSA-петля): per-thread guard прогонов + re-entrancy `virtualScrollBackfill` — петля чужого треда GSA, диаг-вердикт High, закрыта; ✅ **Живая приёмка пройдена 2026-09-26 11:27–11:34**); предыдущий содержательный HEAD: `b14d829` (feat(O-51b): id-свидетельство vf5-ингеста — трейс `[gemini-ingest-trace] ids=[…]` и критерий пересборки базы питаются ОДНИМИ массивами, fail-closed `reason=vf5-no-id-evidence-no-reset` при пустом свидетельстве, `shouldDisjointReset` не считает пустые id нулевым пересечением, фолбэк без модуля логики снова учитывает курсор продолжения; закрытие переоткрытия O-51, найденного живой приёмкой 16:31:33.906 — см. строку O-51b ниже; предыдущие содержательные HEAD: `efc9c1b` (feat(O-52): Gemini parseByBytes — умное добивание границ JSON-кадра, `extractJsonPayload`: срез ровно до конца сбалансированного значения, добор недобора в пределах safety_margin 256 СИМВОЛОВ от declaredN, обрыв тела — исходный срез (семантика O-48 цела)) и `82d3495` (feat(O-51): монотонный union — снапшот-подмножество vf5 больше НЕ сбрасывает базу (`isSubsetIds` + stable merge, `reason=vf5-subset-no-reset`)); состояние относительно origin — командой `git rev-list --count origin/main..HEAD` (на момент последнего доксинка было 22 → после доксинка и push: ahead = 0; push origin main выполнен 2026-09-29, origin/main = `e19864d`); последний содержательный HEAD — `9a33ea9` (Major-подбатч 1 UI-аудита — options, коммит владельца 2026-09-29), перед ним содержательный `deab423` (Critical-батч UI-аудита)
 - **Рабочая копия:** чиста

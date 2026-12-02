@@ -33,14 +33,16 @@ const path = require('path');
 
 const { readModuleSource } = require('../helpers/read-module-source.js');
 const { loadAsClassic } = require('../helpers/load-esm.js');
+const { readCore } = require('../helpers/core-src.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const BASE_SRC = readModuleSource(path.join(ROOT, 'adapters', 'base-adapter.ts'));
 const QWEN_EXEC_SRC = readModuleSource(path.join(ROOT, 'adapters', 'qwen-adapter.ts'));
 const QWEN_SRC = fs.readFileSync(path.join(ROOT, 'adapters', 'qwen-adapter.ts'), 'utf8');
-const INTERCEPT_SRC = fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.js'), 'utf8') +
+const INTERCEPT_SRC = readCore('core/qwen-intercept.ts',
+  fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.ts'), 'utf8')) +
   '\n' + require('../helpers/qwen-source.js').parserStripped;
-const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.js');
+const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.ts');
 const DEBUG_SRC = loadAsClassic('utils/debug.ts');
 
 // ---- фикстура: тот же MCP tool-result, что видит пользователь в панели Qwen ----
