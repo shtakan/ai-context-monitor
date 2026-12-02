@@ -2,12 +2,13 @@
 
 **Читать первым:** `STATE.md` (метрики, коммиты, ограничения).
 **Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
-**Ветка:** `main`, HEAD `9c42229` (серия P1 `2a10bb2`…`9c42229`), CI Lint #603 success.
+**Ветка:** `main`, HEAD `1d6042b` (серия P1 `2a10bb2`…`1d6042b`), CI Lint #603 success;
+`1d6042b` — на пуш.
 
 ## 1. Состояние
 
 - Версия **2.4.3** (не менялась); релиз `v2.4.3` = `5166862`.
-- Гейты: Jest **320 / 4851 / 7 skipped**, tsc 0, eslint 0, catch-hygiene 13/13 (422),
+- Гейты: Jest **320 / 4862 / 7 skipped**, tsc 0, eslint 0, catch-hygiene 13/13 (422),
   architecture-lint 0 (228), build 53 `.js`.
 - Рабочее дерево после docs-коммита чистое; push — шаг владельца.
 
@@ -32,25 +33,26 @@ Chrome (live, HEAD `0825268`): снимок **3 809 → 1 337 мс**, обход
   countMessageNodes`, TTL 10 с; observer двигает ревизию на `hasNewText`). В
   `ff-run-j1.log` тяжёлых обходов **3 вместо 4** (9.4 с вместо 13.2), бюджет **3 401 мс**,
   один проход — cache-hit; 10 behavior-тестов `adapter-pass-cache-freshness`.
+- `1d6042b` — полнота истории Qwen: HTTP 200 с `success:false` (`code=Not_Found`) больше
+  не помечается `fh=done`; конверт проверяется до записи состояния, ошибка/пустой документ
+  уходят в fallback на базовую страницу. `complete=true` — только при
+  `has_more_older=false` базы. Live `ff-run-k1.log`: `baseComplete=1`, бейдж 22.2 % без
+  «~», файл без `[LOW CONFIDENCE]`; тело экспорта побайтово равно прежнему.
 
 Evidence: `acceptance/02.12.26/qwen-perf/` (`PLAN.md`, `summary.md`, логи `c1…h1`, `j1`,
-`chrome-run-a1.json`, `chrome-qwen-p1-2026-12-02.png`, `perf-report.mjs`, `profile-report.js`,
-`Firefox 2026-12-02 15.43 profile.json.gz`).
+`k1`, `chrome-run-a1.json`, `chrome-qwen-p1-2026-12-02.png`, `perf-report.mjs`,
+`profile-report.js`, `Firefox 2026-12-02 15.43 profile.json.gz`).
 
 ## 3. Что осталось
 
-1. **Полнота истории Qwen** (найдено 2026-12-02): пустой ответ полной истории трактуется как
-   `skip no-messages`, снимок остаётся `baseComplete=false` → «~» на бейдже и префикс
-   `[LOW CONFIDENCE]` в файле, хотя содержимое совпадает с чатом. Пока оставлено
-   консервативно; отдельная задача — доказывать «корень» по `has_more_older=false` и
-   валидному 200. Детали — `STATE.md`, §3.
-2. **P1b-кандидат (не задача):** второй пред-исторический обход инвалидируется новым текстом,
+1. **P1b-кандидат (не задача):** второй пред-исторический обход инвалидируется новым текстом,
    хотя структура снимка та же; уточнение — ключ по `aiCmDomTextSig` вместо сырой ревизии.
    Риск: слепое пятно на правках той же длины.
-3. **`qwen-dom-diag`** — закрыто `b8e21b9`; **кэш между task'ами** — закрыто `9c42229`.
-4. P2 backlog: автоапдейтер встроенного расширения desktop apps;
+2. **`qwen-dom-diag`** — закрыто `b8e21b9`; **кэш между task'ами** — закрыто `9c42229`;
+   **полнота истории** — закрыто `1d6042b`.
+3. P2 backlog: автоапдейтер встроенного расширения desktop apps;
    Claude paste-queue matching (дормантен на текущем формате).
-5. `aiCmPerf`-диагностика осталась в коде (выключена по умолчанию; один
+4. `aiCmPerf`-диагностика осталась в коде (выключена по умолчанию; один
    `sessionStorage.getItem` на вызов) — решить, оставлять ли в релизе.
 
 ## 4. Окружение/команды
