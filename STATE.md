@@ -167,9 +167,9 @@ fallback на базовую страницу (`has_more_older=false`) → `base
 `source-code-2.4.4.zip` (3 693 751 B, `5e28d1b5…`). Live: Chrome 8/8,
 Firefox 3/3; Qwen `baseComplete=1`, экспорт без `[LOW CONFIDENCE]`, тело
 побайтово равно 2.4.3. AMO 2.4.4 **одобрена и опубликована** 2026-12-02
-(0 errors, 5 warnings). Desktop apps 1.3.4/1.2.4 подготовлены (sync 2.4.4,
-MSI собраны и проверены); GitHub Releases — шаг владельца. Evidence:
-`acceptance/02.12.26/release-2.4.4/`.
+(0 errors, 5 warnings). Desktop apps **1.3.4 / 1.2.4** выпущены (tag
+`v1.3.4` → `299bbb0`, `v1.2.4` → `c4bac8f`; MSI в GitHub Releases).
+Evidence: `acceptance/02.12.26/release-2.4.4/`.
 
 **2.4.3 опубликован 2026-12-02:** PR #8 смержен (`5166862`), тег `v2.4.3`,
 GitHub Release + 3 ассета (Chrome ZIP от workflow, Firefox/source — вручную).
@@ -358,10 +358,12 @@ Live `ff-run-k1.log`: `full-history-fail err=api Not_Found`, затем `baseCom
   `hJ2udkW2.Профиль 1`.
 - Документация: `docs/README.md`, `PROJECT_HANDOFF.md`.
 - Acceptance 2.4: `acceptance/BIG-2026-11/2.4/`.
-- Desktop apps 2.4.4 sync (2026-12-02): DeepSeek-Monitor **1.3.4** (`299bbb0`),
-  Google-AI-Monitor **1.2.4** (`c4bac8f`), встроенное расширение **2.4.4**.
-  MSI ProductVersion 1.3.4 / 1.2.4; установка/запуск/футер v2.4.4 проверены.
-  SHA256 MSI: `68fed9ad…` / `fd1b38ca…`. GitHub Releases/теги — шаг владельца.
+- Desktop apps 2.4.4 released 2026-12-02: DeepSeek-Monitor **1.3.4**
+  (`299bbb0`, tag `v1.3.4`), Google-AI-Monitor **1.2.4** (`c4bac8f`,
+  tag `v1.2.4`), встроенное расширение **2.4.4**. MSI ProductVersion
+  1.3.4 / 1.2.4; установка/запуск/футер v2.4.4 проверены.
+  SHA256 MSI: `68fed9ad…` / `fd1b38ca…`; GitHub Releases опубликованы.
+  CI Lint: DeepSeek #43 **success** (`299bbb0`), Google #13 **success** (`c4bac8f`).
 - Desktop apps (2026-12-02): DeepSeek-Monitor **1.3.3** (`289bda2`,
   tag `v1.3.3`), Google-AI-Monitor **1.2.3** (`719c4cc`, tag `v1.2.3`);
   встроенное расширение **2.4.3**. MSI: ProductVersion 1.3.3 / 1.2.3,
