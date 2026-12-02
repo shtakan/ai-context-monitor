@@ -757,6 +757,25 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     } catch (eQ) { swallow(eQ, 'claude:takePastedFromQueue'); }
     return '';
   }
+
+  // v66: в текущем формате Claude size_bytes — размер blob (напр. 113 563), а не текста
+  // (10 811), поэтому точный матч выше дормантен. Узкий fallback: ровно одна вставка в
+  // очереди и вложение с именем pasted/pasted.txt. Несколько вставок или обычный файл —
+  // НЕ угадываем (чужой текст в экспорте хуже заглушки).
+  function takeSinglePastedCandidate(fileName: string): string {
+    try {
+      pasteQueuePrune();
+      if (pasteQueue.length !== 1) return '';
+      var nm = String(fileName || '').toLowerCase();
+      if (nm !== 'pasted' && nm !== 'pasted.txt') return '';
+      var it = pasteQueue[0];
+      if (!it || typeof it.text !== 'string' || !it.text) return '';
+      pasteQueue.shift();
+      debugLog('log', '[AI CM][Claude][pasted] paste-match by=single-blob textLen=' + it.text.length);
+      return it.text;
+    } catch (eS1) { swallow(eS1, 'claude:takeSinglePastedCandidate'); }
+    return '';
+  }
   // v47-1: listener регистрируется СТРОГО один раз (дубли paste-recv = двойная регистрация)
   if (!window.__aiCmPasteMsgListenerInstalled) {
     window.__aiCmPasteMsgListenerInstalled = true;
@@ -811,6 +830,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
         qLens.push(pasteQueue[qi].text.length);
       }
       debugLog('log', '[AI CM][Claude][pasted] paste-check uuid=' + String(uuid).slice(0, 8) +
+        ' name=' + String(fileName || f.file_name || '').slice(0, 40) +
         ' size_bytes=' + pasteSize +
         ' utf8=[' + qU8.join(',') + ']' +
         ' utf16=[' + qU16.join(',') + ']' +
@@ -1005,6 +1025,9 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
         } else {
           // paste-очередь — запасной канал после inline/req-cache
           var aptext = takePastedFromQueue(a.file_uuid || aname, fileSizeOf(a));
+          if (!aptext && String(a.file_kind || '').toLowerCase() === 'blob') {
+            aptext = takeSinglePastedCandidate(String(a.file_name || ''));
+          }
           if (aptext) { atext = aptext; asrc = 'paste-queue'; }
         }
         debugLog('log', '[AI CM][Claude][pasted] hist-attach name=' + String(aname).slice(0, 40) +
