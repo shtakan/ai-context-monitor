@@ -189,18 +189,18 @@
       "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(timer);"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "best-effort-guard",
       "lines": [
         467,
         680,
         730,
-        1462
+        1466
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: hdrs.forEach(function (hv, hk) { var hkl = String(hk).toLowerCase(); if"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "cleanup-guard",
       "lines": [
         124,
@@ -211,7 +211,7 @@
       "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete internalFetchUrls[u];"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
         20,
@@ -225,7 +225,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (window.__aiCmDebugLogs) console.info('[AI CM][Claude][trace] ' + msg"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "defensive-assignment",
       "lines": [
         217,
@@ -233,48 +233,48 @@
         243,
         476,
         847,
-        1090,
-        1132,
-        1237,
-        1459,
-        1662,
-        1682
+        1094,
+        1136,
+        1241,
+        1463,
+        1666,
+        1686
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: st = response.status;"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "event-guard",
       "lines": [
         542,
         578,
-        1203,
-        1224,
+        1207,
         1228,
-        1231
+        1232,
+        1235
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "feature-detect",
       "lines": [
-        1685
+        1689
       ],
       "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var blen = -1; try { blen = (typeof xhr.responseText === 'string') ? xhr"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "guard-clause",
       "lines": [
-        1434,
-        1466,
-        1494
+        1438,
+        1470,
+        1498
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof Uint8Array !== 'undefined' && body instanceof Uint8Array) ret"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "local-helper-guard",
       "lines": [
         565,
@@ -284,7 +284,7 @@
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "noop-guard",
       "lines": [
         196,
@@ -293,7 +293,7 @@
       "reason": "noop-guard: единственный no-op — штатный выход из цикла/функции без восстановления; пример: v = data[k];"
     },
     {
-      "file": "core/claude-intercept.js",
+      "file": "core/claude-intercept.ts",
       "category": "parse-guard",
       "lines": [
         326

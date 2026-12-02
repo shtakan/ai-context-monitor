@@ -10,13 +10,14 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readCore } = require('./helpers/core-src.js');
 
-const CLAUDE_REL = 'core/claude-intercept.js';
+const CLAUDE_REL = 'core/claude-intercept.ts';
 const START = '  var fileTextCache = {};';
 const END = '  var lastHistoryRaw = null;';
 
-const SRC = fs
-  .readFileSync(path.join(__dirname, '..', 'core', 'claude-intercept.js'), 'utf8')
+const SRC = readCore(CLAUDE_REL,
+  fs.readFileSync(path.join(__dirname, '..', 'core', 'claude-intercept.ts'), 'utf8'))
   .replace(/^\uFEFF/, '');
 
 function loadFileTextCache() {

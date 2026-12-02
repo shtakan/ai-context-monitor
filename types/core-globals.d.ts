@@ -295,6 +295,10 @@ interface Window {
   __aiCmInterceptInstalled?: boolean;
   /** perplexity-intercept.ts: гвард повторной установки IIFE. */
   __aiCmPerplexityInterceptInstalled?: boolean;
+  /** claude-intercept.ts: гвард повторной установки IIFE. */
+  __aiCmClaudeInterceptInstalled?: boolean;
+  /** claude-intercept.ts: гвард одноразовой регистрации paste-message listener. */
+  __aiCmPasteMsgListenerInstalled?: boolean;
   /** UMD-зеркала модулей (инструменты/отладка/тесты); типизация — Фаза 3. */
   AiCmState?: any;
   AiCmWidget?: any;

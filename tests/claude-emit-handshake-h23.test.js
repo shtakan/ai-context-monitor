@@ -22,7 +22,7 @@ const { readCore } = require('./helpers/core-src.js');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const INTERCEPT = path.join(ROOT, 'core', 'claude-intercept.js');
+const INTERCEPT = path.join(ROOT, 'core', 'claude-intercept.ts');
 const CONTENT_SRC = require('./helpers/content-source.js').contentSource;
 const INTERCEPT_SRC = fs.readFileSync(INTERCEPT, 'utf8');
 const { interceptSource } = require('./helpers/main-intercept.js');
@@ -78,7 +78,7 @@ beforeAll(() => {
   global.__aiCmSetDebugLogs = jest.fn();
   global.__aiCmDebugLogs = false;
   // Ph2: перехватчик — ESM; мост разворачивает import intercept-common в classic-код.
-  (0, eval)(interceptSource('core/claude-intercept.js'));
+  (0, eval)(interceptSource('core/claude-intercept.ts'));
 });
 
 describe('H23 (a) гонка: снимок ушёл ДО регистрации слушателя', () => {

@@ -19,7 +19,7 @@ const path = require('path');
 const zlib = require('zlib');
 
 const ROOT = path.join(__dirname, '..');
-const INTERCEPT = path.join(ROOT, 'core', 'claude-intercept.js');
+const INTERCEPT = path.join(ROOT, 'core', 'claude-intercept.ts');
 const INTERCEPT_SRC = fs.readFileSync(INTERCEPT, 'utf8');
 const { interceptSource } = require('./helpers/main-intercept.js');
 
@@ -210,7 +210,7 @@ beforeAll(async () => {
   snapshotFor[OTHER_CONV_ID] = snap(4, 'assistant', OTHER_TAIL_UUID, OTHER_CONV_ID);
   installDecompressionGlobals(); // v65: сжатая ветка тела POST достижима в jsdom
   // Ph2: перехватчик — ESM; мост разворачивает import intercept-common в classic-код.
-  (0, eval)(interceptSource('core/claude-intercept.js'));
+  (0, eval)(interceptSource('core/claude-intercept.ts'));
   jest.advanceTimersByTime(1600); // bootstrap-снимок (1500мс)
   await flush();
 });

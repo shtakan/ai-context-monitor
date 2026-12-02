@@ -16,7 +16,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const contentSrc = require('./helpers/content-source.js').contentSource;
-const interceptSrc = fs.readFileSync(path.join(ROOT, 'core', 'claude-intercept.js'), 'utf8');
+const interceptSrc = fs.readFileSync(path.join(ROOT, 'core', 'claude-intercept.ts'), 'utf8');
 
 function pasteBlock() {
   const from = contentSrc.indexOf('PASTE-CAPTURE');

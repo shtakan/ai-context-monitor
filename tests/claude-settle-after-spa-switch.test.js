@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const INTERCEPT_SRC = fs.readFileSync(path.join(ROOT, 'core', 'claude-intercept.js'), 'utf8');
+const INTERCEPT_SRC = fs.readFileSync(path.join(ROOT, 'core', 'claude-intercept.ts'), 'utf8');
 const { interceptSource } = require('./helpers/main-intercept.js');
 
 const CONV_ID = '4b7e2d1a-0000-4000-8000-000000000001';
@@ -155,7 +155,7 @@ beforeAll(async () => {
   window.addEventListener('ai-cm-full-history', emitSpy);
   snapshotFor[CONV_ID] = snap(4, 'assistant', SEED_TAIL_UUID);
   snapshotFor[NEXT_CONV_ID] = snap(4, 'assistant', NEXT_TAIL_UUID, NEXT_CONV_ID);
-  (0, eval)(interceptSource('core/claude-intercept.js'));
+  (0, eval)(interceptSource('core/claude-intercept.ts'));
   jest.advanceTimersByTime(1600); // bootstrap первого чата: lastHistoryUrl = адрес CONV_ID
   await flush();
 });
