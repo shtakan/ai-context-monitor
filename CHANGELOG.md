@@ -1,5 +1,27 @@
 # Changelog
 
+## [2.4.3] - 2026-12-02
+
+### Changed
+
+- **TypeScript-миграция оставшихся MAIN-кандидатов (Stages 21–24).**
+  `core/aistudio-files.ts`, `core/claude-intercept.ts`,
+  `core/qwen-intercept.ts`, `core/google-search-intercept.ts` — in-place TS:
+  ambient-типы, аннотации сигнатур и состояния; поведение не менялось.
+  `MAIN_INTERCEPTS` переведён на `.ts`, `js[]` в `background.ts` не менялся.
+- **`claude-intercept`: paste-queue fallback.** В `applyMessageFiles` ветка
+  `attachments[]` обращалась к необъявленному `ptext` (ReferenceError,
+  вложение оставалось заглушкой). Исправлено на `aptext`; добавлены
+  4 регресс-теста `tests/claude-attachments-paste-queue.test.js`.
+
+### Tests
+
+- 318 suites / 4836 passed / 7 skipped; `tsc --noEmit` 0; eslint 0;
+  architecture-lint 0 (228 файлов); `build:prod` exit 0, `dist/` 53 `.js`.
+- Live Chrome: Claude inline-вставка 120 строк → экспорт `[File pasted]:`
+  120/120 без обрезки; paste-queue ветка для текущего формата Claude
+  дормантна (backlog).
+
 ## [2.4.2] - 2026-12-01
 
 ### Changed
