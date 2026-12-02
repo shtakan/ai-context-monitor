@@ -344,11 +344,16 @@ Live `ff-run-k1.log`: `full-history-fail err=api Not_Found`, затем `baseCom
 
 - **MAIN `with(D)`:** 16 файлов Gemini/DeepSeek-цепочек остаются classic.
   Внутри `with` типы не работают; это осознанное решение, не долг.
-- **AI Studio Chrome:** событие `kind=count` от перехватчика в live не
-  наблюдалось; бейдж берёт нативное число из шапки
-  (`aiCmAistudioNativePromptTokens`). В Firefox `kind=count` приходит
-  (`serverTokens=47018`). Продуктового дефекта нет; паритет событий —
-  отдельная низкоприоритетная задача.
+- **AI Studio Chrome (решение 2026-12-02):** автоматическое событие `kind=count` в live
+  Chrome не наблюдается, но ручная подача реального GenerateContent-тела его эмитит
+  (`serverTokens=65`, Stage 15) — парсер/хук рабочие. Бейдж берёт нативное число из
+  шапки (`aiCmAistudioNativePromptTokens`), это авторитетный numerator; `kind=count` —
+  необязательный cross-check. В Firefox событие приходит (`serverTokens=47018`).
+  Продуктового дефекта нет; паритет принят как ограничение, код не менялся.
+- **`aiCmPerf`-диагностика (решение 2026-12-02):** остаётся в коде под гейтом
+  `sessionStorage.aiCmPerf`, по умолчанию выключена; стоимость — один
+  `sessionStorage.getItem` на вызов `extractMessages`. Инструмент дал P1-профиль;
+  удалять только при отдельном решении о релизном бюджете.
 - Qwen history endpoint на чате 4 МБ отвечает ~60 с; на 346 сообщениях
   в live — ~36 с. Это провайдерская задержка, не виджет.
 - Qwen history не содержит usage (`hasUsage=0`): `serverTokens=0` до

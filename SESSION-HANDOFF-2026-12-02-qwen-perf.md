@@ -52,8 +52,9 @@ Evidence: `acceptance/02.12.26/qwen-perf/` (`PLAN.md`, `summary.md`, логи `c
    **полнота истории** — закрыто `1d6042b`.
 3. P2 backlog: автоапдейтер встроенного расширения desktop apps; **Claude paste-queue** —
    закрыто `9a028da` (single-blob fallback для `attachments[]`; `files[]` — exact/preview).
-4. `aiCmPerf`-диагностика осталась в коде (выключена по умолчанию; один
-   `sessionStorage.getItem` на вызов) — решить, оставлять ли в релизе.
+4. **AI Studio `kind=count`** — принято как ограничение 2026-12-02: native header
+   (`aiCmAistudioNativePromptTokens`) — авторитетный numerator, `kind=count` — cross-check.
+   **`aiCmPerf`** — оставлен под гейтом, по умолчанию выключен (решение 2026-12-02).
 
 ## 4. Окружение/команды
 
