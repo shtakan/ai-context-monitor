@@ -151,6 +151,10 @@ function syncApp(app, extVersion, opts) {
   const oldExt = String(readJson(appManifestPath).version || '');
   if (!/^\d+\.\d+\.\d+$/.test(appVersion)) throw new Error(appPkgPath + ': bad app version');
   if (!/^\d+\.\d+\.\d+$/.test(oldExt)) throw new Error(appManifestPath + ': bad extension version');
+  if (oldExt === extVersion) {
+    console.warn('  WARN: extension version is not bumped (' + extVersion +
+      '); this syncs code under the same version');
+  }
 
   const copied = copyContents(DIST, appExt, opts.dryRun);
 
