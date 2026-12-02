@@ -8,13 +8,14 @@
 > Ветка `main`; release commit **`1ec1e8d`**, тег `v2.4.4`; GitHub Release
 > с 3 ассетами + `SHA256SUMS.txt` (Chrome ZIP от workflow, Firefox/source — вручную).
 > Версия: 2.4.4 (`manifest.json` / `package.json` / `package-lock.json`).
-> AMO 2.4.4 — на проверке; desktop apps 1.3.3/1.2.3, sync 2.4.4 — после одобрения.
+> AMO 2.4.4 одобрена и опубликована; desktop apps 1.3.4/1.2.4 синхронизированы
+> с 2.4.4, MSI собраны и проверены; GitHub Releases — шаг владельца.
 > 2.4.4: P1/P1b Qwen (12.9→3.4 с FF, 3.8→1.3 с Chrome), полнота истории Qwen
 > (нет ложного `[LOW CONFIDENCE]`), Claude paste-queue fallback.
 > Jest **321/4870** (7 skipped); eslint 0; catch-hygiene 13/13; arch 0 (228);
 > `tsc` 0; `build`/`build:prod` 0, dist 53 `.js`.
-> Claude live: inline-вставка 120 строк → `[File pasted]:` 120/120;
-> paste-queue ветка дормантна (backlog).
+> Claude live: inline-вставка 120 строк → `[File pasted]:` 120/120; узкий
+> single-blob fallback добавлен (unit 9 тестов).
 > История ниже сохранена как архив.
 
 > **АКТУАЛЬНО 2026-11-30 (2.4.1 выпущен и одобрен AMO).**
