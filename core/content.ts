@@ -1364,7 +1364,7 @@ function aiCmQwenSpaReshoot(): boolean {
 // O-35 (B2-терминал, ФИКС): терминальный шаг реактивации qwen — «DOM отрисовался позже
 // лесенки». Вызывается РОВНО один раз, из последнего таймера aiCmQwenSpaReshoot (6000 мс).
 // Что делает: снимает ТЕКУЩУЮ DOM-базу адаптера тем же вызовом, что и F5-путь
-// (extractMessages(); кэша/латча в адаптере нет — см. adapters/qwen-adapter.ts:155-185),
+// (aiCmAdapterCount(); кэша/латча в адаптере нет — см. adapters/qwen-adapter.ts:155-185),
 // фиксирует её размер в aiCmAdapterBaseCount (по нему aiCmAdapterBaseSeen() даёт вердикт
 // «адаптерная база готова»; aiCmAdapterBaseCount заполняется в processAndSend ТОЛЬКО ниже
 // гарда, поэтому без этой фиксации новый пропускной путь гарда был бы недостижим), и делает
@@ -1387,8 +1387,8 @@ function aiCmQwenTerminalReshoot(): boolean {
   if (isInitialized) return false;                  // контур поднят — терминалу нечего делать
   var termMsgs = -1;                                // -1: фолбэк недоступен; -2: адаптер бросил
   try {
-    if (currentAdapter && typeof currentAdapter.extractMessages === 'function') {
-      termMsgs = currentAdapter.extractMessages().length;
+    if (currentAdapter && (typeof aiCmAdapterCount === 'function' || typeof currentAdapter.extractMessages === 'function')) {
+      termMsgs = (typeof aiCmAdapterCount === 'function') ? aiCmAdapterCount() : currentAdapter.extractMessages().length;
     }
   } catch (eQiTm) {
     termMsgs = -2;
@@ -2453,7 +2453,9 @@ if (isExtensionValid()) {
     }
     if (message.type === 'GET_STATS') {
       if (currentAdapter && (isInitialized || (baseSeen && baseComplete))) {
-        const messages = currentAdapter.extractMessages();
+        // P1-1: число без обхода DOM — baseCount → aiCmAdapterCount() → extract.
+        const messageCount = (baseSeen && typeof baseCount === 'number' && baseCount > 0) ? baseCount
+          : ((typeof aiCmAdapterCount === 'function') ? aiCmAdapterCount() : currentAdapter.extractMessages().length);
         const modelId = resolveCurrentModel();
         // S2.2 (ADR-001): панель НЕ считает число сама — читает зафиксированный снимок
         // через чистый маппер. Null-снимок → tokenCount/contextLimit/percentage = null:
@@ -2469,7 +2471,7 @@ if (isExtensionValid()) {
             tokenCount: (typeof statsPatch.tokenEstimate === 'number') ? statsPatch.tokenEstimate : null,
             contextLimit: (typeof statsPatch.effectiveLimit === 'number') ? statsPatch.effectiveLimit : null,
             percentage: (typeof statsPatch.percentage === 'number') ? statsPatch.percentage : null,
-            messageCount: messages.length
+            messageCount: messageCount
           }
         });
       } else {

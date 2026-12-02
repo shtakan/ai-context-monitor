@@ -146,3 +146,29 @@ function aiCmAdapterPassText(): string {
   }
   return out.join('\n');
 }
+
+/**
+ * P1-1: ЕДИНАЯ точка «сколько сообщений» для путей без текста (GET_STATS, stale,
+ * терминал). Порядок: дешёвый countMessages() адаптера (Qwen — countMessageNodes, без
+ * сборки текста), затем полный extractMessages() как ТОЧНЫЙ fallback.
+ * Контракт числа — как у Adapter.countMessages: база/не-Qwen дают extract.length, у Qwen
+ * приближение сверху; отображаемые метрики по-прежнему берут baseCount/aiCmAdapterBaseCount.
+ * Сбой любого уровня → 0 («сообщений нет»), вызывающий не обязан ловить.
+ */
+function aiCmAdapterCount(): number {
+  if (typeof currentAdapter === 'undefined' || !currentAdapter) return 0;
+  try {
+    if (typeof currentAdapter.countMessages === 'function') {
+      var counted = Number(currentAdapter.countMessages());
+      if (isFinite(counted) && counted >= 0) return counted;
+    }
+  } catch (eCount) { swallowSoft(eCount, 'content:adapter-count'); }
+  try {
+    if (typeof currentAdapter.extractMessages !== 'function') return 0;
+    var list = currentAdapter.extractMessages();
+    return (list && typeof list.length === 'number') ? list.length : 0;
+  } catch (eExtract) {
+    swallowSoft(eExtract, 'content:adapter-count-fallback');
+    return 0;
+  }
+}

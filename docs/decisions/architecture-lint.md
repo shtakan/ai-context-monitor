@@ -40,6 +40,7 @@ MAIN, динамический `import()`), а не к позиции в фай�
 | `main-no-chrome` | `core/*-intercept.js`, `core/page-intercept.js` | идентификатор `chrome` | MAIN-мир не имеет `chrome.*`; мост — CustomEvent в ISOLATED |
 | `main-no-dynamic-import` | те же MAIN-файлы | `import(...)` | рантайм-ESM в MAIN требует `web_accessible_resources`; статические import собираются в IIFE |
 | `baseSeen-single-bare-write` | `core/**` | вторая запись `baseSeen = true;` без скобок | в `core/content.ts` ровно одна голая запись; новая точка — `baseSeen = (true);` |
+| `adapter-extract-via-gateway` | всё, кроме `adapters/` и `core/content-process-prelude.ts` | прямой `currentAdapter.extractMessages()` вне санкционированного текст-пути | P1-1 (2026-12-02): число берёт `aiCmAdapterCount()`, текст — `aiCmAdapterPassGet/Text`; исключения — срез-фолбэк pass-кэша и `aiCmTryGeminiDomBase` (Gemini DOM-base) |
 
 Семантика «молчаливого catch» совпадает с `tests/catch-hygiene.test.js`
 (комментарии не считаются телом; строковые литералы не маскируют no-op),
@@ -112,7 +113,7 @@ baseline не нужен). Полный перенос с content-addressed base
 
 | Гейт | Результат |
 |---|---|
-| `node tools/architecture-lint.mjs` | exit 0, 5 rules / 308 files / 0 violations |
+| `node tools/architecture-lint.mjs` | exit 0, 6 rules / 228 files / 0 violations (`--root` — для тестов на временных фикстурах) |
 | `npx tsc --noEmit` | exit 0 |
 | `npx tsc -p tsconfig.strict.json` | exit 0 |
 | `npx jest` | зелёный (без изменений в тестах) |
