@@ -574,7 +574,7 @@ describe('R2: qfReset на SPA-переходе', function () {
 });
 
 describe('R2: source-пины связки (перехватчик, регистрация, экспорт)', function () {
-  const intercept = read('core/qwen-intercept.js');
+  const intercept = read('core/qwen-intercept.ts');
   const background = read('core/background.ts');
   const baseHandler = read('core/base-handler.ts');
   const content = read('core/content-manual-export.ts');

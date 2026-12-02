@@ -28,7 +28,8 @@ const SF = require('./helpers/load-esm.js').loadEsmModule('utils/stream-frames.t
 
 // Stage 19: parseQwenHistory и helper-семейство — в utils/qwen-history-parser.ts.
 // Песочница режет объявления из объединённого текста (ядро + парсер).
-const INTERCEPT_SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'qwen-intercept.js'), 'utf8') +
+const INTERCEPT_SRC = readCore('core/qwen-intercept.ts',
+  fs.readFileSync(path.join(__dirname, '..', 'core', 'qwen-intercept.ts'), 'utf8')) +
   '\n' + require('./helpers/qwen-source.js').parserStripped;
 
 // Рез по балансу фигурных скобок (конвенция сьюта: tests/qwen-o39-history-reasoning.test.js).

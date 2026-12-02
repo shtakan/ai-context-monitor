@@ -15,7 +15,7 @@ const { readCore } = require('./helpers/core-src.js');
 const { stripTypesKeepComments } = require('./helpers/read-module-source.js');
 
 const N = loadEsmModule('utils/export/native-chain.ts');
-const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.js');
+const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.ts');
 const MGR_SRC = readCore('core/export-manager.ts');
 const PAGE_SRC = stripTypesKeepComments(fs.readFileSync(path.join(__dirname, '..', 'core', 'page-intercept.ts'), 'utf8'), 'core/page-intercept.ts');
 const CHATGPT_PARSER = loadEsmModule('utils/chatgpt-conversation-parser.ts');

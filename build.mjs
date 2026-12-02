@@ -187,7 +187,7 @@ const MAIN_INTERCEPTS = [
   'core/claude-intercept.ts',
   'core/perplexity-intercept.ts',
   'core/google-search-intercept.js',
-  'core/qwen-intercept.js',
+  'core/qwen-intercept.ts',
 ];
 
 /**

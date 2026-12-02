@@ -69,7 +69,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   var DEBUG_LOGS = false;
   var GATE_SEEN = false;
   try {
-    window.addEventListener('ai-cm-debug-logs', function (ev) {
+    window.addEventListener('ai-cm-debug-logs', function (ev: any) {
       DEBUG_LOGS = !!(ev && ev.detail);
       GATE_SEEN = true;
       // O-35 (ДИАГНОСТИКА, только измерение): канон utils/debug.ts получает флаг тем же
@@ -208,7 +208,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     } catch (eQ) { /* ignore */ }
     return '';
   }
-  function chrOf(url) {
+  function chrOf(url?: any) {
     try {
       var m = /\/c\/([A-Za-z0-9_-]+)/.exec(String(location.pathname || ''));
       if (m) return m[1];
@@ -648,7 +648,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     for (var oi = 0; oi < turns.length; oi++) {
       if (typeof turns[oi].order === 'number' && turns[oi].order > maxOrder) maxOrder = turns[oi].order;
     }
-    var added = {
+    var added: any = {
       key: key,
       order: maxOrder + 1,
       model: model,
@@ -1214,7 +1214,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
         // Пустая строка — валидный fileText (служебный ход), поэтому проверяем тип, не truthy.
         var fileAnswer = (typeof t.fileText === 'string') ? t.fileText : t.answer;
         var fileMsgText = composeTurnText(fileAnswer, t.reasoning);
-        var msg = { role: 'assistant', text: fileMsgText, reasoning: t.reasoning || '' };
+        var msg: any = { role: 'assistant', text: fileMsgText, reasoning: t.reasoning || '' };
         // hiddenReasoning — та же пометка, что у DeepSeek: сырой режим экспорта
         // (utils/export-emit-pipeline.ts:includeHiddenExportBlocks) читает её,
         // обычный режим урезает секции до [ANSWER] (stripReasoningSections).
@@ -1274,7 +1274,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
           catch (eNativeFiles) { if (typeof swallow === 'function') swallow(eNativeFiles, 'qwen:native-files-sections'); }
         }
         if (!sec) { nativeNodes.push(nn); continue; }
-        var nodeCopy = {};
+        var nodeCopy: any = {};
         for (var nk in nn) {
           if (Object.prototype.hasOwnProperty.call(nn, nk)) nodeCopy[nk] = nn[nk];
         }
@@ -1629,7 +1629,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
       ts: Date.now(), event: 'paginate-request', chat: String(pq.chatId).slice(0, 8),
       page: pq.pages + 1, cursor: String(pq.cursor).slice(0, 8), src: pq.cursorSrc
     });
-    var opts = { method: 'GET', credentials: 'include' };
+    var opts: RequestInit = { method: 'GET', credentials: 'include' };
     if (pq.headers) opts.headers = pq.headers;
     var promise;
     try { promise = originalFetch.call(window, url, opts); }
@@ -1637,7 +1637,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     Promise.resolve(promise).then(function (resp) {
       if (!pq || !pq.running || pq.aborted) return null;
       if (!resp || !resp.ok) {
-        var eHttp = new Error('http ' + (resp ? resp.status : 'none'));
+        var eHttp: any = new Error('http ' + (resp ? resp.status : 'none'));
         eHttp.status = resp ? resp.status : 0;
         throw eHttp;
       }
@@ -2081,7 +2081,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
   // присылает последний завершённый живой ход; применяем его только к пустому
   // pending-ходу. detail — JSON-строка (Xray Firefox, как у archive-restore).
   try {
-    window.addEventListener('ai-cm-qwen-live-tail-restore', function (ev) {
+    window.addEventListener('ai-cm-qwen-live-tail-restore', function (ev: any) {
       var d = ev && ev.detail;
       if (typeof d === 'string') { try { d = JSON.parse(d); } catch (eTailParse) { swallow(eTailParse, 'qwen:live-tail-restore-parse'); return; } }
       if (!d || typeof d !== 'object' || (d.site && d.site !== 'qwen')) return;
@@ -2176,9 +2176,9 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
 
   // O-57: единая точка пропуска страницы, когда полная история уже принята (диагностика
   // и форма ответа applyHistoryPayload — в одном месте).
-  function skipFullHistoryPage(meta, transport) {
+  function skipFullHistoryPage(meta: any, transport?: any) {
     var m = meta || {};
-    var ev = { ts: Date.now(), event: 'skip', reason: 'full-history-applied', url: m.url || '' };
+    var ev: any = { ts: Date.now(), event: 'skip', reason: 'full-history-applied', url: m.url || '' };
     if (transport) ev.transport = transport;
     diagTag('qwen-history', ev);
     return { added: 0, foreign: false, blocked: 'full-history' };
@@ -2215,7 +2215,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     mergeQwenHeaders(collectRequestHeaders(input, init));
   }
   function nativeFullHeaders() {
-    var out = {};
+    var out: any = {};
     for (var k in qwenAuthHeaders) {
       if (Object.prototype.hasOwnProperty.call(qwenAuthHeaders, k)) out[k] = qwenAuthHeaders[k];
     }

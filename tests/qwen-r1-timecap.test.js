@@ -35,7 +35,7 @@ function read(rel) {
   return /\.tsx?$/.test(rel) ? stripTypesKeepComments(src, rel) : src;
 }
 const PAGINATION_SRC = read('core/qwen-pagination.ts');
-const INTERCEPT_SRC = read('core/qwen-intercept.js');
+const INTERCEPT_SRC = read('core/qwen-intercept.ts');
 const STATE_SRC = read('core/state.ts');
 const WIDGET_SRC = read('core/widget.ts');
 const CONTENT_SRC = read('core/content.ts');

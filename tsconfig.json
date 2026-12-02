@@ -64,7 +64,8 @@
     "core/gemini-rpc.ts",
     "core/perplexity-intercept.ts",
     "core/page-intercept.ts",
-    "core/claude-intercept.ts"
+    "core/claude-intercept.ts",
+    "core/qwen-intercept.ts"
   ],
   "exclude": [
     "node_modules",
