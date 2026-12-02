@@ -24,16 +24,16 @@
 - CI: PR #8 Lint **success**; main Lint **success** (`5166862`);
   Release ZIP workflow **success** (event `release`); прежний PR #6 Lint
   success (head `27c624b`)
-- P1 Qwen (2026-12-02): серия `2a10bb2`…`9c42229` в `main` (HEAD `9c42229`),
-  Chrome live PASS; Lint #597–#603 **success**; рабочее дерево чистое
+- P1 Qwen (2026-12-02): серия `2a10bb2`…`1d6042b` в `main` (HEAD `1d6042b`),
+  Chrome live PASS; Lint #597–#603 **success** (`1d6042b` — на пуш); дерево чистое
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-02, HEAD `9c42229` / release `v2.4.3`)
+## 2. Метрики (2026-12-02, HEAD `1d6042b` / release `v2.4.3`)
 
 - `content.ts`: **3 198** строк (цель ≤3 200 — выполнено)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
-- tests: **320 suites / 4851 passed / 7 skipped / 0 failed** (+`adapter-pass-cache-freshness`,
-  +`tokenizer-feature-equivalence`, +2 теста `countMessageNodes`)
+- tests: **320 suites / 4862 passed / 7 skipped / 0 failed** (+`qwen-pagination` O-58,
+  +`adapter-pass-cache-freshness`, +`tokenizer-feature-equivalence`, +2 теста `countMessageNodes`)
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
 - architecture-lint: **0** (228 файлов; +`types/aistudio-files.d.ts`,
@@ -129,9 +129,9 @@ Stages 15–24 закрыты и закоммичены:
   dist 46 584 байта (только minified-имена). Live — в общей матрице.
   Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage24-2026-12-02/`.
 
-**P1 Qwen — закрыт 2026-12-02** (серия `2a10bb2`…`9c42229`, HEAD `9c42229`). Профиль,
+**P1 Qwen — закрыт 2026-12-02** (серия `2a10bb2`…`1d6042b`, HEAD `1d6042b`). Профиль,
 бюджет и логи: `acceptance/02.12.26/qwen-perf/` (`PLAN.md`, `summary.md`, `perf-report.mjs`,
-`profile-report.js`, `ff-run-{c1,c2,d1,e1,f1,g1,h1,j1}.log`, `chrome-run-a1.json`). Чат
+`profile-report.js`, `ff-run-{c1,c2,d1,e1,f1,g1,h1,j1,k1}.log`, `chrome-run-a1.json`). Чат
 376 сообщений / 4.1 МБ. Firefox: снимок `payload-shape → history emit`
 **12 943 → 3 482 мс**; обходов DOM на снимок **3–4 → 1**; токенизация 4 МБ
 **229 → 32 мс**; steady-state цикл «3 с каждые 4 с» (19 из 40 вызовов шли из
@@ -147,7 +147,10 @@ Stages 15–24 закрыты и закоммичены:
 ревизию двигает observer на `hasNewText`); в `ff-run-j1.log` тяжёлых обходов **3 вместо 4**
 (9.4 с вместо 13.2), бюджет **3 401 мс**, один проход — cache-hit. Второй пред-исторический
 проход инвалидирован новым текстом (оба снимка структурно совпали) — инвалидация осознанно
-консервативная; возможное уточнение по `aiCmDomTextSig` — кандидат, не задача.
+консервативная; возможное уточнение по `aiCmDomTextSig` — кандидат, не задача. Полнота
+истории (`1d6042b`): full-history 200 с `success:false` больше не помечается `done`;
+fallback на базовую страницу (`has_more_older=false`) → `baseComplete=1`, файл без
+`[LOW CONFIDENCE]`, тело экспорта не изменилось.
 
 **2.4.3 опубликован 2026-12-02:** PR #8 смержен (`5166862`), тег `v2.4.3`,
 GitHub Release + 3 ассета (Chrome ZIP от workflow, Firefox/source — вручную).
@@ -181,16 +184,15 @@ history отдаёт `size_bytes` blob (113 563) против длины тек�
 `extracted_content`, или убрать fallback. Любой вариант — с тестами на
 несколько вставок. Evidence: `acceptance/02.12.26/claude-live/`.
 
-**Backlog (P1-хвост, полнота истории Qwen):** на чате 376 сообщений снимок остаётся
-`baseComplete=false`: страница истории отдаёт все сообщения, а запрос полной истории
-(`/api/v2/chats/<id>` без query) возвращает пустой ответ, который `applyHistoryPayload`
-трактует как `skip reason=no-messages` — не как «дошли до корня». Пагинация упирается в
-потолок → `partialSoft` → бейдж «~22.2 %», файл с префиксом `[LOW CONFIDENCE]`
-(`isLowConfidenceBase: baseComplete !== true`). Содержимое файла при этом совпадает с чатом.
-Пока решено оставить консервативно; отдельная задача — считать валидный 200 с пустым списком
-(и `has_more_older=false`) корнем и эмитить `complete=true`, с тестами на «пустая последняя
-страница» vs «сбой провайдера». Evidence: `acceptance/02.12.26/qwen-perf/ff-run-i1.log`,
-`[LOW CONFIDENCE]_ai-context-monitor-qwen-Qwen3.7-Plus-2026-12-02-17-11.md`.
+**P1-хвост, полнота истории Qwen — закрыт 2026-12-02 (`1d6042b`):** живой замер показал,
+что `/api/v2/chats/<id>` без query отвечает HTTP 200 с `success:false, data.code=Not_Found`
+(«диалог удалён»), а не пустым списком. Прежний код ставил `fh=done` до проверки конверта и
+терял пагинацию. Теперь конверт проверяется до `fh=done`; ошибка/пустой документ уходят в
+fallback на базовую страницу, `complete=true` — только при `has_more_older=false` базы.
+Live `ff-run-k1.log`: `full-history-fail err=api Not_Found`, затем `baseComplete=1`, бейдж
+22.2 % без «~», файл без префикса; тело экспорта побайтово равно прежнему (678 167 B,
+тело 594 645 символов, hash совпал). Evidence: `ff-run-k1.log`,
+`ai-context-monitor-qwen-Qwen3.7-Plus-2026-12-02-18-32.md`.
 
 ## 4. Живая приёмка
 
@@ -201,6 +203,10 @@ history отдаёт `size_bytes` blob (113 563) против длины тек�
 - P1b Qwen/Firefox live 2026-12-02 (HEAD `9c42229`): PASS — cache-hit подтверждён
   (проход без строки `[perf]`), тяжёлых обходов 3 вместо 4, бюджет 3 401 мс. Лог
   `ff-run-j1.log`.
+- Полнота истории Qwen live 2026-12-02 (HEAD `1d6042b`): PASS — `full-history-fail`
+  `api Not_Found` → fallback → `baseComplete=1`, бейдж 22.2 % без «~», файл без
+  `[LOW CONFIDENCE]`; тело экспорта побайтово равно прежнему. Лог `ff-run-k1.log`,
+  файл `ai-context-monitor-qwen-Qwen3.7-Plus-2026-12-02-18-32.md`.
 - P1 Qwen/Chrome live 2026-12-02 (Chrome 158, bsk Agent Window, unpacked `dist`, HEAD
   `0825268`, тот же чат): PASS — снимок 1 337 мс (было 3 809), один тяжёлый обход DOM,
   токенизация 27 мс, бейдж `~22.2%` перерисован на 20-й секунде без нового прохода.
