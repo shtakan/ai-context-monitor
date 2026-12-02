@@ -346,7 +346,7 @@ describe('O-35: КРИТЕРИЙ ЖИВОЙ ПРИЁМКИ Qwen (эталон т
   });
 
   test('провайдер стейта = qwen, отдельная строка reasoning в контракте detail', function () {
-    const intercept = read('core/qwen-intercept.js');
+    const intercept = read('core/qwen-intercept.ts');
     // qwenUsage с отдельным reasoningTokens — источник отдельной строки тултипа
     expect(intercept).toContain('reasoningTokens: (typeof usage.reasoning === \'number\') ? usage.reasoning : 0');
     expect(intercept).toContain('outputTokens: (typeof usage.output === \'number\') ? usage.output : 0');
@@ -363,7 +363,7 @@ describe('O-35: КРИТЕРИЙ ЖИВОЙ ПРИЁМКИ Qwen (эталон т
 });
 
 describe('O-35 (G3): R-D на каждый путь записи базы Qwen', function () {
-  const intercept = read('core/qwen-intercept.js');
+  const intercept = read('core/qwen-intercept.ts');
 
   test('единственная точка записи базы — emitBaseSnapshot-аналог за гардом непустого текста', function () {
     // Записи в базу у Qwen ровно ДВЕ: (1) живой SSE через endStream → emitSnapshot и

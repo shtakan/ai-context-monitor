@@ -299,6 +299,10 @@ interface Window {
   __aiCmClaudeInterceptInstalled?: boolean;
   /** claude-intercept.ts: гвард одноразовой регистрации paste-message listener. */
   __aiCmPasteMsgListenerInstalled?: boolean;
+  /** qwen-intercept.ts: гвард повторной установки IIFE. */
+  __aiCmQwenInterceptInstalled?: boolean;
+  /** qwen-intercept.ts: отладочный мост (isQwenCompletions/isQwenHistory/…). */
+  __aiCmQwenBridge?: any;
   /** UMD-зеркала модулей (инструменты/отладка/тесты); типизация — Фаза 3. */
   AiCmState?: any;
   AiCmWidget?: any;
