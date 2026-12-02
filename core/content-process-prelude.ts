@@ -67,39 +67,78 @@ function aiCmProcessPrelude(): any[] | null {
   return aiCmDomListS1;
 }
 
-// ===== P1-2: один снимок DOM на проход processAndSend =========================================
-// Холодный проход (baseSeen=false) вытаскивал адаптер ТРИЖДЫ за один task:
+// ===== P1-2/P1b: снимок DOM адаптера ==========================================================
+// P1-2 (5e0f06f): холодный проход (baseSeen=false) вытаскивал адаптер ТРИЖДЫ за один task:
 //   processAndSend (messageCount) → getFullDialogText (effective пуст) → экспортный фолбэк.
-// На истории 350+ сообщений это 3×~3 с в Firefox. Список первого вызова живёт ровно до конца
-// текущего task (микрозадача его чистит), поэтому следующий проход снимает DOM заново.
-// Семантика прежняя: каждый потребитель получает те же сообщения, что получил бы сам.
+// Список первого вызова живёт ровно до конца текущего task (микрозадача его чистит).
+//
+// P1b: у Qwen этот же проход повторяется таймерами каждые ~4 с, пока провайдер отдаёт
+// историю (~30 с), и каждый раз это ~3 с обхода на 376 сообщениях. Кэш живёт МЕЖДУ task'ами
+// до первого из трёх событий:
+//   1) observer увидел новый текст → aiCmDomRevision выросла (core/content-observer.ts);
+//   2) сменился чат/адаптер → другой ключ site|convId;
+//   3) истёк TTL 10 с — страховка от мутаций, которые observer не считает текстом
+//      (attributes не наблюдаются, virtualized-removal без нового текста).
+// Для остальных сайтов семантика P1-2 прежняя: кэш чистится микрозадачей.
+var AI_CM_ADAPTER_PASS_TTL_MS = 10000;
 var aiCmAdapterPassList: any[] | null = null;
+var aiCmAdapterPassKey = '';
+var aiCmAdapterPassAt = 0;
 
-/** Список адаптера текущего task (или результат extract) — один обход DOM на проход. */
+/** Текущая ревизия DOM; в срез-песочницах observer'а нет — считаем её нулевой. */
+function aiCmAdapterPassRevision(): number {
+  return (typeof aiCmDomRevisionNow === 'function') ? aiCmDomRevisionNow() : 0;
+}
+
+/** Ключ снимка: сайт + чат + ревизия DOM + число узлов. Для не-Qwen — сайт + task. */
+function aiCmAdapterPassCacheKey(qwen: boolean): string {
+  var site = (typeof currentAdapter !== 'undefined' && currentAdapter && currentAdapter.siteName) ? currentAdapter.siteName : '';
+  if (!qwen) return site + '|task';
+  var cid = (typeof getCurrentConvId === 'function') ? (getCurrentConvId() || '') : '';
+  // Число узлов — дешёвый сигнал «DOM отрисовался/схлопнулся», независимый от observer'а:
+  // пустой снимок до прихода истории не должен пережить появление сообщений.
+  var nodes = (typeof (currentAdapter as any).countMessageNodes === 'function')
+    ? ((currentAdapter as any).countMessageNodes() || 0) : -1;
+  return site + '|' + cid + '|' + aiCmAdapterPassRevision() + '|' + nodes;
+}
+
+/** Снимок адаптера: один обход DOM на task (P1-2), у Qwen — между task'ами (P1b). */
 function aiCmAdapterPassGet(extract: any): any[] {
-  if (aiCmAdapterPassList) return aiCmAdapterPassList;
+  var qwen = (typeof currentAdapter !== 'undefined' && !!currentAdapter && currentAdapter.siteName === 'qwen');
+  var key = aiCmAdapterPassCacheKey(qwen);
+  var now = Date.now();
+  var age = now - aiCmAdapterPassAt;
+  if (aiCmAdapterPassList !== null && key === aiCmAdapterPassKey &&
+      age >= 0 && age < AI_CM_ADAPTER_PASS_TTL_MS) {
+    return aiCmAdapterPassList;
+  }
   var list = (typeof extract === 'function') ? extract() : [];
   if (!Array.isArray(list)) list = [];
   aiCmAdapterPassList = list;
-  if (typeof Promise !== 'undefined' && Promise && typeof Promise.resolve === 'function') {
-    Promise.resolve().then(function () { aiCmAdapterPassList = null; });
+  aiCmAdapterPassKey = key;
+  aiCmAdapterPassAt = now;
+  if (!qwen && typeof Promise !== 'undefined' && Promise && typeof Promise.resolve === 'function') {
+    var clearKey = key;
+    Promise.resolve().then(function () {
+      // Не чистим чужой (Qwen) снимок, если он успел лечь в этом же task.
+      if (aiCmAdapterPassKey === clearKey) {
+        aiCmAdapterPassList = null;
+        aiCmAdapterPassKey = '';
+      }
+    });
   }
   return list;
 }
 
 /** Текст полного диалога из того же снимка (getFullDialogText без второго обхода DOM). */
 function aiCmAdapterPassText(): string {
-  var list = aiCmAdapterPassList;
-  if (!list) {
-    if (typeof currentAdapter === 'undefined' || !currentAdapter ||
-        typeof currentAdapter.extractMessages !== 'function') {
-      return (typeof currentAdapter !== 'undefined' && currentAdapter &&
-        typeof currentAdapter.getFullDialogText === 'function') ? currentAdapter.getFullDialogText() : '';
-    }
-    // Текст — тот же extract → join('\n'), но снимок попадает в кэш: следующий потребитель
-    // в этом task (экспортный фолбэк) уже не обходит DOM.
-    list = aiCmAdapterPassGet(function () { return currentAdapter.extractMessages(); });
+  if (typeof currentAdapter === 'undefined' || !currentAdapter ||
+      typeof currentAdapter.extractMessages !== 'function') {
+    return (typeof currentAdapter !== 'undefined' && currentAdapter &&
+      typeof currentAdapter.getFullDialogText === 'function') ? currentAdapter.getFullDialogText() : '';
   }
+  // Тот же снимок, что у processAndSend: экспортный фолбэк не обходит DOM второй раз.
+  var list = aiCmAdapterPassGet(function () { return currentAdapter.extractMessages(); });
   var out = [];
   for (var i = 0; i < list.length; i++) {
     var m = list[i];
