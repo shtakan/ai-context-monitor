@@ -2,13 +2,13 @@
 
 **Читать первым:** `STATE.md` (метрики, коммиты, ограничения).
 **Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
-**Ветка:** `main`, HEAD `9a028da` (P1 `2a10bb2`…`1d6042b` + Claude `9a028da`),
-CI Lint #605 success; `9a028da` — на пуш.
+**Ветка:** `main`, HEAD `2a3862e` (P1 `2a10bb2`…`1d6042b` + Claude/desktop `2a3862e`),
+CI Lint #605 success; `2a3862e` — на пуш.
 
 ## 1. Состояние
 
 - Версия **2.4.3** (не менялась); релиз `v2.4.3` = `5166862`.
-- Гейты: Jest **320 / 4867 / 7 skipped**, tsc 0, eslint 0, catch-hygiene 13/13 (422),
+- Гейты: Jest **321 / 4870 / 7 skipped**, tsc 0, eslint 0, catch-hygiene 13/13 (422),
   architecture-lint 0 (228), build 53 `.js`.
 - Рабочее дерево после docs-коммита чистое; push — шаг владельца.
 
