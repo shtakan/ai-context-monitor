@@ -118,6 +118,14 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
 сейчас обновление 2.4.x → 2.4.y требует ручной синхронизации `dist` в оба
 репозитория, правки `polyfill.js`, пересборки бандла и MSI.
 
+**Backlog (P2, Claude paste-queue):** live 2026-12-02 показал, что fallback
+`paste-queue` для `attachments[]` дормантный на текущем формате Claude:
+history отдаёт `size_bytes` blob (113 563) против длины текста (10 811/14 771),
+`paste-match miss`, работает inline `extracted_content`. Варианты: оставить
+защитным (текущее решение), матчить единственный blob-кандидат при пустом
+`extracted_content`, или убрать fallback. Любой вариант — с тестами на
+несколько вставок. Evidence: `acceptance/02.12.26/claude-live/`.
+
 ## 4. Живая приёмка
 
 - 2.3: 8 площадок PASS.
