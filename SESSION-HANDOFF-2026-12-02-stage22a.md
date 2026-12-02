@@ -71,8 +71,22 @@ build:prod 53 `.js`, load smoke PASS. Evidence:
 Source-пины, привязанные к тексту объявлений, обновлены:
 `SETTLE_DELAYS`, `lastEmitDetail`, `lastEmitDetailConvId`.
 
-## 6. Что дальше
+## 6. Claude live 2026-12-02 (Chrome)
 
-1. Live-матрица Claude перед релизом: история, F5, SPA, вложение/паста,
-   бейдж, settle (включая исправленную paste-queue ветку).
+Расширение unpacked из `dist` (Secure Preferences:
+`...\ai-context-monitor-clean\dist`). В чат `0148f2b7…` вставлены 120 строк
+(10 811 символов), отправлены, экспорт TXT снят.
+
+- inline-ветка **PASS**: `[File pasted]:` + 120/120 строк, без обрезки;
+  `msgs=13`, `textLen=121952`, бейдж 6.8 %.
+- paste-queue ветка **не упражнялась**: `size_bytes=113563` (blob) против
+  текста 10 811/14 771 → `paste-match miss`, `hist-attach source=inline`.
+  Фикс `ca20a8a` корректен, но для текущего формата Claude дормантный.
+- Evidence: `acceptance/02.12.26/claude-live/`.
+
+## 7. Что дальше
+
+1. Решение по paste-queue fallback: оставить защитным, расширить матчинг
+   (единственный blob-кандидат при пустом `extracted_content`) или убрать
+   для Claude. Отдельная продуктовая задача.
 2. Stage 23 — `qwen-intercept` (2–2.5 дня), Stage 24 — `google-search-intercept`.

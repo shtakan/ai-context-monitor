@@ -173,12 +173,20 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
   `core/claude-intercept.js` строка-в-строку (type-only коммит); load smoke
   в vm (guard, fetch hook, 5 listeners) PASS. Отдельный фикс `ca20a8a`:
   `ptext` → `aptext` (поведение ветки paste-queue) + 4 регресс-теста.
-  Live не снимался; Claude в общей live-матрице перед релизом.
+  Live: см. Claude live 2026-12-02 ниже.
   Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage22a-2026-12-02/`.
 - TS Stage 22b (2026-12-02, `534ca03`): углублённые payload-типы Claude
   (SSE, snapshot detail, paste-entry, block/file); type-strip байт-в-байт
-  равен pre-22b. Гейты 318/4836/7; live не снимался.
+  равен pre-22b. Гейты 318/4836/7; live: см. Claude live 2026-12-02 ниже.
   Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage22b-2026-12-02/`.
+- Claude live 2026-12-02 (Chrome, unpacked `dist`, коммит `534ca03` +
+  `ca20a8a`): inline-ветка **PASS** — вставка 120 строк (10 811 символов)
+  → экспорт `[File pasted]:` 120/120, без обрезки; `msgs=13`,
+  `textLen=121952`, бейдж 6.8 %. Paste-queue ветка **не упражнялась**:
+  Claude отдаёт `size_bytes=113563` (blob) против текста 10 811/14 771 →
+  `paste-match miss`, `hist-attach source=inline`. Фикс корректен, но для
+  текущего формата Claude дормантный; покрытие — unit-тест.
+  Evidence: `acceptance/02.12.26/claude-live/`.
 - Release 2.4.2 2026-12-01: PR #6 CI **PASS** (Lint 1m), merge
   `a8889ed`, tag `v2.4.2`, GitHub Release + asset
   `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена и опубликована**
@@ -189,7 +197,8 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
   `ts-stage18a-2026-12-01/`, `ts-stage18b-2026-12-01/`,
   `ts-stage19-2026-12-01/`, `ts-stage20-2026-12-01/`,
   `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`,
-  `ts-stage22a-2026-12-02/`, `ts-stage22b-2026-12-02/`.
+  `ts-stage22a-2026-12-02/`, `ts-stage22b-2026-12-02/`,
+  `acceptance/02.12.26/claude-live/`.
 - BUG-27 live: нормализованные MD↔TXT и JSON↔JSON — 268/268, diff 0.
 - BUG-28 Firefox live 2026-11-29 15:55: PASS — A 118.6 %, B 25 %,
   cache-replay ×3, бейдж за 0.7–1.1 с, один max-hold 10.4 с.
