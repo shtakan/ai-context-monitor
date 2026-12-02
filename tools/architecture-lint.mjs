@@ -15,6 +15,7 @@
  *   node tools/architecture-lint.mjs
  *   node tools/architecture-lint.mjs --list-rules
  *   node tools/architecture-lint.mjs --json
+ *   node tools/architecture-lint.mjs --root <dir>   (тесты: временные фикстуры)
  *
  * Выход: 0 — чисто, 1 — нарушения, 2 — ошибка запуска.
  * Интеграция: npm run lint:arch в CI (вне Jest — behavior-gate не растёт).
@@ -26,7 +27,22 @@ import { fileURLToPath } from 'node:url';
 import { parse as babelParse } from '@babel/parser';
 import babelTypes from '@babel/types';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+/** Корень скана: --root <dir> (тесты линтера на временных фикстурах), иначе корень репо. */
+function resolveRoot(argv) {
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--root') {
+      const value = argv[i + 1];
+      if (!value) throw new Error('--root требует значение');
+      return path.resolve(value);
+    }
+    if (argv[i].startsWith('--root=')) {
+      return path.resolve(argv[i].slice('--root='.length));
+    }
+  }
+  return DEFAULT_ROOT;
+}
 
 /** Каталоги, которые не являются исходниками продукта. */
 const SKIP_DIRS = new Set([
@@ -59,8 +75,8 @@ function walk(dir, out) {
   return out;
 }
 
-function rel(abs) {
-  return path.relative(ROOT, abs).split(path.sep).join('/');
+function rel(root, abs) {
+  return path.relative(root, abs).split(path.sep).join('/');
 }
 
 function parse(file) {
@@ -128,6 +144,11 @@ function isSilentCatch(clause) {
 function isIdentifierNamed(node, name) {
   return node.type === 'Identifier' && node.name === name;
 }
+
+/** Файлы/вызовы, которым прямой extractMessages() разрешён осознанно (P1-1). */
+const ADAPTER_EXTRACT_ALLOWED_FILES = new Set(['core/content-process-prelude.ts']);
+const ADAPTER_EXTRACT_PASS_CALLS = new Set(['aiCmAdapterPassGet', 'aiCmAdapterPassText']);
+const ADAPTER_EXTRACT_TEXT_FUNCS = new Set(['aiCmTryGeminiDomBase']);
 
 const RULES = [
   {
@@ -215,6 +236,27 @@ const RULES = [
       });
     },
   },
+  {
+    id: 'adapter-extract-via-gateway',
+    description:
+      'currentAdapter.extractMessages() — только adapters/, gateway (content-process-prelude) ' +
+      'и санкционированный текст-путь (aiCmAdapterPassGet/Text, aiCmTryGeminiDomBase); счётчик — aiCmAdapterCount()',
+    applies: (file) => !file.startsWith('adapters/') && !ADAPTER_EXTRACT_ALLOWED_FILES.has(file),
+    check(sourceFile, file, report) {
+      forEachNode(sourceFile, (node) => {
+        if (node.type !== 'CallExpression') return;
+        if (!isCurrentAdapterExtract(node.callee)) return;
+        if (insideSanctionedExtract(node)) return;
+        report({
+          file,
+          node,
+          message:
+            'прямой extractMessages() обходит gateway: для числа используйте aiCmAdapterCount(), ' +
+            'для текста — aiCmAdapterPassGet/Text (один снимок DOM на task)',
+        });
+      });
+    },
+  },
 ];
 
 function isPropertyName(node) {
@@ -232,19 +274,82 @@ function isDeclarationName(node) {
   return false;
 }
 
+/** Разворачивает TS/скобочные обёртки: (x as any), (x!), (x). */
+function unwrapExpression(node) {
+  let current = node;
+  while (current && (current.type === 'TSAsExpression' || current.type === 'TSTypeAssertion' ||
+    current.type === 'TSNonNullExpression' || current.type === 'ParenthesizedExpression')) {
+    current = current.expression;
+  }
+  return current;
+}
+
+/** Имя статического метода MemberExpression (a.b / a['b']). */
+function memberName(node) {
+  if (!node || node.type !== 'MemberExpression') return null;
+  if (!node.computed) return node.property && node.property.type === 'Identifier' ? node.property.name : null;
+  return node.property && node.property.type === 'StringLiteral' ? node.property.value : null;
+}
+
+/** currentAdapter.extractMessages(...) — прямой вызов адаптера (с TS-обёртками). */
+function isCurrentAdapterExtract(callee) {
+  if (!callee || callee.type !== 'MemberExpression') return false;
+  if (memberName(callee) !== 'extractMessages') return false;
+  return isIdentifierNamed(unwrapExpression(callee.object), 'currentAdapter');
+}
+
+/**
+ * Вызов внутри санкционированного текст-пути: pass-кэш (aiCmAdapterPassGet/Text),
+ * Gemini DOM-base (aiCmTryGeminiDomBase) либо срез-фолбэк gateway/pass-кэша
+ * (`typeof aiCmAdapterPassGet|aiCmAdapterCount === 'function' ? … : currentAdapter.extractMessages()`).
+ * Все эти пути берут ТЕКСТ/сообщения либо дублируют число только там, где gateway недоступен
+ * (песочницы/срезы); в проде aiCmAdapterCount определён всегда.
+ */
+const ADAPTER_EXTRACT_AVAILABILITY_PROBES = new Set(['aiCmAdapterPassGet', 'aiCmAdapterPassText', 'aiCmAdapterCount']);
+
+function isFunctionAvailabilityTest(node) {
+  if (!node || node.type !== 'BinaryExpression' || (node.operator !== '===' && node.operator !== '==')) return false;
+  const sides = [[node.left, node.right], [node.right, node.left]];
+  return sides.some(function (pair) {
+    const probe = pair[0];
+    const expected = pair[1];
+    return probe && probe.type === 'UnaryExpression' && probe.operator === 'typeof' &&
+      ADAPTER_EXTRACT_AVAILABILITY_PROBES.has(probe.argument && probe.argument.name) &&
+      expected && expected.type === 'StringLiteral' && expected.value === 'function';
+  });
+}
+
+function insideSanctionedExtract(node) {
+  let child = node;
+  let parent = node.parentNode;
+  while (parent) {
+    if (parent.type === 'CallExpression' && parent.callee && parent.callee.type === 'Identifier' &&
+        ADAPTER_EXTRACT_PASS_CALLS.has(parent.callee.name)) return true;
+    if (parent.type === 'FunctionDeclaration' && parent.id && parent.id.type === 'Identifier' &&
+        ADAPTER_EXTRACT_TEXT_FUNCS.has(parent.id.name)) return true;
+    if (parent.type === 'ConditionalExpression' && parent.alternate === child &&
+        isFunctionAvailabilityTest(parent.test)) return true;
+    child = parent;
+    parent = parent.parentNode;
+  }
+  return false;
+}
+
 // ---------------------------------------------------------------------------
 // движок
 // ---------------------------------------------------------------------------
 
 function run() {
-  const args = new Set(process.argv.slice(2));
+  const argv = process.argv.slice(2);
+  const args = new Set(argv);
   if (args.has('--list-rules')) {
     for (const rule of RULES) console.log(`${rule.id} — ${rule.description}`);
     return 0;
   }
 
-  const files = walk(ROOT, []).map(rel).sort();
-  const parsed = new Map(files.map((file) => [file, parse(path.join(ROOT, file))]));
+  const root = resolveRoot(argv);
+  const files = walk(root, []).map((abs) => rel(root, abs)).sort();
+  const parsed = new Map(files.map((file) => [file, parse(path.join(root, file))]));
   const ctx = { bareWrites: [] };
   const violations = [];
 
@@ -300,7 +405,7 @@ function run() {
   violations.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.column - b.column);
 
   if (args.has('--json')) {
-    console.log(JSON.stringify({ root: ROOT, files: files.length, rules: RULES.map((r) => r.id), violations }, null, 2));
+    console.log(JSON.stringify({ root: root, files: files.length, rules: RULES.map((r) => r.id), violations }, null, 2));
   } else if (violations.length === 0) {
     console.log(`architecture-lint: OK — ${RULES.length} rules, ${files.length} files, 0 violations`);
   } else {

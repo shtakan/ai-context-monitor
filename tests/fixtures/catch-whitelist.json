@@ -397,7 +397,7 @@
       "file": "core/content.ts",
       "category": "best-effort-guard",
       "lines": [
-        2613
+        2615
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cidArcCh = getCurrentConvId() || ''; if (cidArcCh) { var archKeyCh ="
     },
@@ -442,9 +442,9 @@
         1596,
         1996,
         2005,
-        2493,
-        2519,
-        2521
+        2495,
+        2521,
+        2523
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: aiCmQwenInitDiag('reshoot-awake-send', {});"
     },
@@ -515,7 +515,7 @@
       "file": "core/content.ts",
       "category": "parse-guard",
       "lines": [
-        2555
+        2557
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var BdiagHot = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportB"
     },
@@ -751,7 +751,7 @@
       "file": "core/export-manager.ts",
       "category": "cleanup-guard",
       "lines": [
-        774
+        775
       ],
       "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: if (!aiCmPendingHistWrite) return; if (cid && aiCmPendingHistWrite.convI"
     },
@@ -759,9 +759,9 @@
       "file": "core/export-manager.ts",
       "category": "debug-instrumentation",
       "lines": [
-        369,
-        1269,
-        2199
+        370,
+        1270,
+        2200
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof aiCmDiagLine === 'function' && typeof aiCmDiagOn === 'functio"
     },
@@ -769,8 +769,8 @@
       "file": "core/export-manager.ts",
       "category": "defensive-assignment",
       "lines": [
-        1082,
-        1993
+        1083,
+        1994
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: aiCmIncludeHiddenInExport = !!(data && data.aiCmIncludeHiddenInExport =="
     },
@@ -778,7 +778,7 @@
       "file": "core/export-manager.ts",
       "category": "event-guard",
       "lines": [
-        1187
+        1188
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: var d = ev && (ev as CustomEvent).detail; if (!d) return; aiCmGsaProbeRu"
     },
@@ -786,7 +786,7 @@
       "file": "core/export-manager.ts",
       "category": "feature-detect",
       "lines": [
-        2168
+        2169
       ],
       "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var BdiagDl = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportBu"
     },
@@ -794,11 +794,11 @@
       "file": "core/export-manager.ts",
       "category": "guard-clause",
       "lines": [
-        597,
-        950,
-        1017,
-        1378,
-        1798
+        598,
+        951,
+        1018,
+        1379,
+        1799
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (used && file) used[file] = 1;"
     },
@@ -806,8 +806,8 @@
       "file": "core/export-manager.ts",
       "category": "host-api-guard",
       "lines": [
-        1066,
-        1091
+        1067,
+        1092
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: chrome.storage.onChanged.addListener(function (changes: AiCmStorageChang"
     },
@@ -815,8 +815,8 @@
       "file": "core/export-manager.ts",
       "category": "local-helper-guard",
       "lines": [
-        605,
-        2038
+        606,
+        2039
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmLatchCacheReady();"
     },

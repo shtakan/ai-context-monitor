@@ -159,6 +159,19 @@ Stages 15–24 закрыты и закоммичены:
 fallback на базовую страницу (`has_more_older=false`) → `baseComplete=1`, файл без
 `[LOW CONFIDENCE]`, тело экспорта не изменилось.
 
+**P1-1 adapter gateway — код готов 2026-12-02 (не закоммичено):** контракт
+`Adapter.countMessages()` (база — extract, Qwen — `countMessageNodes`), gateway
+`aiCmAdapterCount()` в prelude, `GET_STATS` (`baseSeen && baseCount` → gateway),
+`staleTimer`, терминал Qwen и диагностика DeepSeek переведены на него; Gemini
+DOM-base и ChatGPT visible не тронуты. Новое 6-е правило architecture-lint
+`adapter-extract-via-gateway`. Гейты: **324/4 894/7**, tsc 0, eslint 0,
+catch 13/13, arch 6/228/0, build 53 `.js`. Live Chrome: Qwen `56131c00` — 376
+сообщений, виджет 22.2 %, `baseCount=376`, новых `qwen.extract` от `GET_STATS`
+нет; Gemini `6fbcb956` — 1.1 %. Остаток владельцу: попап 376 и живой экспорт
+(тело 594 645, SHA-256 `3a08eada…`) — веб-попап не отправляет `GET_STATS`,
+`bsk` не управляет `chrome-extension://`. Evidence:
+`acceptance/02.12.26/p1-adapter-gateway/RESULT.md`.
+
 **2.4.4 опубликован 2026-12-02:** release commit `1ec1e8d` (`chore(release): bump to 2.4.4`),
 тег `v2.4.4`; CI Lint #607 **success**, Release ZIP #60 **success**. GitHub Release:
 3 ассета + `SHA256SUMS.txt`:

@@ -325,8 +325,8 @@ function scheduleStaleCheck(): void {
       var hasMessages = false;
       try {
         if (currentAdapter) {
-          var msgs = currentAdapter.extractMessages();
-          hasMessages = !!msgs && msgs.length > 0;
+          var msgsLen = (typeof aiCmAdapterCount === 'function') ? aiCmAdapterCount() : currentAdapter.extractMessages().length;
+          hasMessages = msgsLen > 0;
         }
       } catch (e) { hasMessages = false; }
       if (hasMessages) {

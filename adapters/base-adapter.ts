@@ -56,6 +56,11 @@ interface Adapter {
   isOnDialogPage(): boolean;
   /** Извлекает все сообщения из диалога. */
   extractMessages(options?: ExtractOptions): Message[];
+  /**
+   * Число сообщений для путей без текста. База — полный extract; наследники с дешёвым
+   * счётчиком переопределяют (Qwen: countMessageNodes(), приближение сверху).
+   */
+  countMessages(): number;
   /** Собирает полный текст диалога для оценки токенов. */
   getFullDialogText(): string;
   /** Количество сообщений в диалоге. */
@@ -164,6 +169,15 @@ class BaseAdapter implements Adapter {
    */
   detectContextSaturation(): { active: boolean; reason: string } {
     return { active: false, reason: '' };
+  }
+
+  /**
+   * Число сообщений в диалоге. База честно извлекает текст — дешёвого счётчика у неё
+   * нет; наследники с таким счётчиком переопределяют метод (QwenAdapter).
+   * Объявлен ПОСЛЕ всех catch, чтобы не сдвигать запиненные catch-hygiene строки.
+   */
+  countMessages(): number {
+    return this.extractMessages().length;
   }
 }
 
