@@ -175,9 +175,12 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
 (`ai-context-monitor-v2.4.2.zip`, `ai-context-monitor-firefox-v2.4.2.zip`,
 `source-code-2.4.2.zip`, `SHA256SUMS.txt`).
 
-**Backlog:** автоапдейтер встроенного расширения для десктопных приложений —
-сейчас обновление 2.4.x → 2.4.y требует ручной синхронизации `dist` в оба
-репозитория, правки `polyfill.js`, пересборки бандла и MSI.
+**P2 desktop auto-sync — закрыт 2026-12-02:** `tools/sync-desktop-apps.mjs` копирует
+`dist` в оба Pake-репозитория, обновляет `polyfill.js`/README bundled-версию, пересобирает
+бандл и запускает `check-version-sync`; `--dry-run` — без записи, `--msi` — опциональная
+Pake-сборка. App-версия не меняется (отдельный релизный шаг). Документация:
+`docs/DESKTOP-SYNC.md`. Проверено на temp-фикстурах 2.4.2 → 2.4.3 (deepseek/google),
+идемпотентность и dry-run; реальные app-репозитории не менялись.
 
 **P2 Claude paste-queue — закрыт 2026-12-02 (`9a028da`):** live показал, что точный
 `size_bytes`-матч дормантен: Claude отдаёт размер blob (113 563) против текста
@@ -339,6 +342,9 @@ Live `ff-run-k1.log`: `full-history-fail err=api Not_Found`, затем `baseCom
   встроенное расширение **2.4.3**. MSI: ProductVersion 1.3.3 / 1.2.3,
   опубликованы в GitHub Releases; Lint на обоих репозиториях — success.
   SHA256 MSI: `86ee6c9a…` / `124299fa…`.
+- Desktop sync tool (2026-12-02): `node tools/sync-desktop-apps.mjs [--dry-run|--msi]`,
+  документация `docs/DESKTOP-SYNC.md`; app-пути по умолчанию —
+  `~/Desktop/~AI~/ai-desktop-app` и `~/Desktop/~AI~/google-ai-desktop-app`.
 
 ## 6. Известные ограничения
 

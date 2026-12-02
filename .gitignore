@@ -71,6 +71,7 @@ tools/*
 !tools/accept-compare.js
 !tools/live-limit-test.js
 !tools/live-limit-test-lib.js
+!tools/sync-desktop-apps.mjs
 tools/key.pem
 # Прежний шаблон `tools/` (без внутреннего слэша) ловил каталог tools на ЛЮБОЙ
 # глубине; root-anchored `tools/*` этого не делает, поэтому вложенный служебный

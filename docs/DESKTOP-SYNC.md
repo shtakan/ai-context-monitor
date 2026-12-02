@@ -1,0 +1,49 @@
+# Desktop apps: синхронизация встроенного расширения
+
+Оба Pake-приложения (`deepseek-monitor-desktop`, `google-ai-monitor`) держат копию
+собранного расширения в `<app>/ai-context-monitor/`. Ручной цикл описан в README
+каждого приложения; автоматизация — `tools/sync-desktop-apps.mjs`.
+
+## Что делает скрипт
+
+Для каждого приложения:
+
+1. копирует содержимое `dist/` в `<app>/ai-context-monitor/` (перезапись; app-only
+   файлы `polyfill.js`, `pake-bundle.*.js` не удаляются);
+2. обновляет версию расширения в `polyfill.js` и `README.md` / `README.ru.md`
+   (`Bundled extension`);
+3. пересобирает Pake-бандл (`build-pake-bundle.js`) и проверяет его `node --check`;
+4. запускает `scripts/check-version-sync.mjs`.
+
+Версия приложения (`package.json`, `Current version` в README) НЕ меняется — это
+отдельный релизный шаг. Версия расширения берётся из `dist/manifest.json`; если она
+не совпадает с `package.json` extension-репозитория, скрипт останавливается и просит
+пересобрать `dist`.
+
+## Команды
+
+```powershell
+cd C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean
+
+# 1. Проверить без изменений
+node tools/sync-desktop-apps.mjs --dry-run
+
+# 2. Синхронизировать dist и пересобрать бандлы
+node tools/sync-desktop-apps.mjs
+
+# 3. Дополнительно собрать MSI (Pake 3.x, Rust, WebView2)
+node tools/sync-desktop-apps.mjs --msi
+
+# Нестандартные пути к app-репозиториям
+node tools/sync-desktop-apps.mjs --deepseek <path> --google <path>
+```
+
+## Границы
+
+- MSI по умолчанию не собирается: команда печатается, запуск — только с `--msi`.
+  Сборка тяжёлая и требует Pake CLI; после неё всё равно нужно вручную удалить старую
+  версию приложения и установить новый MSI.
+- Скрипт не делает commit/push ни в одном репозитории: после прогона проверьте
+  `git status` и diff в обоих app-репозиториях, затем коммитьте/тегируйте вручную.
+- `--dry-run` показывает копирование и замены версий, но не пишет файлы и не запускает
+  сборку.
