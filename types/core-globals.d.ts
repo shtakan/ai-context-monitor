@@ -278,6 +278,8 @@ declare function debugLog(level: string, ...args: unknown[]): void;
 declare function swallow(error: unknown, tag: string): void;
 declare function swallowSoft(error: unknown, tag: string): void;
 declare function aiCmDiagWarn(tag: string, message: string, detail?: unknown): void;
+/** utils/debug.ts: короткий превью-заголовок тела (MAIN-мир). */
+declare function aiCmDiagHead(v: unknown, n?: number): string;
 declare function aiCmDiagDownload(trigger: string, content: unknown, fileName: string, extra?: unknown): boolean;
 declare function aiCmDiagDownloadBlocked(trigger: string, content: unknown, fileName: string, reason: string, extra?: unknown): boolean;
 declare function __aiCmSetDebugLogs(v: unknown): void;
@@ -303,6 +305,8 @@ interface Window {
   __aiCmQwenInterceptInstalled?: boolean;
   /** qwen-intercept.ts: отладочный мост (isQwenCompletions/isQwenHistory/…). */
   __aiCmQwenBridge?: any;
+  /** google-search-intercept.ts: гвард повторной установки IIFE. */
+  __aiCmGoogleSearchInterceptInstalled?: boolean;
   /** UMD-зеркала модулей (инструменты/отладка/тесты); типизация — Фаза 3. */
   AiCmState?: any;
   AiCmWidget?: any;

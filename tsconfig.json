@@ -65,7 +65,8 @@
     "core/perplexity-intercept.ts",
     "core/page-intercept.ts",
     "core/claude-intercept.ts",
-    "core/qwen-intercept.ts"
+    "core/qwen-intercept.ts",
+    "core/google-search-intercept.ts"
   ],
   "exclude": [
     "node_modules",

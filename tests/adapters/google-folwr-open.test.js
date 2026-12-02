@@ -381,7 +381,7 @@ describe('Google Search AI folwr-open parser', () => {
   });
 
   describe('v1.17: пины перехватчика — решение по содержимому, детальный лог страницы', () => {
-    const src = fs.readFileSync(path.join(__dirname, '..', '..', 'core', 'google-search-intercept.js'), 'utf8');
+    const src = require('../helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(__dirname, '..', '..', 'core', 'google-search-intercept.ts'), 'utf8'));
 
     it('гейты по длине 100000 убраны из кода folwr-путей (комментарии не считаются)', () => {
       expect(src).not.toContain('if (!txt || txt.length <= 100000)');
