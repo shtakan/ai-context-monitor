@@ -989,7 +989,7 @@ window.addEventListener('ai-cm-full-history', function (/** @type {CustomEvent} 
           typeof AiCmExportEmitPipeline.normalizeExportMessages === 'function' &&
           typeof AiCmExportEmitPipeline.pickCanonicalSource === 'function') {
         var netBaseLenCanon = baseText.length;
-        var rawDomCanon = currentAdapter.extractMessages();
+        var rawDomCanon = (typeof aiCmAdapterPassGet === 'function') ? aiCmAdapterPassGet(function () { return currentAdapter.extractMessages(); }) : currentAdapter.extractMessages();
         var domNormCanon = AiCmExportEmitPipeline.normalizeExportMessages(rawDomCanon);
         var domTextsCanon = [];
         var canonDomMsgs = [];
@@ -1564,7 +1564,7 @@ async function tryInit(): Promise<void> {
     // остаётся false, processAndSend не пишет aiCmState → попап «Откройте поддерживаемый сайт».
     if (found.nodes.length === 0 && currentAdapter && typeof currentAdapter.extractMessages === 'function') {
       try {
-        const ams = currentAdapter.extractMessages();
+        const ams = (typeof aiCmAdapterPassGet === 'function') ? aiCmAdapterPassGet(function () { return currentAdapter.extractMessages(); }) : currentAdapter.extractMessages();
         qiAdapterMsgs = (ams && typeof ams.length === 'number') ? ams.length : 0;
         if (ams && ams.length > 0) {
           // Каст: ExtractedMessage[] адаптера используется как узлы DOM-хвоста (runtime-объекты
