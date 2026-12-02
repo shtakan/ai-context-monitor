@@ -1,13 +1,13 @@
-# SESSION HANDOFF — 2026-12-02 — P1 Qwen закрыт (Firefox + Chrome)
+# SESSION HANDOFF — 2026-12-02 — P1 Qwen закрыт (Firefox + Chrome + P1b)
 
 **Читать первым:** `STATE.md` (метрики, коммиты, ограничения).
 **Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
-**Ветка:** `main`, HEAD `0825268` (серия P1 `2a10bb2`…`0825268`), CI Lint #602 success.
+**Ветка:** `main`, HEAD `9c42229` (серия P1 `2a10bb2`…`9c42229`), CI Lint #603 success.
 
 ## 1. Состояние
 
 - Версия **2.4.3** (не менялась); релиз `v2.4.3` = `5166862`.
-- Гейты: Jest **319 / 4841 / 7 skipped**, tsc 0, eslint 0, catch-hygiene 13/13 (422),
+- Гейты: Jest **320 / 4851 / 7 skipped**, tsc 0, eslint 0, catch-hygiene 13/13 (422),
   architecture-lint 0 (228), build 53 `.js`.
 - Рабочее дерево после docs-коммита чистое; push — шаг владельца.
 
@@ -28,24 +28,26 @@ Chrome (live, HEAD `0825268`): снимок **3 809 → 1 337 мс**, обход
 - `d5b3b42` — токенизатор на `charCodeAt` (×7–10), эквивалентность против regex-оракула.
 - `b8e21b9` — `qwen-dom-diag` собирает данные только под `aiCmDebug` (было 38 мс FF /
   242 мс Chrome на каждый emit); `6b58198`, `0825268` — фиксация в docs.
+- `9c42229` — P1b: снимок Qwen живёт между task'ами (ключ `site|convId|DOM-revision|
+  countMessageNodes`, TTL 10 с; observer двигает ревизию на `hasNewText`). В
+  `ff-run-j1.log` тяжёлых обходов **3 вместо 4** (9.4 с вместо 13.2), бюджет **3 401 мс**,
+  один проход — cache-hit; 10 behavior-тестов `adapter-pass-cache-freshness`.
 
-Evidence: `acceptance/02.12.26/qwen-perf/` (`PLAN.md`, `summary.md`, логи `c1…h1`,
+Evidence: `acceptance/02.12.26/qwen-perf/` (`PLAN.md`, `summary.md`, логи `c1…h1`, `j1`,
 `chrome-run-a1.json`, `chrome-qwen-p1-2026-12-02.png`, `perf-report.mjs`, `profile-report.js`,
 `Firefox 2026-12-02 15.43 profile.json.gz`).
 
 ## 3. Что осталось
 
-1. **Кэш снимка между task'ами** для окна ожидания истории (~30 с у провайдера): сейчас
-   в Firefox каждый timer-проход (`staleTimer`, повторный `processAndSend`) снова снимает
-   DOM (~3 с); в Chrome те же проходы попадают в пустой DOM (0.1 мс), поэтому задача
-   актуальна прежде всего для Firefox. Нужна инвалидация по счётчику мутаций наблюдателя —
-   отдельная задача с тестами.
-2. **Полнота истории Qwen** (найдено 2026-12-02): пустой ответ полной истории трактуется как
+1. **Полнота истории Qwen** (найдено 2026-12-02): пустой ответ полной истории трактуется как
    `skip no-messages`, снимок остаётся `baseComplete=false` → «~» на бейдже и префикс
    `[LOW CONFIDENCE]` в файле, хотя содержимое совпадает с чатом. Пока оставлено
    консервативно; отдельная задача — доказывать «корень» по `has_more_older=false` и
    валидному 200. Детали — `STATE.md`, §3.
-3. **`qwen-dom-diag`** — закрыто `b8e21b9`.
+2. **P1b-кандидат (не задача):** второй пред-исторический обход инвалидируется новым текстом,
+   хотя структура снимка та же; уточнение — ключ по `aiCmDomTextSig` вместо сырой ревизии.
+   Риск: слепое пятно на правках той же длины.
+3. **`qwen-dom-diag`** — закрыто `b8e21b9`; **кэш между task'ами** — закрыто `9c42229`.
 4. P2 backlog: автоапдейтер встроенного расширения desktop apps;
    Claude paste-queue matching (дормантен на текущем формате).
 5. `aiCmPerf`-диагностика осталась в коде (выключена по умолчанию; один
