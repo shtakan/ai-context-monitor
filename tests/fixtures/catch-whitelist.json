@@ -1564,7 +1564,7 @@
       "lines": [
         804,
         806,
-        1173
+        1184
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: input.focus();"
     },
@@ -1601,7 +1601,7 @@
       "category": "dom-read-guard",
       "lines": [
         879,
-        1080
+        1091
       ],
       "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: aiCmSetWidgetA11yLabel(widgetElement.querySelector('.ai-widget-circle'),"
     },
@@ -1622,9 +1622,9 @@
         424,
         469,
         952,
-        1099,
-        1164,
-        1233
+        1110,
+        1175,
+        1244
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmRevealWidget === 'function') aiCmRevealWidget();"
     },

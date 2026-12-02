@@ -27,7 +27,9 @@ const PANEL_SELECTOR = '.ai-widget-panel';
 
 /** Базовые числа ДО правки (зафиксированы до неё), чтобы поймать добавление рантайма. */
 const ADD_EVENT_LISTENER_BASELINE = 12;
-const SET_TIMEOUT_BASELINE = 2;
+// 2 → 3 (P1): один setTimeout в бейдже Qwen — перерисовка на границе окна
+// «Загрузка полной истории…» (20 с), иначе «…» висит до следующего прохода.
+const SET_TIMEOUT_BASELINE = 3;
 const SET_INTERVAL_BASELINE = 1;
 
 /** Тело CSS-правила по точному селектору (' {') — первое совпадение, до парной '}'. */
