@@ -6,9 +6,11 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `feature/2.2` влита в `main` (PR #6) и синхронизирована с
-  `origin/main`; `main` = release 2.4.2 + docs-коммит
-- version: **`2.4.2`** (`manifest.json`, `package.json`, `package-lock.json`)
+- branch: `feature/2.3-ts-candidates` (PR #8, 2.4.3); `main` = release 2.4.2
+  + docs-коммит
+- version: **`2.4.3`** (`manifest.json`, `package.json`, `package-lock.json`)
+- релиз **2.4.3 готовится**: version bump `4cf3ade`, PR #8
+  (`feature/2.3-ts-candidates` → `main`); тег/Release/AMO — после merge
 - релиз **`v2.4.2`** опубликован 2026-12-01: тег `v2.4.2` → **`a8889ed`**;
   GitHub Release + asset `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена
   и опубликована** 2026-12-01 (0 errors, 5 warnings)
@@ -123,7 +125,13 @@ Stages 15–24 закрыты и закоммичены:
   dist 46 584 байта (только minified-имена). Live — в общей матрице.
   Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage24-2026-12-02/`.
 
-**Текущая задача — 2.4.2 опубликован.** PR #6 (`feature/2.2` → `main`)
+**2.4.3 подготовлен 2026-12-02:** version bump `4cf3ade`, PR #8
+(`feature/2.3-ts-candidates` → `main`); в него входят Stages 21–24 и фикс
+Claude `ptext`→`aptext`. После merge: тег `v2.4.3`, GitHub Release, AMO.
+Гейты ветки: 318/4836/7, tsc 0, eslint 0, arch 228, build 53 `.js`,
+web-ext 0 errors/5 warnings.
+
+**Предыдущий релиз — 2.4.2.** PR #6 (`feature/2.2` → `main`)
 прошёл CI (`Lint / syntax-check`, 1m) и смержен (`a8889ed`); тег `v2.4.2`
 запушен; GitHub Release опубликован, release-workflow выложил
 `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 одобрена и опубликована
