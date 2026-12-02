@@ -59,10 +59,20 @@ if (ptext) { atext = ptext; asrc = 'paste-queue'; }   // ptext не объявл
 
 Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage22a-2026-12-02/`.
 
-## 5. Что дальше
+## 5. Stage 22b (сделан)
 
-1. **Stage 22b** — углубить payload-типы (`ClaudeHistoryPayload` /
-   `ClaudeBlock` / SSE) и сузить `any`, не меняя логику. ~2–3 ч.
-2. Live-матрица Claude перед релизом: история, F5, SPA, вложение/паста,
+Коммит **`534ca03`**: углублены payload-типы (`ClaudeSSEEvent`,
+`ClaudeSnapshotDetail`, `ClaudePasteEntry`, расширенные `ClaudeBlock`/
+`ClaudeFile`), 49 аннотаций состояния; type-strip байт-в-байт равен pre-22b
+(95 519 байт). Гейты: tsc 0, eslint 0, arch 226, Jest 318/4836/7,
+build:prod 53 `.js`, load smoke PASS. Evidence:
+`acceptance/BIG-2026-11/2.5/live/ts-stage22b-2026-12-02/`.
+
+Source-пины, привязанные к тексту объявлений, обновлены:
+`SETTLE_DELAYS`, `lastEmitDetail`, `lastEmitDetailConvId`.
+
+## 6. Что дальше
+
+1. Live-матрица Claude перед релизом: история, F5, SPA, вложение/паста,
    бейдж, settle (включая исправленную paste-queue ветку).
-3. Stage 23 — `qwen-intercept` (2–2.5 дня), Stage 24 — `google-search-intercept`.
+2. Stage 23 — `qwen-intercept` (2–2.5 дня), Stage 24 — `google-search-intercept`.

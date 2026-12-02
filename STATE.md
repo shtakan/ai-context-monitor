@@ -41,7 +41,7 @@
 ## 3. Текущая задача
 
 MAIN-мир мигрирован на TypeScript в объёме, где типы дают эффект.
-Stages 15–22a закрыты и закоммичены:
+Stages 15–22b закрыты и закоммичены:
 
 - **Stage 15** `7861007`: `core/aistudio-intercept.ts`. Chrome live PASS
   (история/модель/F5/парсер usage); Firefox отдельным live-логом не
@@ -94,6 +94,13 @@ Stages 15–22a закрыты и закоммичены:
   фикса: tsc 0, eslint 0, arch 0 (226), Jest **318/4836/7**, build:prod
   53 `.js`, load smoke PASS. Evidence:
   `acceptance/BIG-2026-11/2.5/live/ts-stage22a-2026-12-02/`.
+- **Stage 22b** `534ca03`: углублены payload-типы Claude —
+  `ClaudeSSEEvent`, `ClaudeSnapshotDetail`, `ClaudePasteEntry`, расширенные
+  `ClaudeBlock`/`ClaudeFile`; 49 аннотаций состояния/локальных значений.
+  Type-stripped исходник **байт-в-байт** равен состоянию до 22b (95 519 байт,
+  sha256 `e39ce4d7…`). Гейты: tsc 0, eslint 0, arch 0 (226), Jest
+  **318/4836/7**, build:prod 53 `.js`, load smoke PASS. Evidence:
+  `acceptance/BIG-2026-11/2.5/live/ts-stage22b-2026-12-02/`.
 
 **Текущая задача — 2.4.2 опубликован.** PR #6 (`feature/2.2` → `main`)
 прошёл CI (`Lint / syntax-check`, 1m) и смержен (`a8889ed`); тег `v2.4.2`
@@ -168,17 +175,21 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
   `ptext` → `aptext` (поведение ветки paste-queue) + 4 регресс-теста.
   Live не снимался; Claude в общей live-матрице перед релизом.
   Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage22a-2026-12-02/`.
+- TS Stage 22b (2026-12-02, `534ca03`): углублённые payload-типы Claude
+  (SSE, snapshot detail, paste-entry, block/file); type-strip байт-в-байт
+  равен pre-22b. Гейты 318/4836/7; live не снимался.
+  Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage22b-2026-12-02/`.
 - Release 2.4.2 2026-12-01: PR #6 CI **PASS** (Lint 1m), merge
   `a8889ed`, tag `v2.4.2`, GitHub Release + asset
   `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена и опубликована**
   (0 errors, 5 warnings).
-- Evidence Stages 15–22a:
+- Evidence Stages 15–22b:
   `acceptance/BIG-2026-11/2.4/live/ts-stage15-2026-12-01/`,
   `ts-stage16-2026-12-01/`, `ts-stage17-2026-12-01/`,
   `ts-stage18a-2026-12-01/`, `ts-stage18b-2026-12-01/`,
   `ts-stage19-2026-12-01/`, `ts-stage20-2026-12-01/`,
   `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`,
-  `ts-stage22a-2026-12-02/`.
+  `ts-stage22a-2026-12-02/`, `ts-stage22b-2026-12-02/`.
 - BUG-27 live: нормализованные MD↔TXT и JSON↔JSON — 268/268, diff 0.
 - BUG-28 Firefox live 2026-11-29 15:55: PASS — A 118.6 %, B 25 %,
   cache-replay ×3, бейдж за 0.7–1.1 с, один max-hold 10.4 с.
