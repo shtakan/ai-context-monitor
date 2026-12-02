@@ -1348,18 +1348,18 @@ describe('O-7 R4: i18n и a11y тумблера «Включать reasoning и 
 /* =====================================================================================
  * R5: version-hygiene / changelog-format — версия и CHANGELOG не тронуты
  * ===================================================================================== */
-describe('O-7 R5: релиз v2.4.3 — версия во всех точках вывода, верх CHANGELOG — [2.4.3]', () => {
-  test('версия 2.4.3 во всех точках вывода (манифест/пакет/лок)', () => {
-    expect(manifest.version).toBe('2.4.3');
-    expect(pkg.version).toBe('2.4.3');
-    expect(lock.version).toBe('2.4.3');
-    expect(lock.packages[''].version).toBe('2.4.3');
+describe('O-7 R5: релиз v2.4.4 — версия во всех точках вывода, верх CHANGELOG — [2.4.4]', () => {
+  test('версия 2.4.4 во всех точках вывода (манифест/пакет/лок)', () => {
+    expect(manifest.version).toBe('2.4.4');
+    expect(pkg.version).toBe('2.4.4');
+    expect(lock.version).toBe('2.4.4');
+    expect(lock.packages[''].version).toBe('2.4.4');
   });
 
-  test('верхняя запись CHANGELOG — [2.4.3]; прежние секции не переписаны', () => {
+  test('верхняя запись CHANGELOG — [2.4.4]; прежние секции не переписаны', () => {
     const top = changelog.split(/\r?\n/).find(function (l) { return l.indexOf('## [') === 0; });
-    // Дата обновлена на день выпуска 2.4.3 (TypeScript-миграция Stages 21–24).
-    expect(top).toBe('## [2.4.3] - 2026-12-02');
+    // Дата обновлена на день выпуска 2.4.4 (P1/P1b Qwen, полнота, Claude).
+    expect(top).toBe('## [2.4.4] - 2026-12-02');
     expect(changelog).not.toContain('aiCmIncludeHiddenInExport');
     expect(changelog).not.toContain('Включать reasoning и инъекции DeepSeek++ в экспорт');
   });

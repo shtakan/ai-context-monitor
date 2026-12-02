@@ -1,5 +1,55 @@
 # Changelog
 
+## [2.4.4] - 2026-12-02
+
+### Fixed
+
+- **Qwen: полнота истории.** `GET /api/v2/chats/<id>` без query отвечает HTTP 200
+  с `success:false` (`data.code=Not_Found`), а не пустым списком. Прежний код
+  ставил `fh=done` до проверки конверта, терял пагинацию и оставлял
+  `baseComplete=false` → бейдж «~22.2 %» и файл `[LOW CONFIDENCE]_`. Теперь
+  конверт проверяется до `fh=done`; ошибка/пустой документ уходят в fallback на
+  базовую страницу, `complete=true` — только при `has_more_older=false` базы.
+  Live: `baseComplete=1`, файл без префикса, тело экспорта побайтово равно 2.4.3.
+- **Claude: paste-queue.** Текущий `size_bytes` — размер blob (113 563), а не
+  текста (10 811), поэтому точный size-match дормантен. Добавлен узкий fallback
+  для `attachments[]`: ровно одна вставка в очереди + имя `pasted`/`pasted.txt`
+  + `file_kind=blob`. Несколько вставок или обычный файл — заглушка; путь
+  `files[]` оставлен на exact/preview, чтобы не дублировать inline-текст.
+
+### Changed / Performance
+
+- **Qwen P1.** Prelude больше не извлекает DOM (`countMessageNodes`); один снимок
+  адаптера на task; canonical и `tryInit` делят снимок; бейдж перерисовывается
+  на границе окна «Загрузка полной истории…» (20 с); токенизатор на
+  `charCodeAt` (×7–10); `qwen-dom-diag` только под `aiCmDebug`. Firefox: снимок
+  истории 12 943 → 3 482 мс; Chrome: 3 809 → 1 337 мс; один обход DOM вместо 3–4.
+- **Qwen P1b.** Снимок живёт между task'ами (ключ `site|convId|DOM-revision|
+  countMessageNodes`, TTL 10 с). Live: 3 тяжёлых обхода вместо 4, бюджет 3 401 мс;
+  второй пред-исторический обход инвалидируется новым текстом консервативно.
+
+### Changed / Decisions
+
+- **AI Studio:** автоматическое `kind=count` в Chrome не наблюдается, native
+  header (`aiCmAistudioNativePromptTokens`) остаётся авторитетным numerator;
+  паритет принят как ограничение, код не менялся.
+- **`aiCmPerf`:** диагностика оставлена под гейтом `sessionStorage.aiCmPerf`,
+  по умолчанию выключена (один `sessionStorage.getItem` на `extractMessages`).
+
+### Tests
+
+- 321 suites / 4870 passed / 7 skipped; `tsc --noEmit` 0; eslint 0;
+  catch-hygiene 13/13 (422); architecture-lint 0 (228 файлов);
+  `build` / `build:prod` exit 0, `dist/` 53 `.js`.
+- Qwen FF: `ff-run-h1/j1/k1`; Chrome: `chrome-run-a1`; Claude unit 9 тестов;
+  desktop sync tool — 3 интеграционных теста на temp-фикстурах.
+
+### Tooling
+
+- `tools/sync-desktop-apps.mjs` + `docs/DESKTOP-SYNC.md`: синхронизация `dist` в
+  DeepSeek-Monitor и Google-AI-Monitor, версии, Pake-бандл, version-sync;
+  `--dry-run` / `--msi`. В ZIP расширения не входит.
+
 ## [2.4.3] - 2026-12-02
 
 ### Changed
