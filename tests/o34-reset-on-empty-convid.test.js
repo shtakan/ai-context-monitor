@@ -479,6 +479,21 @@ describe('O-34 D2: прямой вход на URL без /c/<id> даёт пус
     });
   });
 
+  test('D2 Qwen: / — сброс (старый aiCmState не живёт в новом чате); /c/<id> — no-op', () => {
+    const home = makeChatless({ site: 'qwen', pathname: '/' });
+    expect(home.run()).toBe(true);
+    expect(home.resets).toEqual(['/']);
+    expect(home.badgeResets).toEqual(['BADGE_RESET']);
+    expect(home.st.removed).toEqual([SNAPSHOT_KEYS]);
+    expect(home.st.el.querySelector('.ai-widget-text').textContent).toBe('—');
+
+    const chat = makeChatless({ site: 'qwen', pathname: '/c/' + ID1 });
+    expect(chat.run()).toBe(false);
+    expect(chat.resets).toEqual([]);
+    expect(chat.badgeResets).toEqual([]);
+    expect(chat.st.removed).toEqual([]);
+  });
+
   test('D2 BUG-11: Gemini /app без id — сброс; /app/<id> — no-op', () => {
     ['/app', '/app/', '/u/1/app', '/u/0/app/', '/u/12/app'].forEach(function (p) {
       const home = makeChatless({ site: 'gemini', pathname: p });
@@ -541,6 +556,7 @@ describe('O-34 D2: прямой вход на URL без /c/<id> даёт пус
     const fn = fnDecl(CONTENT, 'aiCmResetStaleStateOnChatlessChatGptUrl');
     const helper = fnDecl(CONTENT, 'aiCmIsChatlessUrlForSite');
     expect(helper).toContain("site === 'chatgpt'");
+    expect(helper).toContain("site === 'qwen'");
     expect(helper).toContain("site === 'gemini'");
     expect(helper).toContain("site === 'aistudio'");
     expect(fn).toContain('aiCmIsChatlessUrlForSite(');
