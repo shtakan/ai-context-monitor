@@ -550,6 +550,11 @@ class QwenAdapter extends BaseAdapter {
    * stateless — пересъём без перезагрузки (см. комментарий O-35 C в теле).
    */
   extractMessages(): Message[] {
+    // P1-перф: замер одного обхода DOM (гейт sessionStorage.aiCmPerf='1', см. aiCmPerfStart).
+    // Гейт выключен → 0. Сам флаг читается ниже, в уже запиненном try (см. diagOn): бросок
+    // sessionStorage не должен менять поведение извлечения. Замер начинается после
+    // _messageNodes() — селектор-запрос в бюджет не входит, он дешёвый и однократный.
+    let perfT0 = 0;
     // O-35 C (ФИКС, пункт «в»): пересъём БЕЗ F5. Метод stateless: ни кэша, ни латча
     // «одного раза на документ» здесь нет — каждый вызов заново обходит узлы DOM. Поэтому
     // SPA-смена разговора (content.js: aiCmQwenSpaReshoot после сигнала
@@ -572,6 +577,7 @@ class QwenAdapter extends BaseAdapter {
         diagOn = (typeof window !== 'undefined' && !!window &&
           (window as unknown as {__aiCmDebugLogs?: boolean}).__aiCmDebugLogs === true) ||
           (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('aiCmDebug') === '1');
+        perfT0 = aiCmPerfStart();
       } catch (eDiagFlag) { swallowSoft(eDiagFlag, 'adapter:qwen:node-diag-flag'); }
       const diagRows: (string|number)[][] = [];
       let sumTC = 0, sumIT = 0, sumPanelRaw = 0, sumPanelRead = 0;
@@ -649,8 +655,12 @@ class QwenAdapter extends BaseAdapter {
           }));
         } catch (eDumpDiag) { swallowSoft(eDumpDiag, 'adapter:qwen:node-diag-dump'); }
       }
+      aiCmPerfEnd(perfT0, 'qwen.extract', {
+        nodes: nodes.length, kept: messages.length, dropped: droppedContainers, diag: diagOn ? 1 : 0
+      });
       return messages;
     } catch (error) {
+      aiCmPerfEnd(perfT0, 'qwen.extract', { nodes: -1, err: String((error && (error as Error).message) || error).slice(0, 60) });
       debugLog('error', '[QwenAdapter] Ошибка:', error);
       return [];
     }
@@ -712,6 +722,66 @@ class QwenAdapter extends BaseAdapter {
     } catch (e) { swallowSoft(e, 'adapter:qwen:detectModel'); }
     return null;
   }
+}
+
+// ===== P1-перф: временный гейт замеров Qwen/Firefox ==========================================
+// Включается ТОЛЬКО явным флагом: sessionStorage.setItem('aiCmPerf','1') в консоли страницы,
+// затем F5. Выключен → ни одной строки и ни одной дополнительной работы, кроме одного чтения
+// флага на вызов extractMessages.
+// Зачем здесь: адаптер — единственная точка, где видны ВСЕ вызовы extractMessages (в content.ts
+// их 24 вызова на разных путях), а на истории 350 сообщений / 4 МБ именно они дают ~90 % бюджета
+// (см. acceptance/02.12.26/qwen-perf/PLAN.md). Строку разбирает perf-report.mjs: префикс
+// [AI CM][perf], тег, key=value, caller — 2 кадра стека без URL.
+// Новый try/catch осознанно НЕ заводим: catch-hygiene пинует молчащие catch по file:line.
+// Чтение флага идёт под уже существующим catch рядом с diagOn (см. extractMessages), поэтому
+// недоступный sessionStorage просто не даёт марку и не меняет извлечение.
+let aiCmPerfSeq = 0; // номер вызова extractMessages за жизнь документа
+
+/** Гейт замеров: только явный флаг в sessionStorage страницы. */
+function aiCmPerfOn(): boolean {
+  return typeof sessionStorage !== 'undefined' && !!sessionStorage && sessionStorage.getItem('aiCmPerf') === '1';
+}
+
+/** Монотонные часы; Date.now() — фолбэк для песочниц без performance. */
+function aiCmPerfNow(): number {
+  return (typeof performance !== 'undefined' && performance && typeof performance.now === 'function')
+    ? performance.now() : Date.now();
+}
+
+/** Старт замера: 0 — гейт выключен (aiCmPerfEnd тогда no-op). */
+function aiCmPerfStart(): number {
+  if (!aiCmPerfOn()) return 0;
+  aiCmPerfSeq++;
+  return aiCmPerfNow();
+}
+
+/** Два кадра стека без URL: кто позвал extractMessages (так ищется второй проход processAndSend). */
+function aiCmPerfCaller(): string {
+  const stack = String((new Error()).stack || '');
+  const lines = stack.split('\n');
+  const out: string[] = [];
+  for (let i = 0; i < lines.length && out.length < 2; i++) {
+    let f = lines[i].trim();
+    if (!f) continue;
+    if (f.indexOf('aiCmPerf') !== -1) continue;
+    if (/^Error\b/.test(f) || f.indexOf('extractMessages') !== -1) continue;
+    f = f.replace(/^at\s+/, '').replace(/\(.*\)$/, '').replace(/@.*$/, '');
+    f = f.replace(/\s+/g, ' ').trim();
+    if (f) out.push(f.slice(0, 60));
+  }
+  return out.join('<-');
+}
+
+/** Одна сводная строка на вызов. Вызывается только под гейтом (t0 !== 0). */
+function aiCmPerfEnd(t0: number, tag: string, fields: Record<string, number | string>): void {
+  if (!t0) return;
+  const ms = Math.round((aiCmPerfNow() - t0) * 10) / 10;
+  let tail = '';
+  for (const k in fields) {
+    if (!Object.prototype.hasOwnProperty.call(fields, k)) continue;
+    tail += ' ' + k + '=' + String(fields[k]);
+  }
+  console.log('[AI CM][perf] ' + tag + ' n=' + aiCmPerfSeq + ' ms=' + ms + tail + ' caller=' + aiCmPerfCaller());
 }
 
 // Экспорт как у BaseAdapter: браузер — глобальный класс, Node/jest — module.exports.
