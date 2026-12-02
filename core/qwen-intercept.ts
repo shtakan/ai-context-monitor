@@ -686,7 +686,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     } catch (eParsedSum) { swallow(eParsedSum, 'qwen:parsed-summary'); }
     if (!parsed.messages.length) {
       diagTag('qwen-history', { ts: Date.now(), event: 'skip', reason: 'no-messages', url: m.url || '' });
-      return { added: 0, foreign: false };
+      return { added: 0, foreign: false, messages: 0 };
     }
     var chatId = m.chatId || parsed.chatId || currentChatId || lastReqChatId || '';
     if (chatId) {
@@ -850,7 +850,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
     }
     if (!applied) {
       diagTag('qwen-history', { ts: Date.now(), event: 'skip', reason: 'no-turns', url: m.url || '' });
-      return { added: 0, foreign: false };
+      return { added: 0, foreign: false, messages: parsed.messages.length };
     }
     // BUG-25 (follow-up): журнал мог прийти после записи pending-хода — добираем.
     if (typeof mergeRestoredLiveTail === 'function') mergeRestoredLiveTail();
@@ -953,7 +953,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
       emitted: emitted ? 1 : 0
     });
     // O-53: added — сколько ходов добавила ИМЕННО эта страница (для pqStep), foreign=false.
-    return { added: created.length, foreign: false };
+    return { added: created.length, foreign: false, messages: parsed.messages.length };
   }
 
   // ---- v83 (MCP-синк): заказ сетевого снимка (MAIN → ISOLATED) ----
@@ -2264,13 +2264,27 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
       if (!resp || !resp.ok) throw new Error('http ' + (resp ? resp.status : 'none'));
       return resp.json();
     }).then(function (json) {
+      // O-58 (полнота): 200 — не доказательство. Qwen отдаёт ошибку приложения тем же
+      // 200 (наблюдено 2026-12-02: success:false, data.code=Not_Found, «диалог удалён»),
+      // а прежний код сразу ставил fh=done и терял пагинацию/полноту. Конверт проверяем
+      // ДО записи состояния; ошибка уходит в .catch → фолбэк на базовую страницу.
+      var api = qwenPaginationApi();
+      var env = (api && typeof api.fullHistoryEnvelope === 'function')
+        ? api.fullHistoryEnvelope(json)
+        : { ok: !!(json && typeof json === 'object' && json.success !== false), code: '' };
+      if (!env.ok) throw new Error('api ' + (env.code || 'bad-envelope'));
+      var appliedFull = null;
+      try { appliedFull = applyHistoryPayload(json, { chatId: chatId, url: url, full: true }); }
+      catch (eApplyFull) { throw eApplyFull; }
+      if (appliedFull && appliedFull.foreign) throw new Error('foreign-chat');
+      // Валидный, но ПУСТОЙ документ не объявляем концом: решение о корне отдаём базовой
+      // странице/пагинации (has_more_older=false докажет его уже там). Иначе — фолбэк.
+      if (appliedFull && appliedFull.messages === 0) throw new Error('empty-history');
       fh[chatId] = 'done';
       fhFallback = null;
       diagTag('qwen-history', {
         ts: Date.now(), event: 'full-history', chat: String(chatId).slice(0, 8), url: url
       });
-      try { applyHistoryPayload(json, { chatId: chatId, url: url, full: true }); }
-      catch (eApplyFull) { swallow(eApplyFull, 'qwen:full-history-apply'); }
     }).catch(function (eFull) {
       if (fh[chatId] === 'done') return;
       if (currentChatId && String(currentChatId) !== String(chatId)) return;
@@ -2286,8 +2300,18 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
       try { started = startQwenPagination(fb.meta || {}, fb.payload, fb.count); }
       catch (eFb) { swallow(eFb, 'qwen:full-history-fallback'); }
       if (!started) {
-        try { emitSnapshot({ chatId: chatId, url: (fb.meta && fb.meta.url) || url, complete: true }); }
-        catch (eFbEmit) { swallow(eFbEmit, 'qwen:full-history-fallback-emit'); }
+        // complete=true — только при доказанном корне БАЗОВОЙ страницы (has_more_older=false).
+        // Иначе честно неполный снимок: лучше [LOW CONFIDENCE], чем ложная полнота.
+        var fbApi = qwenPaginationApi();
+        var fbInfo = (fbApi && typeof fbApi.paginationInfo === 'function') ? fbApi.paginationInfo(fb.payload) : null;
+        var provenRoot = !!(fbInfo && fbInfo.found && fbInfo.hasMoreOlder === false);
+        try {
+          emitSnapshot({
+            chatId: chatId, url: (fb.meta && fb.meta.url) || url,
+            complete: provenRoot,
+            partial: provenRoot ? null : { pages: 0, reason: 'full-history-fail' }
+          });
+        } catch (eFbEmit) { swallow(eFbEmit, 'qwen:full-history-fallback-emit'); }
       }
     });
     return 'pending';
