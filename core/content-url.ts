@@ -11,7 +11,7 @@ type AiCmSwBadgeResetRequest = import('../types/messages').AiCmSwBadgeResetReque
 
 /**
  * BUG-11: URL без разговора для сайтов с явной домашней формой.
- * chatgpt — по отсутствию /c/<id>; gemini — ровно /app; aistudio — /prompts
+ * chatgpt/qwen — по отсутствию /c/<id>; gemini — ровно /app; aistudio — /prompts
  * и /prompts/new_chat. Остальные сайты сюда не входят (поведение прежнее).
  * @param site siteName адаптера
  * @param path pathname вкладки
@@ -19,7 +19,7 @@ type AiCmSwBadgeResetRequest = import('../types/messages').AiCmSwBadgeResetReque
  * @returns true — это дом/новый чат, состояние прошлой сессии надо сбросить
  */
 function aiCmIsChatlessUrlForSite(site: string, path: string, convIdFn: (() => string | null) | null): boolean {
-  if (site === 'chatgpt') return !(typeof convIdFn === 'function' && convIdFn());
+  if (site === 'chatgpt' || site === 'qwen') return !(typeof convIdFn === 'function' && convIdFn());
   if (site === 'gemini') return /^(?:\/u\/\d+)?\/app\/?$/.test(String(path || ''));
   if (site === 'aistudio') return /^(?:\/app)?\/prompts(?:\/new_chat)?\/?$/.test(String(path || ''));
   return false;
@@ -33,10 +33,10 @@ function aiCmIsChatlessUrlForSite(site: string, path: string, convIdFn: (() => s
 // без явного сброса на экране остаются значения прошлой сессии. Поэтому инициализация на
 // URL без разговора сама приводит виджет/бейдж в состояние «нет данных»: состояние гасит
 // resetConversationState (единственный механизм сброса), бейдж — BADGE_RESET (та же точка,
-// что и на SPA-переходе). Гейт — ТОЛЬКО chatgpt: у него id разговора обязателен в URL
-// (getConvIdFromPath), тогда как у Gemini /app/<id> появляется после редиректа, у GSA и
-// Claude/DeepSeek/Perplexity id в URL не является признаком «разговор есть» — их поведение
-// остаётся байтово прежним (как и щит O-1, скоуп которого тоже chatgpt).
+// что и на SPA-переходе). Гейт — chatgpt/qwen: у них id разговора обязателен в URL
+// (getConvIdFromPath); qwen добавлен 2026-12-02 — на новом чате попап держал aiCmState
+// прошлого чата. У Gemini /app/<id> появляется после редиректа, у GSA/Claude/DeepSeek/
+// Perplexity id в URL не является признаком «разговор есть» — поведение прежнее.
 function aiCmResetStaleStateOnChatlessChatGptUrl(): boolean {
   try {
     if (!currentAdapter) return false; var site = currentAdapter.siteName;
