@@ -229,6 +229,25 @@ describe('O-35: QwenAdapter — extractMessages (живая разметка 202
       qwenTurn('user', 'привет') + qwenTurn('assistant', 'Привет!');
     expect(loadAdapter().getFullDialogText()).toBe('привет\nПривет!');
   });
+
+  // P1-1: prelude больше не вытаскивает текст на каждый processAndSend — ему нужен только
+  // счётчик реплик. Счётчик обязан НЕ звать extractMessages (иначе фикс не работает).
+  test('countMessageNodes: считает реплики без extractMessages', function () {
+    document.body.innerHTML =
+      qwenTurn('user', 'привет') + qwenTurn('assistant', 'Привет!');
+    const a = loadAdapter();
+    let extracted = 0;
+    a.extractMessages = function () { extracted++; return []; };
+    expect(a.countMessageNodes()).toBe(2);
+    expect(extracted).toBe(0);
+  });
+
+  test('countMessageNodes: пустые и служебные узлы не считаются', function () {
+    document.body.innerHTML =
+      qwenTurn('user', '<div class="chat-user-message-container">вопрос</div>') +
+      qwenTurn('assistant', '<div class="qwen-chat-message-content">   </div>');
+    expect(loadAdapter().countMessageNodes()).toBe(1);
+  });
 });
 
 describe('O-35: QwenAdapter — detectModel', function () {
