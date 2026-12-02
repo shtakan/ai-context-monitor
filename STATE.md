@@ -6,7 +6,7 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `d5b3b42`); release 2.4.3 = merge `5166862`
+- branch: `main` (HEAD `9a028da`); release 2.4.3 = merge `5166862`
 - version: **`2.4.3`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.3** published 2026-12-02: tag `v2.4.3` → **`5166862`**
   (merge PR #8); GitHub Release + 3 assets (`ai-context-monitor-v2.4.3.zip`
@@ -26,14 +26,17 @@
   success (head `27c624b`)
 - P1 Qwen (2026-12-02): серия `2a10bb2`…`1d6042b` в `main` (HEAD `1d6042b`),
   Chrome live PASS; Lint #597–#603 **success** (`1d6042b` — на пуш); дерево чистое
+- P2 Claude paste-queue (2026-12-02): `9a028da` — узкий single-blob fallback;
+  точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-02, HEAD `1d6042b` / release `v2.4.3`)
+## 2. Метрики (2026-12-02, HEAD `9a028da` / release `v2.4.3`)
 
 - `content.ts`: **3 198** строк (цель ≤3 200 — выполнено)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
-- tests: **320 suites / 4862 passed / 7 skipped / 0 failed** (+`qwen-pagination` O-58,
-  +`adapter-pass-cache-freshness`, +`tokenizer-feature-equivalence`, +2 теста `countMessageNodes`)
+- tests: **320 suites / 4867 passed / 7 skipped / 0 failed** (+`claude-attachments-paste-queue`
+  single-blob, +`qwen-pagination` O-58, +`adapter-pass-cache-freshness`,
+  +`tokenizer-feature-equivalence`, +2 теста `countMessageNodes`)
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
 - architecture-lint: **0** (228 файлов; +`types/aistudio-files.d.ts`,
@@ -176,13 +179,13 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
 сейчас обновление 2.4.x → 2.4.y требует ручной синхронизации `dist` в оба
 репозитория, правки `polyfill.js`, пересборки бандла и MSI.
 
-**Backlog (P2, Claude paste-queue):** live 2026-12-02 показал, что fallback
-`paste-queue` для `attachments[]` дормантный на текущем формате Claude:
-history отдаёт `size_bytes` blob (113 563) против длины текста (10 811/14 771),
-`paste-match miss`, работает inline `extracted_content`. Варианты: оставить
-защитным (текущее решение), матчить единственный blob-кандидат при пустом
-`extracted_content`, или убрать fallback. Любой вариант — с тестами на
-несколько вставок. Evidence: `acceptance/02.12.26/claude-live/`.
+**P2 Claude paste-queue — закрыт 2026-12-02 (`9a028da`):** live показал, что точный
+`size_bytes`-матч дормантен: Claude отдаёт размер blob (113 563) против текста
+(10 811/14 771), работает inline `extracted_content`. Добавлен узкий fallback для
+`attachments[]`: ровно одна вставка в очереди + имя `pasted`/`pasted.txt` +
+`file_kind=blob`. Несколько вставок или обычный файл — НЕ угадываем. Путь `files[]`
+оставлен на exact/preview-fetch, чтобы не дублировать inline-текст. +5 тестов;
+evidence: `acceptance/02.12.26/claude-live/`.
 
 **P1-хвост, полнота истории Qwen — закрыт 2026-12-02 (`1d6042b`):** живой замер показал,
 что `/api/v2/chats/<id>` без query отвечает HTTP 200 с `success:false, data.code=Not_Found`
