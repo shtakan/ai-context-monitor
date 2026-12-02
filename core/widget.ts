@@ -1044,6 +1044,17 @@ function updateWidget(percentage: number, tokens: number, effectiveLimit: number
         tooltip.appendChild(row);
       });
     }
+    // P1: окно ожидания истекает без нового прохода. После ускорения сбора страница может
+    // «успокоиться» раньше 20 с (живой лог 16:34: последний проход до истечения окна), и «…»
+    // висел бы вечно. Перерисовываем ровно в момент истечения окна — один таймер на виджет.
+    var aiCmWaitLeft = AI_CM_QWEN_HISTORY_LOADING_MS - (Date.now() - aiCmQwenPartialSince);
+    var aiCmWidgetAny: any = widgetElement;
+    if (aiCmWaitLeft > 0 && !aiCmWidgetAny.__aiCmHistTimer) {
+      aiCmWidgetAny.__aiCmHistTimer = setTimeout(function () {
+        aiCmWidgetAny.__aiCmHistTimer = null;
+        if (typeof aiCmWidgetRedraw === 'function') aiCmWidgetRedraw();
+      }, aiCmWaitLeft + 50);
+    }
     debugLog('log', '[AI CM][trace] badge-loading history msgs=' + gotCount);
     try { if (typeof aiCmRevealWidget === 'function') aiCmRevealWidget(); } catch (eRevLoad) {
       swallowSoft(eRevLoad, 'widget:history-loading-reveal');

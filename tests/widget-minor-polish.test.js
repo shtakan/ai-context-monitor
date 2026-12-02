@@ -227,8 +227,9 @@ describe('R — инварианты Minor-подбатча A', () => {
     expect(occurrences(WIDGET_SRC, 'addEventListener(')).toBe(12);
   });
 
-  test('R: число setTimeout(/setInterval( не выросло (3)', () => {
-    expect(occurrences(WIDGET_SRC, 'setTimeout(') + occurrences(WIDGET_SRC, 'setInterval(')).toBe(3);
+  test('R: число setTimeout(/setInterval( не выросло (4)', () => {
+    // 3 → 4 (P1): перерисовка бейджа Qwen на границе окна «Загрузка полной истории…».
+    expect(occurrences(WIDGET_SRC, 'setTimeout(') + occurrences(WIDGET_SRC, 'setInterval(')).toBe(4);
   });
 
   test('R: разметка кнопок ▲▼ и их aria-атрибуты не менялись', () => {
