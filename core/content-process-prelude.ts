@@ -26,9 +26,9 @@ function aiCmProcessPrelude(): any[] | null {
       // debugLog-строку (гейт подробных логов прежний).
       //   netMsgs — размер СЕТЕВОЙ базы: turnsMap перехватчика, доехавший EMIT-ом
       //             (lastBaseTexts = texts18 из detail.messageTexts, тот же массив, что у baseCount);
-      //   domMsgs — размер извлечения DOM-адаптера (тот же единственный вызов, что и у msgs).
+      //   domMsgs — размер DOM-адаптера: дешёвый countMessageNodes() (P1-1), без извлечения текста.
       var netMsgsS1 = lastBaseTexts.length;
-      aiCmDomListS1 = (typeof currentAdapter.extractMessages === 'function') ? currentAdapter.extractMessages() : [];
+      aiCmDomListS1 = (typeof (currentAdapter as any).countMessageNodes === 'function') ? ({ length: (currentAdapter as any).countMessageNodes() || 0 } as unknown as any[]) : ((typeof currentAdapter.extractMessages === 'function') ? currentAdapter.extractMessages() : []);
       var domMsgsS1 = aiCmDomListS1.length;
       // v2.0.34: у Claude/Perplexity DOM-адаптер — намеренная заглушка (источник — сеть).
       // Флаг рядом с msgs=0 объясняет, что это by design, а не сломанный парсер.

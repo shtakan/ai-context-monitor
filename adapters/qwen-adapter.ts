@@ -724,6 +724,24 @@ class QwenAdapter extends BaseAdapter {
     } catch (e) { swallowSoft(e, 'adapter:qwen:detectModel'); }
     return null;
   }
+
+  /**
+   * P1-1: дешёвый счётчик реплик для диагностической трассы и DOM-границы (потребитель читает
+   * только .length). Считает видимые узлы реплик с непустым текстом — БЕЗ innerText, БЕЗ
+   * detach/restore и без сборки сообщений. Причина: prelude звал extractMessages() на КАЖДЫЙ
+   * processAndSend — ~3 с на истории 350+ сообщений в Firefox (acceptance/02.12.26/qwen-perf).
+   * Это приближение к «сколько реплик отдаёт DOM»: пустые/служебные узлы не считаются.
+   */
+  countMessageNodes(): number {
+    const nodes = this._messageNodes();
+    let n = 0;
+    for (let i = 0; i < nodes.length; i++) {
+      const el = nodes[i];
+      const text = (el && typeof el.textContent === 'string') ? el.textContent : '';
+      if (text && text.trim().length > 0) n++;
+    }
+    return n;
+  }
 }
 
 // ===== P1-перф: временный гейт замеров Qwen/Firefox ==========================================

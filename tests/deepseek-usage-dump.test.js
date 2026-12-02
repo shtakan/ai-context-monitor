@@ -316,8 +316,9 @@ describe('O-26 (2): счётчики netMsgs/domMsgs в trace-строке svc-e
     expect(contentSrc).toContain('var netMsgsS1 = lastBaseTexts.length;');
     // v2.0.31: список адаптера берётся ОДНИМ проходом (он же уходит в DOM-пик AI Studio),
     // счётчик msgs — длина того же списка: второго extractMessages() в блоке нет.
-    expect(contentSrc).toContain(
-      "aiCmDomListS1 = (typeof currentAdapter.extractMessages === 'function') ? currentAdapter.extractMessages() : [];");
+    // P1-1: если адаптер умеет дешёвый countMessageNodes(), извлечения нет вовсе;
+    // extractMessages() в блоке остаётся ровно один — fallback для прочих адаптеров.
+    expect(contentSrc).toContain('.countMessageNodes');
     expect(contentSrc).toContain('var domMsgsS1 = aiCmDomListS1.length;');
     expect(countOf(region, 'currentAdapter.extractMessages()')).toBe(1);
   });
