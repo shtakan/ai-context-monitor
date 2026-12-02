@@ -6,7 +6,7 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `9a028da`); release 2.4.3 = merge `5166862`
+- branch: `main` (HEAD `2a3862e`); release 2.4.3 = merge `5166862`
 - version: **`2.4.3`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.3** published 2026-12-02: tag `v2.4.3` → **`5166862`**
   (merge PR #8); GitHub Release + 3 assets (`ai-context-monitor-v2.4.3.zip`
@@ -30,13 +30,14 @@
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-02, HEAD `9a028da` / release `v2.4.3`)
+## 2. Метрики (2026-12-02, HEAD `2a3862e` / release `v2.4.3`)
 
 - `content.ts`: **3 198** строк (цель ≤3 200 — выполнено)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
-- tests: **320 suites / 4867 passed / 7 skipped / 0 failed** (+`claude-attachments-paste-queue`
-  single-blob, +`qwen-pagination` O-58, +`adapter-pass-cache-freshness`,
-  +`tokenizer-feature-equivalence`, +2 теста `countMessageNodes`)
+- tests: **321 suites / 4870 passed / 7 skipped / 0 failed** (+`desktop-sync-tool`,
+  +`claude-attachments-paste-queue` single-blob, +`qwen-pagination` O-58,
+  +`adapter-pass-cache-freshness`, +`tokenizer-feature-equivalence`,
+  +2 теста `countMessageNodes`)
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
 - architecture-lint: **0** (228 файлов; +`types/aistudio-files.d.ts`,
