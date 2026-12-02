@@ -11,8 +11,8 @@
 - version: **`2.4.3`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.3** published 2026-12-02: tag `v2.4.3` → **`5166862`**
   (merge PR #8); GitHub Release + 3 assets (`ai-context-monitor-v2.4.3.zip`
-  from workflow, firefox/source ZIPs uploaded manually); AMO 2.4.3 —
-  загрузить владельцу
+  from workflow, firefox/source ZIPs uploaded manually); AMO 2.4.3
+  **одобрена и опубликована** 2026-12-02 (0 errors, 5 warnings)
 - релиз **`v2.4.2`** опубликован 2026-12-01: тег `v2.4.2` → **`a8889ed`**;
   GitHub Release + asset `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена
   и опубликована** 2026-12-01 (0 errors, 5 warnings)
@@ -131,8 +131,8 @@ Stages 15–24 закрыты и закоммичены:
 GitHub Release + 3 ассета (Chrome ZIP от workflow, Firefox/source — вручную).
 Desktop apps обновлены: DeepSeek-Monitor **1.3.3**, Google-AI-Monitor
 **1.2.3** (встроенное расширение 2.4.3, MSI в GitHub Releases).
-AMO 2.4.3 — загрузить владельцу (firefox/source ZIP в
-`acceptance/BIG-2026-11/2.4/release-2.4.3/`). Гейты: 318/4836/7, tsc 0,
+AMO 2.4.3 **одобрена и опубликована** 2026-12-02 (0 errors, 5 warnings).
+Гейты: 318/4836/7, tsc 0,
 eslint 0, arch 228, build 53 `.js`, web-ext 0 errors/5 warnings.
 
 **Предыдущий релиз — 2.4.2.** PR #6 (`feature/2.2` → `main`)
@@ -247,7 +247,8 @@ history отдаёт `size_bytes` blob (113 563) против длины тек�
 - Release 2.4.3 2026-12-02: PR #8 CI **PASS**, merge `5166862`, tag `v2.4.3`;
   GitHub Release + 3 assets; Release ZIP workflow success. Desktop apps:
   DeepSeek-Monitor 1.3.3 (`289bda2`), Google-AI-Monitor 1.2.3 (`719c4cc`),
-  MSI в GitHub Releases. AMO 2.4.3 — загрузить владельцу. Evidence:
+  MSI в GitHub Releases. AMO 2.4.3 **одобрена и опубликована** 2026-12-02
+  (0 errors, 5 warnings). Evidence:
   `acceptance/BIG-2026-11/2.4/release-2.4.3/`.
 - Release 2.4.2 2026-12-01: PR #6 CI **PASS** (Lint 1m), merge
   `a8889ed`, tag `v2.4.2`, GitHub Release + asset

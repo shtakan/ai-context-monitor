@@ -8,7 +8,7 @@
 > Ветка `main`; merge PR #8 → **`5166862`**, тег `v2.4.3`; GitHub Release
 > с 3 ассетами (Chrome ZIP от workflow, Firefox/source — вручную).
 > Версия: 2.4.3 (`manifest.json` / `package.json` / `package-lock.json`).
-> AMO 2.4.3 — загрузить владельцу; desktop apps обновлены: 1.3.3/1.2.3.
+> AMO 2.4.3 одобрена и опубликована 2026-12-02; desktop apps обновлены: 1.3.3/1.2.3.
 > TypeScript-миграция MAIN завершена (Stages 12–24): к прежним модулям
 > добавлены `core/aistudio-files.ts`, `core/claude-intercept.ts`,
 > `core/qwen-intercept.ts`, `core/google-search-intercept.ts`.
