@@ -28,8 +28,8 @@
 - tests: **317 suites / 4832 passed / 7 skipped / 0 failed**
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи
-- architecture-lint: **0** (225 файлов; +`types/aistudio-files.d.ts`,
-  `utils/qwen-history-parser.ts`)
+- architecture-lint: **0** (226 файлов; +`types/aistudio-files.d.ts`,
+  `types/claude-intercept.d.ts`, `utils/qwen-history-parser.ts`)
 - `tsc --noEmit`: **0**
 - `build` / `build:prod`: exit 0; `dist/` verified 53 `.js`
 - `web-ext lint` (dist-firefox): **0 errors**, 5 warnings (3× PDF.js
@@ -38,7 +38,7 @@
 ## 3. Текущая задача
 
 MAIN-мир мигрирован на TypeScript в объёме, где типы дают эффект.
-Stages 15–21 закрыты и закоммичены:
+Stages 15–22a закрыты и закоммичены:
 
 - **Stage 15** `7861007`: `core/aistudio-intercept.ts`. Chrome live PASS
   (история/модель/F5/парсер usage); Firefox отдельным live-логом не
@@ -80,6 +80,15 @@ Stages 15–21 закрыты и закоммичены:
   Гейты: tsc 0, eslint 0, arch 0 (225), Jest 317/4832/7, build:prod 53 `.js`,
   artifact smoke PASS. Evidence:
   `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`.
+- **Stage 22a** `3056964` (ветка `feature/2.3-ts-candidates`):
+  `core/claude-intercept.ts` — in-place TS, границы 61 функции; ambient
+  `types/claude-intercept.d.ts`; `MAIN_INTERCEPTS` → `.ts`, `js[]` не менялся.
+  Type-stripped код совпадает с прежним `.js` строка-в-строку (кроме
+  добавленного TODO-комментария). 42 catch-строки переставлены re-pin.
+  Найден дефект: `applyMessageFiles` использует необъявленный `ptext`
+  (см. Backlog). Гейты: tsc 0, eslint 0, arch 0 (226), Jest 317/4832/7,
+  build:prod 53 `.js`, load smoke PASS. Evidence:
+  `acceptance/BIG-2026-11/2.5/live/ts-stage22a-2026-12-02/`.
 
 **Текущая задача — 2.4.2 опубликован.** PR #6 (`feature/2.2` → `main`)
 прошёл CI (`Lint / syntax-check`, 1m) и смержен (`a8889ed`); тег `v2.4.2`
@@ -96,6 +105,13 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
 **Backlog:** автоапдейтер встроенного расширения для десктопных приложений —
 сейчас обновление 2.4.x → 2.4.y требует ручной синхронизации `dist` в оба
 репозитория, правки `polyfill.js`, пересборки бандла и MSI.
+
+**Backlog (BUG, найден Stage 22a):** `core/claude-intercept.ts`
+`applyMessageFiles`, ветка paste-queue для `attachments[]` — условие
+`if (ptext)` и присваивание `atext = ptext` ссылаются на необъявленную
+переменную (рядом объявлена `aptext`). Путь уходит в `ReferenceError` и
+ловится внешним catch: вложение остаётся заглушкой. Поведение сохранено в
+22a (`@ts-expect-error` + TODO). Нужен отдельный фикс + тест.
 
 ## 4. Живая приёмка
 
@@ -148,16 +164,22 @@ MSI опубликованы в GitHub Releases. Артефакты release-gate
   (meta → media → `[FILE: a.md]`) PASS. Live не снимался — runtime-код
   не изменился; площадка в общей live-матрице перед релизом.
   Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`.
+- TS Stage 22a (2026-12-02, `3056964`): type-strip совпадает с прежним
+  `core/claude-intercept.js` строка-в-строку (кроме TODO-комментария);
+  load smoke в vm (guard, fetch hook, 5 listeners) PASS. Live не снимался —
+  runtime-код не изменился; Claude в общей live-матрице перед релизом.
+  Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage22a-2026-12-02/`.
 - Release 2.4.2 2026-12-01: PR #6 CI **PASS** (Lint 1m), merge
   `a8889ed`, tag `v2.4.2`, GitHub Release + asset
   `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена и опубликована**
   (0 errors, 5 warnings).
-- Evidence Stages 15–21:
+- Evidence Stages 15–22a:
   `acceptance/BIG-2026-11/2.4/live/ts-stage15-2026-12-01/`,
   `ts-stage16-2026-12-01/`, `ts-stage17-2026-12-01/`,
   `ts-stage18a-2026-12-01/`, `ts-stage18b-2026-12-01/`,
   `ts-stage19-2026-12-01/`, `ts-stage20-2026-12-01/`,
-  `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`.
+  `acceptance/BIG-2026-11/2.5/live/ts-stage21-2026-12-01/`,
+  `ts-stage22a-2026-12-02/`.
 - BUG-27 live: нормализованные MD↔TXT и JSON↔JSON — 268/268, diff 0.
 - BUG-28 Firefox live 2026-11-29 15:55: PASS — A 118.6 %, B 25 %,
   cache-replay ×3, бейдж за 0.7–1.1 с, один max-hold 10.4 с.
