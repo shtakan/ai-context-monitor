@@ -24,12 +24,11 @@
 - CI: PR #8 Lint **success**; main Lint **success** (`5166862`);
   Release ZIP workflow **success** (event `release`); прежний PR #6 Lint
   success (head `27c624b`)
-- P1 Qwen/Firefox (2026-12-02): 7 коммитов в `main` до `d5b3b42`
-  (`141b660`, `88eda4e`, `5e0f06f`, `c0bfe34`, `1753100`, `2a10bb2`); Lint
-  #600 **success** (и #597–599); рабочее дерево чистое
+- P1 Qwen (2026-12-02): серия `2a10bb2`…`0825268` в `main` (HEAD `0825268`),
+  Chrome live PASS; Lint #597–#602 **success**; рабочее дерево чистое
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-02, HEAD `5166862` / release `v2.4.3`)
+## 2. Метрики (2026-12-02, HEAD `0825268` / release `v2.4.3`)
 
 - `content.ts`: **3 198** строк (цель ≤3 200 — выполнено)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
@@ -130,17 +129,21 @@ Stages 15–24 закрыты и закоммичены:
   dist 46 584 байта (только minified-имена). Live — в общей матрице.
   Evidence: `acceptance/BIG-2026-11/2.5/live/ts-stage24-2026-12-02/`.
 
-**P1 Qwen/Firefox — закрыт 2026-12-02** (7 коммитов в `main` до `d5b3b42`). Профиль,
+**P1 Qwen — закрыт 2026-12-02** (серия `2a10bb2`…`0825268`, HEAD `0825268`). Профиль,
 бюджет и логи: `acceptance/02.12.26/qwen-perf/` (`PLAN.md`, `summary.md`, `perf-report.mjs`,
-`profile-report.js`, `ff-run-{c1,c2,d1,e1,f1,g1,h1}.log`). Чат 376 сообщений / 4.1 МБ,
-Firefox: снимок `payload-shape → history emit` **12 943 → 3 482 мс**; обходов DOM на снимок
-**3–4 → 1**; токенизация 4 МБ **229 → 32 мс**; steady-state цикл «3 с каждые 4 с» (19 из 40
-вызовов шли из `aiCmProcessPrelude`) устранён. Фиксы: `countMessageNodes` вместо извлечения
-в prelude; один снимок DOM на task (`aiCmAdapterPassGet/Text`); canonical и `tryInit` на том
-же снимке; бейдж перерисовывается на границе окна «Загрузка истории…» (20 с); токенизатор
-на `charCodeAt`. `qwen-dom-diag` (`b8e21b9`) собирает данные только под `aiCmDebug`
+`profile-report.js`, `ff-run-{c1,c2,d1,e1,f1,g1,h1}.log`, `chrome-run-a1.json`). Чат
+376 сообщений / 4.1 МБ. Firefox: снимок `payload-shape → history emit`
+**12 943 → 3 482 мс**; обходов DOM на снимок **3–4 → 1**; токенизация 4 МБ
+**229 → 32 мс**; steady-state цикл «3 с каждые 4 с» (19 из 40 вызовов шли из
+`aiCmProcessPrelude`) устранён. Chrome (live 2026-12-02, HEAD `0825268`, тот же чат):
+снимок **3 809 → 1 337 мс**, обходов **4 → 1**, токенизация **208 → 27 мс**; до прихода
+истории фоновые проходы попадают в пустой DOM, поэтому тяжёлый обход один. Фиксы:
+`countMessageNodes` вместо извлечения в prelude; один снимок DOM на task
+(`aiCmAdapterPassGet/Text`); canonical и `tryInit` на том же снимке; бейдж
+перерисовывается на границе окна «Загрузка истории…» (20 с); токенизатор на
+`charCodeAt`. `qwen-dom-diag` (`b8e21b9`) собирает данные только под `aiCmDebug`
 (было 38 мс FF / 242 мс Chrome на каждый emit). Осталось отдельной задачей: кэш снимка
-**между** task'ами для окна ожидания истории (~30 с у провайдера).
+**между** task'ами для окна ожидания истории в Firefox (~30 с у провайдера).
 
 **2.4.3 опубликован 2026-12-02:** PR #8 смержен (`5166862`), тег `v2.4.3`,
 GitHub Release + 3 ассета (Chrome ZIP от workflow, Firefox/source — вручную).
@@ -191,6 +194,10 @@ history отдаёт `size_bytes` blob (113 563) против длины тек�
   PASS — бейдж оживает на 3–4-й секунде после истории, «Загрузка полной истории…» сменяется
   числом на 20-й секунде, steady-state без обходов DOM. Логи
   `ff-run-{c1,c2,d1,e1,f1,g1,h1}.log`. Evidence: `acceptance/02.12.26/qwen-perf/`.
+- P1 Qwen/Chrome live 2026-12-02 (Chrome 158, bsk Agent Window, unpacked `dist`, HEAD
+  `0825268`, тот же чат): PASS — снимок 1 337 мс (было 3 809), один тяжёлый обход DOM,
+  токенизация 27 мс, бейдж `~22.2%` перерисован на 20-й секунде без нового прохода.
+  Лог `chrome-run-a1.json`, скриншот `chrome-qwen-p1-2026-12-02.png`.
 - 2.3: 8 площадок PASS.
 - 2.4 smoke: Gemini, ChatGPT, Qwen, AI Studio, Claude, Perplexity, GSA — PASS.
 - PDF Chrome: PASS; PDF Firefox: PASS (pdf.js local fallback на Qwen после F5).
@@ -340,10 +347,10 @@ history отдаёт `size_bytes` blob (113 563) против длины тек�
   в Chrome, runtime-текст байтово равен HEAD.
 - Stage 19: Firefox live PASS (лог владельца). Один `Uncaught TypeError`
   на старте — код сайта Qwen (`configFYEx`), не перехватчик.
-- P1 Qwen/Firefox закрыт 2026-12-02: снимок истории 12.9 → 3.5 с, один обход DOM на снимок,
-  steady-state без обходов (см. §3). Остаток: один честный обход DOM ~3 с на 376 сообщениях
-  и окно ожидания истории у провайдера (~30 с), в течение которого timer-проходы снова
-  снимают DOM — кэш между task'ами вынесен в отдельную задачу.
+- P1 Qwen закрыт 2026-12-02: Firefox 12.9 → 3.5 с, Chrome 3.8 → 1.3 с, один обход DOM
+  на снимок, steady-state без обходов (см. §3). Остаток: один честный обход DOM ~0.8–3 с
+  на 376 сообщениях и окно ожидания истории у провайдера (~30 с), в течение которого в
+  Firefox timer-проходы снова снимают DOM — кэш между task'ами вынесен в отдельную задачу.
 - Stage 19: 2026-12-01 Chrome-попытка SSE не дошла до провайдера
   («issue connecting to Qwen3.7-Plus»), SSE закрыт Firefox-логом.
 - Stage 20: живая загрузка файла проверена на Gemini (txt), Qwen —
