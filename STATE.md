@@ -6,7 +6,7 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `e522827`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (HEAD `b37d912`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
@@ -33,21 +33,24 @@
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-03, HEAD `e522827` / release `v2.4.4`)
+## 2. Метрики (2026-12-03, HEAD `b37d912` / release `v2.4.4`)
 
-- `content.ts`: **2 918** строк (было 3 200; Qwen-runtime вынесен в P2-1)
+- `content.ts`: **2 921** строка (P2-1 вынес Qwen-runtime; P2-3 +импорт)
 - `content-qwen.ts`: **311** строк (P2-1, classic-модуль перед `content.ts`)
+- `utils/events.ts`: **31** строка (P2-3, каталог cross-world событий)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
-- tests: **327 suites / 4932 passed / 7 skipped / 0 failed**
-  (+`claude-post-body-pasted`, `qwen-payload-text`; ранее +`desktop-sync-tool`,
+- tests: **328 suites / 4934 passed / 7 skipped / 0 failed**
+  (+`events-catalog`; ранее +`claude-post-body-pasted`, `qwen-payload-text`,
+  +`desktop-sync-tool`,
   +`claude-attachments-paste-queue` single-blob, +`qwen-pagination` O-58,
   +`adapter-pass-cache-freshness`, +`tokenizer-feature-equivalence`,
   +2 теста `countMessageNodes`)
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи / 51 файл
-- architecture-lint: **0** (**229** файлов; P2-1 +`core/content-qwen.ts`;
-  ранее +`types/aistudio-files.d.ts`, `types/claude-intercept.d.ts`,
-  `types/qwen-intercept.d.ts`, `types/google-search-intercept.d.ts`)
+- architecture-lint: **0** (**230** файлов; P2-3 +`utils/events.ts`, P2-1
+  +`core/content-qwen.ts`; ранее +`types/aistudio-files.d.ts`,
+  `types/claude-intercept.d.ts`, `types/qwen-intercept.d.ts`,
+  `types/google-search-intercept.d.ts`)
 - `tsc --noEmit`: **0**
 - `build` / `build:prod`: exit 0; `dist/` verified 53 `.js`
 - `web-ext lint` (dist-firefox): **0 errors**, 5 warnings (3× PDF.js
@@ -202,6 +205,18 @@ eslint 0, catch 13/13, arch 6/**229**/0, build 53 `.js`, prod-ZIP 73/53/
 площадка — в общей live-матрице перед релизом. Evidence:
 `acceptance/02.12.26/p2-1/REPORT.md`.
 
+**P2-3 events — первый срез 2026-12-03 (`b37d912`):** `utils/events.ts` —
+каталог `AI_CM_EVENTS` (`conversationChanged`, `fullHistory`,
+`qwenProviderUsage`) + тип detail. Литералы мигрированы в `content.ts`,
+`qwen-intercept.ts`, `content-archive.ts`; `tests/events-catalog.test.js`
+замораживает проводные строки. `content-archive.ts` стал ESM-модулем для `tsc`
+(import), но в бандле по-прежнему конкатенируется в общий скоуп. Обновлены
+source-маркеры 7 legacy-тестов, в песочницы добавлен `AI_CM_EVENTS`. Гейты:
+**328/4 934/7**, tsc 0, eslint 0, catch 13/13 (51/422), arch 6/**230**/0,
+build 53 `.js`, prod-ZIP 73/53/3 434 998 B. Осталось: остальные `ai-cm-*` по
+площадкам и `utils/storage-keys.ts`. Evidence:
+`acceptance/02.12.26/p2-3/REPORT.md`.
+
 **P2-2 parsers — закрыт 2026-12-03 (`ef78647`), без extraction:** цифры
 architecture-review «`processPostBody` 1685 / `qfTextFromBody` 484» — артефакт
 наивного brace-скана до EOF (фактически **32** и **20** строк; 81 и 49 строк
@@ -288,6 +303,9 @@ Live `ff-run-k1.log`: `full-history-fail err=api Not_Found`, затем `baseCom
 
 ## 4. Живая приёмка
 
+- **P2-3 2026-12-03** — live не требуется: проводные строки событий не менялись,
+  изменился только способ их записи. `events-catalog` замораживает значения;
+  гейты 328/4 934/7. Evidence: `acceptance/02.12.26/p2-3/REPORT.md`.
 - **P2-1 2026-12-03** — live не снимался: перезагрузка unpacked-расширения на
   новый `dist` в сессии не выполнялась. Компенсация: построчная эквивалентность
   3200/3200, Qwen SPA/terminal/hold юнит-сюиты PASS, prod-ZIP 73/53. Площадка —

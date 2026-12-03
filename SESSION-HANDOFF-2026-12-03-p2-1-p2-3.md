@@ -1,0 +1,110 @@
+# SESSION HANDOFF — 2026-12-03 — P2-1 / P2-3 (Qwen runtime + events)
+
+**Читать первым:** `STATE.md`, затем этот файл.
+**Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
+**Ветка:** `main`, HEAD **`b37d912`** (код P2-3) + docs-коммит; `origin/main` =
+`5a2b00f` (push владельца после P2-4). Версия **2.4.4**, CHANGELOG не менялся.
+**Дерево:** чистое. **Live-матрица P2-1/P2-3 ещё не снималась.**
+
+## 1. Закрыто в этой сессии
+
+### P2-2 — golden-фикстуры (коммиты `ef78647`, `99f7bfd`)
+- Рекалибровка: 1685/484 — артефакт brace-скана до EOF; реально 32 и 20 строк.
+- Extraction не делался (цепочки state-bound / classic `js[]`).
+- 28 behavior-only тестов: `tests/claude-post-body-pasted.test.js` (13),
+  `tests/qwen-payload-text.test.js` (15); фикстуры в `tests/fixtures/`.
+- Evidence: `acceptance/02.12.26/p2-2/REPORT.md`.
+
+### P2-4 — Chrome ZIP через tool (коммиты `2fea243`, `9ae1000`, `5a2b00f`)
+- `release.yml` Create ZIP → `node tools/package-chrome.mjs --dist dist --out ...`
+  (−114 строк shell); Verify-шаги оставлены.
+- M-6 пины `docs-hygiene` переписаны; 4 legacy-пина «41 MAIN-world» убраны.
+- Решение: Firefox/source/SHA256SUMS остаются ручными (автоматизировать только
+  вместе, отдельным изменением release-процесса).
+- Evidence: `acceptance/02.12.26/p2-4/REPORT.md`.
+
+### P2-1 — Qwen-runtime из `content.ts` (`e522827`, docs `cf85aba`)
+- `core/content-qwen.ts` — **311 строк**, `content.ts` **3200 → 2918** (−282).
+- Перенесены: SPA-реактивация, terminal reshoot, hold-stale BUG-26/BUG-28,
+  архив в idle, Stop BIG-02 + состояние.
+- Manifest: `content-qwen.ts` непосредственно перед `content.ts`; общий
+  classic-скоуп, без импортов.
+- Доказательство: построчное сопоставление **3200/3200** строк — без изменений.
+- `types/core-globals.d.ts`: +`aiCmAdapterBaseCount`, +`aiCmAdapterBaseSeen()`.
+- Catch: 12 строк переразмечены (`debug-instrumentation`), 51 файл / 422 записи.
+- Evidence: `acceptance/02.12.26/p2-1/REPORT.md`.
+
+### P2-3 — первый срез каталога событий (`b37d912`)
+- `utils/events.ts` (31 строка): `conversationChanged`, `fullHistory`,
+  `qwenProviderUsage` + `AiCmQwenProviderUsageDetail`.
+- Мигрированы литералы в `content.ts`, `qwen-intercept.ts`, `content-archive.ts`.
+- `tests/events-catalog.test.js` (2 теста) замораживает проводные строки.
+- `content-archive.ts` стал ESM-модулем для `tsc` (import), но в бандле всё ещё
+  конкатенируется в один скоуп — runtime не менялся.
+- Evidence: `acceptance/02.12.26/p2-3/REPORT.md`.
+
+## 2. Гейты (baseline после `b37d912`)
+
+| Гейт | Значение |
+|---|---|
+| `npx jest --silent` | **328 suites / 4 934 passed / 7 skipped** |
+| `npx tsc --noEmit` | 0 |
+| `npx eslint . --max-warnings 0` | 0/0 |
+| `npx jest tests/catch-hygiene.test.js` | 13/13 |
+| `npm run catch:repin` | 51 файл / 422 записи |
+| `npm run lint:arch` | 6 rules / **230 files** / 0 |
+| `npm run build` | 53 `.js` |
+| `npm run build:prod` + `release:package` | 73 entries / 53 `.js` / 3 434 998 B |
+
+`content.ts` — **2 921** строка; `content-qwen.ts` — **311**;
+`utils/events.ts` — **31**. `processAndSend` не менялся (397).
+
+## 3. Что осталось
+
+### P2-3 (продолжение)
+1. Остальные события по одной площадке: `ai-cm-deepseek-files-*`,
+   `ai-cm-loader-freeze`, `ai-cm-model-slug`, `ai-cm-request-emit`, paste-канал,
+   `ai-cm-diag-*` и т.д. Каждый шаг: константа + миграция производителя/потребителя
+   + обновление source-маркеров legacy-тестов.
+2. `utils/storage-keys.ts` — ключи `chrome.storage` (отдельный срез).
+3. Architecture-lint «литерал `ai-cm-*` вне каталога» — только после миграции
+   большинства площадок.
+
+### Очередь после P2-3
+- **P2-6** desktop apps: `--check` (hash dist vs app), app-версия/CHANGELOG,
+  общий `check-version-sync`.
+- **P2-5** тест-архитектура: `tsconfig.lint.json` + `noUnused`, burn-down.
+- **P2-4b** `package-firefox.mjs` + `package-source.mjs` + SHA256SUMS (одним
+  изменением release-процесса).
+- **P2-2-хвост**: `doAutoExportDownload` 402, `applyHistoryPayload` 280,
+  `processAndSend` 397 — только после рекалибровки цифр (могли быть посчитаны
+  тем же brace-сканом).
+
+### Live / релиз
+- P2-1 и P2-3 не снимались live: перезагрузка unpacked-расширения на новый
+  `dist` в сессии не выполнялась (bsk требует strict observation на
+  `chrome://extensions`). Перед релизом — общая live-матрица Chrome 8 / Firefox 3.
+- Перед релизом: `npm run release:bump`, CHANGELOG, live, AMO; Firefox/source/
+  SHA256SUMS — ручной шаг (P2-4 решение).
+
+## 4. Команды
+
+```powershell
+cd C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean
+git status --short
+npx jest --silent
+npx tsc --noEmit
+npx eslint . --max-warnings 0
+npx jest tests/catch-hygiene.test.js tests/behavior-only-gate.test.js
+npm run catch:repin
+npm run lint:arch
+npm run build
+npm run build:prod
+npm run release:package
+```
+
+## 5. Сжатие сессии
+
+Контекст сессии ~50 %. Новая сессия: прочитать `STATE.md` + этот файл; acceptance
+лежит рядом с репозиторием — `C:\Users\oleg\Desktop\Prompts\acceptance\02.12.26\`
+(`p2-1`, `p2-2`, `p2-3`, `p2-4`).
