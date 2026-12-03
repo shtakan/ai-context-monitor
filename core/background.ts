@@ -8,6 +8,17 @@ import { aiCmIsFirefox } from '../utils/platform.ts';
 // R1 (Ph2): логику debugLog/swallow больше не дублируем — utils/debug.ts переведён на ESM,
 // и esbuild вшивает модуль в бандл SW (ring-буфер + гейт DEBUG приходят вместе с ним).
 import { debugLog, swallow } from '../utils/debug.ts';
+// P2-3 (storage-keys): ключи chrome.storage — из общего каталога; значения совпадают
+// с content-миром, чтобы Sweep/холодный старт видели те же записи.
+import {
+  AI_CM_BYOK_SESSION_KEY,
+  AI_CM_FIRED_SESSION_PREFIX,
+  AI_CM_LAST_SW_START_KEY,
+  AI_CM_LIVE_TAIL_PREFIX,
+  AI_CM_PROACTIVE_KEY,
+  AI_CM_PROACTIVE_NOTIFY_KEY,
+  AI_CM_PROVIDER_USAGE_PREFIX
+} from '../utils/storage-keys.ts';
 // v51 (A3): lastGoodModel — ТОЛЬКО кэш-оптимизация (предпочтительный кандидат для countTokens).
 // MV3 SW не персистентен: глобал теряется при рестарте SW — это ожидаемо и безопасно,
 // handleCountTokens просто пробует кандидатов заново. Персистентность не обязательна.
@@ -42,7 +53,7 @@ console.log('[AI CM][COLD_START] Service Worker стартовал ts=' + aiCmSw
   ' ext=' + chrome.runtime.getManifest().version);
 try {
   if (chrome.storage && chrome.storage.local) {
-    chrome.storage.local.set({ aiCmLastSwStart: 'COLD_START@' + aiCmSwBootTs });
+    chrome.storage.local.set({ [AI_CM_LAST_SW_START_KEY]: 'COLD_START@' + aiCmSwBootTs });
   }
 } catch (eCsBoot) { swallowSoft(eCsBoot, 'background:coldStartMarker'); }
 
@@ -647,9 +658,9 @@ function aiCmZoneColorFor(t: number, thresholds: number[]): string {
 async function checkThresholds(data: AiCmThresholdData, sender: AiCmSwSender) {
   try {
     var cfg: any = await new Promise(function (r) {
-      chrome.storage.local.get(['aiCmProactive', 'aiCmProactiveNotify'], r);
+      chrome.storage.local.get([AI_CM_PROACTIVE_KEY, AI_CM_PROACTIVE_NOTIFY_KEY], r);
     });
-    if (cfg.aiCmProactive === false) return; // выключен в настройках
+    if (cfg[AI_CM_PROACTIVE_KEY] === false) return; // выключен в настройках
     var convId = data && data.convId ? String(data.convId) : '';
     var pct = (data && typeof data.pct === 'number') ? data.pct : NaN;
     if (!convId || !isFinite(pct)) return;
@@ -700,7 +711,7 @@ async function checkThresholds(data: AiCmThresholdData, sender: AiCmSwSender) {
     // Opt-in уведомление. Tab id зашит в id уведомления ('aiCmThr|<tabId>|<convId>|<T>') —
     // переживает рестарт SW без отдельного стейта. iconUrl — ТОЛЬКО абсолютный URL:
     // в MV3 SW относительный путь не резолвится → Chrome молча отбрасывает create.
-    var notifyOn = cfg.aiCmProactiveNotify === true;
+    var notifyOn = cfg[AI_CM_PROACTIVE_NOTIFY_KEY] === true;
     if (!notifyOn) {
       debugLog('log', '[AI CM][thresholds] notify-skip reason=settings-off');
     } else if (!chrome.notifications || !chrome.notifications.create) {
@@ -764,7 +775,6 @@ if (chrome.notifications && chrome.notifications.onButtonClicked) {
 // текстом и оставался на диске. Решение — session-only (chrome.storage.session):
 // ключ живёт в памяти сессии браузера до перезапуска и на диск не пишется.
 // Псевдо-шифрование в local сознательно НЕ применяется.
-var AI_CM_BYOK_SESSION_KEY = 'aiCmApiKeySession';
 // Известные имена plaintext-ключа BYOK прежних версий — их гарантированно
 // стираем из chrome.storage.local (имя из README/настроек прежних версий первое).
 var AI_CM_BYOK_LEGACY_KEYS = [
@@ -874,7 +884,6 @@ async function aiCmGetByokKeyForContent() {
 // sessionMap контент-стороны): санация safeSeg для имён сервисов расширения — тождество
 // (все siteName: gemini/chatgpt/deepseek/google_search/claude/perplexity/qwen — из
 // [a-zA-Z0-9_-]), поэтому ключи SW и контента совпадают; совпадение пинуется тестом.
-var AI_CM_FIRED_SESSION_PREFIX = 'aiCmFired:';
 function aiCmLatchKey(service: string, convId?: string | number): string {
   return AI_CM_FIRED_SESSION_PREFIX + String(service == null ? '' : service) + '|' + String(convId == null ? '' : convId);
 }
@@ -1202,7 +1211,6 @@ function aiCmPruneHistory() {
 // Запись без ts (чужая/старая форма) не трогаем: оснований считать её
 // просроченной нет. Префикс с двоеточием не пересекается с aiCmHistory:*.
 var AI_CM_LIVE_TAIL_TTL_MS = 86400000; // 24 часа
-var AI_CM_LIVE_TAIL_KEY_PREFIX = 'aiCmLiveTail:';
 
 function aiCmLiveTailEntryStale(rec: Record<string, unknown> | null | undefined, now: number): boolean {
   var ts = (rec && typeof rec.ts === 'number') ? rec.ts : null;
@@ -1220,7 +1228,7 @@ function aiCmLiveTailPrune() {
         var keys = (all && typeof all === 'object') ? Object.keys(all) : [];
         for (var i = 0; i < keys.length; i++) {
           var key = keys[i];
-          if (key.indexOf(AI_CM_LIVE_TAIL_KEY_PREFIX) !== 0) continue;
+          if (key.indexOf(AI_CM_LIVE_TAIL_PREFIX) !== 0) continue;
           if (aiCmLiveTailEntryStale(all[key] as Record<string, unknown>, now)) stale.push(key);
         }
         if (!stale.length) { console.log('[AI CM][live-tail] sweep removed=0'); return; }
@@ -1242,7 +1250,6 @@ function aiCmLiveTailPrune() {
 // которые больше не открывались, чистятся по тому же TTL 24 ч. Форма — только число,
 // без текста/URL, поэтому удаление старой записи ничего не ломает: строка тултипа
 // просто исчезает до следующего хода.
-var AI_CM_PROVIDER_USAGE_KEY_PREFIX = 'aiCmProviderUsage:';
 
 function aiCmProviderUsagePrune() {
   try {
@@ -1254,7 +1261,7 @@ function aiCmProviderUsagePrune() {
         var keys = (all && typeof all === 'object') ? Object.keys(all) : [];
         for (var i = 0; i < keys.length; i++) {
           var key = keys[i];
-          if (key.indexOf(AI_CM_PROVIDER_USAGE_KEY_PREFIX) !== 0) continue;
+          if (key.indexOf(AI_CM_PROVIDER_USAGE_PREFIX) !== 0) continue;
           if (aiCmLiveTailEntryStale(all[key] as Record<string, unknown>, now)) stale.push(key);
         }
         if (!stale.length) { console.log('[AI CM][provider-input] sweep removed=0'); return; }

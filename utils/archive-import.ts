@@ -54,6 +54,8 @@ import type {
   ArchiveImportPlan,
   ArchiveParseResult
 } from '../types/archive-import';
+// P2-3 (storage-keys): те же префиксы, что у content.ts — один источник строк.
+import { AI_ARCHIVE_PREFIX, AI_CONV_SOURCE_PREFIX } from './storage-keys.ts';
 
 // ------------------------------------------------------------ типы ----
 /** Диалог после finalizeConversation — форма, которую ждут buildArchiveRecord и план импорта. */
@@ -208,9 +210,9 @@ export interface PerplexityExportItem {
 }
 
 /** @type {string} Префикс ключа записи первого яруса в chrome.storage.local. */
-var ARCHIVE_KEY_PREFIX = 'aiCmArchive:';
+const ARCHIVE_KEY_PREFIX: string = AI_ARCHIVE_PREFIX;
 /** @type {string} Префикс ключа записи-индикатора источника. */
-var CONV_SOURCE_KEY_PREFIX = 'aiCmConvSource:';
+const CONV_SOURCE_KEY_PREFIX: string = AI_CONV_SOURCE_PREFIX;
 
 /** @type {'archive'} Ярус источника: импортированный архив. */
 var SOURCE_ARCHIVE: 'archive' = 'archive';

@@ -130,9 +130,9 @@
       "file": "core/background.ts",
       "category": "debug-instrumentation",
       "lines": [
-        561,
-        1286,
-        1304
+        572,
+        1293,
+        1311
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: chrome.action.setBadgeText({ text: '', tabId: tabIdR }); debugLog('log',"
     },
@@ -140,7 +140,7 @@
       "file": "core/background.ts",
       "category": "defensive-assignment",
       "lines": [
-        1129
+        1138
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: errText = await response.text();"
     },
@@ -148,7 +148,7 @@
       "file": "core/background.ts",
       "category": "guard-clause",
       "lines": [
-        941
+        950
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: for (var k in (all || {})) { if (k.indexOf(AI_CM_FIRED_SESSION_PREFIX) ="
     },
@@ -156,18 +156,18 @@
       "file": "core/background.ts",
       "category": "host-api-guard",
       "lines": [
-        28,
-        78,
-        82,
-        84,
-        87,
-        336,
-        386,
-        473,
-        490,
-        680,
-        756,
-        758
+        39,
+        89,
+        93,
+        95,
+        98,
+        347,
+        397,
+        484,
+        501,
+        691,
+        767,
+        769
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: void chrome.runtime.lastError;"
     },
@@ -175,8 +175,8 @@
       "file": "core/background.ts",
       "category": "timing-guard",
       "lines": [
-        173,
-        174
+        184,
+        185
       ],
       "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(timer);"
     },
@@ -323,7 +323,7 @@
       "file": "core/content-archive.ts",
       "category": "debug-instrumentation",
       "lines": [
-        80
+        82
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.dispatchEvent(new CustomEvent('ai-cm-archive-restore', { detail:"
     },
@@ -432,21 +432,21 @@
       "file": "core/content.ts",
       "category": "debug-instrumentation",
       "lines": [
-        577,
-        1165,
-        1227,
-        1230,
-        1290,
-        1298,
-        1303,
-        1308,
-        1315,
-        1321,
-        1339,
-        1344,
-        1350,
+        579,
+        1167,
+        1229,
+        1232,
+        1292,
+        1300,
+        1305,
+        1310,
+        1317,
+        1323,
+        1341,
+        1346,
         1352,
-        1357,
+        1354,
+        1359,
         1757,
         1766,
         2256,
@@ -459,8 +459,8 @@
       "file": "core/content.ts",
       "category": "defensive-assignment",
       "lines": [
-        790,
-        799
+        792,
+        801
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: aiCmPartialSoftByConv[softKey63] = (detail.partialSoft === true);"
     },
@@ -476,8 +476,8 @@
       "file": "core/content.ts",
       "category": "event-guard",
       "lines": [
-        1153,
-        1162
+        1155,
+        1164
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-request-emit'));"
     },
@@ -485,16 +485,16 @@
       "file": "core/content.ts",
       "category": "guard-clause",
       "lines": [
-        136,
-        337,
-        350,
-        404,
-        420,
-        567,
-        593,
-        678,
-        874,
-        1100,
+        138,
+        339,
+        352,
+        406,
+        422,
+        569,
+        595,
+        680,
+        876,
+        1102,
         1611,
         2074
       ],
@@ -504,8 +504,8 @@
       "file": "core/content.ts",
       "category": "host-api-guard",
       "lines": [
-        95,
-        370,
+        97,
+        372,
         2134
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.g"
@@ -514,7 +514,7 @@
       "file": "core/content.ts",
       "category": "local-helper-guard",
       "lines": [
-        367
+        369
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmCancelDeferredHistWrite('');"
     },

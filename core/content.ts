@@ -5,6 +5,8 @@ import { canonicalBody, canonicalBodyText } from '../utils/canonical-body.ts';
 // P2-3: имена cross-world событий — из каталога, не литералами.
 import { AI_CM_EVENTS } from '../utils/events.ts';
 import type { AiCmQwenProviderUsageDetail } from '../utils/events.ts';
+// P2-3 (storage-keys): ключи хранилища — из общего каталога.
+import { AI_ARCHIVE_PREFIX, AI_CONV_SOURCE_PREFIX } from '../utils/storage-keys.ts';
 // R1 (Roadmap Ph2): utils/debug.ts переведён на ESM — хелперы диагностики втягиваются
 // сборкой статическим import'ом в общую область видимости content-бандла (раньше модуль
 // грузился отдельным classic-скриптом из manifest.content_scripts).
@@ -1477,8 +1479,6 @@ function logTextProbe(label: string, text: string): void {
 // внешних fetch нет. Ходы архива передаются в MAIN-мир событием
 // 'ai-cm-archive-restore' (паттерн tape-restore); запись источника
 // (aiCmConvSource:<convId>, ярлык считается на импорте) — для попапа и виджета.
-var AI_ARCHIVE_PREFIX: string = 'aiCmArchive:';
-var AI_CONV_SOURCE_PREFIX: string = 'aiCmConvSource:';
 
 // ===== v2.0 (этап 1/3): state.js ← aiCmConvSourceByConv, aiCmArchiveLoadStarted, aiCmArchiveRestoredDispatched, aiCmArchiveCountByConv, aiCmSourceLabelNow =====
 
