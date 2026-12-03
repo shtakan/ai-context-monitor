@@ -476,7 +476,7 @@
     "reason": "static-linter"
   },
   "tests/qwen-spa-dom-settle.test.js": {
-    "count": 11,
+    "count": 4,
     "reason": "static-linter"
   },
   "tests/qwen-intercept.test.js": {

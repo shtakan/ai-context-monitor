@@ -87,6 +87,7 @@
     "core/content-snapshot-policy.ts",
     "core/content-byok.ts",
     "core/content-metrics.ts",
+    "core/content-qwen.ts",
     "core/content.ts"
   ],
   "run_at": "document_idle"

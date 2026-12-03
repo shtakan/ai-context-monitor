@@ -232,6 +232,10 @@ declare function aiCmDiagStack(depth?: number): string;
 declare function aiCmDiagOn(): boolean;
 declare function aiCmQwenInitDiag(marker: string, data?: unknown): void;
 declare function aiCmQwenInitErrText(e: unknown): string;
+// P2-1: Qwen-runtime (core/content-qwen.ts) читает/пишет адаптерную базу теми же
+// именами, что processAndSend в core/content.ts (общий classic-скоуп бандла).
+declare var aiCmAdapterBaseCount: number;
+declare function aiCmAdapterBaseSeen(): boolean;
 declare function aiCmQwenExportBaseTrusted(): boolean;
 declare function aiCmAutoExportTrustedBase(): boolean;
 declare function aiCmAutoExportTrustedBaseDiag(...args: unknown[]): void;

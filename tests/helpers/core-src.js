@@ -44,6 +44,9 @@ const STRIPPED = new Set([
   'core/content-observer.ts',
   'core/content-process-prelude.ts',
   'core/content-metric-diag.ts',
+  // P2-1: Qwen-runtime вынесен из core/content.ts в отдельный classic-модуль
+  // (manifest: перед core/content.ts); песочницы читают stripped-текст.
+  'core/content-qwen.ts',
   'core/aistudio-intercept.ts',
   'core/gemini-payload.ts',
   'core/qwen-pagination.ts',
