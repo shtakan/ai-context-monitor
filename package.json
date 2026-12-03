@@ -16,6 +16,8 @@
     "lint:arch": "node tools/architecture-lint.mjs",
     "release:bump": "node tools/bump-version.mjs",
     "release:package": "node tools/package-chrome.mjs",
+    "release:package:firefox": "node tools/package-firefox.mjs",
+    "release:package:source": "node tools/package-source.mjs",
     "desktop:check": "node tools/sync-desktop-apps.mjs --check",
     "catch:repin": "node tools/repin-catch-whitelist.mjs --check",
     "accept:compare": "node tools/accept-compare.js",

@@ -296,7 +296,7 @@ describe('M-6: release.yml — руководство в ZIP и контроль
     const step = createZipStep();
     expect(step).toContain('tools/package-chrome.mjs');
     expect(step).not.toContain('README');
-    expect(packageChromeSrc).toContain('walkFiles(dist');
+    expect(packageChromeSrc).toContain('buildTreeEntries(root, dist');
     expect(packageChromeSrc).toContain("path.join(root, 'LICENSE')");
     expect(releaseYml).toContain('docs/index.html');
   });
@@ -308,7 +308,7 @@ describe('M-6: release.yml — руководство в ZIP и контроль
     expect(step).not.toContain('tsconfig');
     expect(step).toContain('node tools/package-chrome.mjs');
     expect(packageChromeSrc).toContain("path.join(root, 'dist')");
-    expect(packageChromeSrc).toContain('walkFiles(dist');
+    expect(packageChromeSrc).toContain('buildTreeEntries(root, dist');
   });
 });
 
@@ -622,5 +622,24 @@ describe('A-1: README.md + README.en.md — вариант A (два файла 
     expect(readme.match(/docs\/videos\/[a-z0-9.-]+\.mp4/)).toBeNull();
     expect(readmeEn.match(/docs\/videos\/[a-z0-9.-]+\.mp4/)).toBeNull();
     expect(fs.existsSync(abs('docs/videos/ai-context-monitor-demo-v2.0.13.mp4'))).toBe(false);
+  });
+});
+
+describe('P2-4b: release.yml — Firefox/source ZIP и SHA256SUMS', () => {
+  test('шаг собирает Firefox, source и checksums теми же инструментами, что локально', () => {
+    expect(releaseYml).toContain('node tools/package-firefox.mjs');
+    expect(releaseYml).toContain('node tools/package-source.mjs');
+    expect(releaseYml).toContain('node tools/release-checksums.mjs');
+    expect(releaseYml).toContain('sha256sum -c SHA256SUMS.txt');
+    expect(pkg.scripts['release:package:firefox']).toContain('tools/package-firefox.mjs');
+    expect(pkg.scripts['release:package:source']).toContain('tools/package-source.mjs');
+  });
+
+  test('Upload публикует chrome, firefox, source и SHA256SUMS', () => {
+    const upload = releaseYml.slice(releaseYml.indexOf('Upload to release'));
+    expect(upload).toContain('ai-context-monitor-v${{ steps.version.outputs.VERSION }}.zip');
+    expect(upload).toContain('ai-context-monitor-firefox-v${{ steps.version.outputs.VERSION }}.zip');
+    expect(upload).toContain('source-code-${{ steps.version.outputs.VERSION }}.zip');
+    expect(upload).toContain('SHA256SUMS.txt');
   });
 });

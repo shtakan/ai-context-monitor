@@ -21,14 +21,13 @@ npm ci
 npm run build:prod
 ```
 
-`npm run build:prod` writes `dist/` (Chromium) and `dist-firefox/` (Firefox), minified, without sourcemaps. The submitted package is built from `dist-firefox/`. To reproduce the submitted ZIP from `dist-firefox/`:
+`npm run build:prod` writes `dist/` (Chromium) and `dist-firefox/` (Firefox), minified, without sourcemaps. The submitted package is built from `dist-firefox/`. To reproduce the submitted ZIP:
 
 ```
-cd dist-firefox
-tar -a -c -f ../ai-context-monitor-firefox.zip *
+node tools/package-firefox.mjs --dist dist-firefox --out ai-context-monitor-firefox.zip
 ```
 
-(`tar -a` picks ZIP by extension on Windows 10+; on macOS/Linux use `zip -r ../ai-context-monitor-firefox.zip .`)
+The tool uses the same deterministic ZIP writer as the Chrome asset (fixed timestamps, `*.map` excluded, `LICENSE` added) and is the exact command used by the release workflow.
 
 Optional checks: `npx jest` (test suite) and `npx tsc --noEmit` (type check, JavaScript checked
 with `checkJs`). Neither is required to build.
