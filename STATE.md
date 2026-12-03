@@ -1,12 +1,12 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-02.
+Обновлено 2026-12-03.
 
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `1ec1e8d`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (HEAD `ef78647`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
@@ -33,11 +33,12 @@
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-02, HEAD `1ec1e8d` / release `v2.4.4`)
+## 2. Метрики (2026-12-03, HEAD `ef78647` / release `v2.4.4`)
 
-- `content.ts`: **3 198** строк (цель ≤3 200 — выполнено)
+- `content.ts`: **3 200** строк (цель ≤3 200 — выполнено)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
-- tests: **321 suites / 4870 passed / 7 skipped / 0 failed** (+`desktop-sync-tool`,
+- tests: **327 suites / 4932 passed / 7 skipped / 0 failed**
+  (+`claude-post-body-pasted`, `qwen-payload-text`; ранее +`desktop-sync-tool`,
   +`claude-attachments-paste-queue` single-blob, +`qwen-pagination` O-58,
   +`adapter-pass-cache-freshness`, +`tokenizer-feature-equivalence`,
   +2 теста `countMessageNodes`)
@@ -175,7 +176,7 @@ chatless-сброс O-34 — на новом чате `/` попап больш�
 прошлого чата (live: `O-34`-сброс, виджет `—`). Push выполнен. Evidence:
 `acceptance/02.12.26/p1-adapter-gateway/RESULT.md`.
 
-**P1-3 release tooling — готово 2026-12-03 (не закоммичено):** добавлены
+**P1-3 release tooling — готово 2026-12-03 (`0ae3d6c`, docs `c077bf8`):** добавлены
 `tools/bump-version.mjs` (manifest/package/lock, README/BUILD/docs, версионные
 литералы тестов, CHANGELOG-скелет, pre-check + обязательный
 `repin-catch-whitelist`, stale-check, `--dry-run`), идемпотентный
@@ -186,6 +187,18 @@ timestamp). Скрипты: `release:bump`, `catch:repin`, `release:package`.
 `.js`; prod-ZIP 73 entries / 53 `.js` / 3 434 871 B, набор путей совпадает с
 релизным 2.4.4. `release.yml` не переключался (P2-4). Evidence:
 `acceptance/02.12.26/p1-3/REPORT.md`.
+
+**P2-2 parsers — закрыт 2026-12-03 (`ef78647`), без extraction:** цифры
+architecture-review «`processPostBody` 1685 / `qfTextFromBody` 484» — артефакт
+наивного brace-скана до EOF (фактически **32** и **20** строк; 81 и 49 строк
+всей цепочки). Claude-цепочка срослась с состоянием IIFE, Qwen-цепочка живёт в
+classic `js[]` — вынос не даёт выигрыша. Добавлены behavior-only golden-фикстуры:
+`tests/claude-post-body-pasted.test.js` (13) и `tests/qwen-payload-text.test.js`
+(15), входы в `tests/fixtures/claude-pasted/` и `tests/fixtures/qwen-payload/`.
+Ни один тест не читает `core/`; whitelist behavior-gate не менялся. Гейты:
+**327/4 932/7**, tsc 0, eslint 0, catch 13/13 (repin no changes, 50/422),
+arch 6/228/0, build 53 `.js`. Продуктовый код не менялся. Evidence:
+`acceptance/02.12.26/p2-2/REPORT.md`.
 
 **2.4.4 опубликован 2026-12-02:** release commit `1ec1e8d` (`chore(release): bump to 2.4.4`),
 тег `v2.4.4`; CI Lint #607 **success**, Release ZIP #60 **success**. GitHub Release:
@@ -246,6 +259,9 @@ Live `ff-run-k1.log`: `full-history-fail err=api Not_Found`, затем `baseCom
 
 ## 4. Живая приёмка
 
+- **P2-2 2026-12-03** — live не требуется: продуктовый код и `dist` не менялись.
+  Добавлены только behavior-only golden-фикстуры (28 тестов); гейты
+  327/4 932/7. Evidence: `acceptance/02.12.26/p2-2/REPORT.md`.
 - **2.4.4 live 2026-12-02:** Chrome **8/8 PASS** (ChatGPT, Gemini, DeepSeek, Claude,
   Perplexity, GSA, Qwen, AI Studio) + Firefox **3/3 PASS** (Qwen 22.2 %, Claude 11 %,
   Gemini 29.3 %). Qwen FF/Chrome: `baseComplete=1`, экспорт без `[LOW CONFIDENCE]`,
