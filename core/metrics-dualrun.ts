@@ -17,6 +17,8 @@ import type { LegacyMetricView, MetricDiff } from '../utils/metrics/snapshot';
 import type { MetricSnapshot } from '../types/metrics';
 import type { Completeness } from '../types/canonical';
 import { debugLog, swallowSoft } from '../utils/debug';
+// P2-3 (storage-keys): ключи флага v2 — из общего каталога.
+import { AI_CM_V2_KEY, AI_CM_V2_METRICS_KEY } from '../utils/storage-keys.ts';
 
 /** Legacy-снимок, который уже посчитал старый путь. */
 export interface AiCmV2LegacyMetric extends LegacyMetricView {
@@ -40,7 +42,7 @@ let lastSignature = '';
 
 function sessionFlag(): boolean {
   try {
-    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem('aiCmV2Metrics') === '1';
+    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(AI_CM_V2_METRICS_KEY) === '1';
   } catch (eSession) {
     return false;
   }
@@ -57,8 +59,8 @@ function loadStorageFlag(): void {
   storageRequested = true;
   try {
     if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local) return;
-    chrome.storage.local.get('aiCmV2', function (data: Record<string, any>) {
-      const cfg = data && data.aiCmV2;
+    chrome.storage.local.get(AI_CM_V2_KEY, function (data: Record<string, any>) {
+      const cfg = data && data[AI_CM_V2_KEY];
       storageFlag = !!(cfg && cfg.metrics === true);
       if (storageFlag) debugLog('log', '[AI CM][v2-metrics] flag=on source=storage');
     });

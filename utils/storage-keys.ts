@@ -44,3 +44,5 @@ export const AI_CM_PROACTIVE_NOTIFY_KEY = 'aiCmProactiveNotify';
 export const AI_CM_V2_KEY = 'aiCmV2';
 /** sessionStorage-флаг AI Studio v2 messages: '1' / '0'. */
 export const AI_CM_V2_MESSAGES_KEY = 'aiCmV2Messages';
+/** sessionStorage-флаг dual-run метрик AI Studio: '1'. */
+export const AI_CM_V2_METRICS_KEY = 'aiCmV2Metrics';
