@@ -170,10 +170,49 @@ jobs:
           fi
           echo "OK: состав пакета $ZIP проверен"
 
+      # P2-4b: Firefox и source ZIP + SHA256SUMS собираются тем же коммитом, что и Chrome.
+      # Firefox — из dist-firefox/ (проверка background.scripts), source — из git ls-files
+      # по белому списку (без tests/tools/.github), чтобы AMO-пакет не разъезжался с тегом.
+      - name: Create Firefox and source ZIPs
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: |
+          node tools/package-firefox.mjs --dist dist-firefox --out "ai-context-monitor-firefox-v${VERSION}.zip"
+          node tools/package-source.mjs --root . --out "source-code-${VERSION}.zip"
+          node tools/release-checksums.mjs --out SHA256SUMS.txt \
+            "ai-context-monitor-v${VERSION}.zip" \
+            "ai-context-monitor-firefox-v${VERSION}.zip" \
+            "source-code-${VERSION}.zip"
+
+      - name: Verify Firefox/source assets
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: |
+          FF="ai-context-monitor-firefox-v${VERSION}.zip"
+          SRC="source-code-${VERSION}.zip"
+          unzip -Z1 "$FF" | grep -qx 'manifest.json'
+          unzip -Z1 "$FF" | grep -qx 'background.js'
+          unzip -p "$FF" manifest.json | grep -q '"scripts"'
+          if unzip -Z1 "$FF" | grep -qE '^(tests|node_modules)/'; then
+            echo "::error::Firefox ZIP содержит служебные каталоги"
+            exit 1
+          fi
+          unzip -Z1 "$SRC" | grep -qx 'build.mjs'
+          unzip -Z1 "$SRC" | grep -qx 'core/content.ts'
+          if unzip -Z1 "$SRC" | grep -qE '^(tests|tools|\.github)/'; then
+            echo "::error::source ZIP содержит tests/tools/.github"
+            exit 1
+          fi
+          sha256sum -c SHA256SUMS.txt
+
       - name: Upload to release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.release.tag_name || format('v{0}', steps.version.outputs.VERSION) }}
-          files: ai-context-monitor-v${{ steps.version.outputs.VERSION }}.zip
+          files: |
+            ai-context-monitor-v${{ steps.version.outputs.VERSION }}.zip
+            ai-context-monitor-firefox-v${{ steps.version.outputs.VERSION }}.zip
+            source-code-${{ steps.version.outputs.VERSION }}.zip
+            SHA256SUMS.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

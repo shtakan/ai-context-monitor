@@ -123,6 +123,29 @@ function walkFiles(dir, base, out) {
 }
 
 /**
+ * Дерево каталога → ZIP-entries: без `*.map`, с LICENSE из корня репозитория.
+ * Общий строитель для Chrome (`dist/`) и Firefox (`dist-firefox/`): различается
+ * только проверка manifest — она остаётся в `buildEntries` / `package-firefox`.
+ * @returns {{entries: Array<{name: string, data: Buffer}>, skippedMaps: number}}
+ */
+export function buildTreeEntries(root, dir, options) {
+  const opts = options || {};
+  const files = [];
+  walkFiles(dir, dir, files);
+  const entries = [];
+  let skippedMaps = 0;
+  for (const rel of files) {
+    if (/\.map$/.test(rel)) { skippedMaps++; continue; }
+    entries.push({ name: rel, data: fs.readFileSync(path.join(dir, rel)) });
+  }
+  if (opts.license !== false) {
+    const license = path.join(root, 'LICENSE');
+    if (fs.existsSync(license)) entries.push({ name: 'LICENSE', data: fs.readFileSync(license) });
+  }
+  return { entries, skippedMaps };
+}
+
+/**
  * @returns {{entries: Array<{name: string, data: Buffer}>, version: string, skippedMaps: number}}
  */
 export function buildEntries(root, distDir, options) {
@@ -138,19 +161,8 @@ export function buildEntries(root, distDir, options) {
   if (!/^\d+\.\d+\.\d+$/.test(String(manifest.version || ''))) {
     throw new Error('manifest.version не x.y.z: ' + manifest.version);
   }
-  const files = [];
-  walkFiles(dist, dist, files);
-  const entries = [];
-  let skippedMaps = 0;
-  for (const rel of files) {
-    if (/\.map$/.test(rel)) { skippedMaps++; continue; }
-    entries.push({ name: rel, data: fs.readFileSync(path.join(dist, rel)) });
-  }
-  if (opts.license !== false) {
-    const license = path.join(root, 'LICENSE');
-    if (fs.existsSync(license)) entries.push({ name: 'LICENSE', data: fs.readFileSync(license) });
-  }
-  return { entries, version: manifest.version, skippedMaps };
+  const tree = buildTreeEntries(root, dist, { license: opts.license });
+  return { entries: tree.entries, version: manifest.version, skippedMaps: tree.skippedMaps };
 }
 
 function parseArgs(argv) {

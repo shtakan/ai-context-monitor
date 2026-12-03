@@ -52,6 +52,10 @@ tools/*
 !tools/overlay-bind-contract.js
 !tools/archive-bind-contract.js
 !tools/oracle-bind-contract.js
+# P2-4b: релизные упаковщики — часть процесса, а не рабочие артефакты.
+!tools/package-firefox.mjs
+!tools/package-source.mjs
+!tools/release-checksums.mjs
 # §8: реальные сетевые дампы Claude/Perplexity для контрактных тестов адаптеров.
 # Обезличены (author_*/токены/источники вырезаны), но обязаны ехать в git — иначе
 # contract-*-network.test.js в чистом клоне уходят в skip и контракт не проверяется.
