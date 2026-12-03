@@ -6,7 +6,7 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `5b7b7a6`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (HEAD `cad6a9d`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
@@ -33,15 +33,15 @@
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-03, HEAD `5b7b7a6` / release `v2.4.4`)
+## 2. Метрики (2026-12-03, HEAD `cad6a9d` / release `v2.4.4`)
 
 - `content.ts`: **2 921** строка (P2-1 вынес Qwen-runtime; P2-3 +импорт)
 - `content-qwen.ts`: **311** строк (P2-1, classic-модуль перед `content.ts`)
 - `utils/events.ts`: **143** строки (P2-3: полный реестр, 49 имён)
 - `utils/storage-keys.ts`: **48** строк (P2-3: 12 ключей хранилища)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
-- tests: **330 suites / 4941 passed / 7 skipped / 0 failed**
-  (+`storage-keys`; ранее +`architecture-lint-events`, `events-catalog`,
+- tests: **330 suites / 4944 passed / 7 skipped / 0 failed**
+  (+3 строгих теста `architecture-lint-events`; ранее +`storage-keys`,
   +`claude-post-body-pasted`, `qwen-payload-text`,
   +`desktop-sync-tool`,
   +`claude-attachments-paste-queue` single-blob, +`qwen-pagination` O-58,
@@ -206,6 +206,19 @@ eslint 0, catch 13/13, arch 6/**229**/0, build 53 `.js`, prod-ZIP 73/53/
 3 434 885 B. Live не снимался (перезагрузка unpacked-расширения не выполнялась);
 площадка — в общей live-матрице перед релизом. Evidence:
 `acceptance/02.12.26/p2-1/REPORT.md`.
+
+**P2-3 events — строгий режим 2026-12-03 (`cad6a9d`):** `events-catalog`
+ужесточён: файл, импортирующий `AI_CM_EVENTS`, обязан использовать константы —
+литерал в call-позиции события даёт нарушение с подсказкой ключа
+(`AI_CM_EVENTS.<key>`). Мигрированы последние 38 точек: `content.ts` (8),
+`qwen-intercept.ts` (9), `content-diag.ts` (4), `content-archive.ts` (6),
+`content-tape-restore.ts` (2), `claude-intercept.ts` (3), `google-search-intercept.ts` (3),
+`page-intercept.ts` (1), `perplexity-intercept.ts` (1), `qwen-intercept` debug-logs.
+`base-handler.ts` (15) и `export-manager.ts` (7) остаются на литералах: это
+глобальные скрипты контент-бандла (импорт сделал бы их модулями и сломал бы
+видимость для `content.ts`) — ровно та же граница, что у адаптеров.
+Гейты: **330/4 944/7**, tsc 0, eslint 0, catch 13/13 (51/422), arch 7/231/0,
+build 53 `.js`, prod-ZIP 73/53/**3 438 882 B**.
 
 **P2-3 storage-keys 2026-12-03 (`759643b`, `5b7b7a6`):** `utils/storage-keys.ts`
 (48 строк, 12 ключей) — `AI_ARCHIVE_PREFIX`, `AI_CONV_SOURCE_PREFIX`,
