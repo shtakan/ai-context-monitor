@@ -615,9 +615,10 @@ describe('Step D.7: core/deepseek-net.js — контракт модуля NETWO
     expect(bg).toContain("ids.indexOf('ai-cm-deepseek-intercept-v12') === -1");
     expect(bg).toContain("unregisterContentScripts({ ids: ['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11'] })");
     expect(bg).toContain('перехватчик DeepSeek v12 зарегистрирован');
-    // release.yml: счётчик MAIN-world файлов равен факту (37 = 5 бандлов + 32 модулей/ядер)
+    // P2-4: ZIP собирает tools/package-chrome.mjs из dist/; текстовый счётчик
+    // MAIN-world в release.yml больше не дублируется — источник истины build.mjs/background.
     const yml = DS.readSource('.github/workflows/release.yml');
-    expect((yml.match(/41 MAIN-world/g) || [])).toHaveLength(2);
+    expect(yml).toContain('node tools/package-chrome.mjs');
     expect(yml).not.toContain('40 MAIN-world');
     // модуль: UTF-8 без BOM, LF, хвостовой \n; каркас
     const buf = require('fs').readFileSync(require('path').join(DS.ROOT, 'core/deepseek-net.js'));

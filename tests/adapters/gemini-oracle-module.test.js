@@ -660,17 +660,10 @@ describe('Phase 3 шаг 13.3: S-пины проводки модуля', () => 
     expect(bg).not.toContain('(v11) зарегистрирован');
     expect(bg.indexOf("await registerSafe('ai-cm-gemini-intercept-v20'"))
       .toBeLessThan(bg.indexOf('(v20) зарегистрирован'));
-    // release.yml держит счётчик MAIN-world файлов равным факту (27 → 28; Step D.2 —
-    // модуль сетевого дозапроса DeepSeek core/deepseek-netsync.js добавлен в js[];
-    // 28 → 29 — Step D.3, кластер REFETCH/URL-гигиены core/deepseek-refetch.js;
-    // 29 → 30 — Step D.4, кластер цепочки/текста хода core/deepseek-parse.js;
-    // 30 → 31 — Step D.5, кластер CONV ID + детектора смены чата core/deepseek-conv.js;
-    // 31 → 32 — Step D.6, кластер EMIT core/deepseek-emit.js;
-    // 32 → 33 — Step D.7, кластер NETWORK core/deepseek-net.js;
-    // 33 → 34 — Step D.8, кластер INGEST core/deepseek-ingest.js)
+    // P2-4: ZIP собирает tools/package-chrome.mjs из dist/; текстовый счётчик
+    // MAIN-world в release.yml больше не дублируется — источник истины build.mjs/background.
     const yml = readFile('.github/workflows/release.yml');
-    expect((yml.match(/41 MAIN-world/g) || [])).toHaveLength(2);
-    expect(yml).not.toContain('40 MAIN-world');
+    expect(yml).toContain('node tools/package-chrome.mjs');
   });
 
   test('S2: bind-контракт полон — 32 имени (10 fn + 10 rw + 12 ro), ни одной потерянной привязки', () => {

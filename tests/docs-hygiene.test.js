@@ -12,8 +12,8 @@
  *  4) options — ссылка «Помощь» (id="help-link") рядом с политикой: разметка
  *     target="_blank"/rel="noopener", chrome.tabs.create(getURL('docs/index.html')),
  *     preventDefault, стиль как у #privacy-link, маркер // v1.19 (M-6);
- *  5) release.yml — docs/ больше не исключается, есть пост-шаг проверки состава ZIP
- *     (печать листинга + падение на tests/, node_modules/, .git/, package-lock.json).
+ *  5) release.yml — Chrome ZIP собирает tools/package-chrome.mjs из dist/, а
+ *     пост-шаги проверяют фактический архив (запрещённые пути + docs/index.html).
  *
  * Существующие тесты и код расширения (core/, utils/, adapters/, manifest.json,
  * privacy/privacy.html) не изменяются — здесь только чтение.
@@ -33,6 +33,7 @@ const optionsHtml = read('options/options.html');
 const optionsJs = read('options/options.ts');
 const optionsCss = read('options/options.css');
 const releaseYml = read('.github/workflows/release.yml');
+const packageChromeSrc = read('tools/package-chrome.mjs');
 const manifest = JSON.parse(read('manifest.json'));
 const pkg = JSON.parse(read('package.json'));
 const changelog = read('CHANGELOG.md');
@@ -239,16 +240,27 @@ describe('M-6: options — руководство доступно из уста
 });
 
 describe('M-6: release.yml — руководство в ZIP и контроль состава пакета', () => {
-  test('docs/ убран из исключающего grep, служебные пути остались', () => {
-    const excludeLines = releaseYml.split(/\r?\n/).filter(function (l) {
-      return l.indexOf('grep -zvE') !== -1;
-    });
-    expect(excludeLines.length).toBe(1);
-    const line = excludeLines[0];
-    expect(line).not.toContain('docs/');
-    ['tests/', 'tools/', 'coverage/', '.github/', 'package(-lock)?\\.json$', '\\.md$'].forEach(function (needle) {
-      expect(line).toContain(needle);
-    });
+  // P2-4: Chrome ZIP собирает tools/package-chrome.mjs из dist/. Это тот же
+  // артефакт, что проверяется локально `npm run release:package`; прежний
+  // git-grep-конвейер удалён.
+  function createZipStep() {
+    const create = releaseYml.indexOf('name: Create ZIP');
+    const verify = releaseYml.indexOf('name: Verify ZIP integrity');
+    expect(create).toBeGreaterThan(-1);
+    expect(verify).toBeGreaterThan(create);
+    return releaseYml.slice(create, verify);
+  }
+
+  test('Create ZIP собирает tools/package-chrome.mjs из dist/', () => {
+    const step = createZipStep();
+    expect(step).toContain('node tools/package-chrome.mjs');
+    expect(step).toContain('--dist dist');
+    expect(step).toContain('--out "ai-context-monitor-v${VERSION}.zip"');
+    expect(step).not.toContain('git ls-files');
+    expect(step).not.toContain('xargs zip');
+    expect(releaseYml).not.toContain('grep -zvE');
+    // workflow и локальный скрипт не должны разъехаться
+    expect(pkg.scripts['release:package']).toContain('tools/package-chrome.mjs');
   });
 
   test('пост-шаг печатает состав ZIP и падает на tests/, node_modules/, .git/, package-lock.json', () => {
@@ -277,28 +289,26 @@ describe('M-6: release.yml — руководство в ZIP и контроль
     expect(upload).toBeGreaterThan(verify);
   });
 
-  // LOW-5 (аудит перед релизом): решение по README.md в ZIP зафиксировано —
-  // вариант Б: README в пакет НЕ входит. Магазин (Edge Add-ons) берёт описание из
-  // листинга Partner Center, а служебные .md (архитектура/протокол/чеклист) в
-  // пользовательском пакете не нужны. Офлайн-руководство — docs/index.html.
-  test('LOW-5 (вариант Б): README.md исключён из ZIP осознанно, решение зафиксировано в release.yml', () => {
-    const line = releaseYml.split(/\r?\n/).filter(function (l) {
-      return l.indexOf('grep -zvE') !== -1;
-    })[0];
-    expect(line).toContain('\\.md$');            // фильтр .md на месте
-    expect(releaseYml).toContain('LOW-5');       // решение в коде, а не только в голове
-    expect(releaseYml).toContain('README.md в ZIP НЕ включается');
+  // LOW-5 (аудит перед релизом): README.md в пакет НЕ входит. Источник пакета —
+  // dist/, поэтому .md и служебные файлы репозитория туда не попадают; tool
+  // добавляет только LICENSE. Офлайн-руководство — docs/index.html.
+  test('LOW-5: README.md не в ZIP — пакет строится из dist/, а не из дерева репозитория', () => {
+    const step = createZipStep();
+    expect(step).toContain('tools/package-chrome.mjs');
+    expect(step).not.toContain('README');
+    expect(packageChromeSrc).toContain('walkFiles(dist');
+    expect(packageChromeSrc).toContain("path.join(root, 'LICENSE')");
     expect(releaseYml).toContain('docs/index.html');
   });
 
-  // tsconfig.strict.json / tsconfig.chrome.json — dev-конфиги TypeScript, в
-  // пользовательском пакете не нужны (расширение их не грузит). Пин фиксирует
-  // ширину шаблона: голый tsconfig\.json$ пропускал варианты с суффиксом.
-  test('tsconfig.*.json — dev-конфиги, не в ZIP', () => {
-    const line = releaseYml.split(/\r?\n/).filter(function (l) {
-      return l.indexOf('grep -zvE') !== -1;
-    })[0];
-    expect(line).toContain('tsconfig(\\.[a-z][a-z0-9-]*)?\\.json$');
+  // tsconfig.strict.json / tsconfig.chrome.json и build.mjs — dev-файлы
+  // репозитория; пакет строится из dist/, поэтому они в ZIP не попадают.
+  test('dev-конфиги и сборщик не в ZIP: источник пакета — dist/', () => {
+    const step = createZipStep();
+    expect(step).not.toContain('tsconfig');
+    expect(step).toContain('node tools/package-chrome.mjs');
+    expect(packageChromeSrc).toContain("path.join(root, 'dist')");
+    expect(packageChromeSrc).toContain('walkFiles(dist');
   });
 });
 
