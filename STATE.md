@@ -6,7 +6,7 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `fb3781d`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (HEAD `5b7b7a6`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
@@ -33,14 +33,15 @@
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-03, HEAD `fb3781d` / release `v2.4.4`)
+## 2. Метрики (2026-12-03, HEAD `5b7b7a6` / release `v2.4.4`)
 
 - `content.ts`: **2 921** строка (P2-1 вынес Qwen-runtime; P2-3 +импорт)
 - `content-qwen.ts`: **311** строк (P2-1, classic-модуль перед `content.ts`)
 - `utils/events.ts`: **143** строки (P2-3: полный реестр, 49 имён)
+- `utils/storage-keys.ts`: **48** строк (P2-3: 12 ключей хранилища)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
-- tests: **329 suites / 4939 passed / 7 skipped / 0 failed**
-  (+`architecture-lint-events`; ранее +`events-catalog`,
+- tests: **330 suites / 4941 passed / 7 skipped / 0 failed**
+  (+`storage-keys`; ранее +`architecture-lint-events`, `events-catalog`,
   +`claude-post-body-pasted`, `qwen-payload-text`,
   +`desktop-sync-tool`,
   +`claude-attachments-paste-queue` single-blob, +`qwen-pagination` O-58,
@@ -48,8 +49,8 @@
   +2 теста `countMessageNodes`)
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи / 51 файл
-- architecture-lint: **0** (**7** правил / **230** файлов; P2-3 +`events-catalog`;
-  ранее +`utils/events.ts`, `core/content-qwen.ts`,
+- architecture-lint: **0** (**7** правил / **231** файл; P2-3 +`events-catalog`,
+  +`utils/events.ts`, +`utils/storage-keys.ts`, `core/content-qwen.ts`,
   `types/aistudio-files.d.ts`, `types/claude-intercept.d.ts`,
   `types/qwen-intercept.d.ts`, `types/google-search-intercept.d.ts`)
 - `tsc --noEmit`: **0**
@@ -205,6 +206,24 @@ eslint 0, catch 13/13, arch 6/**229**/0, build 53 `.js`, prod-ZIP 73/53/
 3 434 885 B. Live не снимался (перезагрузка unpacked-расширения не выполнялась);
 площадка — в общей live-матрице перед релизом. Evidence:
 `acceptance/02.12.26/p2-1/REPORT.md`.
+
+**P2-3 storage-keys 2026-12-03 (`759643b`, `5b7b7a6`):** `utils/storage-keys.ts`
+(48 строк, 12 ключей) — `AI_ARCHIVE_PREFIX`, `AI_CONV_SOURCE_PREFIX`,
+`AI_CM_LIVE_TAIL_PREFIX`, `AI_CM_PROVIDER_USAGE_PREFIX`,
+`AI_CM_FIRED_SESSION_PREFIX`, `AI_CM_BYOK_SESSION_KEY`,
+`AI_CM_LAST_SW_START_KEY`, `AI_CM_PROACTIVE_KEY/…_NOTIFY`,
+`AI_CM_V2_KEY`, `AI_CM_V2_MESSAGES_KEY`, `AI_CM_V2_METRICS_KEY`. Убраны дубли: `content.ts` ↔
+`archive-import.ts` (архив/источник), `content-archive.ts` ↔ `background.ts`
+(live-tail, provider usage), `export-emit-pipeline.ts` (`aiCmFired:`),
+`options.ts` (архив, live-tail, BYOK session). `aistudio-dualrun.ts`,
+`metrics-dualrun.ts` и inline-ключи background
+(`aiCmLastSwStart`, `aiCmProactive*`) переведены на константы. Граница:
+`core/content-byok.ts` — classic-глобальный скрипт (импорт сломал бы видимость
+`loadByok*`/`aiCmExactTokensFor`), ключ `ai-cm-byok-cache` остаётся литералом;
+это записано в шапке каталога. Значения заморожены
+`tests/storage-keys.test.js`. Гейты: **330/4 941/7**, tsc 0, eslint 0,
+catch 13/13 (51/422, repin из-за сдвига строк), arch 7/**231**/0, build 53
+`.js`, prod-ZIP 73/53/**3 438 854 B** (+174 B от guard-сборки).
 
 **P2-3 events — guard 2026-12-03 (`fb3781d`):** седьмое правило
 `events-catalog` в `tools/architecture-lint.mjs`: литерал `ai-cm-*` в

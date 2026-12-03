@@ -2,8 +2,8 @@
 
 **Читать первым:** `STATE.md`, затем этот файл.
 **Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
-**Ветка:** `main`, HEAD **`fb3781d`** (guard `events-catalog`) + docs-коммит;
-`origin/main` = `1a52dc1` (push владельца после шага 2, PDF). Версия **2.4.4**,
+**Ветка:** `main`, HEAD **`5b7b7a6`** (`utils/storage-keys.ts`) + docs-коммит;
+`origin/main` = `244b7c7` (push владельца после guard). Версия **2.4.4**,
 CHANGELOG не менялся.
 **Дерево:** чистое. **Live-матрица P2-1/P2-3 ещё не снималась.**
 
@@ -48,19 +48,29 @@ CHANGELOG не менялся.
 
 | Гейт | Значение |
 |---|---|
-| `npx jest --silent` | **329 suites / 4 939 passed / 7 skipped** |
+| `npx jest --silent` | **330 suites / 4 941 passed / 7 skipped** |
 | `npx tsc --noEmit` | 0 |
 | `npx eslint . --max-warnings 0` | 0/0 |
 | `npx jest tests/catch-hygiene.test.js` | 13/13 |
 | `npm run catch:repin` | 51 файл / 422 записи |
-| `npm run lint:arch` | **7 rules** / **230 files** / 0 |
+| `npm run lint:arch` | **7 rules** / **231 files** / 0 |
 | `npm run build` | 53 `.js` |
-| `npm run build:prod` + `release:package` | 73 entries / 53 `.js` / 3 438 680 B |
+| `npm run build:prod` + `release:package` | 73 entries / 53 `.js` / 3 438 854 B |
 
 `content.ts` — **2 921** строка; `content-qwen.ts` — **311**;
 `utils/events.ts` — **31**. `processAndSend` не менялся (397).
 
 ## 3. Что осталось
+
+### P2-3 — `utils/storage-keys.ts` (`759643b`, `5b7b7a6`)
+- 12 ключей в одном модуле; убраны дубли префиксов `content.ts` ↔
+  `archive-import.ts`, `content-archive.ts` ↔ `background.ts`,
+  `export-emit-pipeline.ts` (`aiCmFired:`), `options.ts` (архив/live-tail/BYOK).
+- `aistudio-dualrun.ts`, `metrics-dualrun.ts`, inline-ключи background — на
+  константах.
+- **Граница:** `content-byok.ts` — classic-глобальный скрипт; импорт сломал бы
+  `loadByok*` для `content.ts`, поэтому `ai-cm-byok-cache` остаётся литералом
+  (записано в шапке каталога). Значения заморожены `tests/storage-keys.test.js`.
 
 ### P2-3 — guard `events-catalog` (`fb3781d`)
 - Седьмое правило `architecture-lint`: литерал `ai-cm-*` в call-позиции
@@ -100,7 +110,7 @@ CHANGELOG не менялся.
    `ai-cm-loader-freeze`, `ai-cm-model-slug`, `ai-cm-request-emit`, paste-канал,
    `ai-cm-diag-*` и т.д. Каждый шаг: константа + миграция производителя/потребителя
    + обновление source-маркеров legacy-тестов; в песочницы — `AI_CM_EVENTS`.
-2. `utils/storage-keys.ts` — ключи `chrome.storage` (отдельный срез).
+2. ~~`utils/storage-keys.ts`~~ — сделано (`759643b`).
 3. ~~Architecture-lint «литерал вне каталога»~~ — сделано (`fb3781d`,
    `events-catalog`). Осталось **ужесточение**: в файлах с
    `import { AI_CM_EVENTS }` литералы запрещены полностью; сейчас 54 такие
