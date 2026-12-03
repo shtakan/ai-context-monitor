@@ -15,6 +15,7 @@
  * Использование:
  *   node tools/sync-desktop-apps.mjs --dry-run
  *   node tools/sync-desktop-apps.mjs
+ *   node tools/sync-desktop-apps.mjs --check   (read-only аудит dist ↔ app)
  *   node tools/sync-desktop-apps.mjs --msi
  *   node tools/sync-desktop-apps.mjs --deepseek <path> --google <path>
  */
@@ -22,6 +23,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -58,16 +60,20 @@ const APPS = [
 ];
 
 function parseArgs(argv) {
-  const opts = { dryRun: false, msi: false, help: false, dirs: {}, dist: '' };
+  const opts = { dryRun: false, check: false, msi: false, help: false, dirs: {}, dist: '' };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--dry-run') opts.dryRun = true;
+    else if (arg === '--check') opts.check = true;
     else if (arg === '--msi') opts.msi = true;
     else if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--dist') opts.dist = argv[++i];
     else if (arg === '--deepseek') opts.dirs.deepseek = argv[++i];
     else if (arg === '--google') opts.dirs.google = argv[++i];
     else throw new Error('unknown argument: ' + arg);
+  }
+  if (opts.check && (opts.dryRun || opts.msi)) {
+    throw new Error('--check несовместим с --dry-run/--msi: это read-only аудит');
   }
   return opts;
 }
@@ -112,6 +118,206 @@ function countFiles(dir) {
     else n++;
   }
   return n;
+}
+
+// ---------------------------------------------------------------------------
+// --check: read-only аудит «dist → desktop app» (P2-6)
+// ---------------------------------------------------------------------------
+
+/**
+ * Файлы внутри appExt, которых нет в dist и которые принадлежат приложению:
+ * инжект-полифилл и собранный Pake-бандл. Всё остальное обязано совпадать
+ * с dist побайтово.
+ */
+const APP_ONLY_RE = [/^polyfill\.js$/, /^pake-bundle\.[^/]*\.js$/, /^LICENSE$/];
+function isAppOnly(rel) {
+  return APP_ONLY_RE.some((re) => re.test(rel));
+}
+
+function listFiles(dir, base) {
+  const root = base || dir;
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const abs = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...listFiles(abs, root));
+    else out.push(path.relative(root, abs).split(path.sep).join('/'));
+  }
+  return out.sort();
+}
+
+function sha256(file) {
+  return createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+
+/** Сравнение dist и appExt: missing (нет в приложении), extra (лишние), changed. */
+function compareTrees(distDir, appExt) {
+  const distFiles = listFiles(distDir).filter((rel) => !isAppOnly(rel));
+  const appFiles = listFiles(appExt).filter((rel) => !isAppOnly(rel));
+  const appSet = new Set(appFiles);
+  const distSet = new Set(distFiles);
+  const missing = distFiles.filter((rel) => !appSet.has(rel));
+  const extra = appFiles.filter((rel) => !distSet.has(rel));
+  const changed = [];
+  for (const rel of distFiles) {
+    if (!appSet.has(rel)) continue;
+    if (sha256(path.join(distDir, rel)) !== sha256(path.join(appExt, rel))) changed.push(rel);
+  }
+  return { total: distFiles.length, missing, extra, changed };
+}
+
+/** Значение версии из точки (manifest/polyfill/README) с понятной ошибкой. */
+function captureVersion(file, regex, label) {
+  const text = readText(file);
+  const match = text.match(regex);
+  if (!match) throw new Error(path.basename(file) + ': ' + label + ' not found');
+  return match[1];
+}
+
+/** `## [1.2.3] - дата` — заголовок последней записи CHANGELOG. */
+function latestChangelogEntry(file) {
+  const text = readText(file);
+  const head = /^## \[(\d+\.\d+\.\d+)\]/m.exec(text);
+  if (!head) return { version: '', section: '' };
+  const start = head.index;
+  const next = text.indexOf('\n## [', start + 1);
+  return { version: head[1], section: text.slice(start, next === -1 ? undefined : next) };
+}
+
+function runVersionSync(appDir) {
+  return spawnSync(process.execPath, [path.join('scripts', 'check-version-sync.mjs')], {
+    cwd: appDir,
+    encoding: 'utf8',
+  });
+}
+
+/**
+ * Read-only проверка одного приложения. Возвращает { issues, summary }.
+ * Ничего не пишет и не собирает: bundle только синтаксически проверяется.
+ */
+function checkApp(app, distDir, extVersion, opts) {
+  const dirArg = opts.dirs[app.id];
+  const appDir = dirArg ? path.resolve(dirArg) : app.dir;
+  const appExt = path.join(appDir, 'ai-context-monitor');
+  const issues = [];
+
+  for (const [label, file] of [
+    ['app dir', appDir],
+    ['ai-context-monitor/', appExt],
+    ['ai-context-monitor/manifest.json', path.join(appExt, 'manifest.json')],
+    ['package.json', path.join(appDir, 'package.json')],
+    ['CHANGELOG.md', path.join(appDir, 'CHANGELOG.md')],
+    ['README.md', path.join(appDir, 'README.md')],
+    ['README.ru.md', path.join(appDir, 'README.ru.md')],
+    ['polyfill.js', path.join(appExt, 'polyfill.js')],
+  ]) {
+    if (!fs.existsSync(file)) issues.push('missing ' + label + ': ' + file);
+  }
+  if (issues.length) return { app, appDir, issues, summary: null };
+
+  const appVersion = String(readJson(path.join(appDir, 'package.json')).version || '');
+  const appExtVersion = String(readJson(path.join(appExt, 'manifest.json')).version || '');
+
+  const tree = compareTrees(distDir, appExt);
+  if (tree.missing.length) {
+    issues.push('not copied to app (' + tree.missing.length + '): ' + tree.missing.slice(0, 8).join(', ') +
+      (tree.missing.length > 8 ? ' …' : ''));
+  }
+  if (tree.extra.length) {
+    issues.push('stale files in app (' + tree.extra.length + '): ' + tree.extra.slice(0, 8).join(', ') +
+      (tree.extra.length > 8 ? ' …' : ''));
+  }
+  if (tree.changed.length) {
+    issues.push('changed since copy (' + tree.changed.length + '): ' + tree.changed.slice(0, 8).join(', ') +
+      (tree.changed.length > 8 ? ' …' : ''));
+  }
+
+  if (appExtVersion !== extVersion) {
+    issues.push('ai-context-monitor/manifest.json: ' + appExtVersion + ' != dist ' + extVersion);
+  }
+
+  for (const [label, file, regex] of [
+    ['polyfill.js', path.join(appExt, 'polyfill.js'), /\bversion:\s*['"](\d+\.\d+\.\d+)['"]/],
+    ['README.md', path.join(appDir, 'README.md'), /Bundled extension:\*\*\s*(\d+\.\d+\.\d+)/],
+    ['README.ru.md', path.join(appDir, 'README.ru.md'), /Bundled extension:\*\*\s*(\d+\.\d+\.\d+)/],
+  ]) {
+    try {
+      const value = captureVersion(file, regex, 'bundled extension version');
+      if (value !== extVersion) issues.push(label + ': ' + value + ' != dist ' + extVersion);
+    } catch (error) {
+      issues.push(error.message);
+    }
+  }
+
+  const changelog = latestChangelogEntry(path.join(appDir, 'CHANGELOG.md'));
+  if (!changelog.version) {
+    issues.push('CHANGELOG.md: no "## [X.Y.Z]" heading');
+  } else {
+    if (changelog.version !== appVersion) {
+      issues.push('CHANGELOG.md: latest ' + changelog.version + ' != app ' + appVersion);
+    }
+    if (!changelog.section.includes(extVersion)) {
+      issues.push('CHANGELOG.md: latest entry does not mention extension ' + extVersion);
+    }
+  }
+
+  const bundlePath = path.join(appExt, app.bundle);
+  if (!fs.existsSync(bundlePath)) {
+    issues.push('missing bundle: ai-context-monitor/' + app.bundle);
+  } else {
+    const syntax = spawnSync(process.execPath, ['--check', bundlePath], { encoding: 'utf8' });
+    if (syntax.status !== 0) {
+      issues.push('bundle ' + app.bundle + ' does not parse: ' +
+        String(syntax.stderr || syntax.stdout || '').trim().split('\n')[0]);
+    }
+  }
+
+  // Общий для обоих приложений gate версий: те же якоря, что в CI приложения.
+  const sync = runVersionSync(appDir);
+  if (sync.status !== 0) {
+    const detail = String(sync.stderr || sync.stdout || '').trim().split('\n').slice(-2).join(' | ');
+    issues.push('check-version-sync failed: ' + detail);
+  }
+
+  return {
+    app,
+    appDir,
+    issues,
+    summary: {
+      appVersion,
+      extVersion,
+      files: tree.total,
+      changed: tree.changed.length,
+      missing: tree.missing.length,
+      extra: tree.extra.length,
+    },
+  };
+}
+
+function runCheck(distDir, extVersion, opts) {
+  console.log('CHECK desktop apps against dist ' + extVersion + ' (read-only)');
+  let failed = 0;
+  for (const app of APPS) {
+    console.log('\n== ' + app.label + ' ==');
+    const r = checkApp(app, distDir, extVersion, opts);
+    if (r.summary) {
+      const s = r.summary;
+      console.log('  app ' + s.appVersion + ' | extension ' + s.extVersion);
+      console.log('  files ' + s.files + ' | changed ' + s.changed + ' | missing ' + s.missing +
+        ' | extra ' + s.extra);
+    }
+    if (r.issues.length === 0) {
+      console.log('  versions: OK | changelog: OK | bundle: OK | version-sync: OK');
+      continue;
+    }
+    failed += 1;
+    for (const issue of r.issues) console.log('  DRIFT ' + issue);
+  }
+  if (failed) {
+    console.error('\nCHECK failed: ' + failed + ' app(s) drifted from dist.');
+    return 1;
+  }
+  console.log('\nCHECK OK: ' + APPS.length + ' app(s) match dist ' + extVersion + '.');
+  return 0;
 }
 
 /**
@@ -245,8 +451,9 @@ function runMsi(app, appDir, appVersion, dryRun) {
 function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log('Usage: node tools/sync-desktop-apps.mjs [--dry-run] [--msi] ' +
-      '[--dist <path>] [--deepseek <path>] [--google <path>]');
+    console.log('Usage: node tools/sync-desktop-apps.mjs [--dry-run] [--check] [--msi] ' +
+      '[--dist <path>] [--deepseek <path>] [--google <path>]\n' +
+      '  --check  read-only аудит: hash dist ↔ app, версии, CHANGELOG, bundle, version-sync');
     return;
   }
 
@@ -258,6 +465,11 @@ function main() {
   if (String(pkg.version) !== extVersion) {
     throw new Error('dist/manifest.json ' + extVersion + ' != package.json ' + pkg.version +
       ' — rebuild dist before syncing');
+  }
+
+  if (opts.check) {
+    process.exitCode = runCheck(distDir, extVersion, opts);
+    return;
   }
 
   console.log((opts.dryRun ? 'DRY-RUN ' : '') + 'sync extension ' + extVersion + ' → desktop apps');
