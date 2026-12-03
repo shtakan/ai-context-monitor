@@ -6,7 +6,7 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `8c31217`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (HEAD `3e9849c`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
@@ -33,11 +33,11 @@
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-03, HEAD `8c31217` / release `v2.4.4`)
+## 2. Метрики (2026-12-03, HEAD `3e9849c` / release `v2.4.4`)
 
 - `content.ts`: **2 921** строка (P2-1 вынес Qwen-runtime; P2-3 +импорт)
 - `content-qwen.ts`: **311** строк (P2-1, classic-модуль перед `content.ts`)
-- `utils/events.ts`: **31** строка (P2-3, каталог cross-world событий)
+- `utils/events.ts`: **43** строки (P2-3: каталог; шаг 2 добавил PDF)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
 - tests: **328 suites / 4934 passed / 7 skipped / 0 failed**
   (+`events-catalog`; ранее +`claude-post-body-pasted`, `qwen-payload-text`,
@@ -204,6 +204,17 @@ eslint 0, catch 13/13, arch 6/**229**/0, build 53 `.js`, prod-ZIP 73/53/
 3 434 885 B. Live не снимался (перезагрузка unpacked-расширения не выполнялась);
 площадка — в общей live-матрице перед релизом. Evidence:
 `acceptance/02.12.26/p2-1/REPORT.md`.
+
+**P2-3 events — шаг 2 (PDF) 2026-12-03 (`3e9849c`):** в каталог добавлены
+`pdfHello`, `pdfReady`, `pdfResult`, `pdfCancel`, `pdfLocalReady`,
+`pdfLocalResult`; `core/content-pdf.ts` (6 точек) берёт их из `utils/events.ts`.
+Границы: самопроверка `core/background.ts` передаёт `func` в
+`executeScript` — функция сериализуется, ссылка на модульную константу в MAIN
+не доедет, поэтому там литералы (пин `background-inject` проверяет
+`func.toString()`). `core/pdf-bytes.ts` — runtime-registered classic-копия
+(`js: ['core/pdf-bytes.js']`), import запрещён build'ом; его 10 точек остаются
+литералами. Гейты: **328/4 934/7**, tsc 0, eslint 0, catch 13/13 (51/422),
+arch 6/230/0, build 53 `.js`, prod-ZIP 73/53/**3 435 608 B**.
 
 **P2-3 events — шаг 1b 2026-12-03 (`8c31217`):** те же три события доведены до
 всех ESM-перехватчиков: `claude-intercept.ts` (3 точки), `page-intercept.ts` (2),

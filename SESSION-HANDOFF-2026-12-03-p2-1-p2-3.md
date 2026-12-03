@@ -2,8 +2,8 @@
 
 **Читать первым:** `STATE.md`, затем этот файл.
 **Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
-**Ветка:** `main`, HEAD **`8c31217`** (код P2-3 шаг 1b) + docs-коммит;
-`origin/main` = `05a167f` (push владельца после P2-3 среза 1). Версия **2.4.4**,
+**Ветка:** `main`, HEAD **`3e9849c`** (код P2-3 шаг 2, PDF) + docs-коммит;
+`origin/main` = `4611595` (push владельца после шага 1b). Версия **2.4.4**,
 CHANGELOG не менялся.
 **Дерево:** чистое. **Live-матрица P2-1/P2-3 ещё не снималась.**
 
@@ -55,12 +55,21 @@ CHANGELOG не менялся.
 | `npm run catch:repin` | 51 файл / 422 записи |
 | `npm run lint:arch` | 6 rules / **230 files** / 0 |
 | `npm run build` | 53 `.js` |
-| `npm run build:prod` + `release:package` | 73 entries / 53 `.js` / 3 435 227 B |
+| `npm run build:prod` + `release:package` | 73 entries / 53 `.js` / 3 435 608 B |
 
 `content.ts` — **2 921** строка; `content-qwen.ts` — **311**;
 `utils/events.ts` — **31**. `processAndSend` не менялся (397).
 
 ## 3. Что осталось
+
+### P2-3 — шаг 2: PDF-мост (`3e9849c`)
+- Каталог: `pdfHello`, `pdfReady`, `pdfResult`, `pdfCancel`, `pdfLocalReady`,
+  `pdfLocalResult` (events.ts — 43 строки).
+- `content-pdf.ts`: 6 точек через константы; `firefox-pdf-fallback` кладёт
+  `AI_CM_EVENTS` в vm-sandbox секции `[pdf-bridge:start]`.
+- **Границы:** `background.ts`-самопроверка сериализует `func` в
+  `executeScript` — константа не доедет; `pdf-bytes.ts` — runtime-registered
+  classic-копия без import. Там остаются литералы (2 + 10 точек).
 
 ### P2-3 — шаг 1b: каталог во всех ESM-перехватчиках (`8c31217`)
 - `claude-intercept.ts` (3 точки), `page-intercept.ts` (2),
