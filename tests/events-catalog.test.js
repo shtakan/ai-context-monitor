@@ -16,7 +16,13 @@ describe('P2-3: AI_CM_EVENTS — проводной контракт', function 
     expect(AI_CM_EVENTS).toEqual({
       conversationChanged: 'ai-cm-conversation-changed',
       fullHistory: 'ai-cm-full-history',
-      qwenProviderUsage: 'ai-cm-qwen-provider-usage'
+      qwenProviderUsage: 'ai-cm-qwen-provider-usage',
+      pdfHello: 'ai-cm-pdf-hello',
+      pdfReady: 'ai-cm-pdf-ready',
+      pdfResult: 'ai-cm-pdf-result',
+      pdfCancel: 'ai-cm-pdf-cancel',
+      pdfLocalReady: 'ai-cm-pdf-local-ready',
+      pdfLocalResult: 'ai-cm-pdf-local-result'
     });
   });
 
