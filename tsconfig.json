@@ -32,6 +32,7 @@
     "parser/pdf-host.ts",
     "parser/offscreen.ts",
     "core/content.ts",
+    "core/content-qwen.ts",
     "core/widget.ts",
     "core/state.ts",
     "core/base-handler.ts",
