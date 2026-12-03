@@ -80,7 +80,7 @@ describe('F1: probe-полнота GSA доходит до гейта одной
 
   test('probe-running: состояние probe уходит наружу CustomEvent-ом и уточняет причину skip', () => {
     expect(INTERCEPT).toContain('function emitProbeState(');
-    expect(INTERCEPT).toContain("new CustomEvent('ai-cm-gsa-probe-state'");
+    expect(INTERCEPT).toContain("new CustomEvent(AI_CM_EVENTS.gsaProbeState");
     expect(INTERCEPT).toContain('emitProbeState(true, tid);');
     expect(INTERCEPT).toContain('emitProbeState(false, tid);');
     expect(CONTENT).toContain("window.addEventListener('ai-cm-gsa-probe-state'");

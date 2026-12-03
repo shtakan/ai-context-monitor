@@ -462,7 +462,7 @@ window.addEventListener(AI_CM_EVENTS.qwenProviderUsage, function (ev: CustomEven
 });
 
   // v30.8: сигнал лоадера «скроллер скрыт/восстановлен» — для заморозки бейджа
-  window.addEventListener('ai-cm-loader-freeze', function (/** @type {CustomEvent} */ ev: CustomEvent) {
+  window.addEventListener(AI_CM_EVENTS.loaderFreeze, function (/** @type {CustomEvent} */ ev: CustomEvent) {
     try {
       aiCmLoaderFreeze = !!(ev.detail && ev.detail.on);
       // v30.9: на разморозке рисуем значение сразу — новый badge-update может не прийти.
@@ -480,7 +480,7 @@ window.addEventListener(AI_CM_EVENTS.qwenProviderUsage, function (ev: CustomEven
 
 // ===== v2.0 (этап 1/3): state.js ← aiCmLastDomEmitSig =====
 
-window.addEventListener('ai-cm-dom-emit-request', function () {
+window.addEventListener(AI_CM_EVENTS.domEmitRequest, function () {
   try {
     if (!currentAdapter) return;
     if (document.hidden || document.visibilityState !== 'visible') return; // только активная вкладка
@@ -523,7 +523,7 @@ window.addEventListener('ai-cm-dom-emit-request', function () {
 // → window.dispatchEvent) в переменную этого мира (core/state.js:87). Несёт то же значение, что
 // detail.modelSlug в ai-cm-full-history, но приходит на КАЖДЫЙ сетевой ответ и раньше снимка.
 // Место в лестнице resolveCurrentModel (попап → uiRaw(DOM) → rawSnapshot): ниже попапа, выше DOM/дефолта; «Авто» уступает сети.
-window.addEventListener('ai-cm-model-slug', function (/** @type {CustomEvent} */ ev: CustomEvent) {
+window.addEventListener(AI_CM_EVENTS.modelSlug, function (/** @type {CustomEvent} */ ev: CustomEvent) {
   var md = ev && ev.detail;
   if (md && typeof md.slug === 'string' && md.slug) {
     detectedModelSlug = md.slug;
@@ -545,7 +545,7 @@ window.addEventListener('ai-cm-model-slug', function (/** @type {CustomEvent} */
 // не публикуются: Qwen отдаёт базу адаптером раньше, чем приходит история, и файл успевал
 // записаться по завышенному DOM-счёту (218k), после чего пришедший сетевой счёт (92k)
 // блокировался гистерезисом порога. typeof-гард — срез-песочницы без core/state.ts.
-window.addEventListener('ai-cm-qwen-history-pending', function (/** @type {CustomEvent} */ ev: CustomEvent) {
+window.addEventListener(AI_CM_EVENTS.qwenHistoryPending, function (/** @type {CustomEvent} */ ev: CustomEvent) {
   try {
     var pd = ev && ev.detail;
     if (!pd) return;
@@ -1152,7 +1152,7 @@ function aiCmDispatchContentReady(): void {
     return;
   }
   aiCmContentReadySent = true;
-  try { window.dispatchEvent(new CustomEvent('ai-cm-content-ready')); } catch (eCr) { }
+  try { window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.contentReady)); } catch (eCr) { }
   debugLog('log', '[AI CM][emit-channel] content-ready site=' + ((currentAdapter && currentAdapter.siteName) || '?'));
   try {
     var siteCr = (currentAdapter && currentAdapter.siteName) || '';
@@ -1161,7 +1161,7 @@ function aiCmDispatchContentReady(): void {
       aiCmRequestEmitTimer = null;
       // badge-recv уже был (ре-эмит сработал) — повторный запрос не нужен
       if (window.__aiCmEmitChannelSeen) return;
-      try { window.dispatchEvent(new CustomEvent('ai-cm-request-emit')); } catch (eRe) { }
+      try { window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.requestEmit)); } catch (eRe) { }
       debugLog('log', '[AI CM][emit-channel] request-emit (3с без badge-recv) site=' + siteCr);
     }, 3000);
   } catch (eCr2) { }
@@ -1500,7 +1500,7 @@ var aiCmAdapterBaseCount: number = 0;
 // Новый чат Gemini: loader подтвердил «старшей истории нет» → видимая DOM-лента = весь чат.
 // Флаг по convId; сбрасывается при смене разговора. Нужен, когда сетевой RPC не распарсился.
 var aiCmGeminiDomBaseTrusted: Record<string, boolean> = {};
-window.addEventListener('ai-cm-gemini-no-older-history', function (ev: Event) {
+window.addEventListener(AI_CM_EVENTS.geminiNoOlderHistory, function (ev: Event) {
   try {
     var d = (ev as CustomEvent).detail;
     var cid = (d && d.convId) ? String(d.convId) : '';
@@ -2453,7 +2453,7 @@ function aiCmBridgeDetail(ev: any) {
   try { return JSON.parse(raw); } catch (eBd) { return null; }
 }
 
-window.addEventListener('ai-cm-aistudio-net', function (/** @type {CustomEvent} */ ev) {
+window.addEventListener(AI_CM_EVENTS.aistudioNet, function (/** @type {CustomEvent} */ ev) {
   try {
     // Событие шлёт только MAIN-перехватчик aistudio, но проверяем хост: content.js
     // исполняется на всех площадках, и чужая страница не должна включать эту ветку.

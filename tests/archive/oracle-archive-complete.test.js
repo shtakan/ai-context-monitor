@@ -192,7 +192,7 @@ describe('T1: проводка ISOLATED → MAIN и запрет внешних 
     // P2-3 (storage-keys): значения переехали в utils/storage-keys.ts
     // (заморожены tests/storage-keys.test.js), content.ts импортирует их.
     expect(CORE_CONTENT).toContain("import { AI_ARCHIVE_PREFIX, AI_CONV_SOURCE_PREFIX } from '../utils/storage-keys.ts';");
-    expect(CORE_CONTENT).toContain('new CustomEvent(\'ai-cm-archive-restore\'');
+    expect(CORE_CONTENT).toContain('new CustomEvent(AI_CM_EVENTS.archiveRestore');
     expect(CORE_CONTENT).toContain('[AI CM][archive-restore]');
   });
 

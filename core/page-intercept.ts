@@ -101,7 +101,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   }
 
   // v31: флаг «Подробные логи» транслируется из content.js (ISOLATED) через CustomEvent
-  try { window.addEventListener('ai-cm-debug-logs', function (ev: any) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
+  try { window.addEventListener(AI_CM_EVENTS.debugLogs, function (ev: any) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
 
   var originalFetch = window.fetch;
   if (typeof originalFetch !== 'function') return;

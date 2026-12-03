@@ -122,4 +122,47 @@ describe('P2-3: architecture-lint events-catalog', function () {
     expect(out.res.status).toBe(1);
     expect(violationsOf(out.report, 'events-catalog')).toHaveLength(1);
   });
+
+  test('файл с import AI_CM_EVENTS обязан использовать константы, а не литералы', function () {
+    writeTree(tmp, {
+      'utils/events.ts': FIXTURE_EVENTS,
+      'core/content.ts':
+        "var baseSeen = false;\nbaseSeen = true;\n" +
+        "import { AI_CM_EVENTS } from '../utils/events.ts';\n" +
+        "window.dispatchEvent(new CustomEvent('ai-cm-full-history'));\n"
+    });
+
+    const out = lintJson(tmp);
+    expect(out.res.status).toBe(1);
+    const found = violationsOf(out.report, 'events-catalog');
+    expect(found).toHaveLength(1);
+    expect(found[0].message).toContain('AI_CM_EVENTS.shared');
+  });
+
+  test('файл с import AI_CM_EVENTS и константой — чисто', function () {
+    writeTree(tmp, {
+      'utils/events.ts': FIXTURE_EVENTS,
+      'core/content.ts':
+        "var baseSeen = false;\nbaseSeen = true;\n" +
+        "import { AI_CM_EVENTS } from '../utils/events.ts';\n" +
+        "window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.fullHistory));\n"
+    });
+
+    const out = lintJson(tmp);
+    expect(out.res.status).toBe(0);
+    expect(violationsOf(out.report, 'events-catalog')).toEqual([]);
+  });
+
+  test('файл без import каталога: литерал из каталога разрешён (classic/адаптеры)', function () {
+    writeTree(tmp, {
+      'utils/events.ts': FIXTURE_EVENTS,
+      'core/content.ts': 'var baseSeen = false;\nbaseSeen = true;\n',
+      'adapters/stub.ts':
+        "window.addEventListener('ai-cm-full-history', function () {});\n"
+    });
+
+    const out = lintJson(tmp);
+    expect(out.res.status).toBe(0);
+    expect(violationsOf(out.report, 'events-catalog')).toEqual([]);
+  });
 });

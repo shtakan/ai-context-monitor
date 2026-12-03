@@ -54,6 +54,7 @@ const BRIDGES = [
   {
     event: 'ai-cm-archive-restore',
     from: 'core/content-archive.ts',
+    nameExpr: 'AI_CM_EVENTS.archiveRestore',
     payload: [
       'convId: convId,',
       'messages: rec.messages,',
@@ -68,12 +69,14 @@ const BRIDGES = [
   {
     event: 'ai-cm-restored-history',
     from: 'core/content-tape-restore.ts',
+    nameExpr: 'AI_CM_EVENTS.restoredHistory',
     payload: ['convId: convId,', 'turns: entry.turns,', 'meta: entry.meta || {}'],
     key: 'turns'
   },
   {
     event: 'ai-cm-cache-refresh',
     from: 'core/content-tape-restore.ts',
+    nameExpr: 'AI_CM_EVENTS.cacheRefresh',
     payload: ['convId: convId'],
     key: 'convId'
   },
@@ -130,7 +133,8 @@ describe('v2.0.29 Xray: X1 — все шесть мостов строят detai
   BRIDGES.forEach((b) => {
     test(`${b.event}: ${b.from} — detail через JSON.stringify`, () => {
       const s = squash(read(b.from));
-      expect(s).toContain(`new CustomEvent('${b.event}', { detail: JSON.stringify({`);
+      const name = b.nameExpr || `'${b.event}'`;
+      expect(s).toContain(`new CustomEvent(${name}, { detail: JSON.stringify({`);
       b.payload.forEach((fragment) => expect(s).toContain(fragment));
     });
   });
@@ -139,8 +143,9 @@ describe('v2.0.29 Xray: X1 — все шесть мостов строят detai
     // иначе `new CustomEvent(...)` перестал бы совпадать с пинами адаптеров (d2/o18)
     BRIDGES.forEach((b) => {
       const s = squash(read(b.from));
-      expect(s).not.toContain(`JSON.stringify(new CustomEvent('${b.event}'`);
-      expect(s).toContain(`window.dispatchEvent(new CustomEvent('${b.event}'`);
+      const name = b.nameExpr || `'${b.event}'`;
+      expect(s).not.toContain(`JSON.stringify(new CustomEvent(${name}`);
+      expect(s).toContain(`window.dispatchEvent(new CustomEvent(${name}`);
     });
   });
 });

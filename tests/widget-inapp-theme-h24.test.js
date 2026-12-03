@@ -22,6 +22,8 @@
  */
 const fs = require('fs');
 const path = require('path');
+// P2-3: имена событий — из настоящего каталога (песочница исполняет реальные функции).
+const { AI_CM_EVENTS } = require('./helpers/ai-cm-events.js');
 
 const ROOT = path.join(__dirname, '..');
 const CONTENT = require('./helpers/content-source.js').contentSource;
@@ -119,6 +121,7 @@ function h23Sandbox() {
   const ctx = {
     window: window,
     document: document,
+    AI_CM_EVENTS: AI_CM_EVENTS,
     debugLog: jest.fn(),
     currentAdapter: { siteName: 'claude' },
     getCurrentConvId: () => '',

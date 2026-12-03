@@ -70,7 +70,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   var DEBUG_LOGS: boolean = false;
   var GATE_SEEN: boolean = false;
   try {
-    window.addEventListener('ai-cm-debug-logs', function (ev: any) {
+    window.addEventListener(AI_CM_EVENTS.debugLogs, function (ev: any) {
       DEBUG_LOGS = !!(ev && ev.detail);
       GATE_SEEN = true;
       // O-35 (ДИАГНОСТИКА, только измерение): канон utils/debug.ts получает флаг тем же
@@ -492,7 +492,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
         model: String(s.model || ''),
         ts: Date.now()
       };
-      window.dispatchEvent(new CustomEvent('ai-cm-qwen-live-tail', { detail: JSON.stringify(detail) }));
+      window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.qwenLiveTail, { detail: JSON.stringify(detail) }));
     } catch (eLiveTail) { swallow(eLiveTail, 'qwen:live-tail-dispatch'); }
   }
 
@@ -530,7 +530,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       try {
         setTimeout(function () {
           try {
-            window.dispatchEvent(new CustomEvent('ai-cm-qwen-live-tail-merged', {
+            window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.qwenLiveTailMerged, {
               detail: JSON.stringify({ chatId: currentChatId || '', responseId: turn.key || '' })
             }));
           } catch (eMergedLater) { swallow(eMergedLater, 'qwen:live-tail-merged-event'); }
@@ -556,7 +556,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   // не даёт стереть запись нового live-хода страницей старого хода.
   function clearLiveTail(chatId, responseId) {
     try {
-      window.dispatchEvent(new CustomEvent('ai-cm-qwen-live-tail-clear', {
+      window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.qwenLiveTailClear, {
         detail: JSON.stringify({ chatId: String(chatId || ''), responseId: String(responseId || '') })
       }));
     } catch (eClearTail) { swallow(eClearTail, 'qwen:live-tail-clear'); }
@@ -567,7 +567,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   // создан — restore listener сам вызовет mergeRestoredLiveTail().
   function requestLiveTail(): void {
     try {
-      window.dispatchEvent(new CustomEvent('ai-cm-qwen-live-tail-request'));
+      window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.qwenLiveTailRequest));
     } catch (eReqTail) { swallow(eReqTail, 'qwen:live-tail-request'); }
   }
 
@@ -965,7 +965,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   // «заказ закрыт» не должен теряться (в content.ts есть ещё и TTL-страховка).
   function emitHistoryPending(phase, chatId, url) {
     try {
-      window.dispatchEvent(new CustomEvent('ai-cm-qwen-history-pending', {
+      window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.qwenHistoryPending, {
         detail: { site: 'qwen', phase: phase, chatId: String(chatId || ''), url: String(url || '') }
       }));
     } catch (ePend) { swallow(ePend, 'qwen:history-pending'); }
@@ -2071,9 +2071,9 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   // BUG-24: синхронный мост «дай сообщения из текущих turns/userTurns». Контент-скрипт
   // дергает его в момент ручного/авто-экспорта, поэтому файл не зависит от последнего emit.
   try {
-    window.addEventListener('ai-cm-qwen-export-snapshot-request', function () {
+    window.addEventListener(AI_CM_EVENTS.qwenExportSnapshotRequest, function () {
       try {
-        window.dispatchEvent(new CustomEvent('ai-cm-qwen-export-snapshot-response', { detail: exportSnapshot() }));
+        window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.qwenExportSnapshotResponse, { detail: exportSnapshot() }));
       } catch (eExportResp) { if (typeof swallow === 'function') swallow(eExportResp, 'qwen:export-bridge-response'); }
     });
   } catch (eExportBridge) { if (typeof swallow === 'function') swallow(eExportBridge, 'qwen:export-bridge'); }
@@ -2082,7 +2082,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   // присылает последний завершённый живой ход; применяем его только к пустому
   // pending-ходу. detail — JSON-строка (Xray Firefox, как у archive-restore).
   try {
-    window.addEventListener('ai-cm-qwen-live-tail-restore', function (ev: any) {
+    window.addEventListener(AI_CM_EVENTS.qwenLiveTailRestore, function (ev: any) {
       var d = ev && ev.detail;
       if (typeof d === 'string') { try { d = JSON.parse(d); } catch (eTailParse) { swallow(eTailParse, 'qwen:live-tail-restore-parse'); return; } }
       if (!d || typeof d !== 'object' || (d.site && d.site !== 'qwen')) return;
@@ -2102,7 +2102,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   // перехватчика. Повторный запрос безопасен — restore идемпотентен.
   try {
     setTimeout(function () {
-      try { window.dispatchEvent(new CustomEvent('ai-cm-qwen-live-tail-request')); }
+      try { window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.qwenLiveTailRequest)); }
       catch (eTailReq) { if (typeof swallow === 'function') swallow(eTailReq, 'qwen:live-tail-request'); }
     }, 0);
   } catch (eTailTimer) { swallow(eTailTimer, 'qwen:live-tail-request-timer'); }

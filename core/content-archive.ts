@@ -66,7 +66,7 @@ function aiCmLoadArchiveTier(convId: string, reason: string): void {
             // Firefox отдаёт MAIN-миру Xray-обёрткой, и чтение полей падает «Permission denied
             // to access property». Строка примитив — мост доезжает. MAIN разбирает её
             // aiCmBridgeDetail (core/gemini-archive.js).
-            window.dispatchEvent(new CustomEvent('ai-cm-archive-restore', {
+            window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.archiveRestore, {
               detail: JSON.stringify({
                 convId: convId,
                 messages: rec.messages,
@@ -191,7 +191,7 @@ function aiCmLiveTailRestore(): void {
         }
         if (!rec.answer && !rec.reasoning) return;
         if (aiCmLiveTailConvId() !== convId) return;
-        window.dispatchEvent(new CustomEvent('ai-cm-qwen-live-tail-restore', {
+        window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.qwenLiveTailRestore, {
           detail: JSON.stringify(rec)
         }));
         debugLog('log', '[AI CM][live-tail] restore convId=' + convId.slice(0, 8) +
@@ -290,10 +290,10 @@ function aiCmProviderUsageRestore(): void {
 }
 
 try {
-  window.addEventListener('ai-cm-qwen-live-tail', function (ev: CustomEvent) { aiCmLiveTailSave(ev && ev.detail); });
-  window.addEventListener('ai-cm-qwen-live-tail-request', function () { aiCmLiveTailRestore(); });
-  window.addEventListener('ai-cm-qwen-live-tail-clear', function (ev: CustomEvent) { aiCmLiveTailClear(ev && ev.detail); });
-  window.addEventListener('ai-cm-qwen-live-tail-merged', function (ev: CustomEvent) {
+  window.addEventListener(AI_CM_EVENTS.qwenLiveTail, function (ev: CustomEvent) { aiCmLiveTailSave(ev && ev.detail); });
+  window.addEventListener(AI_CM_EVENTS.qwenLiveTailRequest, function () { aiCmLiveTailRestore(); });
+  window.addEventListener(AI_CM_EVENTS.qwenLiveTailClear, function (ev: CustomEvent) { aiCmLiveTailClear(ev && ev.detail); });
+  window.addEventListener(AI_CM_EVENTS.qwenLiveTailMerged, function (ev: CustomEvent) {
     try {
       var d = aiCmLiveTailParse(ev && ev.detail);
       var cid = aiCmLiveTailConvId();

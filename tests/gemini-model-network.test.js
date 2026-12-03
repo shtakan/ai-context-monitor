@@ -177,8 +177,8 @@ describe('D4: мост MAIN world → content.js (событие ai-cm-model-slu
   });
 
   test('content.js принимает событие и обновляет detectedModelSlug', () => {
-    expect(CONTENT).toContain("window.addEventListener('ai-cm-model-slug'");
-    const at = CONTENT.indexOf("window.addEventListener('ai-cm-model-slug'");
+    expect(CONTENT).toContain("window.addEventListener(AI_CM_EVENTS.modelSlug");
+    const at = CONTENT.indexOf("window.addEventListener(AI_CM_EVENTS.modelSlug");
     expect(CONTENT.slice(at, at + 400)).toContain('detectedModelSlug = md.slug');
   });
 });

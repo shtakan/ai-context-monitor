@@ -24,7 +24,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   window.__aiCmGoogleSearchInterceptInstalled = true;
 
   // v31: флаг «Подробные логи» транслируется из content.js (ISOLATED) через CustomEvent
-  try { window.addEventListener('ai-cm-debug-logs', function (ev: any) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
+  try { window.addEventListener(AI_CM_EVENTS.debugLogs, function (ev: any) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
 
   var MAX_CACHE_ENTRIES: number = 10;
 
@@ -1752,7 +1752,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   // Сам вердикт полноты по-прежнему один — historyComplete снимка.
   function emitProbeState(running, tid) {
     try {
-      window.dispatchEvent(new CustomEvent('ai-cm-gsa-probe-state', {
+      window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.gsaProbeState, {
         detail: { running: running === true, threadId: tid || '' }
       }));
     } catch (e) { /* ignore */ }
@@ -2331,7 +2331,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   }
 
   // Handshake
-  window.addEventListener('ai-cm-google-search-ready', function () {
+  window.addEventListener(AI_CM_EVENTS.googleSearchReady, function () {
     if (lastFullSnapshot) {
       console.log('[ai-cm-google-search] folwr-open: повторный эмит по handshake');
       emitDetail(lastFullSnapshot);
