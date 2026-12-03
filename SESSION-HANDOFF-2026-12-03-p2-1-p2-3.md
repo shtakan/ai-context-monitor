@@ -2,8 +2,8 @@
 
 **Читать первым:** `STATE.md`, затем этот файл.
 **Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
-**Ветка:** `main`, HEAD **`3e9849c`** (код P2-3 шаг 2, PDF) + docs-коммит;
-`origin/main` = `4611595` (push владельца после шага 1b). Версия **2.4.4**,
+**Ветка:** `main`, HEAD **`fb3781d`** (guard `events-catalog`) + docs-коммит;
+`origin/main` = `1a52dc1` (push владельца после шага 2, PDF). Версия **2.4.4**,
 CHANGELOG не менялся.
 **Дерево:** чистое. **Live-матрица P2-1/P2-3 ещё не снималась.**
 
@@ -48,19 +48,30 @@ CHANGELOG не менялся.
 
 | Гейт | Значение |
 |---|---|
-| `npx jest --silent` | **328 suites / 4 934 passed / 7 skipped** |
+| `npx jest --silent` | **329 suites / 4 939 passed / 7 skipped** |
 | `npx tsc --noEmit` | 0 |
 | `npx eslint . --max-warnings 0` | 0/0 |
 | `npx jest tests/catch-hygiene.test.js` | 13/13 |
 | `npm run catch:repin` | 51 файл / 422 записи |
-| `npm run lint:arch` | 6 rules / **230 files** / 0 |
+| `npm run lint:arch` | **7 rules** / **230 files** / 0 |
 | `npm run build` | 53 `.js` |
-| `npm run build:prod` + `release:package` | 73 entries / 53 `.js` / 3 435 608 B |
+| `npm run build:prod` + `release:package` | 73 entries / 53 `.js` / 3 438 680 B |
 
 `content.ts` — **2 921** строка; `content-qwen.ts` — **311**;
 `utils/events.ts` — **31**. `processAndSend` не менялся (397).
 
 ## 3. Что осталось
+
+### P2-3 — guard `events-catalog` (`fb3781d`)
+- Седьмое правило `architecture-lint`: литерал `ai-cm-*` в call-позиции
+  (`addEventListener`/`removeEventListener`/`dispatchEvent`/`CustomEvent`/`emit`)
+  обязан быть значением `AI_CM_EVENTS`.
+- `utils/events.ts` — полный реестр, **49 имён** (143 строки), группы по площадкам.
+- Правило грузит каталог AST'ом из `--root`, если там есть `utils/events.ts`,
+  иначе из репозитория (фикстуры герметичны, реальные имена — из SSOT).
+- `tests/architecture-lint-events.test.js` — 5 тестов на временных деревьях.
+- `docs/decisions/architecture-lint.md`: строка правила + план ужесточения
+  (файл с `import AI_CM_EVENTS` не должен использовать литералы).
 
 ### P2-3 — шаг 2: PDF-мост (`3e9849c`)
 - Каталог: `pdfHello`, `pdfReady`, `pdfResult`, `pdfCancel`, `pdfLocalReady`,
@@ -82,7 +93,7 @@ CHANGELOG не менялся.
 - **Граница:** `adapters/*.ts` (импорт делает их модулями → `tsc` теряет
   глобальные классы) и runtime-registered classic MAIN-копии
   (`aistudio/deepseek-*/gemini-*`) импортировать каталог не могут — там остаются
-  литералы (3 + 6 точек), их покроет lint-правило.
+  литералы (3 + 6 точек), их покрывает lint-правило `events-catalog` (`fb3781d`).
 
 ### P2-3 (продолжение)
 1. Остальные события по одной площадке: `ai-cm-deepseek-files-*`,
@@ -90,8 +101,11 @@ CHANGELOG не менялся.
    `ai-cm-diag-*` и т.д. Каждый шаг: константа + миграция производителя/потребителя
    + обновление source-маркеров legacy-тестов; в песочницы — `AI_CM_EVENTS`.
 2. `utils/storage-keys.ts` — ключи `chrome.storage` (отдельный срез).
-3. Architecture-lint «литерал `ai-cm-*` вне каталога» — только после миграции
-   большинства площадок.
+3. ~~Architecture-lint «литерал вне каталога»~~ — сделано (`fb3781d`,
+   `events-catalog`). Осталось **ужесточение**: в файлах с
+   `import { AI_CM_EVENTS }` литералы запрещены полностью; сейчас 54 такие
+   точки (content.ts 8, qwen-intercept 10, base-handler 10, export-manager 6,
+   content-archive 6, content-diag 4, content-tape-restore 2, interceptors 3).
 
 ### Очередь после P2-3
 - **P2-6** desktop apps: `--check` (hash dist vs app), app-версия/CHANGELOG,

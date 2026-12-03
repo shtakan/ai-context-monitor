@@ -6,7 +6,7 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `3e9849c`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (HEAD `fb3781d`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
@@ -33,24 +33,25 @@
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-03, HEAD `3e9849c` / release `v2.4.4`)
+## 2. Метрики (2026-12-03, HEAD `fb3781d` / release `v2.4.4`)
 
 - `content.ts`: **2 921** строка (P2-1 вынес Qwen-runtime; P2-3 +импорт)
 - `content-qwen.ts`: **311** строк (P2-1, classic-модуль перед `content.ts`)
-- `utils/events.ts`: **43** строки (P2-3: каталог; шаг 2 добавил PDF)
+- `utils/events.ts`: **143** строки (P2-3: полный реестр, 49 имён)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
-- tests: **328 suites / 4934 passed / 7 skipped / 0 failed**
-  (+`events-catalog`; ранее +`claude-post-body-pasted`, `qwen-payload-text`,
+- tests: **329 suites / 4939 passed / 7 skipped / 0 failed**
+  (+`architecture-lint-events`; ранее +`events-catalog`,
+  +`claude-post-body-pasted`, `qwen-payload-text`,
   +`desktop-sync-tool`,
   +`claude-attachments-paste-queue` single-blob, +`qwen-pagination` O-58,
   +`adapter-pass-cache-freshness`, +`tokenizer-feature-equivalence`,
   +2 теста `countMessageNodes`)
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
 - catch-hygiene: **13/13**, 422 записи / 51 файл
-- architecture-lint: **0** (**230** файлов; P2-3 +`utils/events.ts`, P2-1
-  +`core/content-qwen.ts`; ранее +`types/aistudio-files.d.ts`,
-  `types/claude-intercept.d.ts`, `types/qwen-intercept.d.ts`,
-  `types/google-search-intercept.d.ts`)
+- architecture-lint: **0** (**7** правил / **230** файлов; P2-3 +`events-catalog`;
+  ранее +`utils/events.ts`, `core/content-qwen.ts`,
+  `types/aistudio-files.d.ts`, `types/claude-intercept.d.ts`,
+  `types/qwen-intercept.d.ts`, `types/google-search-intercept.d.ts`)
 - `tsc --noEmit`: **0**
 - `build` / `build:prod`: exit 0; `dist/` verified 53 `.js`
 - `web-ext lint` (dist-firefox): **0 errors**, 5 warnings (3× PDF.js
@@ -204,6 +205,19 @@ eslint 0, catch 13/13, arch 6/**229**/0, build 53 `.js`, prod-ZIP 73/53/
 3 434 885 B. Live не снимался (перезагрузка unpacked-расширения не выполнялась);
 площадка — в общей live-матрице перед релизом. Evidence:
 `acceptance/02.12.26/p2-1/REPORT.md`.
+
+**P2-3 events — guard 2026-12-03 (`fb3781d`):** седьмое правило
+`events-catalog` в `tools/architecture-lint.mjs`: литерал `ai-cm-*` в
+call-позиции события (`addEventListener`/`removeEventListener`/`dispatchEvent`/
+`CustomEvent`/`emit`) обязан быть значением `AI_CM_EVENTS`. Каталог
+`utils/events.ts` стал полным реестром: **49 имён** (48 проводных + Qwen
+provider usage), сгруппированы по площадкам. Каталог для правила читается
+AST'ом из `--root` (если там есть `utils/events.ts`), иначе из репозитория.
+Новый `tests/architecture-lint-events.test.js` (5 тестов на временных
+деревьях): известное имя, опечатка, `emit(...)`, не-событийные `ai-cm-*`
+(ключи хранилища/ид), приоритет каталога из `--root`. Гейты: **329/4 939/7**,
+tsc 0, eslint 0, catch 13/13 (51/422), arch **7**/230/0, build 53 `.js`,
+prod-ZIP 73/53/**3 438 680 B** (+3 072 B — реестр вшит в 5 бандлов).
 
 **P2-3 events — шаг 2 (PDF) 2026-12-03 (`3e9849c`):** в каталог добавлены
 `pdfHello`, `pdfReady`, `pdfResult`, `pdfCancel`, `pdfLocalReady`,
