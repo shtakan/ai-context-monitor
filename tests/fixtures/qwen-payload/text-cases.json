@@ -1,0 +1,119 @@
+[
+  {
+    "name": "plain markdown is returned as is",
+    "ctype": "text/markdown; charset=utf-8",
+    "ref": { "name": "Protocol.md", "mime": "text/markdown" },
+    "body": "# Title\nline",
+    "expect": { "ok": true, "text": "# Title\nline", "truncated": false }
+  },
+  {
+    "name": "empty body is rejected",
+    "ctype": "text/plain",
+    "ref": { "name": "a.txt", "mime": "text/plain" },
+    "body": "",
+    "expect": { "ok": false, "reason": "empty-body", "text": "" }
+  },
+  {
+    "name": "null body is rejected",
+    "ctype": "text/plain",
+    "ref": { "name": "a.txt", "mime": "text/plain" },
+    "body": null,
+    "expect": { "ok": false, "reason": "empty-body", "text": "" }
+  },
+  {
+    "name": "json envelope content is unwrapped",
+    "ctype": "application/json",
+    "ref": { "name": "a.json", "mime": "application/json" },
+    "body": "{\"code\":0,\"data\":{\"content\":\"inner\"}}",
+    "expect": { "ok": true, "text": "inner", "truncated": false }
+  },
+  {
+    "name": "json envelope nested text is unwrapped",
+    "ctype": "application/json",
+    "ref": { "name": "a.json", "mime": "application/json" },
+    "body": "{\"code\":0,\"data\":{\"data\":{\"text\":\"deep\"}}}",
+    "expect": { "ok": true, "text": "deep", "truncated": false }
+  },
+  {
+    "name": "json envelope beyond depth 3 falls back to raw body",
+    "ctype": "application/json",
+    "ref": { "name": "a.json", "mime": "application/json" },
+    "body": "{\"code\":0,\"data\":{\"data\":{\"data\":{\"data\":{\"content\":\"x\"}}}}}",
+    "expect": {
+      "ok": true,
+      "text": "{\"code\":0,\"data\":{\"data\":{\"data\":{\"data\":{\"content\":\"x\"}}}}}",
+      "truncated": false
+    }
+  },
+  {
+    "name": "json envelope api error is reported",
+    "ctype": "application/json",
+    "ref": { "name": "a.json", "mime": "application/json" },
+    "body": "{\"code\":403,\"message\":\"forbidden\"}",
+    "expect": { "ok": false, "reason": "api-403", "text": "" }
+  },
+  {
+    "name": "json envelope code 0 without payload falls back to raw body",
+    "ctype": "application/json",
+    "ref": { "name": "a.json", "mime": "application/json" },
+    "body": "{\"code\":0}",
+    "expect": { "ok": true, "text": "{\"code\":0}", "truncated": false }
+  },
+  {
+    "name": "json envelope code 0 with empty content falls back to raw body",
+    "ctype": "application/json",
+    "ref": { "name": "a.json", "mime": "application/json" },
+    "body": "{\"code\":0,\"data\":{\"content\":\"\"}}",
+    "expect": {
+      "ok": true,
+      "text": "{\"code\":0,\"data\":{\"content\":\"\"}}",
+      "truncated": false
+    }
+  },
+  {
+    "name": "string code is not an api error",
+    "ctype": "application/json",
+    "ref": { "name": "a.json", "mime": "application/json" },
+    "body": "{\"code\":\"0\",\"data\":{\"content\":\"inner\"}}",
+    "expect": { "ok": true, "text": "inner", "truncated": false }
+  },
+  {
+    "name": "top-level text field is unwrapped",
+    "ctype": "application/json",
+    "ref": { "name": "a.json", "mime": "application/json" },
+    "body": "{\"code\":0,\"text\":\"TOP\"}",
+    "expect": { "ok": true, "text": "TOP", "truncated": false }
+  },
+  {
+    "name": "json array is not an envelope",
+    "ctype": "application/json",
+    "ref": { "name": "a.json", "mime": "application/json" },
+    "body": "[1,2,3]",
+    "expect": { "ok": true, "text": "[1,2,3]", "truncated": false }
+  },
+  {
+    "name": "login html by content-type is rejected",
+    "ctype": "text/html; charset=utf-8",
+    "ref": { "name": "Protocol.md", "mime": "text/markdown" },
+    "body": "<!doctype html><html><body>Sign in</body></html>",
+    "expect": { "ok": false, "reason": "html-instead-of-file", "text": "" }
+  },
+  {
+    "name": "login html by body sniff is rejected",
+    "ctype": "application/octet-stream",
+    "ref": { "name": "Protocol.md", "mime": "text/markdown" },
+    "body": "<!doctype html><html><body>Sign in</body></html>",
+    "expect": { "ok": false, "reason": "html-instead-of-file", "text": "" }
+  },
+  {
+    "name": "real html file keeps its content",
+    "ctype": "text/html",
+    "ref": { "name": "page.html", "mime": "text/html" },
+    "body": "<!doctype html><html><body>saved page</body></html>",
+    "expect": {
+      "ok": true,
+      "text": "<!doctype html><html><body>saved page</body></html>",
+      "truncated": false
+    }
+  }
+]
