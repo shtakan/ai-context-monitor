@@ -2,8 +2,8 @@
 
 **Читать первым:** `STATE.md`, затем этот файл.
 **Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
-**Ветка:** `main`, HEAD **`5b7b7a6`** (`utils/storage-keys.ts`) + docs-коммит;
-`origin/main` = `244b7c7` (push владельца после guard). Версия **2.4.4**,
+**Ветка:** `main`, HEAD **`cad6a9d`** (строгий `events-catalog`) + docs-коммит;
+`origin/main` = `551ee6f` (push владельца после storage-keys). Версия **2.4.4**,
 CHANGELOG не менялся.
 **Дерево:** чистое. **Live-матрица P2-1/P2-3 ещё не снималась.**
 
@@ -48,19 +48,28 @@ CHANGELOG не менялся.
 
 | Гейт | Значение |
 |---|---|
-| `npx jest --silent` | **330 suites / 4 941 passed / 7 skipped** |
+| `npx jest --silent` | **330 suites / 4 944 passed / 7 skipped** |
 | `npx tsc --noEmit` | 0 |
 | `npx eslint . --max-warnings 0` | 0/0 |
 | `npx jest tests/catch-hygiene.test.js` | 13/13 |
 | `npm run catch:repin` | 51 файл / 422 записи |
 | `npm run lint:arch` | **7 rules** / **231 files** / 0 |
 | `npm run build` | 53 `.js` |
-| `npm run build:prod` + `release:package` | 73 entries / 53 `.js` / 3 438 854 B |
+| `npm run build:prod` + `release:package` | 73 entries / 53 `.js` / 3 438 882 B |
 
 `content.ts` — **2 921** строка; `content-qwen.ts` — **311**;
 `utils/events.ts` — **31**. `processAndSend` не менялся (397).
 
 ## 3. Что осталось
+
+### P2-3 — строгий `events-catalog` (`cad6a9d`)
+- Файл с `import { AI_CM_EVENTS }` не использует литералы: правило подсказывает
+  ключ (`AI_CM_EVENTS.<key>`).
+- Мигрированы последние 38 точек: `content.ts`, `qwen-intercept`,
+  `content-diag`, `content-archive`, `content-tape-restore`, `claude/page/
+  perplexity/google-search`-перехватчики.
+- `base-handler.ts` и `export-manager.ts` — глобальные скрипты контент-бандла:
+  остаются на литералах (membership-режим правила их по-прежнему проверяет).
 
 ### P2-3 — `utils/storage-keys.ts` (`759643b`, `5b7b7a6`)
 - 12 ключей в одном модуле; убраны дубли префиксов `content.ts` ↔
@@ -110,12 +119,13 @@ CHANGELOG не менялся.
    `ai-cm-loader-freeze`, `ai-cm-model-slug`, `ai-cm-request-emit`, paste-канал,
    `ai-cm-diag-*` и т.д. Каждый шаг: константа + миграция производителя/потребителя
    + обновление source-маркеров legacy-тестов; в песочницы — `AI_CM_EVENTS`.
-2. ~~`utils/storage-keys.ts`~~ — сделано (`759643b`).
+2. ~~`utils/storage-keys.ts`~~ — сделано (`759643b`, `5b7b7a6`).
 3. ~~Architecture-lint «литерал вне каталога»~~ — сделано (`fb3781d`,
-   `events-catalog`). Осталось **ужесточение**: в файлах с
-   `import { AI_CM_EVENTS }` литералы запрещены полностью; сейчас 54 такие
-   точки (content.ts 8, qwen-intercept 10, base-handler 10, export-manager 6,
-   content-archive 6, content-diag 4, content-tape-restore 2, interceptors 3).
+   `events-catalog`).
+4. ~~Ужесточение: файл с `import AI_CM_EVENTS` без литералов~~ — сделано
+   (`cad6a9d`). Литералы остались только в адаптерах, classic-копиях и
+   глобальных скриптах (`base-handler.ts`, `export-manager.ts`) — membership
+   правило их продолжает проверять.
 
 ### Очередь после P2-3
 - **P2-6** desktop apps: `--check` (hash dist vs app), app-версия/CHANGELOG,

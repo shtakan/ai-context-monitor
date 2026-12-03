@@ -41,7 +41,7 @@ MAIN, динамический `import()`), а не к позиции в фай�
 | `main-no-dynamic-import` | те же MAIN-файлы | `import(...)` | рантайм-ESM в MAIN требует `web_accessible_resources`; статические import собираются в IIFE |
 | `baseSeen-single-bare-write` | `core/**` | вторая запись `baseSeen = true;` без скобок | в `core/content.ts` ровно одна голая запись; новая точка — `baseSeen = (true);` |
 | `adapter-extract-via-gateway` | всё, кроме `adapters/` и `core/content-process-prelude.ts` | прямой `currentAdapter.extractMessages()` вне санкционированного текст-пути | P1-1 (2026-12-02): число берёт `aiCmAdapterCount()`, текст — `aiCmAdapterPassGet/Text`; исключения — срез-фолбэк pass-кэша и `aiCmTryGeminiDomBase` (Gemini DOM-base) |
-| `events-catalog` | весь код (`core/`, `adapters/`, `utils/`, `tools/`) | литерал `ai-cm-*` в call-позиции события (`addEventListener`/`removeEventListener`/`dispatchEvent`/`CustomEvent`/`emit`), которого нет среди значений `AI_CM_EVENTS` | P2-3 (2026-12-03): `utils/events.ts` — полный реестр проводных имён (48); в каталоге 0 нарушений. Импорт каталога доступен только бандл-модулям, поэтому литералы в адаптерах и runtime-registered classic-копиях разрешены, но обязаны совпадать со значением каталога |
+| `events-catalog` | весь код (`core/`, `adapters/`, `utils/`, `tools/`) | литерал `ai-cm-*` в call-позиции события (`addEventListener`/`removeEventListener`/`dispatchEvent`/`CustomEvent`/`emit`), которого нет среди значений `AI_CM_EVENTS`; в файле с `import { AI_CM_EVENTS }` запрещён и любой литерал — только константа | P2-3 (2026-12-03): `utils/events.ts` — полный реестр проводных имён (48); в каталоге 0 нарушений. Импорт каталога доступен только бандл-модулям, поэтому литералы в адаптерах и runtime-registered classic-копиях разрешены, но обязаны совпадать со значением каталога. Строгий режим — `cad6a9d` |
 
 Семантика «молчаливого catch» совпадает с `tests/catch-hygiene.test.js`
 (комментарии не считаются телом; строковые литералы не маскируют no-op),
@@ -103,7 +103,7 @@ baseline не нужен). Полный перенос с content-addressed base
 | счётчик `baseSeen = true;` в `badge-suppress-v54` | `baseSeen-single-bare-write` + поведенческий тест серии снимков |
 | `messages-contract.test.js` (`toContain` по исходникам) | `tsc --noEmit` + контрактные тесты форм |
 | `behavior-gate-whitelist.json` | цель — пусто; архитектурные проверки уже вне Jest |
-| литералы `ai-cm-*` в файлах, импортирующих каталог | ужесточение `events-catalog`: файл с `import { AI_CM_EVENTS }` обязан использовать константы, литерал — только в адаптерах и classic-копиях |
+| ~~литералы `ai-cm-*` в файлах, импортирующих каталог~~ | **сделано** (`cad6a9d`): строгий режим `events-catalog` — файл с `import { AI_CM_EVENTS }` обязан использовать константы; литерал остаётся только в адаптерах, classic-копиях и глобальных скриптах (`base-handler`, `export-manager`) |
 
 ## 8. Откат
 
