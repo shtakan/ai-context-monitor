@@ -2,7 +2,7 @@
 
 **Читать первым:** `STATE.md`, затем этот файл.
 **Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
-**Ветка:** `main`, HEAD **`64c5433`** (`--check` для desktop apps) + docs-коммит;
+**Ветка:** `main`, HEAD **`5122fea`** (`noUnused`-контур) + docs-коммит;
 `origin/main` = `abff6a8` (push владельца после строгого режима). Версия **2.4.4**,
 CHANGELOG не менялся.
 **Дерево:** чистое. **Live-матрица P2-1/P2-3 ещё не снималась.**
@@ -61,6 +61,16 @@ CHANGELOG не менялся.
 `utils/events.ts` — **31**. `processAndSend` не менялся (397).
 
 ## 3. Что осталось
+
+### P2-5 — `noUnused`-контур (`5122fea`)
+- `tsconfig.lint.json`: `utils/**`, `adapters/**`, `options`, `print`, `parser`
+  с `noUnusedLocals`/`noUnusedParameters`; `core/*` вне контура (classic-скоуп
+  даёт ложные «не читается в модуле»).
+- 10 ошибок разобраны: удалены мёртвые `isThoughtBlock`/`headIsThinking`/
+  `fileOwnerKey`, `TAPE_ORDER_VERSION`, `isExtension`; API-параметры
+  переименованы в `_m`/`_rest`/`_hasNetworkTexts`/`_prev`; `Api` типизирован
+  `ExportPipelineApi`.
+- `npm run lint:unused` + blocking-шаг в `.github/workflows/lint.yml`.
 
 ### P2-6 — desktop `--check` (`64c5433`)
 - Read-only аудит `dist` ↔ `<app>/ai-context-monitor`: SHA-256, исключения
@@ -140,7 +150,8 @@ CHANGELOG не менялся.
 
 ### Очередь после P2-3
 - ~~**P2-6** desktop apps: `--check`~~ — сделано (`64c5433`).
-- **P2-5** тест-архитектура: `tsconfig.lint.json` + `noUnused`, burn-down.
+- ~~**P2-5** тест-архитектура: `tsconfig.lint.json` + `noUnused`~~ — сделано
+  (`5122fea`).
 - **P2-4b** `package-firefox.mjs` + `package-source.mjs` + SHA256SUMS (одним
   изменением release-процесса).
 - **P2-2-хвост**: `doAutoExportDownload` 402, `applyHistoryPayload` 280,

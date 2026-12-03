@@ -6,7 +6,7 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `64c5433`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (HEAD `5122fea`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
@@ -33,7 +33,7 @@
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-03, HEAD `64c5433` / release `v2.4.4`)
+## 2. Метрики (2026-12-03, HEAD `5122fea` / release `v2.4.4`)
 
 - `content.ts`: **2 921** строка (P2-1 вынес Qwen-runtime; P2-3 +импорт)
 - `content-qwen.ts`: **311** строк (P2-1, classic-модуль перед `content.ts`)
@@ -207,6 +207,20 @@ eslint 0, catch 13/13, arch 6/**229**/0, build 53 `.js`, prod-ZIP 73/53/
 3 434 885 B. Live не снимался (перезагрузка unpacked-расширения не выполнялась);
 площадка — в общей live-матрице перед релизом. Evidence:
 `acceptance/02.12.26/p2-1/REPORT.md`.
+
+**P2-5 test-architecture / noUnused — закрыто 2026-12-03 (`5122fea`):**
+`tsconfig.lint.json` — отдельный контур для ESM-модулей (`utils/**`, `adapters/**`,
+`options`, `print`, `parser`) с `noUnusedLocals`/`noUnusedParameters`; `core/*`
+намеренно вне контура: общий classic-скоуп даёт ложные срабатывания
+(функции-глобалы «не читаются» в своём модуле). Первый прогон — 10 ошибок,
+все разобраны: удалены мёртвые `isThoughtBlock`/`headIsThinking`/`fileOwnerKey`
+(Gemini-парсер), `TAPE_ORDER_VERSION`, `isExtension` (model-config), лишние
+type-импорты; параметры, оставленные ради API, переименованы в `_m`/`_rest`/
+`_hasNetworkTexts`/`_prev`; `Api` в export-pipeline получил тип
+`ExportPipelineApi`. `npm run lint:unused` + blocking-шаг в `lint.yml`. Гейты:
+**331/4 951/7**, tsc 0, eslint 0, arch 7/231/0, prod-ZIP 73/53/**3 438 835 B**
+(−47 B). В app-репозитории DeepSeek удалён stale `pake-bundle.js`
+(`29484a3`, не запушен).
 
 **P2-6 desktop drift — закрыто 2026-12-03 (`64c5433`):** у
 `tools/sync-desktop-apps.mjs` появился `--check` — read-only аудит без записи и
