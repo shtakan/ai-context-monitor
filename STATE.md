@@ -6,7 +6,7 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `5122fea`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (HEAD `5b8bc99`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
@@ -33,16 +33,16 @@
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-03, HEAD `5122fea` / release `v2.4.4`)
+## 2. Метрики (2026-12-03, HEAD `5b8bc99` / release `v2.4.4`)
 
 - `content.ts`: **2 921** строка (P2-1 вынес Qwen-runtime; P2-3 +импорт)
 - `content-qwen.ts`: **311** строк (P2-1, classic-модуль перед `content.ts`)
 - `utils/events.ts`: **143** строки (P2-3: полный реестр, 49 имён)
 - `utils/storage-keys.ts`: **48** строк (P2-3: 12 ключей хранилища)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
-- tests: **331 suites / 4951 passed / 7 skipped / 0 failed**
-  (+`desktop-sync-check`; ранее +3 строгих теста `architecture-lint-events`,
-  +`storage-keys`,
+- tests: **332 suites / 4959 passed / 7 skipped / 0 failed**
+  (+6 `release-assets`, +2 `docs-hygiene` P2-4b; ранее +`desktop-sync-check`,
+  +3 строгих теста `architecture-lint-events`, +`storage-keys`,
   +`claude-post-body-pasted`, `qwen-payload-text`,
   +`desktop-sync-tool`,
   +`claude-attachments-paste-queue` single-blob, +`qwen-pagination` O-58,
@@ -207,6 +207,21 @@ eslint 0, catch 13/13, arch 6/**229**/0, build 53 `.js`, prod-ZIP 73/53/
 3 434 885 B. Live не снимался (перезагрузка unpacked-расширения не выполнялась);
 площадка — в общей live-матрице перед релизом. Evidence:
 `acceptance/02.12.26/p2-1/REPORT.md`.
+
+**P2-4b release assets — закрыто 2026-12-03 (`5b8bc99`):** Firefox ZIP, source ZIP
+и `SHA256SUMS.txt` собираются тем же коммитом, что Chrome. `tools/package-firefox.mjs`
+(`dist-firefox/`, проверка `background.scripts`, LICENSE, без `*.map`),
+`tools/package-source.mjs` (`git ls-files` по белому списку: исходники + build +
+docs/index.html + скриншоты; без tests/tools/.github/служебных md),
+`tools/release-checksums.mjs` (формат `sha256sum -c`, порядок chrome→firefox→source).
+`package-chrome.mjs` получил общий `buildTreeEntries`; ZIP-writer один на три
+ассета (фиксированный timestamp). Workflow: шаги `Create Firefox and source ZIPs`
++ `Verify Firefox/source assets`, Upload публикует 4 файла. E2E-прогон:
+chrome 73/3 438 835 B, firefox 73/**3 438 921 B**, source 165/**3 696 924 B**;
+ручной firefox был 72 entry (без LICENSE), source — 162 (в репо появились
+`events.ts`, `storage-keys.ts`, `content-qwen.ts`). `BUILD_INSTRUCTIONS.md`
+ссылается на tool. Гейты: **332/4 959/7**, tsc 0, eslint 0, catch 13/13,
+arch 7/231/0, lint:unused 0.
 
 **P2-5 test-architecture / noUnused — закрыто 2026-12-03 (`5122fea`):**
 `tsconfig.lint.json` — отдельный контур для ESM-модулей (`utils/**`, `adapters/**`,

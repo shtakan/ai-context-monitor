@@ -2,8 +2,8 @@
 
 **Читать первым:** `STATE.md`, затем этот файл.
 **Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
-**Ветка:** `main`, HEAD **`5122fea`** (`noUnused`-контур) + docs-коммит;
-`origin/main` = `abff6a8` (push владельца после строгого режима). Версия **2.4.4**,
+**Ветка:** `main`, HEAD **`5b8bc99`** (P2-4b) + docs-коммит;
+`origin/main` = `2d410bb` (push владельца после P2-5). Версия **2.4.4**,
 CHANGELOG не менялся.
 **Дерево:** чистое. **Live-матрица P2-1/P2-3 ещё не снималась.**
 
@@ -48,7 +48,7 @@ CHANGELOG не менялся.
 
 | Гейт | Значение |
 |---|---|
-| `npx jest --silent` | **331 suites / 4 951 passed / 7 skipped** |
+| `npx jest --silent` | **332 suites / 4 959 passed / 7 skipped** |
 | `npx tsc --noEmit` | 0 |
 | `npx eslint . --max-warnings 0` | 0/0 |
 | `npx jest tests/catch-hygiene.test.js` | 13/13 |
@@ -61,6 +61,16 @@ CHANGELOG не менялся.
 `utils/events.ts` — **31**. `processAndSend` не менялся (397).
 
 ## 3. Что осталось
+
+### P2-4b — Firefox/source ZIP + SHA256SUMS (`5b8bc99`)
+- `tools/package-firefox.mjs`, `tools/package-source.mjs`,
+  `tools/release-checksums.mjs`; `package-chrome.mjs` отдал общий
+  `buildTreeEntries` (один ZIP-writer, фиксированный timestamp).
+- source ZIP: `git ls-files` по белому списку (исходники + build + docs/index.html
+  + screenshots); без tests/tools/.github/служебных md.
+- Workflow: `Create Firefox and source ZIPs` + `Verify Firefox/source assets`,
+  Upload публикует 4 файла; `sha256sum -c` проверяет sums.
+- E2E: chrome 3 438 835 B, firefox 3 438 921 B, source 3 696 924 B.
 
 ### P2-5 — `noUnused`-контур (`5122fea`)
 - `tsconfig.lint.json`: `utils/**`, `adapters/**`, `options`, `print`, `parser`
@@ -152,8 +162,10 @@ CHANGELOG не менялся.
 - ~~**P2-6** desktop apps: `--check`~~ — сделано (`64c5433`).
 - ~~**P2-5** тест-архитектура: `tsconfig.lint.json` + `noUnused`~~ — сделано
   (`5122fea`).
-- **P2-4b** `package-firefox.mjs` + `package-source.mjs` + SHA256SUMS (одним
-  изменением release-процесса).
+- ~~**P2-4b** `package-firefox.mjs` + `package-source.mjs` + SHA256SUMS~~ —
+  сделано (`5b8bc99`).
+- **Live-матрица** Chrome 8 / Firefox 3 на текущем `dist`/`dist-firefox`,
+  затем `release:bump` + CHANGELOG.
 - **P2-2-хвост**: `doAutoExportDownload` 402, `applyHistoryPayload` 280,
   `processAndSend` 397 — только после рекалибровки цифр (могли быть посчитаны
   тем же brace-сканом).
