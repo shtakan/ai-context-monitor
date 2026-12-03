@@ -175,6 +175,18 @@ chatless-сброс O-34 — на новом чате `/` попап больш�
 прошлого чата (live: `O-34`-сброс, виджет `—`). Push выполнен. Evidence:
 `acceptance/02.12.26/p1-adapter-gateway/RESULT.md`.
 
+**P1-3 release tooling — готово 2026-12-03 (не закоммичено):** добавлены
+`tools/bump-version.mjs` (manifest/package/lock, README/BUILD/docs, версионные
+литералы тестов, CHANGELOG-скелет, pre-check + обязательный
+`repin-catch-whitelist`, stale-check, `--dry-run`), идемпотентный
+`tools/repin-catch-whitelist.mjs` (422 записи, без `git diff`, `--check`) и
+`tools/package-chrome.mjs` (ZIP из `dist/`, map исключены, LICENSE, фикс.
+timestamp). Скрипты: `release:bump`, `catch:repin`, `release:package`.
+Гейты: **325/4 904/7**, tsc 0, eslint 0, catch 13/13, arch 6/228/0, build 53
+`.js`; prod-ZIP 73 entries / 53 `.js` / 3 434 871 B, набор путей совпадает с
+релизным 2.4.4. `release.yml` не переключался (P2-4). Evidence:
+`acceptance/02.12.26/p1-3/REPORT.md`.
+
 **2.4.4 опубликован 2026-12-02:** release commit `1ec1e8d` (`chore(release): bump to 2.4.4`),
 тег `v2.4.4`; CI Lint #607 **success**, Release ZIP #60 **success**. GitHub Release:
 3 ассета + `SHA256SUMS.txt`:
