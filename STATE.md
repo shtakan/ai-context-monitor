@@ -6,7 +6,7 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `2fea243`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (HEAD `e522827`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
@@ -33,9 +33,10 @@
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-03, HEAD `ef78647` / release `v2.4.4`)
+## 2. Метрики (2026-12-03, HEAD `e522827` / release `v2.4.4`)
 
-- `content.ts`: **3 200** строк (цель ≤3 200 — выполнено)
+- `content.ts`: **2 918** строк (было 3 200; Qwen-runtime вынесен в P2-1)
+- `content-qwen.ts`: **311** строк (P2-1, classic-модуль перед `content.ts`)
 - `processAndSend`: **397** строк (цель ≤400 — выполнено)
 - tests: **327 suites / 4932 passed / 7 skipped / 0 failed**
   (+`claude-post-body-pasted`, `qwen-payload-text`; ранее +`desktop-sync-tool`,
@@ -43,10 +44,10 @@
   +`adapter-pass-cache-freshness`, +`tokenizer-feature-equivalence`,
   +2 теста `countMessageNodes`)
 - eslint: **0 errors / 0 warnings** (`lint:baseline`)
-- catch-hygiene: **13/13**, 422 записи
-- architecture-lint: **0** (228 файлов; +`types/aistudio-files.d.ts`,
-  `types/claude-intercept.d.ts`, `types/qwen-intercept.d.ts`,
-  `types/google-search-intercept.d.ts`)
+- catch-hygiene: **13/13**, 422 записи / 51 файл
+- architecture-lint: **0** (**229** файлов; P2-1 +`core/content-qwen.ts`;
+  ранее +`types/aistudio-files.d.ts`, `types/claude-intercept.d.ts`,
+  `types/qwen-intercept.d.ts`, `types/google-search-intercept.d.ts`)
 - `tsc --noEmit`: **0**
 - `build` / `build:prod`: exit 0; `dist/` verified 53 `.js`
 - `web-ext lint` (dist-firefox): **0 errors**, 5 warnings (3× PDF.js
@@ -188,6 +189,19 @@ timestamp). Скрипты: `release:bump`, `catch:repin`, `release:package`.
 релизным 2.4.4. `release.yml` переключён на tool в P2-4 (`2fea243`). Evidence:
 `acceptance/02.12.26/p1-3/REPORT.md`.
 
+**P2-1 Qwen-runtime — закрыт 2026-12-03 (`e522827`):** `core/content-qwen.ts`
+(311 строк) вынесен из `content.ts` (3200 → **2918**): SPA-реактивация
+(`aiCmQwenSpaReshoot`), терминальный пересъём, hold-stale BUG-26/BUG-28, архив в
+idle, Stop-детектор BIG-02 и их состояние. Модуль стоит в manifest непосредственно
+перед `content.ts` (общий classic-скоуп, без импортов). Перенесено 282 строки;
+построчное сопоставление 3200/3200 строк прежнего файла — без изменений кода.
+Добавлены ambient `aiCmAdapterBaseCount`/`aiCmAdapterBaseSeen`; 12 catch-строк
+переразмечены вручную (51 файл / 422 записи). Гейты: **327/4 932/7**, tsc 0,
+eslint 0, catch 13/13, arch 6/**229**/0, build 53 `.js`, prod-ZIP 73/53/
+3 434 885 B. Live не снимался (перезагрузка unpacked-расширения не выполнялась);
+площадка — в общей live-матрице перед релизом. Evidence:
+`acceptance/02.12.26/p2-1/REPORT.md`.
+
 **P2-2 parsers — закрыт 2026-12-03 (`ef78647`), без extraction:** цифры
 architecture-review «`processPostBody` 1685 / `qfTextFromBody` 484» — артефакт
 наивного brace-скана до EOF (фактически **32** и **20** строк; 81 и 49 строк
@@ -274,6 +288,11 @@ Live `ff-run-k1.log`: `full-history-fail err=api Not_Found`, затем `baseCom
 
 ## 4. Живая приёмка
 
+- **P2-1 2026-12-03** — live не снимался: перезагрузка unpacked-расширения на
+  новый `dist` в сессии не выполнялась. Компенсация: построчная эквивалентность
+  3200/3200, Qwen SPA/terminal/hold юнит-сюиты PASS, prod-ZIP 73/53. Площадка —
+  в общей live-матрице перед релизом. Evidence:
+  `acceptance/02.12.26/p2-1/REPORT.md`.
 - **P2-4 2026-12-03** — live не требуется: продуктовый код и `dist` не менялись,
   изменился только способ сборки ZIP в CI. Prod-ZIP от tool — 73 entries / 53
   `.js` / 3 434 871 B (паритет 2.4.4); гейты 327/4 932/7. Evidence:
