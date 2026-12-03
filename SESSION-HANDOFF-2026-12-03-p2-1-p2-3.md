@@ -2,8 +2,8 @@
 
 **Читать первым:** `STATE.md`, затем этот файл.
 **Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
-**Ветка:** `main`, HEAD **`cad6a9d`** (строгий `events-catalog`) + docs-коммит;
-`origin/main` = `551ee6f` (push владельца после storage-keys). Версия **2.4.4**,
+**Ветка:** `main`, HEAD **`64c5433`** (`--check` для desktop apps) + docs-коммит;
+`origin/main` = `abff6a8` (push владельца после строгого режима). Версия **2.4.4**,
 CHANGELOG не менялся.
 **Дерево:** чистое. **Live-матрица P2-1/P2-3 ещё не снималась.**
 
@@ -48,7 +48,7 @@ CHANGELOG не менялся.
 
 | Гейт | Значение |
 |---|---|
-| `npx jest --silent` | **330 suites / 4 944 passed / 7 skipped** |
+| `npx jest --silent` | **331 suites / 4 951 passed / 7 skipped** |
 | `npx tsc --noEmit` | 0 |
 | `npx eslint . --max-warnings 0` | 0/0 |
 | `npx jest tests/catch-hygiene.test.js` | 13/13 |
@@ -61,6 +61,17 @@ CHANGELOG не менялся.
 `utils/events.ts` — **31**. `processAndSend` не менялся (397).
 
 ## 3. Что осталось
+
+### P2-6 — desktop `--check` (`64c5433`)
+- Read-only аудит `dist` ↔ `<app>/ai-context-monitor`: SHA-256, исключения
+  `polyfill.js`, `pake-bundle.*.js`, `LICENSE`.
+- Версии: manifest, polyfill, README/README.ru; `package.json` ↔ CHANGELOG
+  (последняя запись должна называть версию расширения).
+- `node --check` Pake-бандла + запуск общего `scripts/check-version-sync.mjs`
+  (в обоих приложениях файл идентичен).
+- `npm run desktop:check`; 7 тестов на временных деревьях.
+- Живой прогон: drift ожидаемый (8 файлов от релизной сборки, в `dist` уже
+  P2-1/P2-3) + stale `pake-bundle.js` у DeepSeek — удалить вручную.
 
 ### P2-3 — строгий `events-catalog` (`cad6a9d`)
 - Файл с `import { AI_CM_EVENTS }` не использует литералы: правило подсказывает
@@ -128,8 +139,7 @@ CHANGELOG не менялся.
    правило их продолжает проверять.
 
 ### Очередь после P2-3
-- **P2-6** desktop apps: `--check` (hash dist vs app), app-версия/CHANGELOG,
-  общий `check-version-sync`.
+- ~~**P2-6** desktop apps: `--check`~~ — сделано (`64c5433`).
 - **P2-5** тест-архитектура: `tsconfig.lint.json` + `noUnused`, burn-down.
 - **P2-4b** `package-firefox.mjs` + `package-source.mjs` + SHA256SUMS (одним
   изменением release-процесса).
