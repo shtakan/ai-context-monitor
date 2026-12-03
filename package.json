@@ -13,6 +13,9 @@
     "lint:quiet": "eslint . --quiet",
     "lint:baseline": "eslint . --max-warnings 0",
     "lint:arch": "node tools/architecture-lint.mjs",
+    "release:bump": "node tools/bump-version.mjs",
+    "release:package": "node tools/package-chrome.mjs",
+    "catch:repin": "node tools/repin-catch-whitelist.mjs --check",
     "accept:compare": "node tools/accept-compare.js",
     "test:mutation": "node tools/mutation-check.js"
   },

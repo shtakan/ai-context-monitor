@@ -72,6 +72,10 @@ tools/*
 !tools/live-limit-test.js
 !tools/live-limit-test-lib.js
 !tools/sync-desktop-apps.mjs
+# P1-3: версионный bump, обязательный catch-repin и локальная сборка Chrome ZIP.
+!tools/bump-version.mjs
+!tools/repin-catch-whitelist.mjs
+!tools/package-chrome.mjs
 tools/key.pem
 # Прежний шаблон `tools/` (без внутреннего слэша) ловил каталог tools на ЛЮБОЙ
 # глубине; root-anchored `tools/*` этого не делает, поэтому вложенный служебный
