@@ -94,6 +94,8 @@ import type {
   ExportPipelineApi,
   ExportSourceTier
 } from '../types/export';
+// P2-3 (storage-keys): префикс латча — единый источник значения.
+import { AI_CM_FIRED_SESSION_PREFIX } from './storage-keys.ts';
 
 /**
  * Сообщение экспортного конвейера: нормализованная форма { role, text } плюс
@@ -902,7 +904,7 @@ export function resetAutoExportFired(store: Record<string, number>, service: str
 // чата из двух окон (наблюдался 2026-09-02, файлы …22-12.txt и …22-12(1).txt)
 // становится невозможным: вторая вкладка видит session-латч первой.
 /** @type {string} префикс ключа сессии */
-export var FIRED_SESSION_PREFIX = 'aiCmFired:';
+export const FIRED_SESSION_PREFIX: string = AI_CM_FIRED_SESSION_PREFIX;
 /**
  * Ключ сессионной отметки.
  * @param {string} service сервис

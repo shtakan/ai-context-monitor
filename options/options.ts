@@ -8,6 +8,8 @@ import AiCmExportBuilders from '../utils/export-text-builders.ts';
 // из options/options.html удалён, модуль втягивается этим import'ом в options-бандл
 // (публичный API модуля — default-экспорт, как у export-text-builders выше).
 import AiCmArchiveImport from '../utils/archive-import.ts';
+// P2-3 (storage-keys): ключи хранилища — из общего каталога.
+import { AI_ARCHIVE_PREFIX, AI_CM_BYOK_SESSION_KEY, AI_CM_LIVE_TAIL_PREFIX } from '../utils/storage-keys.ts';
 // ESM (Roadmap Ph2): utils/perplexity-parser.ts переведён на ES-модуль — тег <script>
 // из options/options.html удалён. Архив Perplexity разбирается инъекцией парсера в
 // archive-import (window.parsePerplexityThread больше не публикуется).
@@ -142,7 +144,6 @@ chrome.storage.sync.get(['selectedModel', 'customLimit', 'showWidget', 'aiCmGemi
 // 'aiCmApiKeySession': ключ живёт в памяти сессии до перезапуска браузера.
 // Прежние plaintext-имена ключа в local стираются немедленно при каждом сохранении
 // и при открытии настроек; псевдо-шифрование в local не применяется.
-var AI_CM_BYOK_SESSION_KEY = 'aiCmApiKeySession';
 // Известные имена plaintext-ключа BYOK прежних версий (первое — имя из прежних версий).
 var AI_CM_BYOK_LEGACY_KEYS = [
   'ai_cm_gemini_api_key',
@@ -409,7 +410,7 @@ function aiCmLiveTailRemoveAll() {
   try {
     chrome.storage.local.get(null, function (all) {
       try {
-        var keys = Object.keys(all || {}).filter(function (k) { return k.indexOf('aiCmLiveTail:') === 0; });
+        var keys = Object.keys(all || {}).filter(function (k) { return k.indexOf(AI_CM_LIVE_TAIL_PREFIX) === 0; });
         if (keys.length) chrome.storage.local.remove(keys);
       } catch (eKeys) { aiCmPopupDiagLine('live-tail-clear', { err: String(eKeys) }); }
     });
@@ -1455,16 +1456,16 @@ function aiCmListArchiveSourceKeys(cb) {
   try {
     if (chrome.storage.local.getKeys) {
       chrome.storage.local.getKeys(function (keys) {
-        cb((keys || []).filter(function (k) { return k.indexOf('aiCmArchive:') === 0; })
-          .map(function (k) { return k.slice('aiCmArchive:'.length); }));
+        cb((keys || []).filter(function (k) { return k.indexOf(AI_ARCHIVE_PREFIX) === 0; })
+          .map(function (k) { return k.slice(AI_ARCHIVE_PREFIX.length); }));
       });
       return;
     }
   } catch (eKeys) { aiCmPopupDiagLine('aiCmListArchiveSourceKeys', { err: String(eKeys) }); }
   try {
     chrome.storage.local.get(null, function (all) {
-      cb(Object.keys(all || {}).filter(function (k) { return k.indexOf('aiCmArchive:') === 0; })
-        .map(function (k) { return k.slice('aiCmArchive:'.length); }));
+      cb(Object.keys(all || {}).filter(function (k) { return k.indexOf(AI_ARCHIVE_PREFIX) === 0; })
+        .map(function (k) { return k.slice(AI_ARCHIVE_PREFIX.length); }));
     });
   } catch (eAll) { cb([]); }
 }
@@ -1556,7 +1557,7 @@ try {
   chrome.storage.onChanged.addListener(function (changes, areaName) {
     if (areaName !== 'local') return;
     for (var k in changes) {
-      if (k.indexOf('aiCmArchive:') === 0) { aiCmRenderArchiveList(); return; }
+      if (k.indexOf(AI_ARCHIVE_PREFIX) === 0) { aiCmRenderArchiveList(); return; }
     }
   });
 } catch (eArcCh) { aiCmPopupDiagLine('archive-changed', { err: String(eArcCh) }); }

@@ -24,6 +24,7 @@ describe('P2-3: storage-keys — контракт хранилища', function 
     expect(K.AI_CM_PROACTIVE_NOTIFY_KEY).toBe('aiCmProactiveNotify');
     expect(K.AI_CM_V2_KEY).toBe('aiCmV2');
     expect(K.AI_CM_V2_MESSAGES_KEY).toBe('aiCmV2Messages');
+    expect(K.AI_CM_V2_METRICS_KEY).toBe('aiCmV2Metrics');
   });
 
   test('префиксы заканчиваются двоеточием, значения не дублируются', function () {
