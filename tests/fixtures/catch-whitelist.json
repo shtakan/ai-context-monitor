@@ -323,7 +323,7 @@
       "file": "core/content-archive.ts",
       "category": "debug-instrumentation",
       "lines": [
-        77
+        80
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.dispatchEvent(new CustomEvent('ai-cm-archive-restore', { detail:"
     },
@@ -416,7 +416,7 @@
       "file": "core/content.ts",
       "category": "best-effort-guard",
       "lines": [
-        2373
+        2376
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cidArcCh = getCurrentConvId() || ''; if (cidArcCh) { var archKeyCh ="
     },
@@ -424,7 +424,7 @@
       "file": "core/content.ts",
       "category": "cleanup-guard",
       "lines": [
-        1659
+        1662
       ],
       "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: if (aiCmBadgeHoldTimer) return; aiCmBadgeHoldTimer = setTimeout(function"
     },
@@ -432,26 +432,26 @@
       "file": "core/content.ts",
       "category": "debug-instrumentation",
       "lines": [
-        574,
-        1162,
-        1224,
+        577,
+        1165,
         1227,
-        1287,
-        1295,
-        1300,
-        1305,
-        1312,
-        1318,
-        1336,
-        1341,
-        1347,
-        1349,
-        1354,
-        1754,
-        1763,
-        2253,
-        2279,
-        2281
+        1230,
+        1290,
+        1298,
+        1303,
+        1308,
+        1315,
+        1321,
+        1339,
+        1344,
+        1350,
+        1352,
+        1357,
+        1757,
+        1766,
+        2256,
+        2282,
+        2284
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: aiCmQwenInitDiag('reshoot-awake-send', {});"
     },
@@ -459,8 +459,8 @@
       "file": "core/content.ts",
       "category": "defensive-assignment",
       "lines": [
-        787,
-        796
+        790,
+        799
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: aiCmPartialSoftByConv[softKey63] = (detail.partialSoft === true);"
     },
@@ -468,7 +468,7 @@
       "file": "core/content.ts",
       "category": "dom-read-guard",
       "lines": [
-        1570
+        1573
       ],
       "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: var info = aiCmSourceInfo(); aiCmSourceLabelNow = info ? info.label : ''"
     },
@@ -476,8 +476,8 @@
       "file": "core/content.ts",
       "category": "event-guard",
       "lines": [
-        1150,
-        1159
+        1153,
+        1162
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-request-emit'));"
     },
@@ -485,18 +485,18 @@
       "file": "core/content.ts",
       "category": "guard-clause",
       "lines": [
-        133,
-        334,
-        347,
-        401,
-        417,
-        564,
-        590,
-        675,
-        871,
-        1097,
-        1608,
-        2071
+        136,
+        337,
+        350,
+        404,
+        420,
+        567,
+        593,
+        678,
+        874,
+        1100,
+        1611,
+        2074
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiBatchexecuteParser &&"
     },
@@ -504,9 +504,9 @@
       "file": "core/content.ts",
       "category": "host-api-guard",
       "lines": [
-        92,
-        367,
-        2131
+        95,
+        370,
+        2134
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.g"
     },
@@ -514,7 +514,7 @@
       "file": "core/content.ts",
       "category": "local-helper-guard",
       "lines": [
-        364
+        367
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmCancelDeferredHistWrite('');"
     },
@@ -522,7 +522,7 @@
       "file": "core/content.ts",
       "category": "parse-guard",
       "lines": [
-        2315
+        2318
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var BdiagHot = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportB"
     },
@@ -1493,9 +1493,9 @@
       "file": "core/qwen-intercept.ts",
       "category": "best-effort-guard",
       "lines": [
-        126,
-        215,
-        414
+        127,
+        216,
+        415
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: iterator.return();"
     },
@@ -1503,12 +1503,12 @@
       "file": "core/qwen-intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
-        79,
-        82,
-        150,
-        1892,
-        1924,
-        1939
+        80,
+        83,
+        151,
+        1893,
+        1925,
+        1940
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: for (var i = 0; i < diagRing.length; i++) printDiag(diagRing[i][0], diag"
     },
@@ -1516,8 +1516,8 @@
       "file": "core/qwen-intercept.ts",
       "category": "event-guard",
       "lines": [
-        1977,
-        1999
+        1978,
+        2000
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); dis"
     },
@@ -1525,8 +1525,8 @@
       "file": "core/qwen-intercept.ts",
       "category": "guard-clause",
       "lines": [
-        163,
-        170
+        164,
+        171
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof input === 'string') return input; if (input && typeof input.u"
     },
@@ -1534,7 +1534,7 @@
       "file": "core/qwen-intercept.ts",
       "category": "host-api-guard",
       "lines": [
-        108
+        109
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof sessionStorage !== 'undefined' && sessionStorage && sessionSt"
     },
@@ -1542,9 +1542,9 @@
       "file": "core/qwen-intercept.ts",
       "category": "local-helper-guard",
       "lines": [
-        2007,
-        2011,
-        2012
+        2008,
+        2012,
+        2013
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkChatChange();"
     },
@@ -1552,7 +1552,7 @@
       "file": "core/qwen-intercept.ts",
       "category": "logging-guard",
       "lines": [
-        144
+        145
       ],
       "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: var f = fields || {}; diagLineCount++; if (typeof aiCmDiagLine === 'func"
     },
@@ -1560,8 +1560,8 @@
       "file": "core/qwen-intercept.ts",
       "category": "parse-guard",
       "lines": [
-        200,
-        208
+        201,
+        209
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var m = /[?&]chat_id=([^&]+)/.exec(url); if (m) return decodeURIComponen"
     },

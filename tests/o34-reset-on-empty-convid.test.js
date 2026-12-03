@@ -85,7 +85,7 @@ function fnDecl(src, name) {
 
 // Анонимный слушатель 'ai-cm-conversation-changed' (core/content.ts) — второе плечо сброса.
 function listenerFnSrc() {
-  const marker = "window.addEventListener('ai-cm-conversation-changed', function () {";
+  const marker = "window.addEventListener(AI_CM_EVENTS.conversationChanged, function () {";
   const start = CONTENT.indexOf(marker);
   expect(start).toBeGreaterThan(-1);
   const fnStart = CONTENT.indexOf('function () {', start);

@@ -23,6 +23,7 @@ const read = function (rel) { return readCore(rel, fs.readFileSync(path.join(__d
 const path = require('path');
 
 const P = require('../core/qwen-pagination.ts');
+const { AI_CM_EVENTS } = require('../utils/events.ts');
 const Gate = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');
 const SF = require('./helpers/load-esm.js').loadEsmModule('utils/stream-frames.ts');
 
@@ -57,6 +58,7 @@ function makeTurnStore() {
     dispatchSig: null,
     lastDispatchResult: false,
     currentChatId: '',
+    AI_CM_EVENTS: AI_CM_EVENTS,
     lastReqChatId: '',
     dispatched: [],
     buildSignature: function () { return null; },
@@ -94,6 +96,7 @@ function makeHistoryStore(opts) {
     historyCache: {},
     historyCacheOrder: [],
     HISTORY_CACHE_MAX: 3,
+    AI_CM_EVENTS: AI_CM_EVENTS,
     dispatchSig: null,
     lastDispatchResult: false,
     dispatched: [],

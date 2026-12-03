@@ -2,6 +2,9 @@
 // поэтому aiCmIsFirefox() остаётся в общей области видимости (как и до перевода на ESM).
 import { aiCmIsFirefox } from '../utils/platform.ts';
 import { canonicalBody, canonicalBodyText } from '../utils/canonical-body.ts';
+// P2-3: имена cross-world событий — из каталога, не литералами.
+import { AI_CM_EVENTS } from '../utils/events.ts';
+import type { AiCmQwenProviderUsageDetail } from '../utils/events.ts';
 // R1 (Roadmap Ph2): utils/debug.ts переведён на ESM — хелперы диагностики втягиваются
 // сборкой статическим import'ом в общую область видимости content-бандла (раньше модуль
 // грузился отдельным classic-скриптом из manifest.content_scripts).
@@ -314,7 +317,7 @@ var aiCmLastSeenConvId: string = getCurrentConvId() || '';
 // convId. Снимать DOM прямо в событии нельзя: в Firefox событие приходит ПОСЛЕ
 // подмены списка, и «старым» становится уже новый чат → вечный hold и бейдж «—».
 var aiCmLastAdapterFingerprint = '';
-window.addEventListener('ai-cm-conversation-changed', function () {
+window.addEventListener(AI_CM_EVENTS.conversationChanged, function () {
   try {
     var newCid = getCurrentConvId() || '';
     // O-22 (диагностика, только измерение): строка НА КАЖДЫЙ диспатч события;
@@ -424,7 +427,7 @@ window.addEventListener('ai-cm-conversation-changed', function () {
 // BUG-25 (follow-up): после SPA-сброса поднимаем журнал live-tail уже для
 // нового convId. Слушатель стоит ПОСЛЕ основного reset-слушателя, чтобы
 // source-пины O-34 (первый ai-cm-conversation-changed) не меняли смысл.
-window.addEventListener('ai-cm-conversation-changed', function () {
+window.addEventListener(AI_CM_EVENTS.conversationChanged, function () {
   try {
     if (typeof aiCmLiveTailRestore === 'function') setTimeout(aiCmLiveTailRestore, 0);
     // 2.4.1 (P2): «в модель сейчас» тоже принадлежит разговору — читаем его при
@@ -435,7 +438,7 @@ window.addEventListener('ai-cm-conversation-changed', function () {
 
 // 2.4.1 (P2, метрика Qwen): запись provider input восстановлена из chrome.storage.local
 // (F5/SPA). Число только индикативное — badge/pct не трогаются, но тултип перерисовываем.
-window.addEventListener('ai-cm-qwen-provider-usage', function (/** @type {CustomEvent} */ ev: CustomEvent) {
+window.addEventListener(AI_CM_EVENTS.qwenProviderUsage, function (ev: CustomEvent<AiCmQwenProviderUsageDetail | string>) {
   try {
     var raw = ev ? ev.detail : null;
     var d = (typeof raw === 'string') ? JSON.parse(raw) : raw;
@@ -554,7 +557,7 @@ window.addEventListener('ai-cm-qwen-history-pending', function (/** @type {Custo
 });
 
 
-window.addEventListener('ai-cm-full-history', function (/** @type {CustomEvent} */ ev: CustomEvent) {
+window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEvent} */ ev: CustomEvent) {
   // O-22 (ИЗМЕРЕНИЕ-2): маркер ПЕРВОЙ строки колбэка слушателя — ДО блока v81 Step1
   // и ДО вставок O-22 (блоки A–G2). Только диагностика под гейтом aiCmDebug.
   try {

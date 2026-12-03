@@ -5,6 +5,9 @@
  * функции байтово прежнее. Classic-скрипт manifest.content_scripts[0].js
  * ПЕРЕД core/content.ts.
  */
+// P2-3: имя события — из общего каталога; classic-фрагмент по-прежнему делит
+// один скоуп с core/content.ts после конкатенации build.mjs.
+import { AI_CM_EVENTS } from '../utils/events.ts';
 interface AiCmLiveTailRecord {
   v: number;
   site: string;
@@ -277,7 +280,7 @@ function aiCmProviderUsageRestore(): void {
         if (aiCmLiveTailConvId() !== convId) return;
         // Событие — шов для контент-контура: он обновляет globals и перерисовывает
         // тултип. MAIN-миру число не нужно (он его и породил).
-        window.dispatchEvent(new CustomEvent('ai-cm-qwen-provider-usage', {
+        window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.qwenProviderUsage, {
           detail: JSON.stringify({ chatId: convId, inputTokens: n, ts: rec.ts, src: 'cache' })
         }));
         debugLog('log', '[AI CM][provider-input] restore convId=' + convId.slice(0, 8) + ' input=' + n);
