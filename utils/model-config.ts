@@ -711,7 +711,6 @@ export const ModelConfig: ModelConfig = {
     const famK = String(fam || '').toLowerCase().replace(/[^a-z]/g, '');
     const varK = String(variant || '').toLowerCase();
     const isLite = /lite/.test(varK);
-    const isExtension = /расширенн|extended|fast/.test(varK);
     const group = famK + (isLite ? '-lite' : '');
     const d = this.familyDefaults[group];
     if (!d) return null;

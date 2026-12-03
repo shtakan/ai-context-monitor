@@ -154,7 +154,7 @@ export function sanitizeChatGPTText(s: any): string {
   if (typeof s !== 'string') return s;
   return String(s)
     // PUA entity: заменяем токен на «видимый» текст (2-й элемент массива ["тип","видимый","описание"]).
-    .replace(/\uE200entity\uE202([^\uE200\uE201]*?)\uE201/g, function (m, payload) {
+    .replace(/\uE200entity\uE202([^\uE200\uE201]*?)\uE201/g, function (_m, payload) {
       try {
         var arr = JSON.parse(payload);
         if (Array.isArray(arr) && arr.length > 1 && typeof arr[1] === 'string' && arr[1]) return arr[1];

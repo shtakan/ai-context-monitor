@@ -240,33 +240,6 @@ function isResponseSegment(s: unknown): boolean {
 }
 
 /**
- * Блок мышления: массив, чей ПЕРВЫЙ элемент является маркером мышления —
- * либо строкой-началом мышления, либо вложенным массивом, у которого
- * глубже лежит такая строка. Проверяем только голову (не рекурсивно по всему
- * поддереву), чтобы не зацепить таблицу-соседку в одном родителе с мышлением.
- * @param {any} node Проверяемый узел.
- * @param {number} depth Текущая глубина рекурсии (защита от переполнения).
- * @returns {boolean} true — голова узла является маркером мышления.
- */
-function headIsThinking(node: any, depth: number): boolean {
-  if (typeof node === 'string') return isThinkingStart(node);
-  if (Array.isArray(node)) {
-    if (depth > 4) return false;
-    return headIsThinking(node[0], depth + 1);
-  }
-  return false;
-}
-/**
- * Массив-блок мышления (голова — маркер мышления).
- * @param {any} node Проверяемый узел.
- * @returns {boolean} true — узел является блоком мышления.
- */
-function isThoughtBlock(node: unknown): boolean {
-  if (!Array.isArray(node)) return false;
-  return headIsThinking(node[0], 0);
-}
-
-/**
  * Stateful-сбор текста ответа: run-skip мышления. После срабатывания маркера мышления
  * пропускаем последующие сегменты, пока не встретится «ответный» (кириллица/таблица/code
  * fence). Это ловит голые продолжения мышления ("I'm now zeroing in…", "Assessing the
@@ -602,19 +575,6 @@ export function fileRefIdentityKey(ref: GeminiFileRef | null): string {
   var name = (ref && typeof ref.name === 'string') ? ref.name : '';
   var size = (ref && typeof ref.size === 'number' && isFinite(ref.size)) ? ref.size : 0;
   return name + '|' + size;
-}
-
-/**
- * Ключ файла в мультимножестве пула: разговор + имя + размер.
- * Токен и URL в ключ НЕ входят (v2.5, Фикс D1/B1): они переподписываются в
- * каждом ответе, из-за чего одинаковые файлы с разных страниц не схлопывались.
- * @param {unknown} convId Id разговора.
- * @param {GeminiFileRef} ref Нормализованный ref вложения.
- * @returns {string} Ключ мультимножества.
- */
-function fileOwnerKey(convId: unknown, ref: GeminiFileRef | null): string {
-  var cid = (typeof convId === 'string') ? convId : '';
-  return cid + '|' + fileRefIdentityKey(ref);
 }
 
 /**

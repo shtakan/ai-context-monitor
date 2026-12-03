@@ -933,7 +933,7 @@ describe('O-7 S3/S4/S5: OFF-путь убирает [TOOL_RESULTS] и XML-выз
     });
     expect(PIPELINE_SRC).toContain("|shell_\\\\w+|python_\\\\w+|skill_\\\\w+");
     // ON-путь (сырой режим) S3/S4/S5 не зовёт: вырезает и удаляет ТОЛЬКО OFF
-    const onFn = sliceSource(PIPELINE_SRC, 'function includeHiddenExportBlocks(messages: Message[])', 'var Api = {');
+    const onFn = sliceSource(PIPELINE_SRC, 'function includeHiddenExportBlocks(messages: Message[])', 'export var Api');
     expect(onFn).not.toContain('stripToolCallBlocks');
     expect(onFn).not.toContain('isToolResultsOnlyText');
     expect(onFn).not.toContain('isEmptyExportText');

@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "lint:quiet": "eslint . --quiet",
     "lint:baseline": "eslint . --max-warnings 0",
+    "lint:unused": "tsc -p tsconfig.lint.json",
     "lint:arch": "node tools/architecture-lint.mjs",
     "release:bump": "node tools/bump-version.mjs",
     "release:package": "node tools/package-chrome.mjs",

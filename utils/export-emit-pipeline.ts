@@ -89,7 +89,6 @@
 
 import type {
   ExportFormat,
-  ExportHistory,
   ExportMessage,
   ExportPipelineApi,
   ExportSourceTier
@@ -575,7 +574,7 @@ export function notCompleteReason(state: Record<string, unknown> | null): string
  * @param {boolean} hasNetworkTexts есть сетевые тексты
  * @returns {'network'|'adapter'} источник
  */
-export function pickExportSource(hasBaseSeen: unknown, hasNetworkTexts: unknown): ExportSourceKind {
+export function pickExportSource(hasBaseSeen: unknown, _hasNetworkTexts: unknown): ExportSourceKind {
   return (hasBaseSeen === true) ? 'network' : 'adapter';
 }
 
@@ -3077,8 +3076,8 @@ export function unionTurnsById(existing: Message[] | null | undefined, incoming:
 export var betterDeepSeekForms = BDS_INJECTION_FORMS;
 export var bdsWrapperFormId = BDS_WRAPPER_ID;
 export var toolContinuationForms = TC_ENVELOPE_FORMS;
-/** @type {ExportPipelineApi} публичное API модуля */
-export var Api = {
+/** Публичное API модуля. */
+export var Api: ExportPipelineApi = {
   buildAutoExportFileName: buildAutoExportFileName,
   disambiguateFileName: disambiguateFileName,
   isFileNameTaken: isFileNameTaken,
