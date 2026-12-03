@@ -41,6 +41,8 @@
 
 const fs = require('fs');
 const { stripTypesKeepComments } = require('../helpers/read-module-source.js');
+// P2-3: секция моста content-pdf.ts исполняется в vm; каталог кладём в sandbox.
+const { AI_CM_EVENTS } = require('../helpers/ai-cm-events.js');
 const path = require('path');
 const vm = require('vm');
 const zlib = require('zlib');
@@ -200,6 +202,7 @@ function createPage(options) {
   const sandbox = {
     window: win,
     self: win,
+    AI_CM_EVENTS: AI_CM_EVENTS,
     navigator: win.navigator,
     console: { warn: function () {}, log: function () {}, error: function () {} },
     setTimeout: setTimeout,

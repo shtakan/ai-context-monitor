@@ -7,6 +7,9 @@
  * [pdf-bridge:start]/[pdf-bridge:end] и top-level aiCmPdfBridgeStart().
  */
 
+// P2-3: имена cross-world событий — из общего каталога (utils/events.ts).
+import { AI_CM_EVENTS } from '../utils/events.ts';
+
 /** Задача pdf-моста (window.postMessage -> Port/local, сборка чанков). */
 interface AiCmPdfJob {
   total: number;
@@ -89,7 +92,7 @@ function aiCmPdfB64(u8: Uint8Array): string {
 
 function aiCmPdfAnnounceReady(): void {
   try {
-    window.dispatchEvent(new CustomEvent('ai-cm-pdf-ready', { detail: JSON.stringify({ enabled: true }) }));
+    window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.pdfReady, { detail: JSON.stringify({ enabled: true }) }));
   } catch (eReady) { aiCmPdfLog('ready', eReady); }
 }
 
@@ -147,7 +150,7 @@ function aiCmPdfDeliver(id: string, res: any): void {
     try { job.port.disconnect(); } catch (eDisc) { aiCmPdfLog('disconnect', eDisc); }
   }
   try {
-    window.dispatchEvent(new CustomEvent('ai-cm-pdf-result', { detail: JSON.stringify(payload) }));
+    window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.pdfResult, { detail: JSON.stringify(payload) }));
   } catch (eEvent) { aiCmPdfLog('result-event', eEvent); }
 }
 
@@ -412,10 +415,10 @@ function aiCmPdfBridgeStart(): void {
   if (typeof chrome === 'undefined' || !chrome.runtime || typeof chrome.runtime.connect !== 'function') return;
   aiCmPdfBridgeStarted = true;
   window.addEventListener('message', aiCmPdfOnMessage);
-  window.addEventListener('ai-cm-pdf-hello', aiCmPdfAnnounceReady);
-  window.addEventListener('ai-cm-pdf-cancel', aiCmPdfOnCancel);
-  window.addEventListener('ai-cm-pdf-local-result', aiCmPdfOnLocalResult);
-  window.addEventListener('ai-cm-pdf-local-ready', aiCmPdfOnLocalReady);
+  window.addEventListener(AI_CM_EVENTS.pdfHello, aiCmPdfAnnounceReady);
+  window.addEventListener(AI_CM_EVENTS.pdfCancel, aiCmPdfOnCancel);
+  window.addEventListener(AI_CM_EVENTS.pdfLocalResult, aiCmPdfOnLocalResult);
+  window.addEventListener(AI_CM_EVENTS.pdfLocalReady, aiCmPdfOnLocalReady);
   window.addEventListener('pagehide', aiCmPdfAbortAll);
   aiCmPdfAnnounceReady();
 }
