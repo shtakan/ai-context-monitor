@@ -465,7 +465,7 @@ describe('P1 D1: pct при загрузке не выгружает, пока �
     expect(draw).toContain('aiCmPublishAfterMetric(');
     expect(PUBLISH).toContain('aiCmScheduleAutoExport(snapshotPercentage);');
 
-    const iListener = CONTENT.indexOf("window.addEventListener('ai-cm-full-history', function");
+    const iListener = CONTENT.indexOf('window.addEventListener(AI_CM_EVENTS.fullHistory, function');
     const iProc = CONTENT.indexOf('function processAndSend(');
     const iCall = CONTENT.indexOf('aiCmScheduleAutoExport(lastPercentage)', iListener);
     expect(iListener).toBeGreaterThan(-1);

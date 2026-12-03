@@ -24,6 +24,7 @@ const { readCore } = require('./helpers/core-src.js');
 const path = require('path');
 
 const P = require('../core/qwen-pagination.ts');
+const { AI_CM_EVENTS } = require('../utils/events.ts');
 const Gate = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');
 const Builders = require('./helpers/load-esm.js').loadEsmGlobal('utils/export-text-builders.ts', 'AiCmExportBuilders');
 
@@ -152,6 +153,7 @@ describe('R1: emitSnapshot — partialSoft аддитивен и не ослаб
       dispatchSig: null,
       lastDispatchResult: false,
       currentChatId: 'chat-r1',
+      AI_CM_EVENTS: AI_CM_EVENTS,
       lastReqChatId: '',
       dispatched: [],
       buildSignature: function () { return null; },

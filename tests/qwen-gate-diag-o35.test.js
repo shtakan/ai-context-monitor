@@ -279,12 +279,12 @@ describe('O-35 C: qwen-spa — событие смены разговора до
     // состояние перехватчика всё так же сброшено, и форма вызова — та же строка, что у шести
     const body = fnDecl(INTERCEPT_SRC, 'checkChatChange');
     expect(body).toContain('turns = [];');
-    expect(body).toContain("window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'))");
+    expect(body).toContain('window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged))');
     // dispatched=1 в строке не «пришит» литералом: он отражает факт диспатча
     expect(body).toContain('var dispatched = 0;');
     // G2 (байты): событие без detail — трансляция не может изменить ни detail снимка,
     // ни байты экспорта (форма ровно как у шести существующих перехватчиков)
-    expect(body).not.toContain("new CustomEvent('ai-cm-conversation-changed', {");
+    expect(body).not.toContain('new CustomEvent(AI_CM_EVENTS.conversationChanged, {');
   });
 
   test('C: у шести существующих перехватчиков dispatch на месте (R-пин регресс-поверхности)', function () {
@@ -303,7 +303,7 @@ describe('O-35 C: qwen-spa — событие смены разговора до
   });
 
   test('C: ISOLATED-слушатель на событие делает полный сброс и запускает реактивацию qwen', function () {
-    const iL = CONTENT.indexOf("window.addEventListener('ai-cm-conversation-changed'");
+    const iL = CONTENT.indexOf('window.addEventListener(AI_CM_EVENTS.conversationChanged');
     expect(iL).toBeGreaterThan(-1);
     const listener = CONTENT.slice(iL, CONTENT.indexOf('// v30.8: сигнал лоадера', iL));
     expect(listener).toContain('resetConversationState();');

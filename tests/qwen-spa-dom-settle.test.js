@@ -102,7 +102,7 @@ const INTERCEPT = readCore('core/qwen-intercept.ts',
   fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.ts'), 'utf8'));
 
   test('эталон назначается ДО resetConversationState и не читает DOM события', function () {
-    const listener = CONTENT.slice(CONTENT.indexOf("addEventListener('ai-cm-conversation-changed'"));
+    const listener = CONTENT.slice(CONTENT.indexOf('addEventListener(AI_CM_EVENTS.conversationChanged'));
     const capture = listener.indexOf("aiCmQwenStaleDomFingerprint = aiCmLastAdapterFingerprint || ''");
     const reset = listener.indexOf('resetConversationState();');
     expect(capture).toBeGreaterThan(-1);
@@ -113,7 +113,7 @@ const INTERCEPT = readCore('core/qwen-intercept.ts',
   });
 
   test('BUG-28: эталон берётся из последнего прохода, а не из DOM события', function () {
-    const listener = CONTENT.slice(CONTENT.indexOf("addEventListener('ai-cm-conversation-changed'"));
+    const listener = CONTENT.slice(CONTENT.indexOf('addEventListener(AI_CM_EVENTS.conversationChanged'));
     expect(listener).toContain('aiCmQwenStaleDomFingerprint = aiCmLastAdapterFingerprint');
     // Отпечаток каждого прохода обновляется в processAndSend.
     const send = CONTENT.slice(CONTENT.indexOf('function processAndSend('));
@@ -124,7 +124,7 @@ const INTERCEPT = readCore('core/qwen-intercept.ts',
   });
 
   test('BUG-28: метка hold сбрасывается на chat-change (heldMs — от нового чата)', function () {
-    const listener = CONTENT.slice(CONTENT.indexOf("addEventListener('ai-cm-conversation-changed'"));
+    const listener = CONTENT.slice(CONTENT.indexOf('addEventListener(AI_CM_EVENTS.conversationChanged'));
     const capture = listener.indexOf('aiCmQwenStaleDomFingerprint = aiCmLastAdapterFingerprint');
     const sinceReset = listener.indexOf('aiCmQwenStaleDomSince = 0');
     const stateReset = listener.indexOf('resetConversationState();');

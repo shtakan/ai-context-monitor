@@ -41,6 +41,7 @@ const fs = require('fs');
 const path = require('path');
 
 const P = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');
+const { AI_CM_EVENTS } = require('../utils/events.ts');
 
 const ROOT = path.join(__dirname, '..');
 const CONTENT_SRC = require('./helpers/content-source.js').contentSource;
@@ -484,7 +485,7 @@ describe('E-2.2: сырые копии промпта между сообщен�
 
 // ---------- песочница реального слушателя ai-cm-full-history (core/content.ts) ----------
 const LISTENER_SRC = CONTENT_SRC.slice(
-  CONTENT_SRC.indexOf("window.addEventListener('ai-cm-full-history'"),
+  CONTENT_SRC.indexOf('window.addEventListener(AI_CM_EVENTS.fullHistory'),
   CONTENT_SRC.indexOf('// H23: гонка «ответ истории раньше слушателя»')
 );
 
@@ -601,7 +602,8 @@ function makeListenerCtx(overrides) {
     swallow: function () { },   // E.2a.2b.3: хелпер из utils/debug.ts (его нет в песочнице)
     // Step E.2c-B2b-3b (swallowSoft): канал B — тот же хелпер utils/debug.ts, тоже вне песочницы.
     swallowSoft: function () { },
-    processAndSendCalls: 0,
+    // P2-3: имя события content.ts берёт из каталога; песочница обязана дать его.
+    AI_CM_EVENTS: AI_CM_EVENTS,    processAndSendCalls: 0,
     effectiveTextAtSend: null,
     effectiveCountAtSend: null
   };

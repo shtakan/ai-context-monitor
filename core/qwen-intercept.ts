@@ -61,6 +61,7 @@ import { fetchGuarded } from '../utils/intercept-common.ts';
 // его в этот же MAIN-бандл. Диагностика остаётся в ядре — парсер получает diagTag
 // callback'ом (deps.diag), чтобы не тащить MAIN-гейт в чистый модуль.
 import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.ts';
+import { AI_CM_EVENTS } from '../utils/events.ts';
 (function () {
   if (window.__aiCmQwenInterceptInstalled) return;
   window.__aiCmQwenInterceptInstalled = true;
@@ -1467,7 +1468,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
       });
     } catch (eMcpDiag) { if (typeof swallow === 'function') swallow(eMcpDiag, 'qwen:mcp-diag'); }
     try {
-      window.dispatchEvent(new CustomEvent('ai-cm-full-history', { detail: detail }));
+      window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.fullHistory, { detail: detail }));
       dispatchSig = sig;
       lastDispatchResult = true;
       // R2: запоминаем аргументы снимка — ре-эмит вложений повторит ровно их.
@@ -1972,7 +1973,7 @@ import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.t
       // без detail; слушатель content.js:246 делает полный сброс + адаптерный пересъём.
       var dispatched = 0;
       try {
-        window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));
+        window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged));
         dispatched = 1;
       } catch (eDispatch) { /* ignore */ }
       // BUG-28: Qwen не повторяет полную историю при SPA-возврате — отдаём её из
