@@ -16,6 +16,8 @@ const fs = require('fs');
 const path = require('path');
 
 const Parser = require('../../helpers/load-esm.js').loadEsmModule('utils/google-search-folwr-parser.ts');
+// P2-3: имя cross-world события — из настоящего каталога, не литералом.
+const { AI_CM_EVENTS } = require('../../helpers/ai-cm-events.js');
 
 const ROOT = path.join(__dirname, '..', '..', '..');
 const INTERCEPT = require('../../helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
@@ -191,7 +193,14 @@ const SCOPE = 'with (ctx) {' +
   SCOPE_DECLS.join(' ') +
   SCOPE_EXPORTS.join(' ') + '}';
 
-const makeApi = new Function('ctx', SCOPE);
+const makeApiRaw = new Function('ctx', SCOPE);
+
+// P2-3: в бандле AI_CM_EVENTS приходит из utils/events.ts в тот же скоуп;
+// в песочнице кладём его в ctx (мутируем, чтобы тест видел свой же объект).
+function makeApi(ctx) {
+  ctx.AI_CM_EVENTS = AI_CM_EVENTS;
+  return makeApiRaw(ctx);
+}
 
 // Ответ сети для шагов пагинации: тела отдаются по очереди (последнее — повторяется).
 function makeFetch(bodies, url) {
@@ -241,7 +250,12 @@ const PASSIVE_SCOPE = 'with (ctx) {' +
   SCOPE_DECLS.join(' ') +
   PASSIVE_EXPORTS.join(' ') + '}';
 
-const makePassiveApi = new Function('ctx', PASSIVE_SCOPE);
+const makePassiveApiRaw = new Function('ctx', PASSIVE_SCOPE);
+
+function makePassiveApi(ctx) {
+  ctx.AI_CM_EVENTS = AI_CM_EVENTS;
+  return makePassiveApiRaw(ctx);
+}
 
 module.exports = {
   ROOT: ROOT,

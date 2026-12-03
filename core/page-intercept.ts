@@ -68,6 +68,8 @@ import {
 // Stage 6: общий сборщик активной цепочки. Для ChatGPT лист — current_node,
 // parentId — node.parent; abandoned-ветки отбрасывает сам коллектор.
 import { buildNativeChain } from '../utils/export/native-chain.ts';
+// P2-3: имена cross-world событий — из общего каталога.
+import { AI_CM_EVENTS } from '../utils/events.ts';
 (function () {
   if (window.__aiCmInterceptInstalled) return;
   window.__aiCmInterceptInstalled = true;
@@ -163,7 +165,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
     loggedAttach = false;
     activeRetryCount = 0;
     debugLog('log', '[ai-cm-intercept] смена чата → состояние перехватчика сброшено (convId=' + (currentConvId || '(не чат)') + ')');
-    try { window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); } catch (e) { /* ignore */ }
+    try { window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged)); } catch (e) { /* ignore */ }
     scheduleSwitchRefetch();
     scheduleFallback(currentConvId, 2000);
   }
@@ -423,7 +425,7 @@ import { buildNativeChain } from '../utils/export/native-chain.ts';
       messages.push({ role: (mRole === 'user') ? 'user' : 'assistant', text: diagPieces[mi] || '' });
     }
     try {
-      window.dispatchEvent(new CustomEvent('ai-cm-full-history', {
+      window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.fullHistory, {
         detail: {
           text: parsed.text, count: parsed.count, lastMessageText: parsed.lastText,
           modelSlug: parsed.lastModelSlug, messageTexts: parsed.pieces, messageIds: parsed.ids,

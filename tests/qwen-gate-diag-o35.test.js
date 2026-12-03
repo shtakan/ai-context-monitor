@@ -288,6 +288,13 @@ describe('O-35 C: qwen-spa — событие смены разговора до
   });
 
   test('C: у шести существующих перехватчиков dispatch на месте (R-пин регресс-поверхности)', function () {
+    // P2-3: ESM-перехватчики берут имя из каталога utils/events.ts; classic-копии
+    // MAIN-мира (gemini/deepseek) остаются литералами — им запрещён import.
+    const MARKER = {
+      'core/page-intercept.ts': 'window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged))',
+      'core/claude-intercept.ts': 'window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged))',
+      'core/perplexity-intercept.ts': 'window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged))'
+    };
     ['core/page-intercept.ts', 'core/gemini-intercept.js', 'core/deepseek-intercept.js',
       'core/claude-intercept.ts', 'core/perplexity-intercept.ts'].forEach(function (rel) {
       // Phase 3: ядро читается через concat-хелпер, прочие перехватчики — с диска.
@@ -298,7 +305,7 @@ describe('O-35 C: qwen-spa — событие смены разговора до
         : (rel === 'core/deepseek-intercept.js'
           ? require('./helpers/deepseek-intercept-source.js').deepseekSource
           : readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')));
-      expect(src).toContain("window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'))");
+      expect(src).toContain(MARKER[rel] || "window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'))");
     });
   });
 

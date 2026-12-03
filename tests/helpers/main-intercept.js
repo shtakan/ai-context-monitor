@@ -86,6 +86,16 @@ function parserBridge() {
   ].join('\n');
 }
 
+/**
+ * Ph2: импорт utils/events.ts (P2-3) — каталог имён cross-world событий.
+ * В бандле это статический import в тот же скоуп; в classic-eval подставляем
+ * объект-литерал из настоящего каталога, чтобы имена не дублировались руками.
+ */
+function eventsBridge() {
+  const { AI_CM_EVENTS } = require('./ai-cm-events.js');
+  return 'var AI_CM_EVENTS = ' + JSON.stringify(AI_CM_EVENTS) + ';';
+}
+
 /** commonSource() + перехватчик без import'а, одна classic-область видимости. */
 function interceptSource(relPath) {
   let src = read(relPath).replace(
@@ -94,6 +104,9 @@ function interceptSource(relPath) {
   ).replace(
     /^[ \t]*import\s*\{[^}]*\}\s*from\s*['"][^'"]*perplexity-parser\.ts['"];?[ \t]*$/m,
     parserBridge()
+  ).replace(
+    /^[ \t]*import\s*\{[^}]*\}\s*from\s*['"][^'"]*events\.ts['"];?[ \t]*$/m,
+    eventsBridge()
   );
   src = stripExports(src);
   return commonSource() + '\n' + src;

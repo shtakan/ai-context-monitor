@@ -35,6 +35,8 @@ const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search-
 const HYBRID = read('core/hybrid-tail.ts');
 const BASE_HANDLER = read('core/base-handler.ts');
 const Parser = require('./helpers/load-esm.js').loadEsmModule('utils/google-search-folwr-parser.ts');
+// P2-3: в бандле AI_CM_EVENTS живёт в общем скоупе; песочница получает его явно.
+const { AI_CM_EVENTS } = require('./helpers/ai-cm-events.js');
 const P = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');
 
 // Рез по балансу фигурных скобок (как в tests/gsa-o31-thread-segmentation.test.js).
@@ -131,6 +133,7 @@ function interceptCtx(over) {
   const events = [];
   const logs = [];
   const ctx = {
+    AI_CM_EVENTS: AI_CM_EVENTS,
     MAX_CACHE_ENTRIES: 10,
     SETTLE_MS: 1000,
     SETTLE_MAX_TIDS: 50,
@@ -447,6 +450,7 @@ describe('O-32 (5): неполная база держит каноническ�
 
   function hybridCtx(over) {
     const ctx = {
+      AI_CM_EVENTS: AI_CM_EVENTS,
       baseSeen: true,
       baseComplete: false,
       baseText: 'Q1\nA1\nQ2\nA2\nQ3\nA3',
@@ -605,7 +609,7 @@ describe('O-32 (9): строка gsa-thread-fingerprint — инструмент
     expect(body).toContain('hash:');
     expect(body).toContain('textLen:');
     // вызов — каноническим хелпером гейта, байты эмита не меняются (dispatchEvent прежний)
-    expect(body).toContain('window.dispatchEvent(new CustomEvent(\'ai-cm-full-history\'');
+    expect(body).toContain('window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.fullHistory');
   });
 
   test('отпечаток живого эмита: одна и та же база даёт одну строку, чужая форма — другая', () => {

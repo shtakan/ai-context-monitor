@@ -36,6 +36,8 @@ const Parser = require('./helpers/load-esm.js').loadEsmModule('utils/google-sear
 const CONTENT = require('./helpers/content-source.js').contentSource;
 
 const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+// P2-3: в бандле AI_CM_EVENTS живёт в общем скоупе; песочница получает его явно.
+const { AI_CM_EVENTS } = require('./helpers/ai-cm-events.js');
 const BUILDERS_SRC = fs.readFileSync(path.join(ROOT, 'utils', 'export-text-builders.ts'), 'utf8');
 // R1 (Ph2): utils/debug.ts — ESM-модуль, поэтому песочнице нужен classic-срез без
 // `export`-префиксов (loadAsClassic снимает их и разворачивает import'ы).
@@ -112,6 +114,7 @@ function interceptCtx(over) {
   const events = [];
   const logs = [];
   const ctx = {
+    AI_CM_EVENTS: AI_CM_EVENTS,
     MAX_CACHE_ENTRIES: 10,
     threadCache: new Map(),
     lastFullTurns: [],

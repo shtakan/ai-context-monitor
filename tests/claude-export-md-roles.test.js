@@ -39,6 +39,8 @@
 
 const fs = require('fs');
 const { readCore } = require('./helpers/core-src.js');
+// P2-3: в бандле AI_CM_EVENTS живёт в общем скоупе; песочницы получают его явно.
+const { AI_CM_EVENTS } = require('./helpers/ai-cm-events.js');
 const read = function (rel) { return readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')); };
 const path = require('path');
 
@@ -297,6 +299,7 @@ function makeHistoryChain(opts) {
   const site = o.site || 'claude';
   const adapterMessages = o.adapterMessages || [];
   const ctx = {
+    AI_CM_EVENTS: AI_CM_EVENTS,
     window: { AiCmExportEmitPipeline: P },
     sessionStorage: {
       getItem: function () { return null; },
@@ -829,6 +832,7 @@ const RAW_CLAUDE_PAYLOAD = {
  */
 function snapshotFromRaw(raw) {
   const ctx = {
+    AI_CM_EVENTS: AI_CM_EVENTS,
     console: { log: function () { }, warn: function () { }, error: function () { }, info: function () { }, debug: function () { } },
     traceLog: function () { },
     lastEmitDetail: null,
@@ -862,6 +866,7 @@ function chainFromSnapshot(detail, opts) {
   const o = opts || {};
   const site = o.site || 'claude';
   const ctx = {
+    AI_CM_EVENTS: AI_CM_EVENTS,
     window: { AiCmExportEmitPipeline: P },
     sessionStorage: { getItem: function () { return null; }, setItem: function () { }, removeItem: function () { } },
     console: o.console || { log: function () { }, warn: function () { }, error: function () { }, info: function () { }, debug: function () { } },
