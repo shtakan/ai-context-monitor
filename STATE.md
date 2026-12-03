@@ -6,7 +6,7 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `ef78647`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (HEAD `2fea243`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
@@ -185,7 +185,7 @@ chatless-сброс O-34 — на новом чате `/` попап больш�
 timestamp). Скрипты: `release:bump`, `catch:repin`, `release:package`.
 Гейты: **325/4 904/7**, tsc 0, eslint 0, catch 13/13, arch 6/228/0, build 53
 `.js`; prod-ZIP 73 entries / 53 `.js` / 3 434 871 B, набор путей совпадает с
-релизным 2.4.4. `release.yml` не переключался (P2-4). Evidence:
+релизным 2.4.4. `release.yml` переключён на tool в P2-4 (`2fea243`). Evidence:
 `acceptance/02.12.26/p1-3/REPORT.md`.
 
 **P2-2 parsers — закрыт 2026-12-03 (`ef78647`), без extraction:** цифры
@@ -199,6 +199,21 @@ classic `js[]` — вынос не даёт выигрыша. Добавлены
 **327/4 932/7**, tsc 0, eslint 0, catch 13/13 (repin no changes, 50/422),
 arch 6/228/0, build 53 `.js`. Продуктовый код не менялся. Evidence:
 `acceptance/02.12.26/p2-2/REPORT.md`.
+
+**P2-4 packaging — закрыто 2026-12-03 (`2fea243`):** шаг `Create ZIP` в
+`.github/workflows/release.yml` переведён с `git ls-files | grep | zip` на
+`node tools/package-chrome.mjs --dist dist --out "ai-context-monitor-v${VERSION}.zip"`
+(−114 строк shell). `Verify ZIP integrity`/`Verify ZIP contents` оставлены и
+читают фактический архив. M-6 пины `tests/docs-hygiene.test.js` переписаны на
+контракт tool + `dist` + `docs/index.html`; 4 legacy-пина «41 MAIN-world» в
+DeepSeek/Gemini-адаптерах убраны (счётчик больше не дублируется в workflow).
+ZIP-паритет: prod **73 entries / 53 `.js` / 3 434 871 B** (как 2.4.4), dev
+73/53/3 559 127 B (5 map пропущено), `LICENSE` и `docs/index.html` на месте.
+Гейты: **327/4 932/7**, tsc 0, eslint 0, catch 13/13, repin no changes (50/422),
+arch 6/228/0, build 53 `.js`, YAML parse OK. Firefox ZIP / source ZIP /
+`SHA256SUMS.txt` остаются ручными: workflow собирает только Chrome-пакет, а
+сумма обязана покрывать все три ассета — автоматизировать их нужно вместе.
+Evidence: `acceptance/02.12.26/p2-4/REPORT.md`.
 
 **2.4.4 опубликован 2026-12-02:** release commit `1ec1e8d` (`chore(release): bump to 2.4.4`),
 тег `v2.4.4`; CI Lint #607 **success**, Release ZIP #60 **success**. GitHub Release:
@@ -259,6 +274,10 @@ Live `ff-run-k1.log`: `full-history-fail err=api Not_Found`, затем `baseCom
 
 ## 4. Живая приёмка
 
+- **P2-4 2026-12-03** — live не требуется: продуктовый код и `dist` не менялись,
+  изменился только способ сборки ZIP в CI. Prod-ZIP от tool — 73 entries / 53
+  `.js` / 3 434 871 B (паритет 2.4.4); гейты 327/4 932/7. Evidence:
+  `acceptance/02.12.26/p2-4/REPORT.md`.
 - **P2-2 2026-12-03** — live не требуется: продуктовый код и `dist` не менялись.
   Добавлены только behavior-only golden-фикстуры (28 тестов); гейты
   327/4 932/7. Evidence: `acceptance/02.12.26/p2-2/REPORT.md`.
