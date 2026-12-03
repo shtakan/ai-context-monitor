@@ -1,0 +1,28 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "include": [
+    "types/**/*.d.ts",
+    "types/**/*.ts",
+    "adapters/**/*.ts",
+    "utils/**/*.ts",
+    "options/options.ts",
+    "options/i18n-apply.ts",
+    "print/print.ts",
+    "parser/pdf-text.ts",
+    "parser/pdf-host.ts",
+    "parser/offscreen.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "tests",
+    "docs",
+    "deepseek_test"
+  ]
+}

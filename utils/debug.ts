@@ -52,7 +52,7 @@ export function __aiCmGetLogRing(): string[] {
  *   - 'warn' и 'error' → выводятся ВСЕГДА (сигнал реальной проблемы, не спам)
  *   - 'log' / 'info' / 'debug' → выводятся ТОЛЬКО при DEBUG === true
  */
-export function debugLog(level: string, ...rest: unknown[]): void {
+export function debugLog(level: string, ..._rest: unknown[]): void {
   var args = Array.prototype.slice.call(arguments, 1);
   try {
     var line = args.map(__aiCmStringifyArg).join(' ');

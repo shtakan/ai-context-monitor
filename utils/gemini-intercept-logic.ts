@@ -624,7 +624,7 @@ export function tapeVersionOf(entry: any): string {
 // restored-ходам r1=null — хронологию пересчитывает chain-r1 + фикс B старшего
 // сегмента). Отклонение g3-тейпа по orderVersion теряло контент (сеть отдаёт только
 // хвостовое окно, старшие ходы есть только в тейпе) → неверная голова экспорта.
-var TAPE_ORDER_VERSION = 2;
+// orderVersion=2 — исторический формат ленты; сравнивается не константой, а meta-тегом.
 
 // Лента принимается при точном совпадении версии записи с текущей версией парсера.
 // meta.orderVersion НЕ проверяется — контент тейпа сливается по id, порядок
@@ -1584,7 +1584,7 @@ export function paginateStepDecision(state: PaginateStepState | null, caps: Pagi
 
 // v68: счётчики прогона пагинации, сбрасываемые при смене чата (conv-changed → перезапуск
 // лоадера). prev не обязателен; возвращает нулевое состояние прогона.
-export function resetPaginationCounters(prev?: any): { pageCount: number; startTs: number } {
+export function resetPaginationCounters(_prev?: any): { pageCount: number; startTs: number } {
   return { pageCount: 0, startTs: 0 };
 }
 

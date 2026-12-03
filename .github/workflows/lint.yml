@@ -61,6 +61,12 @@ jobs:
       - name: Type-check
         run: npx tsc --noEmit
 
+      # P2-5: отдельный контур для ESM-модулей (utils/adapters/options/print/parser):
+      # noUnusedLocals/noUnusedParameters ловят мёртвый код и неиспользуемые параметры.
+      # core/* сюда не входит: общий classic-скоуп даёт ложные срабатывания.
+      - name: Unused symbols (blocking)
+        run: npm run lint:unused
+
       - name: Build extension bundles
         run: npm run build
 
