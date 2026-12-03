@@ -8,6 +8,8 @@
 - workspace: `ai-context-monitor-clean`
 - branch: `main` (HEAD `5b8bc99`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
+- handoff следующей сессии (live 2.4.5 + релиз):
+  `SESSION-HANDOFF-2026-12-03-live-release.md`
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
   firefox/source ZIPs uploaded manually, `SHA256SUMS.txt`); AMO 2.4.4
