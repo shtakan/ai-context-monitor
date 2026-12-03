@@ -2,8 +2,9 @@
 
 **Читать первым:** `STATE.md`, затем этот файл.
 **Репозиторий:** `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean`.
-**Ветка:** `main`, HEAD **`b37d912`** (код P2-3) + docs-коммит; `origin/main` =
-`5a2b00f` (push владельца после P2-4). Версия **2.4.4**, CHANGELOG не менялся.
+**Ветка:** `main`, HEAD **`8c31217`** (код P2-3 шаг 1b) + docs-коммит;
+`origin/main` = `05a167f` (push владельца после P2-3 среза 1). Версия **2.4.4**,
+CHANGELOG не менялся.
 **Дерево:** чистое. **Live-матрица P2-1/P2-3 ещё не снималась.**
 
 ## 1. Закрыто в этой сессии
@@ -54,18 +55,31 @@
 | `npm run catch:repin` | 51 файл / 422 записи |
 | `npm run lint:arch` | 6 rules / **230 files** / 0 |
 | `npm run build` | 53 `.js` |
-| `npm run build:prod` + `release:package` | 73 entries / 53 `.js` / 3 434 998 B |
+| `npm run build:prod` + `release:package` | 73 entries / 53 `.js` / 3 435 227 B |
 
 `content.ts` — **2 921** строка; `content-qwen.ts` — **311**;
 `utils/events.ts` — **31**. `processAndSend` не менялся (397).
 
 ## 3. Что осталось
 
+### P2-3 — шаг 1b: каталог во всех ESM-перехватчиках (`8c31217`)
+- `claude-intercept.ts` (3 точки), `page-intercept.ts` (2),
+  `perplexity-intercept.ts` (2), `google-search-intercept.ts` (1).
+- `dist/core/*.js` проверены: литералы на месте, top-level import'ов нет.
+- `tests/helpers/ai-cm-events.js` — значения из настоящего каталога;
+  `main-intercept.js` вклеивает `var AI_CM_EVENTS = {...}`; песочницы
+  `gsa-loop-sandbox`, `gsa-o27/o31/o32`, `claude-export-md-roles`, `o34`
+  получают константу в ctx.
+- **Граница:** `adapters/*.ts` (импорт делает их модулями → `tsc` теряет
+  глобальные классы) и runtime-registered classic MAIN-копии
+  (`aistudio/deepseek-*/gemini-*`) импортировать каталог не могут — там остаются
+  литералы (3 + 6 точек), их покроет lint-правило.
+
 ### P2-3 (продолжение)
 1. Остальные события по одной площадке: `ai-cm-deepseek-files-*`,
    `ai-cm-loader-freeze`, `ai-cm-model-slug`, `ai-cm-request-emit`, paste-канал,
    `ai-cm-diag-*` и т.д. Каждый шаг: константа + миграция производителя/потребителя
-   + обновление source-маркеров legacy-тестов.
+   + обновление source-маркеров legacy-тестов; в песочницы — `AI_CM_EVENTS`.
 2. `utils/storage-keys.ts` — ключи `chrome.storage` (отдельный срез).
 3. Architecture-lint «литерал `ai-cm-*` вне каталога» — только после миграции
    большинства площадок.

@@ -6,7 +6,7 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `b37d912`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (HEAD `8c31217`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
@@ -33,7 +33,7 @@
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-03, HEAD `b37d912` / release `v2.4.4`)
+## 2. Метрики (2026-12-03, HEAD `8c31217` / release `v2.4.4`)
 
 - `content.ts`: **2 921** строка (P2-1 вынес Qwen-runtime; P2-3 +импорт)
 - `content-qwen.ts`: **311** строк (P2-1, classic-модуль перед `content.ts`)
@@ -204,6 +204,27 @@ eslint 0, catch 13/13, arch 6/**229**/0, build 53 `.js`, prod-ZIP 73/53/
 3 434 885 B. Live не снимался (перезагрузка unpacked-расширения не выполнялась);
 площадка — в общей live-матрице перед релизом. Evidence:
 `acceptance/02.12.26/p2-1/REPORT.md`.
+
+**P2-3 events — шаг 1b 2026-12-03 (`8c31217`):** те же три события доведены до
+всех ESM-перехватчиков: `claude-intercept.ts` (3 точки), `page-intercept.ts` (2),
+`perplexity-intercept.ts` (2), `google-search-intercept.ts` (1). Имя берётся из
+`utils/events.ts`; в MAIN-бандл esbuild вшивает каталог, `dist/core/*.js`
+проверены — литералы на месте, top-level import'ов нет. Тестовая обвязка:
+новый `tests/helpers/ai-cm-events.js` (значения из настоящего каталога, не
+копия), мост в `tests/helpers/main-intercept.js` (`var AI_CM_EVENTS = {...}`),
+инъекция в песочницы `gsa-loop-sandbox`/локальные `with (ctx)` (gsa-o27/o31/o32,
+claude-export-md-roles, o34). Гейты: **328/4 934/7**, tsc 0, eslint 0, catch
+13/13 (51/422), arch 6/230/0, build 53 `.js`, prod-ZIP 73/53/**3 435 227 B**
+(+229 B: каталог вшит в 4 отдельных MAIN-бандла).
+
+**Граница P2-3 (зафиксировано):** каталог импортируют только бандл-модули.
+`adapters/*.ts` — глобальные скрипты (импорт делает их модулями, `tsc` теряет
+`ClaudeAdapter`/`PerplexityAdapter` в `content.ts`); runtime-registered classic
+MAIN-копии (`core/aistudio-intercept.ts`, `core/deepseek-*.js`,
+`core/gemini-*.js`) собираются type-strip копией и import запрещён build'ом.
+В них остаются литералы (3 + 6 точек) — покроются lint-правилом, а не импортом.
+Осталось в P2-3: остальные `ai-cm-*` по площадкам и `utils/storage-keys.ts`.
+Evidence: `acceptance/02.12.26/p2-3/REPORT.md`.
 
 **P2-3 events — первый срез 2026-12-03 (`b37d912`):** `utils/events.ts` —
 каталог `AI_CM_EVENTS` (`conversationChanged`, `fullHistory`,
