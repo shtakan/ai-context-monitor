@@ -53,7 +53,8 @@ describe('P1-1: architecture-lint — adapter-extract-via-gateway', function () 
     const res = runLint(null, ['--list-rules']);
     expect(res.status).toBe(0);
     expect(res.stdout).toContain('adapter-extract-via-gateway');
-    expect(res.stdout.trim().split(/\r?\n/)).toHaveLength(6);
+    expect(res.stdout).toContain('events-catalog');
+    expect(res.stdout.trim().split(/\r?\n/)).toHaveLength(7);
   });
 
   test('санкционированные пути и adapters/ — 0 нарушений', function () {

@@ -150,6 +150,55 @@ const ADAPTER_EXTRACT_ALLOWED_FILES = new Set(['core/content-process-prelude.ts'
 const ADAPTER_EXTRACT_PASS_CALLS = new Set(['aiCmAdapterPassGet', 'aiCmAdapterPassText']);
 const ADAPTER_EXTRACT_TEXT_FUNCS = new Set(['aiCmTryGeminiDomBase']);
 
+/**
+ * P2-3: вызовы, первый аргумент которых — проводное имя события.
+ * `emit` — локальные обёртки pdf-bytes/gemini/deepseek (new CustomEvent внутри).
+ */
+const EVENT_CALL_NAMES = new Set([
+  'addEventListener', 'removeEventListener', 'dispatchEvent', 'CustomEvent', 'emit',
+]);
+
+/**
+ * Значения AI_CM_EVENTS из utils/events.ts — SSOT проводных имён.
+ * Берём из --root, если там есть каталог (герметичные фикстуры), иначе из
+ * репозитория: правило проверяет имена, а не структуру проверяемого дерева.
+ */
+function loadEventCatalog(root) {
+  const candidates = [path.join(root, 'utils', 'events.ts'), path.join(DEFAULT_ROOT, 'utils', 'events.ts')];
+  for (const abs of candidates) {
+    if (!fs.existsSync(abs)) continue;
+    const sourceFile = parse(abs);
+    let values = null;
+    forEachNode(sourceFile, (node) => {
+      if (values) return;
+      if (node.type !== 'VariableDeclarator') return;
+      if (!isIdentifierNamed(node.id, 'AI_CM_EVENTS')) return;
+      let init = node.init;
+      // `export const AI_CM_EVENTS = { … } as const` — снимаем TS-обёртку.
+      while (init && (init.type === 'TSAsExpression' || init.type === 'TSSatisfiesExpression')) {
+        init = init.expression;
+      }
+      if (!init || init.type !== 'ObjectExpression') return;
+      values = new Set();
+      for (const prop of init.properties) {
+        if (prop.type !== 'ObjectProperty') continue;
+        if (prop.value && prop.value.type === 'StringLiteral') values.add(prop.value.value);
+      }
+    });
+    if (values) return values;
+  }
+  return null;
+}
+
+/** Имя вызываемого: f(...) / a.b(...) / a['b'](...) / new C(...). */
+function calleeName(callee) {
+  if (!callee) return null;
+  if (callee.type === 'Identifier') return callee.name;
+  if (callee.type === 'MemberExpression') return memberName(callee);
+  return null;
+}
+
+
 const RULES = [
   {
     id: 'seam-no-silent-catch',
@@ -257,6 +306,33 @@ const RULES = [
       });
     },
   },
+  {
+    id: 'events-catalog',
+    description:
+      'литерал ai-cm-* в call-позиции события (addEventListener/removeEventListener/' +
+      'dispatchEvent/CustomEvent/emit) обязан быть значением AI_CM_EVENTS (utils/events.ts)',
+    applies: () => true,
+    check(sourceFile, file, report, ctx) {
+      const catalog = ctx.eventCatalog;
+      forEachNode(sourceFile, (node) => {
+        if (node.type !== 'CallExpression' && node.type !== 'NewExpression') return;
+        const name = calleeName(node.callee);
+        if (!name || !EVENT_CALL_NAMES.has(name)) return;
+        const arg = node.arguments && node.arguments[0];
+        if (!arg || arg.type !== 'StringLiteral') return;
+        const value = arg.value;
+        if (!value.startsWith('ai-cm-')) return;
+        if (catalog && catalog.has(value)) return;
+        report({
+          file,
+          node,
+          message:
+            `имя события '${value}' отсутствует в utils/events.ts (AI_CM_EVENTS): ` +
+            'добавьте константу в каталог или исправьте опечатку',
+        });
+      });
+    },
+  },
 ];
 
 function isPropertyName(node) {
@@ -350,7 +426,7 @@ function run() {
   const root = resolveRoot(argv);
   const files = walk(root, []).map((abs) => rel(root, abs)).sort();
   const parsed = new Map(files.map((file) => [file, parse(path.join(root, file))]));
-  const ctx = { bareWrites: [] };
+  const ctx = { bareWrites: [], eventCatalog: loadEventCatalog(root) };
   const violations = [];
 
   for (const rule of RULES) {
