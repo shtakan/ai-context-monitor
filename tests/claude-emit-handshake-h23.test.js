@@ -166,8 +166,8 @@ describe('H23 (d) пины контракта (каналы только CustomE
     expect(INTERCEPT_SRC).toContain('var lastEmitDetailConvId: string = \'\';');
     expect(INTERCEPT_SRC).toContain('lastEmitDetail = detail;');
     expect(INTERCEPT_SRC).toContain('lastEmitDetail = null; // H23: ретейн старого чата не ре-эмитится в новый чат');
-    expect(INTERCEPT_SRC).toContain("window.addEventListener('ai-cm-content-ready', function () { reEmitLastSnapshot('content-ready'); });");
-    expect(INTERCEPT_SRC).toContain("window.addEventListener('ai-cm-request-emit', function () { reEmitLastSnapshot('request-emit'); });");
+    expect(INTERCEPT_SRC).toContain("window.addEventListener(AI_CM_EVENTS.contentReady, function () { reEmitLastSnapshot('content-ready'); });");
+    expect(INTERCEPT_SRC).toContain("window.addEventListener(AI_CM_EVENTS.requestEmit, function () { reEmitLastSnapshot('request-emit'); });");
     // канал — CustomEvent в обоих направлениях, никаких новых миров/postMessage
     expect(INTERCEPT_SRC).not.toContain("window.postMessage({ source: 'ai-cm-h23'");
   });
@@ -177,8 +177,8 @@ describe('H23 (d) пины контракта (каналы только CustomE
     const iReady = CONTENT_SRC.indexOf('aiCmDispatchContentReady();');
     expect(iAdapter).toBeGreaterThanOrEqual(0);
     expect(iReady).toBeGreaterThan(iAdapter); // строго после создания адаптера
-    expect(CONTENT_SRC).toContain("window.dispatchEvent(new CustomEvent('ai-cm-content-ready'));");
-    expect(CONTENT_SRC).toContain("window.dispatchEvent(new CustomEvent('ai-cm-request-emit'));");
+    expect(CONTENT_SRC).toContain("window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.contentReady));");
+    expect(CONTENT_SRC).toContain("window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.requestEmit));");
     expect(CONTENT_SRC).toContain('}, 3000);');
     // гард байтовой идентичности: если снимок уже дошёл — handshake не выполняется
     expect(CONTENT_SRC).toContain('content-ready пропущен — emit уже дошёл');
@@ -204,7 +204,7 @@ describe('H23 (d) пины контракта (каналы только CustomE
     });
     // GSA-handshake (другой контракт) не тронут
     const gsa = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
-    expect(gsa).toContain("window.addEventListener('ai-cm-google-search-ready', function () {");
+    expect(gsa).toContain("window.addEventListener(AI_CM_EVENTS.googleSearchReady, function () {");
   });
 
   test('гейты автоэкспорта и tape/paste-матчинг не изменены (H23 — только ре-эмит события)', () => {
@@ -222,7 +222,7 @@ describe('H23 (d) пины контракта (каналы только CustomE
     expect(CONTENT_SRC).toContain('if (!isInitialized && !(baseSeen && baseComplete) && !aiCmAdapterBaseSeen()) {');
     expect(CONTENT_SRC).toContain('const newBaseComplete = !!detail.historyComplete;');
     // tape-restore и paste-capture (Claude) на месте
-    expect(CONTENT_SRC).toContain("window.dispatchEvent(new CustomEvent('ai-cm-restored-history',");
+    expect(CONTENT_SRC).toContain("window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.restoredHistory,");
     expect(CONTENT_SRC).toContain("window.postMessage({ source: 'ai-cm-paste', text: String(t).slice(0, 500000) }, pasteOrigin);");
     // ре-эмит не перепарсит снимок: emitSnapshot вызывается только из 4 прежних точек
     const calls = INTERCEPT_SRC.match(/emitSnapshot\(/g) || [];

@@ -179,15 +179,39 @@ function loadEventCatalog(root) {
         init = init.expression;
       }
       if (!init || init.type !== 'ObjectExpression') return;
-      values = new Set();
+      values = new Map();
       for (const prop of init.properties) {
         if (prop.type !== 'ObjectProperty') continue;
-        if (prop.value && prop.value.type === 'StringLiteral') values.add(prop.value.value);
+        if (!prop.value || prop.value.type !== 'StringLiteral') continue;
+        const key = prop.key && (prop.key.name || prop.key.value);
+        if (key) values.set(prop.value.value, String(key));
       }
     });
     if (values) return values;
   }
   return null;
+}
+
+/**
+ * Файл импортирует AI_CM_EVENTS из utils/events.ts — значит он бандл-модуль
+ * и обязан брать имена из каталога, а не литералами (строгий режим правила).
+ * Classic-копии и адаптеры каталог не импортируют: им разрешены литералы,
+ * но только со значением из каталога.
+ */
+function importsEventsCatalog(sourceFile) {
+  const body = sourceFile && sourceFile.program && sourceFile.program.body;
+  if (!Array.isArray(body)) return false;
+  for (const node of body) {
+    if (node.type !== 'ImportDeclaration') continue;
+    if (!node.source || typeof node.source.value !== 'string') continue;
+    if (!/events\.(ts|js)$/.test(node.source.value)) continue;
+    for (const spec of node.specifiers || []) {
+      if (spec.type === 'ImportSpecifier' && spec.imported && spec.imported.name === 'AI_CM_EVENTS') {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 /** Имя вызываемого: f(...) / a.b(...) / a['b'](...) / new C(...). */
@@ -314,6 +338,7 @@ const RULES = [
     applies: () => true,
     check(sourceFile, file, report, ctx) {
       const catalog = ctx.eventCatalog;
+      const strict = importsEventsCatalog(sourceFile);
       forEachNode(sourceFile, (node) => {
         if (node.type !== 'CallExpression' && node.type !== 'NewExpression') return;
         const name = calleeName(node.callee);
@@ -322,7 +347,18 @@ const RULES = [
         if (!arg || arg.type !== 'StringLiteral') return;
         const value = arg.value;
         if (!value.startsWith('ai-cm-')) return;
-        if (catalog && catalog.has(value)) return;
+        if (catalog && catalog.has(value)) {
+          if (!strict) return;
+          const key = catalog.get(value);
+          report({
+            file,
+            node,
+            message:
+              `литерал '${value}' в файле, импортирующем каталог: ` +
+              `используйте AI_CM_EVENTS.${key} (utils/events.ts — обязательный API бандл-модуля)`,
+          });
+          return;
+        }
         report({
           file,
           node,

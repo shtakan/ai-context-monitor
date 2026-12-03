@@ -19,7 +19,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   window.__aiCmClaudeInterceptInstalled = true;
 
   // v31: флаг «Подробные логи» транслируется из content.js (ISOLATED) через CustomEvent
-  try { window.addEventListener('ai-cm-debug-logs', function (ev: any) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
+  try { window.addEventListener(AI_CM_EVENTS.debugLogs, function (ev: any) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
 
   // v36: trace-логи для диагностики регрессий (видны ТОЛЬКО при флаге «Подробные логи»)
   function traceLog(msg: string): void {
@@ -1249,10 +1249,10 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     try { window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.fullHistory, { detail: lastEmitDetail })); } catch (e) { /* ignore */ }
   }
   try {
-    window.addEventListener('ai-cm-content-ready', function () { reEmitLastSnapshot('content-ready'); });
+    window.addEventListener(AI_CM_EVENTS.contentReady, function () { reEmitLastSnapshot('content-ready'); });
   } catch (eCr) { /* ignore */ }
   try {
-    window.addEventListener('ai-cm-request-emit', function () { reEmitLastSnapshot('request-emit'); });
+    window.addEventListener(AI_CM_EVENTS.requestEmit, function () { reEmitLastSnapshot('request-emit'); });
   } catch (eRe) { /* ignore */ }
 
   // ---- обработка ответа истории ----

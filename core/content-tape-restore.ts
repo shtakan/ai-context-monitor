@@ -6,6 +6,8 @@
  * with (host) сохраняет доступ к именам блока; сеттеры host меняют реальные
  * restoredTapeLoaded/badgeSuppressed/restoreDone.
  */
+// P2-3: имена cross-world событий — из общего каталога.
+import { AI_CM_EVENTS } from '../utils/events.ts';
 function aiCmProcessTapeRestore(): void {
   // v28: однократное восстановление сохранённой ленты Gemini при загрузке чата
   if (!restoredTapeLoaded) {
@@ -107,7 +109,7 @@ function aiCmProcessTapeRestore(): void {
             try {
             // v2.0.29 (Xray/Firefox): detail — СТРОКОЙ JSON (см. ai-cm-archive-restore выше);
             // MAIN разбирает её aiCmBridgeDetail (core/gemini-archive.js).
-            window.dispatchEvent(new CustomEvent('ai-cm-restored-history', {
+            window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.restoredHistory, {
               detail: JSON.stringify({
                 convId: convId,
                 turns: entry.turns,
@@ -136,7 +138,7 @@ function aiCmProcessTapeRestore(): void {
               try {
                 // v2.0.29 (Xray/Firefox): detail — СТРОКОЙ JSON; MAIN разбирает её
                 // aiCmBridgeDetail (core/gemini-archive.js).
-                window.dispatchEvent(new CustomEvent('ai-cm-cache-refresh', { detail: JSON.stringify({ convId: convId }) }));
+                window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.cacheRefresh, { detail: JSON.stringify({ convId: convId }) }));
               } catch (e2) { /* best-effort */ }
             }, 2000);
           }
