@@ -31,6 +31,16 @@
 | `QUALITY_AUDIT.md` | исторический аудит качества (legacy) |
 | `HANDOFF_ARCHIVE.md` | архив handoff-записей и residual-точек |
 
+## Релизные инструменты
+
+- `npm run release:bump -- 2.5.0 --date 2026-12-03` — версии manifest/package/lock,
+  README/BUILD/docs, версионные литералы тестов, CHANGELOG-скелет и обязательный
+  `catch:repin`.
+- `npm run catch:repin` — идемпотентная проверка `catch-whitelist` по факту
+  молчаливых catch (без `git diff`).
+- `npm run build:prod && npm run release:package` — локальный
+  `ai-context-monitor-v<version>.zip` из `dist/` (тот же состав, что у workflow).
+
 ## Приёмка 2.4
 
 Вне репозитория, в `acceptance/BIG-2026-11/2.4/`:
