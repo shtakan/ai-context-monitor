@@ -27,6 +27,9 @@
 ```powershell
 cd C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean
 
+# 0. Аудит: dist ↔ apps, версии, CHANGELOG (read-only, exit 1 при drift)
+node tools/sync-desktop-apps.mjs --check
+
 # 1. Проверить без изменений
 node tools/sync-desktop-apps.mjs --dry-run
 
@@ -52,3 +55,8 @@ node tools/sync-desktop-apps.mjs --dist <path>
   `git status` и diff в обоих app-репозиториях, затем коммитьте/тегируйте вручную.
 - `--dry-run` показывает копирование и замены версий, но не пишет файлы и не запускает
   сборку.
+- `--check` — read-only аудит: SHA-256 `dist` ↔ `<app>/ai-context-monitor` (без
+  `polyfill.js`, `pake-bundle.*.js`, `LICENSE`), manifest/polyfill/README-версии,
+  согласованность `package.json` ↔ CHANGELOG (последняя запись должна называть
+  версию расширения), синтаксис Pake-бандла и общий `scripts/check-version-sync.mjs`.
+  Drift → exit 1 со списком файлов; ничего не пишет и не собирает.
