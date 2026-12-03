@@ -1,0 +1,111 @@
+{
+  "attachments-text-content": {
+    "json": {
+      "prompt": "hi",
+      "attachments": [
+        {
+          "file_uuid": "file-1",
+          "file_name": "p.txt",
+          "file_kind": "blob",
+          "text_content": "PASTED-1"
+        }
+      ]
+    }
+  },
+  "files-preview-text": {
+    "json": {
+      "files": [
+        {
+          "file_uuid": "file-1",
+          "file_name": "p.txt",
+          "preview_text": "PREVIEW-1"
+        }
+      ]
+    }
+  },
+  "two-insertions": {
+    "json": {
+      "attachments": [
+        { "file_uuid": "file-1", "text_content": "PASTED-1" },
+        { "file_uuid": "file-2", "text_content": "PASTED-2" }
+      ]
+    }
+  },
+  "nested-4": {
+    "json": {
+      "a": {
+        "b": {
+          "c": {
+            "file_uuid": "file-1",
+            "text_content": "DEEP-4"
+          }
+        }
+      }
+    }
+  },
+  "nested-8": {
+    "json": {
+      "a": {
+        "b": {
+          "c": {
+            "d": {
+              "e": {
+                "f": {
+                  "g": {
+                    "file_uuid": "file-1",
+                    "text_content": "TOO-DEEP"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uuid-only": {
+    "json": {
+      "files": [
+        {
+          "file_uuid": "file-1",
+          "file_name": "p.txt",
+          "file_kind": "blob"
+        }
+      ]
+    }
+  },
+  "priority-text-over-content": {
+    "json": {
+      "file_uuid": "file-1",
+      "text": "TEXT-WINS",
+      "content": "CONTENT-LOSES"
+    }
+  },
+  "extracted-content-only": {
+    "json": {
+      "attachments": [
+        {
+          "file_uuid": "file-1",
+          "file_name": "p.txt",
+          "extracted_content": "EXTRACTED"
+        }
+      ]
+    }
+  },
+  "noise-payload": {
+    "json": {
+      "attachments": [
+        { "file_uuid": "file-1", "text_content": "NOISE" }
+      ]
+    }
+  },
+  "garbage-not-json": {
+    "raw": "not-json"
+  },
+  "garbage-truncated-json": {
+    "raw": "{\"a\":"
+  },
+  "garbage-pairs": {
+    "raw": "x=1&y=2"
+  }
+}
