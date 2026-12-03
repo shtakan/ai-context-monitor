@@ -211,10 +211,10 @@
       "file": "core/claude-intercept.ts",
       "category": "best-effort-guard",
       "lines": [
-        467,
-        680,
-        730,
-        1485
+        469,
+        682,
+        732,
+        1487
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: hdrs.forEach(function (hv, hk) { var hkl = String(hk).toLowerCase(); if"
     },
@@ -222,10 +222,10 @@
       "file": "core/claude-intercept.ts",
       "category": "cleanup-guard",
       "lines": [
-        124,
-        210,
-        304,
-        472
+        126,
+        212,
+        306,
+        474
       ],
       "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete internalFetchUrls[u];"
     },
@@ -233,13 +233,13 @@
       "file": "core/claude-intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
-        20,
-        24,
-        141,
-        264,
-        799,
-        839,
-        933
+        22,
+        26,
+        143,
+        266,
+        801,
+        841,
+        935
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (window.__aiCmDebugLogs) console.info('[AI CM][Claude][trace] ' + msg"
     },
@@ -247,17 +247,17 @@
       "file": "core/claude-intercept.ts",
       "category": "defensive-assignment",
       "lines": [
-        217,
         219,
-        243,
-        476,
-        867,
-        1113,
-        1155,
-        1260,
-        1482,
-        1685,
-        1705
+        221,
+        245,
+        478,
+        869,
+        1115,
+        1157,
+        1262,
+        1484,
+        1687,
+        1707
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: st = response.status;"
     },
@@ -265,12 +265,12 @@
       "file": "core/claude-intercept.ts",
       "category": "event-guard",
       "lines": [
-        542,
-        578,
-        1226,
-        1247,
-        1251,
-        1254
+        544,
+        580,
+        1228,
+        1249,
+        1253,
+        1256
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
     },
@@ -278,7 +278,7 @@
       "file": "core/claude-intercept.ts",
       "category": "feature-detect",
       "lines": [
-        1708
+        1710
       ],
       "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var blen = -1; try { blen = (typeof xhr.responseText === 'string') ? xhr"
     },
@@ -286,9 +286,9 @@
       "file": "core/claude-intercept.ts",
       "category": "guard-clause",
       "lines": [
-        1457,
-        1489,
-        1517
+        1459,
+        1491,
+        1519
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof Uint8Array !== 'undefined' && body instanceof Uint8Array) ret"
     },
@@ -296,9 +296,9 @@
       "file": "core/claude-intercept.ts",
       "category": "local-helper-guard",
       "lines": [
-        565,
-        573,
-        577
+        567,
+        575,
+        579
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
     },
@@ -306,8 +306,8 @@
       "file": "core/claude-intercept.ts",
       "category": "noop-guard",
       "lines": [
-        196,
-        290
+        198,
+        292
       ],
       "reason": "noop-guard: единственный no-op — штатный выход из цикла/функции без восстановления; пример: v = data[k];"
     },
@@ -315,7 +315,7 @@
       "file": "core/claude-intercept.ts",
       "category": "parse-guard",
       "lines": [
-        326
+        328
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: v = decodeURIComponent(v.replace(/\\+/g, ' '));"
     },
@@ -1251,8 +1251,8 @@
       "file": "core/google-search-intercept.ts",
       "category": "cleanup-guard",
       "lines": [
-        1213,
-        1264
+        1215,
+        1266
       ],
       "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: var tgReB = /<!--TgQPHd\\|[\\s\\S]*?-->/g; var tgMatchB; while ((tgMatchB ="
     },
@@ -1260,8 +1260,8 @@
       "file": "core/google-search-intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
-        25,
-        2100
+        27,
+        2102
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDeb"
     },
@@ -1269,8 +1269,8 @@
       "file": "core/google-search-intercept.ts",
       "category": "defensive-assignment",
       "lines": [
-        159,
-        2107
+        161,
+        2109
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: lastFolwrOpenUrl = url;"
     },
@@ -1278,8 +1278,8 @@
       "file": "core/google-search-intercept.ts",
       "category": "dom-read-guard",
       "lines": [
-        290,
-        1634
+        292,
+        1636
       ],
       "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: var el = document.querySelector('[data-session-thread-id]'); if (el) { v"
     },
@@ -1287,8 +1287,8 @@
       "file": "core/google-search-intercept.ts",
       "category": "event-guard",
       "lines": [
-        593,
-        1756
+        595,
+        1758
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-full-history', { detail: det"
     },
@@ -1296,11 +1296,11 @@
       "file": "core/google-search-intercept.ts",
       "category": "guard-clause",
       "lines": [
-        254,
-        389,
-        554,
-        590,
-        1111
+        256,
+        391,
+        556,
+        592,
+        1113
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (window.GoogleFolwrUtils && window.GoogleFolwrUtils.classifyFolwrCont"
     },
@@ -1308,7 +1308,7 @@
       "file": "core/google-search-intercept.ts",
       "category": "parse-guard",
       "lines": [
-        1278
+        1280
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var u = new URL(rawUrl, location.href); var a = u.searchParams.get('auth"
     },
@@ -1332,9 +1332,9 @@
       "file": "core/page-intercept.ts",
       "category": "best-effort-guard",
       "lines": [
-        515,
         517,
-        709
+        519,
+        711
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var h = captureHeaders(input, init); if (hasAuth(h)) lastHeaders = h;"
     },
@@ -1342,7 +1342,7 @@
       "file": "core/page-intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
-        102
+        104
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function ( ev) { __aiCmSetDe"
     },
@@ -1350,9 +1350,9 @@
       "file": "core/page-intercept.ts",
       "category": "event-guard",
       "lines": [
-        166,
-        204,
-        438
+        168,
+        206,
+        440
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
     },
@@ -1360,9 +1360,9 @@
       "file": "core/page-intercept.ts",
       "category": "guard-clause",
       "lines": [
-        217,
-        221,
-        323
+        219,
+        223,
+        325
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof input === 'string') return input; if (input && input.url) ret"
     },
@@ -1370,9 +1370,9 @@
       "file": "core/page-intercept.ts",
       "category": "local-helper-guard",
       "lines": [
-        191,
-        199,
-        203
+        193,
+        201,
+        205
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
     },
@@ -1380,7 +1380,7 @@
       "file": "core/page-intercept.ts",
       "category": "noop-guard",
       "lines": [
-        510
+        512
       ],
       "reason": "noop-guard: единственный no-op — штатный выход из цикла/функции без восстановления; пример: copy = resp.clone();"
     },
@@ -1388,10 +1388,10 @@
       "file": "core/page-intercept.ts",
       "category": "timing-guard",
       "lines": [
-        154,
-        473,
-        664,
-        673
+        156,
+        475,
+        666,
+        675
       ],
       "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(fallbackTimer);"
     },
@@ -1447,7 +1447,7 @@
       "file": "core/perplexity-intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
-        25
+        27
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDeb"
     },
@@ -1455,8 +1455,8 @@
       "file": "core/perplexity-intercept.ts",
       "category": "event-guard",
       "lines": [
-        267,
-        282
+        269,
+        284
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
     },
@@ -1464,9 +1464,9 @@
       "file": "core/perplexity-intercept.ts",
       "category": "local-helper-guard",
       "lines": [
-        278,
         280,
-        281
+        282,
+        283
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
     },
@@ -1474,9 +1474,9 @@
       "file": "core/perplexity-intercept.ts",
       "category": "parse-guard",
       "lines": [
-        114,
-        178,
-        534
+        116,
+        180,
+        536
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: raw = decodeURIComponent(raw);"
     },

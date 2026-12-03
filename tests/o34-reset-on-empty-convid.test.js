@@ -57,6 +57,8 @@ const H = require('./helpers/content-source.js');
 // Ph2: utils/chatgpt-conversation-parser.ts — ES-модуль; тест берёт его именованные
 // экспорты через настоящий ESM-лоадер (никакого module.exports/window-хоста больше нет).
 const PARSER = require('./helpers/load-esm.js').loadEsmModule('utils/chatgpt-conversation-parser.ts');
+// P2-3: имена cross-world событий — из настоящего каталога (тест читает/шлёт те же строки).
+const { AI_CM_EVENTS } = require('./helpers/ai-cm-events.js');
 const Pipeline = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');
 
 const ROOT = path.join(__dirname, '..');
@@ -295,11 +297,12 @@ function makeSpa(startConvId, startPath, over) {
     chrome: { runtime: { sendMessage: function (m) { badgeResets.push(m && m.type); return Promise.resolve(); } } }
   };
   const listener = makeListenerFn(isoCtx);
-  window.addEventListener('ai-cm-conversation-changed', listener);
+  window.addEventListener(AI_CM_EVENTS.conversationChanged, listener);
   listeners.push(listener);
 
   // MAIN-сторона: реальный getConvId (парсер) + реальный resetForNewConversation (диспатч события)
   const mainCtx = {
+    AI_CM_EVENTS: AI_CM_EVENTS,
     window: window,
     location: { pathname: startPath },
     currentConvId: startConvId,
@@ -648,7 +651,7 @@ describe('O-34 R2: холостые SPA-переходы не сбрасываю
 
   test('R2: механизм прежнего перехода не переписан (resetForNewConversation байтово прежний)', () => {
     const reset = fnDecl(PAGE_SRC, 'resetForNewConversation');
-    expect(reset).toContain("window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));");
+    expect(reset).toContain('window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged));');
     expect(reset).toContain('scheduleSwitchRefetch();');
     expect(reset).toContain('scheduleFallback(currentConvId, 2000);');
     expect(reset).toContain("(currentConvId || '(не чат)')");

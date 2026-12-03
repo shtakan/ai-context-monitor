@@ -12,6 +12,8 @@
 
 // ESM (Roadmap Ph2): setIntervalVisible втягивается сборкой в MAIN-бандл перехватчика.
 import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
+// P2-3: имена cross-world событий — из общего каталога.
+import { AI_CM_EVENTS } from '../utils/events.ts';
 (function () {
   if (window.__aiCmClaudeInterceptInstalled) return;
   window.__aiCmClaudeInterceptInstalled = true;
@@ -539,7 +541,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     clearActiveRetry(); // v31: при смене convId страховой интервал очищается
     if (bootstrapTimer) { clearTimeout(bootstrapTimer); bootstrapTimer = null; }
     debugLog('log', '[claude-intercept] смена чата → состояние сброшено (convId=' + (currentConvId || '(не чат)') + ')');
-    try { window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); } catch (e) { /* ignore */ }
+    try { window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged)); } catch (e) { /* ignore */ }
     // v36: колбэк таймера обёрнут — бросок был бы uncaught
     bootstrapTimer = setTimeout(function () {
       try { bootstrapSnapshot(); } catch (bsErr) { debugLog('error', '[AI CM][Claude][error] bootstrap timer (SPA): ' + bsErr.message); }
@@ -1215,7 +1217,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
     lastEmitDetail = detail;
     lastEmitDetailConvId = detail.convId || '';
     try {
-      window.dispatchEvent(new CustomEvent('ai-cm-full-history', {
+      window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.fullHistory, {
         detail: detail
       }));
       // v37: фиксируем валидный снимок (msgs>0) для гарда от пустых повторных GET
@@ -1244,7 +1246,7 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
       ' convId=' + (lastEmitDetailConvId || '-') + ' textLen=' + ((lastEmitDetail.text || '').length));
     console.log('[claude-intercept] ' + String.fromCodePoint(0x21BA) + ' ре-эмит снимка по ' + reason +
       ': ' + (lastEmitDetail.count || 0) + ' сообщений');
-    try { window.dispatchEvent(new CustomEvent('ai-cm-full-history', { detail: lastEmitDetail })); } catch (e) { /* ignore */ }
+    try { window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.fullHistory, { detail: lastEmitDetail })); } catch (e) { /* ignore */ }
   }
   try {
     window.addEventListener('ai-cm-content-ready', function () { reEmitLastSnapshot('content-ready'); });

@@ -34,6 +34,8 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const CONTENT = require('./helpers/content-source.js').contentSource;
 const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+// P2-3: в бандле AI_CM_EVENTS живёт в общем скоупе; песочница получает его явно.
+const { AI_CM_EVENTS } = require('./helpers/ai-cm-events.js');
 const P = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');
 
 // Рез по балансу фигурных скобок (как в tests/gsa-autoexport.test.js).
@@ -118,6 +120,7 @@ function interceptCtx(over) {
   const loads = [];
   const logs = [];
   const ctx = {
+    AI_CM_EVENTS: AI_CM_EVENTS,
     MAX_CACHE_ENTRIES: 10,
     SETTLE_MS: 1000,
     SETTLE_MAX_TIDS: 50,

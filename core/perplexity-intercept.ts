@@ -17,6 +17,8 @@ import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
 // ESM (Roadmap Ph2): парсер Perplexity — тоже ES-модуль; window.parsePerplexityThread больше нет,
 // именованные экспорты втягиваются сборкой (esbuild) в этот же MAIN-бандл.
 import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../utils/perplexity-parser.ts';
+// P2-3: имена cross-world событий — из общего каталога.
+import { AI_CM_EVENTS } from '../utils/events.ts';
 (function () {
   if (window.__aiCmPerplexityInterceptInstalled) return;
   window.__aiCmPerplexityInterceptInstalled = true;
@@ -264,7 +266,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
     clearActiveRetry(); // v31: при смене convId страховой интервал очищается
     if (bootstrapTimer) { clearTimeout(bootstrapTimer); bootstrapTimer = null; }
     debugLog('log', '[perplexity-intercept] смена треда → состояние сброшено (slug=' + (currentConvId || '(не тред)') + ')');
-    try { window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); } catch (e) { /* ignore */ }
+    try { window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged)); } catch (e) { /* ignore */ }
     bootstrapTimer = setTimeout(function () { bootstrapSnapshot(); }, 1500);
   }
 
@@ -356,7 +358,7 @@ import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../util
     console.log('[perplexity-intercept] ' + String.fromCodePoint(0x1F4E5) + ' полный снимок (' + when + '): ' + parsed.count +
       ' сообщений, model=' + (model || '(неизвестно)'));
     try {
-      window.dispatchEvent(new CustomEvent('ai-cm-full-history', {
+      window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.fullHistory, {
         detail: {
           text: parsed.text, count: parsed.count, lastMessageText: parsed.lastText,
           modelSlug: model, messageTexts: parsed.pieces || [], messageIds: parsed.ids || [],
