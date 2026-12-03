@@ -8,6 +8,8 @@
 // P2-3: имя события — из общего каталога; classic-фрагмент по-прежнему делит
 // один скоуп с core/content.ts после конкатенации build.mjs.
 import { AI_CM_EVENTS } from '../utils/events.ts';
+// P2-3 (storage-keys): ключи хранилища — из общего каталога, без локальных дублей.
+import { AI_CM_LIVE_TAIL_PREFIX, AI_CM_PROVIDER_USAGE_PREFIX } from '../utils/storage-keys.ts';
 interface AiCmLiveTailRecord {
   v: number;
   site: string;
@@ -93,7 +95,6 @@ function aiCmLoadArchiveTier(convId: string, reason: string): void {
 // возвращается в MAIN и применяется ТОЛЬКО к пустому pending-ходу.
 // Хранится только текст последнего ответа: без URL/JWT/вложений; TTL 24 ч,
 // размерный cap, ключ на разговор.
-var AI_CM_LIVE_TAIL_PREFIX: string = 'aiCmLiveTail:';
 var AI_CM_LIVE_TAIL_TTL_MS: number = 24 * 60 * 60 * 1000;
 var AI_CM_LIVE_TAIL_MAX_CHARS: number = 256 * 1024;
 // Opt-out (options UI): default ON. undefined/true — журнал работает,
@@ -235,7 +236,6 @@ function aiCmLiveTailRemove(convId?: string): void {
 // содержит (живой замер hasUsage=0). Храним только число: без URL/токенов/текста.
 // TTL 24 ч, как у live-tail; ключ на разговор, чтобы SPA-возврат и F5 показывали
 // «в модель сейчас» без нового хода.
-var AI_CM_PROVIDER_USAGE_PREFIX: string = 'aiCmProviderUsage:';
 var AI_CM_PROVIDER_USAGE_TTL_MS: number = 24 * 60 * 60 * 1000;
 
 function aiCmProviderUsageKey(convId: string): string {

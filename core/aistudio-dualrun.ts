@@ -20,6 +20,8 @@
 import type { CaptureBatch } from '../types/capture';
 import { canonicalizeBatch } from '../utils/messages/canonicalize';
 import { canonicalBody, fnv1a32 } from '../utils/canonical-body';
+// P2-3 (storage-keys): ключи флага v2 — из общего каталога.
+import { AI_CM_V2_KEY, AI_CM_V2_MESSAGES_KEY } from '../utils/storage-keys.ts';
 import { debugLog, swallowSoft } from '../utils/debug';
 
 /** Старое сообщение адаптера: { role, content }. */
@@ -128,7 +130,7 @@ let installed = false;
 
 function sessionFlag(): boolean {
   try {
-    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem('aiCmV2Messages') === '1';
+    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(AI_CM_V2_MESSAGES_KEY) === '1';
   } catch (eSession) {
     return false;
   }
@@ -156,7 +158,7 @@ export function aiCmV2MessagesWarmFlag(): void {
 export function aiCmV2MessagesDefaultEnabled(): boolean {
   if (!storageRequested) loadStorageFlag();
   try {
-    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('aiCmV2Messages') === '0') return false;
+    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(AI_CM_V2_MESSAGES_KEY) === '0') return false;
   } catch (eSessionOff) {
     // private mode: opt-out из sessionStorage недоступен, default остаётся включённым
     swallowSoft(eSessionOff, 'content:v2-messages-default-flag');
@@ -169,8 +171,8 @@ function loadStorageFlag(): void {
   storageRequested = true;
   try {
     if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local) return;
-    chrome.storage.local.get('aiCmV2', function (data: Record<string, any>) {
-      const cfg = data && data.aiCmV2;
+    chrome.storage.local.get(AI_CM_V2_KEY, function (data: Record<string, any>) {
+      const cfg = data && data[AI_CM_V2_KEY];
       storageFlag = !!(cfg && cfg.messages === true);
       storageOff = !!(cfg && cfg.messages === false);
       if (storageFlag) debugLog('log', '[AI CM][v2-messages] flag=on source=storage');
