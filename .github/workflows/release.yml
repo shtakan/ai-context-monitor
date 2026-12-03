@@ -36,148 +36,40 @@ jobs:
       - name: Build bundles
         run: npm run build:prod
 
+      # P2-4: пакет собирает tools/package-chrome.mjs — тот же воспроизводимый
+      # артефакт, что проверяется локально (`npm run release:package`). Источник —
+      # собранный dist/: build:prod уже положил туда rewired-манифест, бандлы,
+      # страницы, _locales, icons, docs и privacy. Tool исключает *.map, добавляет
+      # LICENSE и фиксирует timestamp; инварианты состава закреплены в
+      # tests/release-tools.test.js. Пост-проверки ниже читают фактический ZIP.
       - name: Create ZIP
-        run: |
-          ZIP="ai-context-monitor-v${{ steps.version.outputs.VERSION }}.zip"
-          # v51 (PK1): собираем ТОЛЬКО из трекаемых файлов (git ls-files); исключения —
-          # фильтром на стороне git/grep, файлы передаются zip аргументами, -x не используется.
-          # v1.19 (M-6): docs/ больше НЕ исключается — руководство (docs/index.html) и
-          # скриншоты входят в пакет, чтобы ссылка «Помощь» в настройках работала офлайн.
-          # v1.18 (LOW-5, вариант Б): README.md в ZIP НЕ включается — \.md$ сохранён осознанно.
-          # Магазин Edge Add-ons берёт описание из листинга Partner Center (не из пакета),
-          # поэтому README в пакете не нужен; внутренняя документация (ARCHITECTURE_STANDARDS,
-          # RELEASE_*) тоже не должна уезжать пользователю. Офлайн-руководство — docs/index.html.
-          # v1.19.3 (CI-хотфикс): \.gitattributes исключён наравне с \.gitignore —
-          # правило нормализации EOL нужно репозиторию, а не пользовательскому пакету.
-          # v2.0.14 (Phase 2 step 2): из пакета убраны build-артефакты репозитория —
-          # сборщик (\.mjs$) и конфиг tsc (tsconfig\.json$) нужны репозиторию, а не
-          # пользователю, и в рантайме расширения не участвуют.
-          # Phase 3 step 1: dist/ стал самодостаточным, поэтому legacy-дерево исходников
-          # уходит из пакета. ^core/ и ^utils/ безопасны: все их файлы либо склеены в
-          # бандлы, либо перечислены в runtimeRegisteredFiles() и попадают в ZIP оверлеем
-          # dist/ (41 MAIN-world файлов, которые service worker регистрирует сам).
-          # Phase 3 step 6: кластер парсеров кадра вынесен в core/gemini-parse.js,
-          # поэтому runtime-файлов стало на один больше (было 18, стало 19) —
-          # сам исключающий фильтр ниже не менялся, файл приходит оверлеем dist/.
-          # Phase 3 step 9: SSE-кластер вынесен в core/gemini-sse.js — снова +1
-          # (было 19, стало 20); фильтр и здесь не тронут.
-          # Phase 3 step 10: кластер пагинации вынесен в core/pagination/pagination.js —
-          # ещё +1 (было 20, стало 21); фильтр по-прежнему не тронут, модуль приходит
-          # оверлеем dist/ (build.mjs выводит runtime-файлы из js[] регистрации).
-          # Phase 3 step 11: кластер лоадера вынесен в core/gemini-loader-scroll.js —
-          # снова +1 (было 21, стало 22); фильтр не тронут.
-          # Phase 3 step 12: ingest-кластер вынесен в core/gemini-ingest.js — ещё +1
-          # (было 22, стало 23); фильтр не тронут, модуль приходит оверлеем dist/.
-          # Phase 3 step 13.1: кластер оверлея вынесен в core/gemini-overlay.js — снова +1
-          # (было 23, стало 24); фильтр не тронут, модуль приходит оверлеем dist/.
-          # Phase 3 step 13.2: кластер архива вынесен в core/gemini-archive.js — снова +1
-          # (было 24, стало 25); фильтр не тронут, модуль приходит оверлеем dist/.
-          # Phase 3 step 13.3: кластер оракула полноты вынесен в core/gemini-oracle.js — снова +1
-          # (было 25, стало 26); фильтр не тронут, модуль приходит оверлеем dist/.
-          # Phase 3 step 14: все 15 связок __bind собраны в единую секцию ядра — состав
-          # runtime-файлов НЕ изменился (осталось 26 после шага 13.3), новых модулей шаг не
-          # добавляет; фильтр не тронут.
-          # Step D.1: кластер диагностики DeepSeek вынесен в core/deepseek-diag.js — снова +1
-          # (было 26, стало 27); фильтр не тронут, модуль приходит оверлеем dist/.
-          # Step D.2: кластер сетевого дозапроса DeepSeek (СЕКЦИЯ 9C) вынесен в
-          # core/deepseek-netsync.js — снова +1 (было 27, стало 28); фильтр не тронут,
-          # модуль приходит оверлеем dist/ (build.mjs выводит runtime-файлы из js[]).
-          # Step D.3: кластер REFETCH/URL-гигиены DeepSeek (СЕКЦИИ 10/10B) вынесен в
-          # core/deepseek-refetch.js — снова +1 (было 28, стало 29); фильтр не тронут,
-          # модуль приходит оверлеем dist/ (build.mjs выводит runtime-файлы из js[]).
-          # Step D.4: кластер цепочки/текста хода DeepSeek (СЕКЦИИ 5/6/7) вынесен в
-          # core/deepseek-parse.js — снова +1 (было 29, стало 30); фильтр не тронут,
-          # модуль приходит оверлеем dist/ (build.mjs выводит runtime-файлы из js[]).
-          # Step D.5: кластер CONV ID + детектора смены чата DeepSeek (СЕКЦИЯ 3) вынесен
-          # в core/deepseek-conv.js — снова +1 (было 30, стало 31); фильтр не тронут,
-          # модуль приходит оверлеем dist/.
-          # Step D.6: кластер EMIT DeepSeek (СЕКЦИЯ 4) вынесен в core/deepseek-emit.js —
-          # снова +1 (было 31, стало 32); фильтр не тронут, модуль приходит оверлеем dist/.
-          # Step D.7: кластер NETWORK DeepSeek (СЕКЦИИ 11/12) вынесен в core/deepseek-net.js —
-          # снова +1 (было 32, стало 33); фильтр не тронут, модуль приходит оверлеем dist/.
-          # Step D.8: кластер INGEST DeepSeek (СЕКЦИЯ 8) вынесен в core/deepseek-ingest.js —
-          # снова +1 (было 33, стало 34); фильтр не тронут, модуль приходит оверлеем dist/.
-          # Step D.9: SSE-кластер DeepSeek (СЕКЦИЯ 9) вынесен в core/deepseek-sse.js —
-          # снова +1 (было 34, стало 35); фильтр не тронут, модуль приходит оверлеем dist/.
-          # Step D.10: кластер FILES DeepSeek (очередь/догрузка вложений) вынесен в
-          # core/deepseek-files.js — снова +1 (было 35, стало 36); фильтр не тронут,
-          # модуль приходит оверлеем dist/.
-          # Step D.9: SSE-кластер DeepSeek (СЕКЦИЯ 9) вынесен в core/deepseek-sse.js —
-          # снова +1 (было 34, стало 35); фильтр не тронут, модуль приходит оверлеем dist/.
-          # Step D.10: кластер FILES DeepSeek (очередь/догрузка вложений) вынесен в
-          # core/deepseek-files.js — снова +1 (было 35, стало 36); фильтр не тронут,
-          # модуль приходит оверлеем dist/.
-          # Step D.9: SSE-кластер DeepSeek (СЕКЦИЯ 9) вынесен в core/deepseek-sse.js —
-          # снова +1 (было 34, стало 35); фильтр не тронут, модуль приходит оверлеем dist/.
-          # Step D.10: кластер FILES DeepSeek (очередь/догрузка вложений) вынесен в
-          # core/deepseek-files.js — снова +1 (было 35, стало 36); фильтр не тронут,
-          # модуль приходит оверлеем dist/.
-          # Phase 3 (payload, шаг 1): предикаты и хелперы payload вынесены в
-          # core/gemini-payload.js — ещё +1 (было 36, стало 37); фильтр не тронут,
-          # модуль приходит оверлеем dist/ (build.mjs выводит runtime-файлы из js[]).
-          # Phase 3 (ядро состояния, шаг 5): Кластер 6 — 101 объявление состояния — вынесен
-          # из ядра в core/gemini-state.js; ядро читает и пишет его через window.AiCmGeminiState.
-          # Файл приходит оверлеем dist/ (build.mjs выводит runtime-файлы из js[]),
-          # поэтому список MAIN-world файлов вырос ещё на один: было 40, стало 41.
-          # options/options\.js$ и ^print/print\.js$ исключены как бандлируемые входы:
-          # оверлей кладёт их бандлы в корень пакета (options.js, print.js), а сами
-          # HTML-страницы подменяются rewired-копиями из dist/.
-          # Phase 3 step 3: privacy/privacy.html и docs/index.html больше не грузят
-          # options/i18n-apply.js — они переведены на бандл dist/shared-i18n.js, поэтому
-          # файл выходит из пакета отдельной ступенью конвейера (см. ниже), а не правкой
-          # регулярки: фильтрующую строку ниже пинуют тесты M-6 (гигиена релиза) и M-10
-          # («ровно одна такая строка», набор токенов), поэтому её текст не изменён.
-          # PK1 (аудит 2026-08-26): добавлены ^step-.*\.diff$, ^tsc_err\.txt$ и ^docs\/videos/ —
-          # черновики .diff/.txt и demo-видео не должны попадать в релизный ZIP. '\/' вместо '/'
-          # в POSIX ERE (GNU grep) эквивалентен литеральному слэшу, но не образует здесь
-          # подстроку "docs/", которую запрещает пин M-6 (tests/docs-hygiene.test.js): иначе он
-          # не отличит узкое docs/videos/ от исключения всей docs/ (руководство обязано ехать).
-          # tsconfig.*.json — dev-конфиги (strict/chrome), в ZIP не входят.
-          git ls-files -z | grep -zvE '(\.github/|\.gitignore|\.gitattributes|\.clineignore|tools/|tests/|^core/|^utils/|^adapters/|^options/options\.(js|ts)$|^print/print\.(js|ts)$|^parser/.*\.ts$|^types/|\.kilo/|coverage/|\.mjs$|tsconfig(\.[a-z][a-z0-9-]*)?\.json$|\.md$|package(-lock)?\.json$|^step-.*\.diff$|^tsc_err\.txt$|^docs\/videos/)' | grep -zvxE 'options/i18n-apply\.(js|ts)' | xargs -0 zip -q "$ZIP"
-          # v2.0.14 (Phase 2 step 2): поверх legacy-дерева кладём собранные бандлы.
-          # Пути передаются так же — относительно корня репозитория, поэтому
-          # одноимённые записи (manifest.json, options/options.html, print/print.html,
-          # privacy/privacy.html, docs/index.html) ЗАМЕНЯЮТ legacy-копии, а бандлы
-          # (background.js, content.js, options.js, print.js, shared-i18n.js),
-          # docs/screenshots/ и _locales/ появляются в корне пакета. Именно rewired-копии
-          # manifest.json и четырёх страниц определяют, что запускает Chrome:
-          # 5 бандлов + 41 MAIN-world файлов, которые service worker регистрирует сам.
-          # Файлы перечисляются find-ом (а не 'zip -r dist'), чтобы записи в архиве
-          # гарантированно не получили префикс 'dist/' и совпали с legacy-именами.
-          # v2.0.21 (hotfix): find/sed/xargs/zip обязаны идти В ОДНОЙ подоболочке с
-          # cwd=dist. В v2.0.20 zip исполнялся в корне репозитория, где dist-относительных
-          # имён не существует, — zip молча пропускал их, и пакет уезжал без бандлов
-          # (background.js, content.js, options.js, print.js, shared-i18n.js). Архив
-          # адресуется абсолютным путём, потому что cwd подоболочки — dist/.
-          ( cd dist && find . -type f | sed 's|^\./||' | xargs zip -q "$GITHUB_WORKSPACE/$ZIP" )
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: node tools/package-chrome.mjs --dist dist --out "ai-context-monitor-v${VERSION}.zip"
 
       # Phase 3 step 2: инвариант состава JS в пакете. Шаг ниже ручается за то, что
       # ЗАПРЕЩЁННЫХ путей нет; этот — за то, что все .js в архиве ИЗВЕСТНЫ. Это две
-      # независимые ошибки: фильтр может вычистить tests/ и всё равно пропустить
-      # случайный корневой скрипт, а оверлей dist/ — не доложить runtime-файл.
+      # независимые ошибки: tool может не доложить runtime-файл, а пост-проверка
+      # состава — пропустить лишний корневой скрипт.
       #
       # Проверка идёт по фактическому архиву (unzip -Z1), а не по симуляции
-      # исключающего фильтра: симуляция дублировала бы регулярку исключений и
-      # разошлась бы с ней при первой же правке (а тест M-6 требует ровно одну
-      # такую строку), тогда как проверка артефакта ловит и фильтр, и оверлей сразу.
+      # фильтра: проверка артефакта ловит и потерю, и лишний файл сразу.
       #
       # Алгоритм:
       #   1) allowlist = источник истины, а не список в коде: все .js из собранного
       #      dist/ (в архиве они лежат без префикса dist/, поэтому './' снимается
       #      sed-ом) + любые собственные .js в docs/ и privacy/ (сегодня таких нет —
       #      правило на будущее, чтобы добавление скрипта в руководство не валило
-      #      релиз). Phase 3 step 3: легаси-файл options/i18n-apply.js из allowlist
-      #      УБРАН — privacy/privacy.html и docs/index.html переведены на бандл
-      #      dist/shared-i18n.js, а сам файл вырезается из архива ступенью
-      #      grep -zvxF в шаге Create ZIP. Его появление в архиве = регрессия;
+      #      релиз). Phase 3 step 3: легаси-файл options/i18n-apply.js в allowlist
+      #      НЕ входит — privacy/privacy.html и docs/index.html переведены на бандл
+      #      dist/shared-i18n.js. Его появление в архиве = регрессия;
       #   2) берём все .js из архива (unzip -Z1) и вычитаем allowlist
       #      (grep -vxF -f — точное совпадение целой строки, не подстрока);
       #   3) непустая разность = неожиданный файл → exit 1 с его путём; нулевое
-      #      число .js в архиве — тоже ошибка (сломан фильтр или оверлей dist/);
+      #      число .js в архиве — тоже ошибка (сломан Build bundles или tool);
       #   4) v2.0.21: ОБРАТНАЯ разность — каждый .js из allowlist обязан найтись в
       #      архиве. До этого шаг проверял только «в архиве нет лишнего» и промолчал
-      #      бы, если оверлей dist/ потерял файл: именно так v2.0.20 уехал без
-      #      бандлов (find шёл в dist/, а zip — в корне репозитория);
+      #      бы, если tool потерял файл: именно так v2.0.20 уехал без бандлов;
       #   5) v2.0.21: rewired-манифест — статический пин строки
       #      "service_worker": "background.js". Legacy-манифест ссылается на core/*.js,
       #      которых в пакете нет, поэтому подмена manifest.json обязательна.
@@ -200,7 +92,7 @@ jobs:
           echo "total: $TOTAL (allowlist: $(wc -l < "$ALLOW"))"
 
           if [ "$TOTAL" -eq 0 ]; then
-            echo "::error::в ZIP нет ни одного .js — сломан фильтр исключений или оверлей dist/"
+            echo "::error::в ZIP нет ни одного .js — сломан Build bundles или tools/package-chrome.mjs"
             exit 1
           fi
 
@@ -208,7 +100,7 @@ jobs:
           UNEXPECTED=$(printf '%s\n' "$JS_IN_ZIP" | grep -vxF -f "$ALLOW" || true)
           if [ -n "$UNEXPECTED" ]; then
             printf '%s\n' "$UNEXPECTED" | while IFS= read -r f; do
-              echo "::error::Unexpected JS file in package: $f. Add to allowlist or exclude in grep filter."
+              echo "::error::Unexpected JS file in package: $f. Add to allowlist or fix tools/package-chrome.mjs."
             done
             exit 1
           fi
@@ -227,7 +119,7 @@ jobs:
           MISSING=$(grep -vxF -f "$RUNNER_TEMP/js-in-zip.txt" "$ALLOW" || true)
           if [ -n "$MISSING" ]; then
             printf '%s\n' "$MISSING" | while IFS= read -r f; do
-              echo "::error::Missing JS file in package: $f. Пакет собран не из dist/: zip исполнялся не в каталоге dist/ (см. v2.0.21 в шаге Create ZIP)."
+              echo "::error::Missing JS file in package: $f. Пакет собран не из dist/: проверьте шаг Create ZIP и tools/package-chrome.mjs --dist dist."
             done
             exit 1
           fi
@@ -246,8 +138,7 @@ jobs:
           # PK1 (аудит 2026-08-26): контроль не-JS служебных артефактов — тот же принцип, что
           # и у проверки состава в шаге Verify ZIP contents: ручаемся по фактическому архиву,
           # а не по симуляции фильтра. Запрещены черновики .diff, любые .txt (LICENSE.txt
-          # допускается, если появится) и demo-видео из docs/videos/.
-          echo "--- (6) служебные артефакты: .diff / .txt / docs/videos/ ---"
+          # допускается, если появится) и demo-видео из docs/videos/.          echo "--- (6) служебные артефакты: .diff / .txt / docs/videos/ ---"
           ARTIFACTS=$(unzip -Z1 "$ZIP" | grep -E '\.diff$|\.txt$|^docs/videos/' | grep -vx 'LICENSE\.txt' || true)
           if [ -n "$ARTIFACTS" ]; then
             printf '%s\n' "$ARTIFACTS" | while IFS= read -r f; do
@@ -263,6 +154,8 @@ jobs:
           # и падаем, если внутрь просочились служебные пути (tests/, node_modules/,
           # .git/, package-lock.json). Дополнительно требуем наличие руководства:
           # без docs/index.html ссылка «Помощь» в options-футере неработоспособна.
+          # P2-4: пакет собирает tools/package-chrome.mjs из dist/; шаг проверяет
+          # фактический артефакт и не зависит от способа сборки.
           ZIP="ai-context-monitor-v${{ steps.version.outputs.VERSION }}.zip"
           unzip -l "$ZIP"
           echo "--- forbidden paths ---"

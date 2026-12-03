@@ -737,9 +737,10 @@ describe('Step D.9: core/deepseek-sse.js — контракт модуля SSE (
     expect(bg).toContain('перехватчик DeepSeek v12 зарегистрирован');
     expect(bg).not.toContain('перехватчик DeepSeek (v12) зарегистрирован');
 
-    // release.yml: счётчик MAIN-world файлов равен факту (37 = 5 бандлов + 32 модулей/ядер)
+    // P2-4: ZIP собирает tools/package-chrome.mjs из dist/; текстовый счётчик
+    // MAIN-world в release.yml больше не дублируется — источник истины build.mjs/background.
     const yml = DS.readSource('.github/workflows/release.yml');
-    expect((yml.match(/41 MAIN-world/g) || [])).toHaveLength(2);
+    expect(yml).toContain('node tools/package-chrome.mjs');
     expect(yml).not.toContain('40 MAIN-world');
 
     // размеры: ядро 1657 → 1218, модуль 702 (пины D.7/D.8/D.9; D.10 добавил 39 строк,
