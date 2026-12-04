@@ -19,6 +19,15 @@
 - Desktop apps 2.4.5 (2026-12-04): DeepSeek-Monitor **1.3.5** (`454f17f`,
   tag `v1.3.5`), Google-AI-Monitor **1.2.5** (`1918642`, tag `v1.2.5`);
   встроенное расширение **2.4.5**; MSI SHA-256 `84efd6d5…` / `45dffdbd…`.
+- **Desktop free-mode updater (2026-12-04, не релиз):** оба app-репозитория
+  переведены на собственный Tauri 2.12.7 shell +
+  `tauri-plugin-updater` (minisign, HTTPS GitHub Releases, passive MSI).
+  Версии приложений не менялись; расширение 2.4.5. Pake — референс, fallback
+  не понадобился. QA: check/download/minisign/SHA-256/rollout/kill-switch/
+  no-downgrade/offline/ACL/hotkeys/downloads/popups — PASS; UAC/Win10/диск/
+  обрыв — ручная матрица. Production-релиз заблокирован до production minisign
+  key + GitHub secrets. ADR: `docs/decisions/desktop-free-mode-updater.md`;
+  evidence: `acceptance/04.12.26/desktop-updater/REPORT.md`.
 - handoff следующей сессии (backlog P2):
   `SESSION-HANDOFF-2026-12-04-backlog.md`
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;

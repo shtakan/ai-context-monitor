@@ -1,0 +1,125 @@
+# REPORT — desktop free-mode updater (DeepSeek pilot + Google)
+
+Дата: 2026-12-04. Автор: session. Статус: реализовано, локальные QA-гейты
+пройдены; production-релиз ждёт ключей владельца и ручной UAC-матрицы.
+
+## 1. Что сделано
+
+Оба desktop-приложения переведены с Pake CLI 3.21.0 на собственный Tauri
+2.12.7 shell с официальным `tauri-plugin-updater`:
+
+| | DeepSeek-Monitor | Google-AI-Monitor |
+|---|---|---|
+| Repo | `~/ai-desktop-app` | `~/google-ai-desktop-app` |
+| App version | 1.3.5 (не менялась) | 1.2.5 (не менялась) |
+| Bundled extension | 2.4.5 | 2.4.5 |
+| Identifier | `com.deepseek.monitor` | `com.shtakan.googleaimonitor` |
+| UpgradeCode | `{BE916D6F-40E7-5500-A0DD-3BA602C6984C}` | `{1C20C118-69EF-5D6B-B87E-72ECDC2A4AAA}` |
+| Publisher | `deepseek` | `shtakan` |
+| Profile | `%APPDATA%\DeepSeek-Monitor` | `%APPDATA%\Google-AI-Monitor` |
+| Endpoint stable | `.../deepseek-monitor-desktop/releases/latest/download/latest.json` | `.../google-ai-monitor/releases/latest/download/latest.json` |
+
+Ключевые файлы (в обоих репозиториях):
+
+- `src-tauri/src/lib.rs` — главное окно, WebView2 profile, popups,
+  reserved updater route `https://updates.ai-context-monitor.invalid/open`;
+- `src-tauri/src/download.rs` — Pake-паритет downloads (Downloads, без overwrite,
+  WebView2 UI);
+- `src-tauri/src/updater.rs` — check/download/install, minisign + SHA-256,
+  rollout/kill-switch/no-downgrade, snooze, privacy log;
+- `src-tauri/tauri.conf.json` — MSI, per-machine, UpgradeCode, passive updater;
+- `src-tauri/capabilities/updater.json` — capability только для окна `updater`;
+- `updater-ui/` — локальное окно обновления;
+- `tools/make-update-manifest.mjs`, `tools/check-updater-config.mjs`,
+  `tools/tests/update-manifest.test.mjs`;
+- `.github/workflows/build.yml`, `.github/workflows/release.yml`;
+- `docs/UPDATER.md`, `docs/UPDATER-QA.md`, `docs/decisions/free-mode-updater.md`.
+
+Pake-бандлы (`build-pake-bundle.js`) расширены кнопкой «⟳ Обновления приложения»
+и hotkey `Ctrl+Alt+U`; остальное поведение не менялось.
+
+## 2. Этапы и гейты
+
+| Этап | Результат |
+|---|---|
+| 0 Spike + ADR | Custom shell выбран; parity checklist в ADR; Pake fallback не нужен |
+| 1 Контракт | SemVer, stable/beta, latest.json, notes, SHA-256, .sig, no-downgrade, rollback/kill-switch — `docs/UPDATER.md` |
+| 2 Build/release CI | Windows workflows готовы; GitHub Actions не запускались (нет push/secrets) |
+| 3 Updater core | check → download → minisign → SHA-256 → passive MSI; timeout 30 s, proxy env, offline error |
+| 4 UX | Неблокирующее окно, notes, Install/Later, progress, errors, Restart+Install, manual link/hash |
+| 5 Security | HTTPS-only gate, signature before install, SHA-256, ACL updater-окна, no-downgrade, profile вне install dir |
+| 6 Packaging | MSI `ALLUSERS=1`, per-machine, UpgradeCode сохранён; version-sync app/ext |
+| 7 QA matrix | Большинство PASS; UAC/Win10/disk-full/interrupted — MANUAL/TODO |
+| 8 Rollout | Механизм rollout/kill-switch готов; canary 5 % не запускался |
+
+## 3. Локальные тесты (DeepSeek pilot)
+
+QA: app 1.3.5, QA MSI 1.3.6 (`5933cffc…20c43`), тестовый minisign-ключ,
+локальный HTTP endpoint (QA-only).
+
+- Check 1.3.5 → 1.3.6: `available`, notes/SHA-256/rollout.
+- Download: `ready`, 2 830 336 B, minisign verified.
+- Битая подпись: `Invalid encoding in minisign data` → отказ.
+- Неверный SHA-256: `SHA-256 mismatch` → отказ.
+- Downgrade 1.3.4: `uptodate`.
+- `disabled:true` и `rollout:0`: `disabled`.
+- Rollout cohort 8: `rollout=1` → `paused`, `rollout=100` → `available`.
+- Offline: phase `error`, manual fallback.
+- Remote ACL: CDP `Command updater_state not allowed by ACL`.
+- Hotkeys: `Ctrl+Alt+,` (overlay), `Ctrl+Alt+H` (hide/show), `Ctrl+Alt+U`
+  (updater window).
+- Downloads: blob → `%USERPROFILE%\Downloads\ai-cm-download-test.txt` (11 B).
+- Popups: `window.open` → отдельное окно, `opener=true`, расширение не
+  инжектится, `window.close()` работает.
+- Single instance: второй процесс завершился, первый жив.
+- Manifest 2.4.5, badge, intercept installed, `__TAURI__` отсутствует.
+- QA MSI: `ALLUSERS=1`, `ProductVersion=1.3.6`, publisher `deepseek`.
+- Production MSI: `ProductName=DeepSeek-Monitor`, `ProductVersion=1.3.5`,
+  `UpgradeCode={BE916D6F-…}`, `ALLUSERS=1`.
+
+## 4. Локальные тесты (Google)
+
+- `cargo check`, `cargo test` (5/5), `rustfmt --check`.
+- `npm test` 5/5, `check:version` 13 points, `check:updater` PASS.
+- Bundle 0.63 МБ; `node --check` PASS.
+- QA app 1.2.5 + copied profile: badge/intercept/manifest 2.4.5, settings
+  nonce работает (статистика в srcdoc), `Ctrl+Alt+,` overlay, `Ctrl+Alt+U`
+  updater window, remote ACL DENIED.
+- Download blob → Downloads (18 B).
+- Updater check 1.2.5 → 1.2.6: `available`; download 2 822 144 B → `ready`
+  (minisign verified).
+- QA MSI: `ALLUSERS=1`, `ProductVersion=1.2.6`, publisher `shtakan`.
+- Production MSI: `ProductName=Google-AI-Monitor`, `ProductVersion=1.2.5`,
+  `UpgradeCode={1C20C118-…}`, `ALLUSERS=1`.
+
+## 5. Секреты, которые нужны владельцу
+
+1. Создать production minisign key:
+   `npx tauri signer generate -w <offline-path>\<app>.key`.
+2. Записать `.pub` в `src-tauri/tauri.conf.json` → `plugins.updater.pubkey`.
+3. GitHub secrets:
+   - `TAURI_SIGNING_PRIVATE_KEY` — содержимое приватного ключа;
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — пароль.
+4. Прогнать `npm run check:updater:release` в обоих репозиториях.
+5. Сделать backup ключа/пароля офлайн.
+
+Без этого release-workflow падает на гейте; production-обновления не могут быть
+подписаны. QA-ключ, использованный в этой сессии, лежит вне репозитория и не
+должен попасть в production.
+
+## 6. Что осталось
+
+- Владелец: production key + GitHub secrets + первый release через tag.
+- Ручная матрица: полная установка MSI поверх Pake-версии, UAC cancel,
+  Windows 10 x64, диск полон, обрыв загрузки, AV/SmartScreen.
+- Первый canary: 5 % → 25 % → 100 %, мониторинг downloads/issues/log.
+- Push/release — только по отдельному указанию владельца.
+
+## 7. Принятые ограничения free-mode
+
+- Нет Authenticode: «Неизвестный издатель»/SmartScreen.
+- Нет платного хостинга/подписи; доступность зависит от GitHub Releases.
+- Нет серверной телеметрии; canary оценивается по загрузкам/обращениям.
+- Self-signed сертификат не используется и не выдаётся за publisher trust.
+- Заявка в SignPath Foundation/OSSign — опционально, не блокер; Authenticode
+  можно добавить в CI позже без смены архитектуры.
