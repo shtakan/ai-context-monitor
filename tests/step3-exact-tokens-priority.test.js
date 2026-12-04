@@ -294,7 +294,7 @@ describe('Шаг 4: при BYOK без точного числа эвристи�
   });
 
   test('S13 (D3): держание осталось ТОЛЬКО у отрисовки; число пишется безусловно', () => {
-    const draw = fnDecl(CONTENT, 'processAndSend');
+    const draw = fnDecl(CONTENT, 'aiCmProcessCollectMetrics');
     const GATE = 'const byokHeuristicHold = aiCmHeuristicHoldForByok(svc, fullText);';
     expect(draw).toContain(GATE);
     const iGate = draw.indexOf(GATE);
@@ -316,7 +316,8 @@ describe('Шаг 4: при BYOK без точного числа эвристи�
     expect(drawHoldCode).not.toContain('lastWidgetData');
     expect(drawHoldCode).not.toContain('maxTokenCount');
     expect(badgeStage.indexOf('updateWidget(badgeData.percentage')).toBeGreaterThan(iDrawHold);
-    expect(draw.indexOf('aiCmPublishAfterMetric(')).toBeGreaterThan(draw.indexOf('aiCmDrawBadgeStage('));
+    const commit = fnDecl(CONTENT, 'aiCmProcessCommitAndPublish');
+    expect(commit.indexOf('aiCmPublishAfterMetric(')).toBeGreaterThan(commit.indexOf('aiCmDrawBadgeStage('));
     expect(PUBLISH).toContain('aiCmScheduleAutoExport(snapshotPercentage);');
   });
 

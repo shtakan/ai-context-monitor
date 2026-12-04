@@ -116,7 +116,7 @@ const INTERCEPT = readCore('core/qwen-intercept.ts',
     const listener = CONTENT.slice(CONTENT.indexOf('addEventListener(AI_CM_EVENTS.conversationChanged'));
     expect(listener).toContain('aiCmQwenStaleDomFingerprint = aiCmLastAdapterFingerprint');
     // Отпечаток каждого прохода обновляется в processAndSend.
-    const send = CONTENT.slice(CONTENT.indexOf('function processAndSend('));
+    const send = CONTENT.slice(CONTENT.indexOf('function aiCmProcessCollectMetrics('));
     expect(send).toContain('aiCmLastAdapterFingerprint = aiCmMessagesFingerprint(adapterMsgs)');
     // Предохранитель от вечного hold.
     expect(CONTENT).toContain('maxHoldMs: 8000');

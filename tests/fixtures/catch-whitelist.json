@@ -416,7 +416,7 @@
       "file": "core/content.ts",
       "category": "best-effort-guard",
       "lines": [
-        2376
+        2421
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cidArcCh = getCurrentConvId() || ''; if (cidArcCh) { var archKeyCh ="
     },
@@ -447,11 +447,11 @@
         1352,
         1354,
         1359,
-        1757,
-        1766,
-        2256,
-        2282,
-        2284
+        2071,
+        2131,
+        2301,
+        2327,
+        2329
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: aiCmQwenInitDiag('reshoot-awake-send', {});"
     },
@@ -496,7 +496,7 @@
         876,
         1102,
         1611,
-        2074
+        2140
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiBatchexecuteParser &&"
     },
@@ -506,7 +506,7 @@
       "lines": [
         97,
         372,
-        2134
+        2179
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.g"
     },
@@ -522,7 +522,7 @@
       "file": "core/content.ts",
       "category": "parse-guard",
       "lines": [
-        2318
+        2363
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var BdiagHot = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportB"
     },
@@ -1506,9 +1506,9 @@
         80,
         83,
         151,
-        1893,
-        1925,
-        1940
+        1949,
+        1981,
+        1996
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: for (var i = 0; i < diagRing.length; i++) printDiag(diagRing[i][0], diag"
     },
@@ -1516,8 +1516,8 @@
       "file": "core/qwen-intercept.ts",
       "category": "event-guard",
       "lines": [
-        1978,
-        2000
+        2034,
+        2056
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); dis"
     },
@@ -1542,9 +1542,9 @@
       "file": "core/qwen-intercept.ts",
       "category": "local-helper-guard",
       "lines": [
-        2008,
-        2012,
-        2013
+        2064,
+        2068,
+        2069
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkChatChange();"
     },

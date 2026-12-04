@@ -669,15 +669,27 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     return { turn: added, created: true };
   }
 
-  // O-39/O-56: разбор payload истории (content_list/reasoning, tool-extras, files,
-  // native-chain) вынесен в utils/qwen-history-parser.ts (Stage 19). Здесь — только
-  // применение разбора к turns: applyHistoryPayload/recordTurn/emitSnapshot.
+  interface QwenHistoryPrepared {
+    m: any;
+    parsed: QwenParsedHistory;
+    fullDoc: boolean;
+    chatId: string;
+    payload: any;
+  }
+  interface QwenHistoryApplied {
+    applied: number;
+    created: any[];
+    pageTurns: QwenTurn[];
+    filesOnlyTurns: number;
+    lastUsage: any;
+    lastResponseId: string;
+    lastModel: string;
+  }
+  type QwenHistoryPreparedResult = QwenHistoryPrepared | { skip: QwenApplyResult };
 
-  // Ходы истории → то же состояние turns (recordTurn) и ТОТ ЖЕ снимок (emitSnapshot): reasoning
-  // уезжает в detail.messages[].reasoning и в текст хода секциями [REASONING]/[ANSWER].
-  // usage для снимка — usage ПОСЛЕДНЕГО assistant-хода (как у стрима: последний кумулятивный).
-  function applyHistoryPayload(payload: any, meta?: QwenHistoryMeta): QwenApplyResult {
-    var m = meta || {}; var pgRaw = payload && payload.data && payload.data.chat && payload.data.chat.history ? payload.data.chat.history.pagination : null; var fullDoc = (m.full === true) || (typeof isFullHistoryUrl === 'function' && isFullHistoryUrl(m.url) && !pgRaw); /* O-57: полная история принята → страницу пагинации не применяем (до парсинга и recordTurn) */ if (fullHistoryBlocksPage(m.chatId || currentChatId || lastReqChatId, m.url, m)) return skipFullHistoryPage(m);
+  // Full-history/pagination guard + разбор payload: до записи turns.
+  function aiCmQwenPrepareHistoryPage(payload: any, meta?: QwenHistoryMeta): QwenHistoryPreparedResult {
+    var m = meta || {}; var pgRaw = payload && payload.data && payload.data.chat && payload.data.chat.history ? payload.data.chat.history.pagination : null; var fullDoc = (m.full === true) || (typeof isFullHistoryUrl === 'function' && isFullHistoryUrl(m.url) && !pgRaw); /* O-57: полная история принята → страницу пагинации не применяем (до парсинга и recordTurn) */ if (fullHistoryBlocksPage(m.chatId || currentChatId || lastReqChatId, m.url, m)) return { skip: skipFullHistoryPage(m) };
     var parsed: QwenParsedHistory = parseQwenHistory(payload, { diag: diagTag });
     // BUG-24 (диагностика): что именно пришло в разборе — до записи turns/userTurns.
     try {
@@ -687,7 +699,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     } catch (eParsedSum) { swallow(eParsedSum, 'qwen:parsed-summary'); }
     if (!parsed.messages.length) {
       diagTag('qwen-history', { ts: Date.now(), event: 'skip', reason: 'no-messages', url: m.url || '' });
-      return { added: 0, foreign: false, messages: 0 };
+      return { skip: { added: 0, foreign: false, messages: 0 } };
     }
     var chatId = m.chatId || parsed.chatId || currentChatId || lastReqChatId || '';
     if (chatId) {
@@ -699,7 +711,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       // что у потоковой ветки (skip-request reason=other-chat).
       diagLine('skip-request', { reason: 'other-chat', req: String(m.chatId).slice(0, 8) });
       diagTag('qwen-history', { ts: Date.now(), event: 'skip', reason: 'other-chat', url: m.url || '' });
-      return { added: 0, foreign: true };
+      return { skip: { added: 0, foreign: true } };
     }
     // BUG-25 (follow-up): если последний assistant этой страницы уже финализирован,
     // запись журнала для него больше не нужна. responseId в clear-событии защищает
@@ -712,6 +724,11 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
         break;
       }
     } catch (eClearScan) { swallow(eClearScan, 'qwen:live-tail-clear-scan'); }
+    return { m: m, parsed: parsed, fullDoc: fullDoc, chatId: chatId, payload: payload };
+  }
+
+  // Применение parsed-ходов к turns: recordTurn, вложения, file-only заглушки.
+  function aiCmQwenApplyParsedHistory(parsed: QwenParsedHistory, m: any, chatId: string): QwenHistoryApplied {
     var pendingUserKey = '';
     var pendingUserText = '';
     // R2: вложения ТЕКУЩЕГО вопроса. Очередь вложений ставится после recordTurn: только там
@@ -849,6 +866,31 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       pendingUserText = '';
       pendingUserFiles = [];
     }
+    return {
+      applied: applied,
+      created: created,
+      pageTurns: pageTurns,
+      filesOnlyTurns: filesOnlyTurns,
+      lastUsage: lastUsage,
+      lastResponseId: lastResponseId,
+      lastModel: lastModel
+    };
+  }
+
+  // Хвост страницы: чистка цепочки, пагинация, снимок и emit.
+  function aiCmQwenEmitHistorySnapshot(prepared: QwenHistoryPrepared, appliedRes: QwenHistoryApplied): QwenApplyResult {
+    var parsed = prepared.parsed;
+    var m = prepared.m;
+    var chatId = prepared.chatId;
+    var fullDoc = prepared.fullDoc;
+    var payload = prepared.payload;
+    var applied = appliedRes.applied;
+    var created = appliedRes.created;
+    var pageTurns = appliedRes.pageTurns;
+    var filesOnlyTurns = appliedRes.filesOnlyTurns;
+    var lastUsage = appliedRes.lastUsage;
+    var lastResponseId = appliedRes.lastResponseId;
+    var lastModel = appliedRes.lastModel;
     if (!applied) {
       diagTag('qwen-history', { ts: Date.now(), event: 'skip', reason: 'no-turns', url: m.url || '' });
       return { added: 0, foreign: false, messages: parsed.messages.length };
@@ -955,6 +997,20 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     });
     // O-53: added — сколько ходов добавила ИМЕННО эта страница (для pqStep), foreign=false.
     return { added: created.length, foreign: false, messages: parsed.messages.length };
+  }
+
+  // O-39/O-56: разбор payload истории (content_list/reasoning, tool-extras, files,
+  // native-chain) вынесен в utils/qwen-history-parser.ts (Stage 19). Здесь — только
+  // применение разбора к turns: applyHistoryPayload/recordTurn/emitSnapshot.
+
+  // Ходы истории → то же состояние turns (recordTurn) и ТОТ ЖЕ снимок (emitSnapshot): reasoning
+  // уезжает в detail.messages[].reasoning и в текст хода секциями [REASONING]/[ANSWER].
+  // usage для снимка — usage ПОСЛЕДНЕГО assistant-хода (как у стрима: последний кумулятивный).
+  function applyHistoryPayload(payload: any, meta?: QwenHistoryMeta): QwenApplyResult {
+    var prepared = aiCmQwenPrepareHistoryPage(payload, meta);
+    if ('skip' in prepared) return prepared.skip;
+    var applied = aiCmQwenApplyParsedHistory(prepared.parsed, prepared.m, prepared.chatId);
+    return aiCmQwenEmitHistorySnapshot(prepared, applied);
   }
 
   // ---- v83 (MCP-синк): заказ сетевого снимка (MAIN → ISOLATED) ----

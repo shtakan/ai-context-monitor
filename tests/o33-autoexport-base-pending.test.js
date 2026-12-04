@@ -565,7 +565,7 @@ describe('O-33 R5: O-11/O-31/O-27/O-15…O-20/O-28/O-9 — маркеры и б�
     expect(MGR_SRC).not.toContain('AI_CM_BADGE_HOLD');
     expect(PIPELINE_SRC).not.toContain('aiCmBadgeHold');
     expect(PIPELINE_SRC).not.toContain('AI_CM_BADGE_HOLD');
-    const draw = fnDecl(CONTENT, 'processAndSend');
+    const draw = fnDecl(CONTENT, 'aiCmProcessCommitAndPublish');
     expect(draw).not.toContain('maybeAutoExport(percentage);');
     // 2.4 Stage 10: ветвление щита — в aiCmDrawBadgeStage (core/widget.ts),
     // вызов стадии стоит ДО публикации метрики в processAndSend.
