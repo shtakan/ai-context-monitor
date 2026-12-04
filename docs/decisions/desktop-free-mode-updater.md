@@ -24,6 +24,8 @@ fallback. Предупреждение Windows «Неизвестный изда
 shell** в своих репозиториях:
 
 - `tauri-plugin-updater` (minisign, passive MSI);
+- restart после установки — Rust `app.restart()`; отдельный
+  `tauri-plugin-process` не нужен, JS process API не используется;
 - `tauri-plugin-single-instance`;
 - `tauri-plugin-window-state` (label `pake` — состояние Pake-эпохи читается);
 - `tauri-plugin-opener` (ручная ссылка на GitHub Release);
