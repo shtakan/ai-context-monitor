@@ -20,7 +20,7 @@
   tag `v1.3.5`), Google-AI-Monitor **1.2.5** (main `1918642`, tag `v1.2.5`);
   встроенное расширение **2.4.5**; MSI SHA-256 `84efd6d5…` / `45dffdbd…`.
   Feature-ветки updater (не запушены): DeepSeek `feature/free-mode-updater`
-  `71ded2b`, Google `feature/free-mode-updater` `3c95919`.
+  `07fadb2`, Google `feature/free-mode-updater` `a74fb69`.
 - **Desktop free-mode updater (2026-12-04, не релиз):** оба app-репозитория
   переведены на собственный Tauri 2.12.7 shell +
   `tauri-plugin-updater` (minisign, HTTPS GitHub Releases, passive MSI).
