@@ -1,13 +1,18 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-03.
+Обновлено 2026-12-04.
 
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD `5b8bc99`); release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
-- version: **`2.4.4`** (`manifest.json`, `package.json`, `package-lock.json`)
+- branch: `main` (HEAD — коммит `chore(release): bump to 2.4.5`);
+  release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- version: **`2.4.5`** (`manifest.json`, `package.json`, `package-lock.json`)
+- 2.4.5 подготовлен 2026-12-04: live **Chrome 8/8 + Firefox 3/3 PASS**,
+  Qwen-экспорт 678 167 B / тело 594 645 / SHA-256 `3a08eada…` совпал;
+  push, тег `v2.4.5`, GitHub Release, AMO и desktop apps — **шаг владельца**.
+  Evidence: `acceptance/04.12.26/release-2.4.5/`.
 - handoff следующей сессии (live 2.4.5 + релиз):
   `SESSION-HANDOFF-2026-12-03-live-release.md`
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
@@ -35,7 +40,7 @@
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-03, HEAD `5b8bc99` / release `v2.4.4`)
+## 2. Метрики (2026-12-04, release `2.4.5`)
 
 - `content.ts`: **2 921** строка (P2-1 вынес Qwen-runtime; P2-3 +импорт)
 - `content-qwen.ts`: **311** строк (P2-1, classic-модуль перед `content.ts`)
@@ -427,6 +432,15 @@ Live `ff-run-k1.log`: `full-history-fail err=api Not_Found`, затем `baseCom
 
 ## 4. Живая приёмка
 
+- **2.4.5 live 2026-12-04:** Chrome **8/8 PASS** (ChatGPT 0.3 %, Gemini 28.3 %,
+  DeepSeek 0.2 %, Claude 0.2 %, Perplexity 0.0 %, GSA 0.2 %, Qwen **22.2 %**,
+  AI Studio 0.1 %) + Firefox **3/3 PASS** (Qwen **22.2 %**, Claude 11.0 %,
+  Gemini 29.9 %). Qwen Chrome: `baseComplete=1`, 376 сообщений, без «~»;
+  Qwen FF: `aiCmExportCurrent` 371 сообщение, `isLowConfidenceBase=false`;
+  экспорт Chrome/FF — 678 167 B, тело 594 645, SHA-256 `3a08eada…` (**PASS**).
+  Гейты: 332/4 959/7, tsc 0, eslint 0, catch 13/13, arch 7/231/0,
+  prod-ZIP 73/53/3 438 836 B, web-ext 0 errors/5 warnings. Evidence:
+  `acceptance/04.12.26/release-2.4.5/`.
 - **P2-3 2026-12-03** — live не требуется: проводные строки событий не менялись,
   изменился только способ их записи. `events-catalog` замораживает значения;
   гейты 328/4 934/7. Evidence: `acceptance/02.12.26/p2-3/REPORT.md`.

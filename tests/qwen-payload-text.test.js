@@ -1,5 +1,5 @@
 /**
- * P2-2 (2.4.4): golden-поведение qfTextFromBody через ПУБЛИЧНЫЙ вход модуля.
+ * P2-2 (2.4.5): golden-поведение qfTextFromBody через ПУБЛИЧНЫЙ вход модуля.
  *
  * qfTextFromBody/qfPayloadText/qfLooksLoginHtml — чистый разбор тела вложения
  * Qwen. Тест не читает исходники: он грузит `core/qwen-files.ts` как модуль
