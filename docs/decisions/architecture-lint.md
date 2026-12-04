@@ -115,8 +115,8 @@ baseline не нужен). Полный перенос с content-addressed base
 
 | Гейт | Результат |
 |---|---|
-| `node tools/architecture-lint.mjs` | exit 0, 7 rules / 230 files / 0 violations (`--root` — для тестов на временных фикстурах) |
+| `node tools/architecture-lint.mjs` | exit 0, 7 rules / 231 files / 0 violations (`--root` — для тестов на временных фикстурах) |
 | `npx tsc --noEmit` | exit 0 |
-| `npx tsc -p tsconfig.strict.json` | exit 0 |
+| `npm run lint:unused` | exit 0 |
 | `npx jest` | зелёный (без изменений в тестах) |
 | `npm run build:prod` | exit 0, `dist` без изменений по смыслу |
