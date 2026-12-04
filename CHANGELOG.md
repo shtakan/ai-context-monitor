@@ -1,5 +1,63 @@
 # Changelog
 
+## [2.4.5] - 2026-12-04
+
+Патч-релиз: внутренняя централизация, тесты и упаковка. **Пользовательских
+изменений поведения нет** — проводные строки событий, ключи хранилища и тексты
+экспорта не менялись.
+
+### Changed
+
+- **P2-1: Qwen-runtime вынесен в отдельный модуль.** SPA-реактивация,
+  терминальный пересъём, hold-stale BUG-26/BUG-28, архив в idle и Stop-детектор
+  BIG-02 переехали из `content.ts` в `core/content-qwen.ts` (311 строк; ядро
+  3200 → 2918 строк). Модуль подключён в manifest непосредственно перед
+  `content.ts`, общий classic-скоуп сохранён; построчное сопоставление
+  3200/3200 — без изменений кода.
+- **P2-3: единый каталог событий.** `utils/events.ts` — полный реестр из
+  49 имён; литералы `ai-cm-*` в call-позициях заменены константами. Седьмое
+  правило `events-catalog` в architecture-lint запрещает литералы в
+  `addEventListener`/`removeEventListener`/`dispatchEvent`/`CustomEvent`/`emit`.
+  Границы classic-скриптов (`base-handler`, `export-manager`, `adapters/*`,
+  runtime-registered MAIN-копии) остаются на литералах и проверяются
+  membership-режимом.
+- **P2-3: единый каталог ключей хранилища.** `utils/storage-keys.ts` —
+  12 ключей (`AI_ARCHIVE_PREFIX`, `AI_CM_LIVE_TAIL_PREFIX`,
+  `AI_CM_V2_*` и др.); дубли между `content.ts`, `archive-import.ts`,
+  `content-archive.ts`, `background.ts`, `export-emit-pipeline.ts` и
+  `options.ts` убраны. Значения заморожены тестом.
+- **P2-5: контур `noUnused`.** `tsconfig.lint.json` покрывает ESM-модули
+  (`utils/**`, `adapters/**`, options/print/parser) и блокирует сборку на
+  мёртвых символах; 10 находок разобраны, мёртвый код удалён. `core/*`
+  намеренно вне контура (общий classic-скоуп даёт ложные срабатывания).
+- **P2-6: аудит desktop-приложений.** `tools/sync-desktop-apps.mjs --check` —
+  read-only проверка SHA-256 `dist` ↔ встроенная копия, версий
+  manifest/polyfill/README, `package.json` ↔ CHANGELOG, синтаксиса Pake-бандла
+  и общего `check-version-sync`; добавлен `npm run desktop:check`.
+
+### Tests
+
+- **P2-2: golden-фикстуры парсеров.** Behavior-only тесты Claude
+  (`claude-post-body-pasted`, 13) и Qwen (`qwen-payload-text`, 15) на реальных
+  телах; extraction не выполнялся — цифры review оказались артефактом
+  brace-скана.
+- Итог: **332 suites / 4 959 passed / 7 skipped / 0 failed**;
+  `tsc --noEmit` 0; `eslint` 0/0; catch-hygiene 13/13 (51 файл / 422 записи);
+  architecture-lint 7 правил / 231 файл / 0.
+
+### Tooling
+
+- **P2-4: Chrome ZIP через tool.** Шаг `Create ZIP` в release-workflow переведён
+  на `node tools/package-chrome.mjs`; shell-скрипт сокращён на 114 строк,
+  проверки целостности и состава читают фактический архив.
+- **P2-4b: остальные ассеты автоматизированы.** Firefox ZIP, source ZIP и
+  `SHA256SUMS.txt` собираются тем же коммитом (`package-firefox.mjs`,
+  `package-source.mjs`, `release-checksums.mjs`); релиз публикует 4 ассета.
+  Prod-ZIP: 73 entries / 53 `.js` / 3 438 835 B.
+- `tools/bump-version.mjs` (dry-run, CHANGELOG-скелет, обязательный repin),
+  идемпотентный `tools/repin-catch-whitelist.mjs` и `tools/package-chrome.mjs`
+  закреплены скриптами `release:bump`, `catch:repin`, `release:package`.
+
 ## [2.4.4] - 2026-12-02
 
 ### Fixed
