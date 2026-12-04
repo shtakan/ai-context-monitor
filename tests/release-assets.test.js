@@ -115,6 +115,8 @@ describe('P2-4b: package-source', function () {
       'docs/decisions/adr.md': '# adr\n',
       'tests/skip.test.js': '// test\n',
       'tools/skip.mjs': '// tool\n',
+      'tools/package-firefox.mjs': '// release packager\n',
+      'tools/package-chrome.mjs': '// shared zip writer\n',
       '.github/workflows/lint.yml': 'name: Lint\n',
       'STATE.md': '# state\n',
       'SESSION-HANDOFF.md': '# handoff\n'
@@ -127,7 +129,7 @@ describe('P2-4b: package-source', function () {
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { void e; }
   });
 
-  test('берёт исходники по белому списку: без tests/tools/.github и служебных md', function () {
+  test('берёт исходники по белому списку: без tests/.github и служебных tools; release-упаковщики включены', function () {
     const out = path.join(tmp, 'source.zip');
     const res = run([SOURCE, '--root', tmp, '--out', out, '--json']);
 
@@ -137,6 +139,8 @@ describe('P2-4b: package-source', function () {
     expect(names).toContain('core/content.ts');
     expect(names).toContain('docs/index.html');
     expect(names).toContain('docs/screenshots/shot.png');
+    expect(names).toContain('tools/package-firefox.mjs');
+    expect(names).toContain('tools/package-chrome.mjs');
     expect(names).not.toContain('tests/skip.test.js');
     expect(names).not.toContain('tools/skip.mjs');
     expect(names).not.toContain('.github/workflows/lint.yml');

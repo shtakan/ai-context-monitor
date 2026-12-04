@@ -4,19 +4,22 @@
 
 **Правила браузерных задач:** docs/BROWSER-TASK-PROTOCOL.md, docs/BSK-CHEATSHEET.md.
 
-> **АКТУАЛЬНО 2026-12-02 (2.4.4 выпущен на GitHub).**
-> Ветка `main`; release commit **`1ec1e8d`**, тег `v2.4.4`; GitHub Release
-> с 3 ассетами + `SHA256SUMS.txt` (Chrome ZIP от workflow, Firefox/source — вручную).
-> Версия: 2.4.4 (`manifest.json` / `package.json` / `package-lock.json`).
-> AMO 2.4.4 одобрена и опубликована; desktop apps **1.3.4 / 1.2.4**
-> (tag `v1.3.4` → `299bbb0`, `v1.2.4` → `c4bac8f`) выпущены с MSI; установка
-> и футер v2.4.4 проверены.
-> 2.4.4: P1/P1b Qwen (12.9→3.4 с FF, 3.8→1.3 с Chrome), полнота истории Qwen
-> (нет ложного `[LOW CONFIDENCE]`), Claude paste-queue fallback.
-> Jest **321/4870** (7 skipped); eslint 0; catch-hygiene 13/13; arch 0 (228);
-> `tsc` 0; `build`/`build:prod` 0, dist 53 `.js`.
-> Claude live: inline-вставка 120 строк → `[File pasted]:` 120/120; узкий
-> single-blob fallback добавлен (unit 9 тестов).
+> **АКТУАЛЬНО 2026-12-04 (2.4.5 выпущен на GitHub и одобрен AMO).**
+> Ветка `main`; release commit **`ef4f70d`**, тег `v2.4.5`; GitHub Release
+> с 4 ассетами (`ai-context-monitor-v2.4.5.zip`,
+> `ai-context-monitor-firefox-v2.4.5.zip`, `source-code-2.4.5.zip`,
+> `SHA256SUMS.txt`) — все собраны workflow.
+> Версия: 2.4.5 (`manifest.json` / `package.json` / `package-lock.json`).
+> AMO 2.4.5 одобрена и опубликована 2026-12-04 (0 errors, 5 warnings);
+> desktop apps **1.3.5 / 1.2.5** (tag `v1.3.5` → `454f17f`,
+> `v1.2.5` → `1918642`) выпущены с MSI; локально установлены.
+> 2.4.5: патч без изменений поведения — P2-1 Qwen-runtime, P2-3 события и
+> ключи storage, P2-2 golden-фикстуры, P2-4/P2-4b упаковка, P2-5 noUnused,
+> P2-6 desktop-check.
+> Live: Chrome 8/8, Firefox 3/3; Qwen-экспорт 678 167 B / тело 594 645 /
+> SHA-256 `3a08eada…` совпал.
+> Jest **332/4959** (7 skipped); eslint 0; catch-hygiene 13/13; arch 0 (231);
+> `tsc` 0; `build`/`build:prod` 0, dist 53 `.js`; prod-ZIP 73/53.
 > История ниже сохранена как архив.
 
 > **АКТУАЛЬНО 2026-11-30 (2.4.1 выпущен и одобрен AMO).**
@@ -268,7 +271,7 @@ O-24 ЗАКРЫТ (2026-09-22, живая приёмка): сигнатурны�
 ## Состояние проекта
 
 - **версия 2.4.1** (`manifest.json` / `package.json`; релизный бамп 2.4.1 от 2026-11-28 — BUG-25: pending-assistant, live-tail журнал, opt-out и TTL sweep; предыдущая версия 2.4.0 опубликована 2026-11-27)
-- **Тесты: 311 suites / 4762 passed / 7 skipped / 0 failed**
+- **Тесты: 332 suites / 4959 passed / 7 skipped / 0 failed**
 - **HEAD:** `a1acd28` (docs: appendix v138 closure), origin/main = `a1acd28`, ahead = 0, behind = 0; истина = `git log -1`; **состояние относительно origin** проверять командой `git rev-list --count origin/main..HEAD` (на момент последнего доксинка было 22 → после docs-доксинка и push: ahead = 0; HEAD = `e19864d`; push origin main выполнен 2026-09-29, origin/main = `e19864d`); последний содержательный HEAD — `24c51ed` (Minor-подбатч B UI-аудита — options #19/#20/#21, коммит владельца 2026-09-29), перед ним `8939339` (Minor-подбатч A UI-аудита — widget #17/#18/#22/#23, коммит владельца 2026-09-29), перед ним `ee2b572` (O-53 — пины гигиены docs), `a0574e6` (docs: аномалия `--acm-safe-bottom` закрыта как by design), `d3d41ce` (docs), `6e51838` (подбатч 3 — tooltip #4/#8), `269806d` (Major-подбатч 2 UI-аудита — panel #9/#11, коммит владельца 2026-09-29), перед ним содержательный `9a33ea9` (Major-подбатч 1 — options), ещё раньше `deab423` (Critical-батч UI-аудита), далее docs-синки (`67d4e90`, `34549d5`, `a9d6bac`), после подбатчей — `d70eb67`, `58d384b`, `dfc01b7`, `b848693`; последний содержательный HEAD — `6e51838` (подбатч 3 UI-аудита — tooltip #4/#8 + доксинк живой приёмки с регрессом #9, коммит владельца 2026-09-29), перед ним `b848693` (docs: sync SHA dfc01b7); предыдущий HEAD-коммит (docs: sync SHA FLAKE-D7 + финальный docs-синк релиза v2.0.12; предыдущий HEAD: `17a47c7` — docs: sync SHA релиза v2.0.12 + amend с фактическим SHA; версия 2.0.12 в manifest/package/docs-футере, CHANGELOG [2.0.12]); предыдущий содержательный HEAD: `2301079` (fix(Qwen-селекторы): замены по живому DOM-снимку 26.09.26 — точные классы реплик `.qwen-chat-message.qwen-chat-message-user/assistant`, контейнер-чистка turn-selection, guard карточек инструментов, класс-токен роли, многострочный текст `_readableText`; ✅ **Живая приёмка пройдена 2026-09-26 14:20–14:26**); предыдущий содержательный HEAD: `1dc6a1e` (feat(GSA-петля): per-thread guard прогонов + re-entrancy `virtualScrollBackfill` — петля чужого треда GSA, диаг-вердикт High, закрыта; ✅ **Живая приёмка пройдена 2026-09-26 11:27–11:34**); предыдущий содержательный HEAD: `b14d829` (feat(O-51b): id-свидетельство vf5-ингеста — трейс `[gemini-ingest-trace] ids=[…]` и критерий пересборки базы питаются ОДНИМИ массивами, fail-closed `reason=vf5-no-id-evidence-no-reset` при пустом свидетельстве, `shouldDisjointReset` не считает пустые id нулевым пересечением, фолбэк без модуля логики снова учитывает курсор продолжения; закрытие переоткрытия O-51, найденного живой приёмкой 16:31:33.906 — см. строку O-51b ниже; предыдущие содержательные HEAD: `efc9c1b` (feat(O-52): Gemini parseByBytes — умное добивание границ JSON-кадра, `extractJsonPayload`: срез ровно до конца сбалансированного значения, добор недобора в пределах safety_margin 256 СИМВОЛОВ от declaredN, обрыв тела — исходный срез (семантика O-48 цела)) и `82d3495` (feat(O-51): монотонный union — снапшот-подмножество vf5 больше НЕ сбрасывает базу (`isSubsetIds` + stable merge, `reason=vf5-subset-no-reset`)); состояние относительно origin — командой `git rev-list --count origin/main..HEAD` (на момент последнего доксинка было 22 → после доксинка и push: ahead = 0; push origin main выполнен 2026-09-29, origin/main = `e19864d`); последний содержательный HEAD — `9a33ea9` (Major-подбатч 1 UI-аудита — options, коммит владельца 2026-09-29), перед ним содержательный `deab423` (Critical-батч UI-аудита)
 - **Рабочая копия:** чиста
 - **2.1.5 (2026-11-19):** финальная приёмка 8 провайдеров Chrome + Firefox smoke — OK; закрыты BUG-02 (DeepSeek/Qwen, `6107bf4`/`9c9bc2f`), BUG-01 (Claude, `5192a60`), BUG-04 Gemini (`123913c`/`a4fdc03`) и AI Studio (`3821d59`), BUG-26/27/17, BUG-06; P3 `cfa315d`. Версия 2.1.5 в manifest/package/lock/docs; CHANGELOG `[2.1.5]`; счётчики 270/4388/7/0; prod `dist/content.js` 320 983 B sha256 `dadbb2ed…`; ZIP/AMO — `acceptance/2.1.5`; tag/Release/AMO — за владельцем.
