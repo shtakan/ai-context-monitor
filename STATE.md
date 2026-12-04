@@ -6,13 +6,19 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (HEAD — коммит `chore(release): bump to 2.4.5`);
-  release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (release 2.4.5 = `ef4f70d`); release 2.4.4 = `1ec1e8d`;
+  previous 2.4.3 = merge `5166862`
 - version: **`2.4.5`** (`manifest.json`, `package.json`, `package-lock.json`)
-- 2.4.5 подготовлен 2026-12-04: live **Chrome 8/8 + Firefox 3/3 PASS**,
-  Qwen-экспорт 678 167 B / тело 594 645 / SHA-256 `3a08eada…` совпал;
-  push, тег `v2.4.5`, GitHub Release, AMO и desktop apps — **шаг владельца**.
-  Evidence: `acceptance/04.12.26/release-2.4.5/`.
+- release **2.4.5** published 2026-12-04: tag `v2.4.5` → **`ef4f70d`**;
+  GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.5.zip`,
+  `ai-context-monitor-firefox-v2.4.5.zip`, `source-code-2.4.5.zip`,
+  `SHA256SUMS.txt`); AMO 2.4.5 **одобрена и опубликована** 2026-12-04
+  (0 errors, 5 warnings); Chrome 8/8 + Firefox 3/3 live PASS; Qwen-экспорт
+  678 167 B / тело 594 645 / SHA-256 `3a08eada…` совпал. Evidence:
+  `acceptance/04.12.26/release-2.4.5/`.
+- Desktop apps 2.4.5 (2026-12-04): DeepSeek-Monitor **1.3.5** (`454f17f`,
+  tag `v1.3.5`), Google-AI-Monitor **1.2.5** (`1918642`, tag `v1.2.5`);
+  встроенное расширение **2.4.5**; MSI SHA-256 `84efd6d5…` / `45dffdbd…`.
 - handoff следующей сессии (live 2.4.5 + релиз):
   `SESSION-HANDOFF-2026-12-03-live-release.md`
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
@@ -29,10 +35,10 @@
 - предыдущий релиз **`v2.4.1`** опубликован 2026-11-30:
   GitHub Release `v2.4.1` (3 ассета) + AMO 2.4.1 одобрена (0 errors,
   5 warnings); `v2.4.0` — 2026-11-27, AMO 2.4.0 одобрена
-- теги: `v2.4.4` → `1ec1e8d`; `v2.4.3` → `5166862`; `v2.4.2` → `a8889ed`;
+- теги: `v2.4.5` → `ef4f70d`; `v2.4.4` → `1ec1e8d`; `v2.4.3` → `5166862`; `v2.4.2` → `a8889ed`;
   `v2.4.1` → `718bc1e`; `v2.4.0` → `f8c2a33`; `v2.4.0-bug25` → `e85e063`;
   `v2.2.1` → `231a3fb`; `v2.2.0` → `ab9e7b7`
-- CI: 2.4.4 Lint #607 **success** (`1ec1e8d`); Release ZIP #60 **success**;
+- CI: 2.4.5 Lint #628 **success** (`ef4f70d`); 2.4.4 Lint #607 **success** (`1ec1e8d`); Release ZIP #60 **success**;
   2.4.3 PR #8 Lint **success**; main Lint **success** (`5166862`)
 - P1 Qwen (2026-12-02): серия `2a10bb2`…`1d6042b` в `main` (HEAD `1d6042b`),
   Chrome live PASS; Lint #597–#603 **success** (`1d6042b` — на пуш); дерево чистое
@@ -596,6 +602,11 @@ Live `ff-run-k1.log`: `full-history-fail err=api Not_Found`, затем `baseCom
   `hJ2udkW2.Профиль 1`.
 - Документация: `docs/README.md`, `PROJECT_HANDOFF.md`.
 - Acceptance 2.4: `acceptance/BIG-2026-11/2.4/`.
+- Desktop apps 2.4.5 released 2026-12-04: DeepSeek-Monitor **1.3.5**
+  (`454f17f`, tag `v1.3.5`), Google-AI-Monitor **1.2.5** (`1918642`,
+  tag `v1.2.5`), встроенное расширение **2.4.5**. MSI ProductVersion
+  1.3.5 / 1.2.5; SHA256 MSI: `84efd6d5…` / `45dffdbd…`; GitHub Releases
+  опубликованы (asset `DeepSeek-Monitor.msi` / `Google-AI-Monitor.msi`).
 - Desktop apps 2.4.4 released 2026-12-02: DeepSeek-Monitor **1.3.4**
   (`299bbb0`, tag `v1.3.4`), Google-AI-Monitor **1.2.4** (`c4bac8f`,
   tag `v1.2.4`), встроенное расширение **2.4.4**. MSI ProductVersion
