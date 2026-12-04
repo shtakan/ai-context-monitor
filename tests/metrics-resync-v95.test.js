@@ -291,7 +291,7 @@ function snapshotSnippet() {
  * Монотонного максимума и high-water в срезе больше нет.
  */
 function metricMaxBranch() {
-  const draw = sliceFunction(CONTENT, 'processAndSend');
+  const draw = sliceFunction(CONTENT, 'aiCmProcessCollectMetrics');
   const iStart = draw.indexOf('maxTokenCount = tokenEstimate;');
   expect(iStart).toBeGreaterThan(-1);
   expect(draw.indexOf('useMonotonic')).toBe(-1);

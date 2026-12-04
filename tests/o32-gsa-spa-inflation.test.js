@@ -54,7 +54,7 @@ function sliceFunction(src, name) {
  * через серверный источник и O-32-релиз до расчёта percentage. Монотонного максимума нет.
  */
 function metricMaxBranch() {
-  const draw = sliceFunction(CONTENT, 'processAndSend');
+  const draw = sliceFunction(CONTENT, 'aiCmProcessCollectMetrics');
   const iStart = draw.indexOf('maxTokenCount = tokenEstimate;');
   expect(iStart).toBeGreaterThan(-1);
   expect(draw.indexOf('useMonotonic')).toBe(-1);

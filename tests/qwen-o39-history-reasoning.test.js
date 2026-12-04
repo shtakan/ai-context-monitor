@@ -873,16 +873,17 @@ describe('O-39 S: пины проводки перехватчика', () => {
   });
 
   test('S4 интеграция: ходы истории идут в recordTurn/emitSnapshot, секции — composeTurnText', () => {
-    const apply = fnDecl(INTERCEPT_SRC, 'applyHistoryPayload');
-    expect(apply).toContain('recordTurn({');
-    expect(apply).toContain('emitSnapshot({');
-    expect(apply).toContain('reasoning: msg.reasoning ||');
+    const applyTurns = fnDecl(INTERCEPT_SRC, 'aiCmQwenApplyParsedHistory');
+    const emit = fnDecl(INTERCEPT_SRC, 'aiCmQwenEmitHistorySnapshot');
+    expect(applyTurns).toContain('recordTurn({');
+    expect(emit).toContain('emitSnapshot({');
+    expect(applyTurns).toContain('reasoning: msg.reasoning ||');
     expect(fnDecl(INTERCEPT_SRC, 'composeTurnText'))
       .toContain("return REASONING_TAG + '\\n' + reasoning + '\\n\\n' + ANSWER_TAG + '\\n' + answer;");
   });
 
   test('S5 дубль — read-only: строка qwen-history-duplicate через diagTag (гейт aiCmDebug)', () => {
-    const apply = fnDecl(INTERCEPT_SRC, 'applyHistoryPayload');
+    const apply = fnDecl(INTERCEPT_SRC, 'aiCmQwenEmitHistorySnapshot');
     expect(apply).toContain("diagTag('qwen-history-duplicate'");
     expect(apply).toContain("taken: 'first'");
     expect(fnDecl(INTERCEPT_SRC, 'diagTag')).toContain('emitDiag(fullTag, fields)');

@@ -1722,49 +1722,7 @@ function aiCmTryGeminiDomBase(): boolean {
     return false;
   }
 }
-function processAndSend(): void {
-  if (!currentAdapter) return;
-  // Новый чат Gemini: до сетевой базы поднимаем подтверждённую DOM-базу (no-older-history).
-  if (typeof aiCmTryGeminiDomBase === 'function') aiCmTryGeminiDomBase();
-
-  // 2.4 Stage 8: GSA-reset, trace, DOM-??? AI Studio ? ????? ? core/content-process-prelude.ts.
-  var aiCmDomListS1 = (typeof aiCmProcessPrelude === 'function') ? aiCmProcessPrelude() : null;
-
-  if (typeof aiCmProcessTapeRestore === 'function') aiCmProcessTapeRestore();
-
-  // Антиспам: DRAW/DRAW-ПРОПУСК печатаем только при изменении сигнатуры состояния.
-  var drawSig = [baseComplete ? 1 : 0, baseSeen ? 1 : 0, isInitialized ? 1 : 0, baseCount, (baseText ? baseText.length : 0)].join('|');
-  // O-35 (B2-терминал, ФИКС): третий ПРОПУСКНОЙ путь гарда — «адаптерная база текущего convId
-  // уже снята, а isInitialized ещё нет». Это ровно путь SPA-реактивации qwen: терминальный шаг
-  // (aiCmQwenTerminalReshoot, 6000 мс) снял DOM-базу нового чата, но tryInit ни разу не дошёл до
-  // ветки «узлы найдены» — наблюдателя/инициализации нет. До фикса проход возвращался ЗДЕСЬ, ВЫШЕ
-  // записи адаптерной базы и снимка aiCmState: попап «Откройте поддерживаемый сайт», кнопки
-  // экспорта неактивны, бейдж «—» (живой лог 17:49-17:50) — до F5.
-  // Для прочих путей условие — no-op: aiCmAdapterBaseCount заполняется ТОЛЬКО НИЖЕ этой строки
-  // (ветка !baseSeen, content.js:1916), а baseCount/lastBaseTexts живут только вместе с
-  // baseSeen=true и обнуляются resetConversationState() (вместе с aiCmAdapterBaseCount) на смене
-  // разговора — утечки «базы прошлого чата» новый путь не даёт.
-  if (!isInitialized && !(baseSeen && baseComplete) && !aiCmAdapterBaseSeen()) {
-    if (drawSig !== lastDrawSig) {
-      lastDrawSig = drawSig;
-      debugLog('log', '[content-trace] DRAW-ПРОПУСК (guard) seq=' + (window.__aiCmTraceSeq || 0) + ' baseComplete=' + baseComplete + ' baseSeen=' + baseSeen + ' isInitialized=' + isInitialized + ' t=' + Date.now());
-    }
-    // O-35 (ДИАГНОСТИКА, только измерение): явный вердикт DRAW-гарда — единственная точка,
-    // где видно ФАКТ возврата прохода ДО записи адаптерной базы и снимка aiCmState (попап
-    // «Откройте поддерживаемый сайт», неактивные кнопки экспорта). adapterMsgs — счётчик
-    // ПРЕДЫДУЩЕГО прохода: этот выходит раньше extractMessages(). Строка печатается на
-    // каждый проход (в т.ч. с пустого чата, где проход зовёт createWidget → widget.js:482).
-    try { aiCmQwenInitDiag('draw-guard', { verdict: 'skip', reason: 'not-initialized', baseSeen: (baseSeen === true) ? 1 : 0, baseComplete: (baseComplete === true) ? 1 : 0, baseCount: (typeof baseCount === 'number') ? baseCount : 0, adapterMsgs: (typeof aiCmAdapterBaseCount === 'number') ? aiCmAdapterBaseCount : -1, src: (typeof aiCmDiagStack === 'function') ? aiCmDiagStack(1) : '' }); } catch (eQg1) { }
-    return;
-  }
-  if (drawSig !== lastDrawSig) {
-    lastDrawSig = drawSig;
-    debugLog('log', '[content-trace] DRAW seq=' + (window.__aiCmTraceSeq || 0) + ' baseComplete=' + baseComplete + ' baseSeen=' + baseSeen + ' isInitialized=' + isInitialized + ' effectiveLen=' + ((function () { var e = getEffectiveText(); return e ? e.length : 0; })()) + ' t=' + Date.now());
-  }
-  // O-35 (ДИАГНОСТИКА, только измерение): гард пропустил проход — контур жив (isInitialized)
-  // либо есть полная сетевая база; ниже работают запись базы адаптером и снимок aiCmState.
-  try { aiCmQwenInitDiag('draw-guard', { verdict: 'pass', baseSeen: (baseSeen === true) ? 1 : 0, baseComplete: (baseComplete === true) ? 1 : 0, baseCount: (typeof baseCount === 'number') ? baseCount : 0, src: (typeof aiCmDiagStack === 'function') ? aiCmDiagStack(1) : '' }); } catch (eQg2) { }
-  try {
+function aiCmProcessCollectMetrics(aiCmDomListS1: any): any {
     const svc = getServiceKey();
     // Нейтрализация: 'aistudio' теперь отдельный ключ (был 'google_search' ⇒ сюда НЕ входил),
     // а при !baseSeen Gemini-like ветка форсит messageCount=0 и fullText='' — бейдж AI Studio
@@ -1788,7 +1746,7 @@ function processAndSend(): void {
         // а повторяем проход, когда React отрисует новый список.
         if (typeof aiCmQwenHoldStaleDomPass === 'function' &&
             aiCmQwenHoldStaleDomPass(svc, adapterMsgs, messageCount)) {
-          return;
+          return null;
         }
       }
       // O-35 (B2, фикс): запоминаем размер DOM-адаптерной базы текущего чата — из него
@@ -1922,6 +1880,45 @@ function processAndSend(): void {
     const snapshotPercentage = snapshotPolicy.snapshotPercentage;
     const hasChanged = snapshotPolicy.hasChanged;
     lastPercentage = snapshotPercentage;
+  return {
+    svc: svc,
+    messageCount: messageCount,
+    modelId: modelId,
+    contextSaturated: contextSaturated,
+    effective: effective,
+    fullText: fullText,
+    countForTokens: countForTokens,
+    body: body,
+    byokHeuristicHold: byokHeuristicHold,
+    limitModel: limitModel,
+    snapshotPercentage: snapshotPercentage,
+    hasChanged: hasChanged,
+    contextLimit: contextLimit,
+    effectiveLimit: effectiveLimit,
+    displayLimit: displayLimit,
+    metricServerTokens: metricServerTokens,
+    aiCmMetricValueSrc: aiCmMetricValueSrc
+  };
+}
+
+function aiCmProcessCommitAndPublish(m: any): void {
+  var svc = m.svc;
+  var messageCount = m.messageCount;
+  var modelId = m.modelId;
+  var contextSaturated = m.contextSaturated;
+  var effective = m.effective;
+  var fullText = m.fullText;
+  var countForTokens = m.countForTokens;
+  var body = m.body;
+  var byokHeuristicHold = m.byokHeuristicHold;
+  var limitModel = m.limitModel;
+  var snapshotPercentage = m.snapshotPercentage;
+  var hasChanged = m.hasChanged;
+  var contextLimit = m.contextLimit;
+  var effectiveLimit = m.effectiveLimit;
+  var displayLimit = m.displayLimit;
+  var metricServerTokens = m.metricServerTokens;
+  var aiCmMetricValueSrc = m.aiCmMetricValueSrc;
     // v2.6 (R1, Шаг 2): ЕДИНСТВЕННАЯ запись снимка метрики — именно здесь, после строгого
     // удержания бейджа, когда maxTokenCount и percentage окончательны. Все потребители числа
     // (панель GET_STATS, шапка файла экспорта в core/export-manager.ts) читают tokens/percent/
@@ -2097,6 +2094,54 @@ function processAndSend(): void {
     snapshotPercentage: snapshotPercentage,
     badgeSnap: badgeSnap
   });
+}
+
+function processAndSend(): void {
+  if (!currentAdapter) return;
+  // Новый чат Gemini: до сетевой базы поднимаем подтверждённую DOM-базу (no-older-history).
+  if (typeof aiCmTryGeminiDomBase === 'function') aiCmTryGeminiDomBase();
+
+  // 2.4 Stage 8: GSA-reset, trace, DOM-??? AI Studio ? ????? ? core/content-process-prelude.ts.
+  var aiCmDomListS1 = (typeof aiCmProcessPrelude === 'function') ? aiCmProcessPrelude() : null;
+
+  if (typeof aiCmProcessTapeRestore === 'function') aiCmProcessTapeRestore();
+
+  // Антиспам: DRAW/DRAW-ПРОПУСК печатаем только при изменении сигнатуры состояния.
+  var drawSig = [baseComplete ? 1 : 0, baseSeen ? 1 : 0, isInitialized ? 1 : 0, baseCount, (baseText ? baseText.length : 0)].join('|');
+  // O-35 (B2-терминал, ФИКС): третий ПРОПУСКНОЙ путь гарда — «адаптерная база текущего convId
+  // уже снята, а isInitialized ещё нет». Это ровно путь SPA-реактивации qwen: терминальный шаг
+  // (aiCmQwenTerminalReshoot, 6000 мс) снял DOM-базу нового чата, но tryInit ни разу не дошёл до
+  // ветки «узлы найдены» — наблюдателя/инициализации нет. До фикса проход возвращался ЗДЕСЬ, ВЫШЕ
+  // записи адаптерной базы и снимка aiCmState: попап «Откройте поддерживаемый сайт», кнопки
+  // экспорта неактивны, бейдж «—» (живой лог 17:49-17:50) — до F5.
+  // Для прочих путей условие — no-op: aiCmAdapterBaseCount заполняется ТОЛЬКО НИЖЕ этой строки
+  // (ветка !baseSeen, content.js:1916), а baseCount/lastBaseTexts живут только вместе с
+  // baseSeen=true и обнуляются resetConversationState() (вместе с aiCmAdapterBaseCount) на смене
+  // разговора — утечки «базы прошлого чата» новый путь не даёт.
+  if (!isInitialized && !(baseSeen && baseComplete) && !aiCmAdapterBaseSeen()) {
+    if (drawSig !== lastDrawSig) {
+      lastDrawSig = drawSig;
+      debugLog('log', '[content-trace] DRAW-ПРОПУСК (guard) seq=' + (window.__aiCmTraceSeq || 0) + ' baseComplete=' + baseComplete + ' baseSeen=' + baseSeen + ' isInitialized=' + isInitialized + ' t=' + Date.now());
+    }
+    // O-35 (ДИАГНОСТИКА, только измерение): явный вердикт DRAW-гарда — единственная точка,
+    // где видно ФАКТ возврата прохода ДО записи адаптерной базы и снимка aiCmState (попап
+    // «Откройте поддерживаемый сайт», неактивные кнопки экспорта). adapterMsgs — счётчик
+    // ПРЕДЫДУЩЕГО прохода: этот выходит раньше extractMessages(). Строка печатается на
+    // каждый проход (в т.ч. с пустого чата, где проход зовёт createWidget → widget.js:482).
+    try { aiCmQwenInitDiag('draw-guard', { verdict: 'skip', reason: 'not-initialized', baseSeen: (baseSeen === true) ? 1 : 0, baseComplete: (baseComplete === true) ? 1 : 0, baseCount: (typeof baseCount === 'number') ? baseCount : 0, adapterMsgs: (typeof aiCmAdapterBaseCount === 'number') ? aiCmAdapterBaseCount : -1, src: (typeof aiCmDiagStack === 'function') ? aiCmDiagStack(1) : '' }); } catch (eQg1) { }
+    return;
+  }
+  if (drawSig !== lastDrawSig) {
+    lastDrawSig = drawSig;
+    debugLog('log', '[content-trace] DRAW seq=' + (window.__aiCmTraceSeq || 0) + ' baseComplete=' + baseComplete + ' baseSeen=' + baseSeen + ' isInitialized=' + isInitialized + ' effectiveLen=' + ((function () { var e = getEffectiveText(); return e ? e.length : 0; })()) + ' t=' + Date.now());
+  }
+  // O-35 (ДИАГНОСТИКА, только измерение): гард пропустил проход — контур жив (isInitialized)
+  // либо есть полная сетевая база; ниже работают запись базы адаптером и снимок aiCmState.
+  try { aiCmQwenInitDiag('draw-guard', { verdict: 'pass', baseSeen: (baseSeen === true) ? 1 : 0, baseComplete: (baseComplete === true) ? 1 : 0, baseCount: (typeof baseCount === 'number') ? baseCount : 0, src: (typeof aiCmDiagStack === 'function') ? aiCmDiagStack(1) : '' }); } catch (eQg2) { }
+  try {
+    var aiCmProcessMetrics = aiCmProcessCollectMetrics(aiCmDomListS1);
+    if (!aiCmProcessMetrics) return;
+    aiCmProcessCommitAndPublish(aiCmProcessMetrics);
   } catch (error) {
     debugLog('error', 'Ошибка:', error);
   }

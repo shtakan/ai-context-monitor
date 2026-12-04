@@ -48,11 +48,12 @@
 
 ## 2. Метрики (2026-12-04, release `2.4.5`)
 
-- `content.ts`: **2 921** строка (P2-1 вынес Qwen-runtime; P2-3 +импорт)
+- `content.ts`: **2 964** строки (P2-2 tail вынес метрики/публикацию)
+- `qwen-intercept.ts`: **2 375** строк (P2-2 tail вынес applyHistoryPayload)
 - `content-qwen.ts`: **311** строк (P2-1, classic-модуль перед `content.ts`)
 - `utils/events.ts`: **143** строки (P2-3: полный реестр, 49 имён)
 - `utils/storage-keys.ts`: **48** строк (P2-3: 12 ключей хранилища)
-- `processAndSend`: **397** строк (цель ≤400 — выполнено)
+- `processAndSend`: **50** строк (P2-2 tail; было 379)
 - tests: **332 suites / 4959 passed / 7 skipped / 0 failed**
   (+6 `release-assets`, +2 `docs-hygiene` P2-4b; ранее +`desktop-sync-check`,
   +3 строгих теста `architecture-lint-events`, +`storage-keys`,
@@ -450,8 +451,22 @@ snapshot 84/84 (+ возврат снимка), start download 96/96; storage-к
 arch 7/231/0, build:prod 53 `.js`. Chrome Qwen smoke: `baseComplete=1`,
 376 сообщений, **22.2 %**, экспорт **678 167 B** / тело **594 645** /
 SHA-256 **`3a08eada…c951c`**. Evidence: `acceptance/04.12.26/p2-2-tail/`.
-Осталось по P2-2: `applyHistoryPayload` (`core/qwen-intercept.ts`, 280 строк) и
-`processAndSend` (`core/content.ts`, 379 строк, общий pipeline — последним).
+
+**P2-2 tail — `applyHistoryPayload` + `processAndSend` — закрыт 2026-12-04 (move-only):**
+`core/qwen-intercept.ts`: `applyHistoryPayload` (280) → `aiCmQwenPrepareHistoryPage`
+(38), `aiCmQwenApplyParsedHistory` (148), `aiCmQwenEmitHistorySnapshot` (120),
+оркестратор 6 строк. Nested-хеши: 64 функции до, 67 после; изменилась только
+обёртка, 3 новых хелпера, остальные 63 тела совпали; guard/apply/emit-блоки
+35/35, 137/137, 106/106.
+`core/content.ts`: `processAndSend` (379) → `aiCmProcessCollectMetrics` (178) и
+`aiCmProcessCommitAndPublish` (194), оркестратор 50 строк. Nested-хеши:
+47 → 49; изменилась только обёртка, 2 новых хелпера, 46 тел совпали;
+collect 155/155, commit 174/174. Early-return BUG-26 (`return null`) сохранён.
+Гейты: **332/4 959/7**, tsc 0, lint:unused 0, eslint 0/0, catch 13/13 (51/422),
+arch 7/231/0, build:prod 53 `.js`. Chrome Qwen smoke: `baseComplete=1`, 376,
+**22.2 %**, 678 167 B / тело 594 645 / `3a08eada…c951c`.
+Evidence: `acceptance/04.12.26/p2-2-tail/`. **P2-2 закрыт полностью**:
+`doAutoExportDownload`, `applyHistoryPayload`, `processAndSend`.
 
 ## 4. Живая приёмка
 

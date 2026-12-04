@@ -436,7 +436,7 @@ describe('O-1 R2: SPA-держание (conv-changed) не тронуто', () =
     // SPA-гейт в DRAW остался ПЕРВОЙ ветвью; v54 (O-35): к baseSeen добавлен только
     // признак «база принята адаптером» — пока ни сети, ни adapter-записи нет, держание
     // прежнее (для chatgpt это ровно прежние состояния: щит отпускает запись базы)
-    const draw = fnDecl(CONTENT, 'processAndSend');
+    const draw = fnDecl(CONTENT, 'aiCmProcessCommitAndPublish');
     const badgeStage = fnDecl(CONTENT, 'aiCmDrawBadgeStage');
     expect(draw).toContain('var badgeSuppressActive = (badgeSuppressed && !baseSeen && !adapterBaseSeen);');
     expect(draw).toContain('aiCmDrawBadgeStage(');
@@ -448,7 +448,7 @@ describe('O-1 R2: SPA-держание (conv-changed) не тронуто', () =
   test('R2: порядок ветвления DRAW — SPA-супрессия → freeze лоадера → щит → updateWidget', () => {
     // именно этот порядок воспроизводит draw() харнесса; менять его нельзя без изменения
     // поведения SPA-держания (badgeSuppressed) и скрытой загрузки (aiCmLoaderFreeze)
-    const draw = fnDecl(CONTENT, 'processAndSend');
+    const draw = fnDecl(CONTENT, 'aiCmProcessCommitAndPublish');
     const badgeStage = fnDecl(CONTENT, 'aiCmDrawBadgeStage');
     const iSupp = draw.indexOf('var badgeSuppressActive = (badgeSuppressed && !baseSeen && !adapterBaseSeen);');
     const iSuppIf = badgeStage.indexOf("if (badgePolicy.reason === 'spa-suppress') {");
@@ -469,7 +469,7 @@ describe('O-1 R2: SPA-держание (conv-changed) не тронуто', () =
 // =====================================================================================
 describe('O-1 R3: автоэкспорт не тронут', () => {
   test('R3: maybeAutoExport вне ветвления щита, его skip-строки и латч прежние', () => {
-    const draw = fnDecl(CONTENT, 'processAndSend');
+    const draw = fnDecl(CONTENT, 'aiCmProcessCommitAndPublish');
     expect(draw).not.toContain('maybeAutoExport(percentage);');
     const badgeStage = fnDecl(CONTENT, 'aiCmDrawBadgeStage');
     const badgeBranch = badgeStage.indexOf("} else if (badgePolicy.reason === 'badge-hold') {");

@@ -31,6 +31,8 @@ function fnDecl(src, name) {
 }
 
 const PROCESS_SRC = fnDecl(contentSource, 'processAndSend');
+const COLLECT_SRC = fnDecl(contentSource, 'aiCmProcessCollectMetrics');
+const COMMIT_SRC = fnDecl(contentSource, 'aiCmProcessCommitAndPublish');
 const PUBLISH_SRC = fnDecl(moduleSource('content-publish.ts'), 'aiCmPublishAfterMetric');
 const SNAPSHOT_POLICY_SRC = fnDecl(moduleSource('content-snapshot-policy.ts'), 'resolveSnapshotPolicy');
 const THRESHOLD_POLICY_SRC = fnDecl(moduleSource('content-threshold-policy.ts'), 'resolveBadgePolicy') + '\n' +
@@ -304,7 +306,7 @@ function makeProbe(over) {
     NaN: NaN,
     undefined: undefined
   };
-  const fn = new Function('ctx', 'with (ctx) { ' + SNAPSHOT_POLICY_SRC + '\n' + THRESHOLD_POLICY_SRC + '\n' + BADGE_STAGE_SRC + '\n' + PUBLISH_SRC + '\n' + PROCESS_SRC + '\n return processAndSend; }')(ctx);
+  const fn = new Function('ctx', 'with (ctx) { ' + SNAPSHOT_POLICY_SRC + '\n' + THRESHOLD_POLICY_SRC + '\n' + BADGE_STAGE_SRC + '\n' + PUBLISH_SRC + '\n' + COLLECT_SRC + '\n' + COMMIT_SRC + '\n' + PROCESS_SRC + '\n return processAndSend; }')(ctx);
 
   function run(patch) {
     if (patch && typeof patch === 'object') {

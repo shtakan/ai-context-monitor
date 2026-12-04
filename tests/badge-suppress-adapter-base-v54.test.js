@@ -69,7 +69,7 @@ function fnDecl(src, name) {
   throw new Error('unbalanced declaration: ' + name);
 }
 
-const DRAW = fnDecl(CONTENT, 'processAndSend');
+const DRAW = fnDecl(CONTENT, 'aiCmProcessCommitAndPublish');
 
 // ---------------------------------------------------------------------------------
 // ФАКТ живого лога: состояние на момент строк badge-suppress (16:44)

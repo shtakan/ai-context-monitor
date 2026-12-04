@@ -459,10 +459,11 @@ function loadScheduler(over) {
 describe('P1 D1: pct при загрузке не выгружает, пока база не стабилизировалась', function () {
   test('D1 source: processAndSend не зовёт maybeAutoExport; вызов — в слушателе базы, 500 мс', function () {
     const draw = fnDecl(CONTENT, 'processAndSend');
+    const publishBody = fnDecl(CONTENT, 'aiCmProcessCommitAndPublish');
     // внутри DRAW остаётся только tape-restore вызов (не отрисовка бейджа); pct-вызова нет
     expect(draw).not.toContain('maybeAutoExport(percentage);');
     // adapter-путь (AI Studio/Qwen, без ai-cm-full-history) планирует ту же проверку
-    expect(draw).toContain('aiCmPublishAfterMetric(');
+    expect(publishBody).toContain('aiCmPublishAfterMetric(');
     expect(PUBLISH).toContain('aiCmScheduleAutoExport(snapshotPercentage);');
 
     const iListener = CONTENT.indexOf('window.addEventListener(AI_CM_EVENTS.fullHistory, function');

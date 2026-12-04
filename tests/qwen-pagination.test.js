@@ -128,7 +128,9 @@ function makeHistoryStore(opts) {
     // BUG-28: кэш полной истории для SPA-возврата.
     'rememberHistory', 'replayHistoryCache',
     'findHistoryChatId', 'historyFilesOf', 'parseQwenHistory', 'composeTurnText', 'recordTurn',
-    'buildSignature', 'userTextOf', 'buildSnapshotData', 'emitSnapshot', 'applyHistoryPayload', 'renumberHistoryPage',
+    'buildSignature', 'userTextOf', 'buildSnapshotData', 'emitSnapshot',
+    'aiCmQwenPrepareHistoryPage', 'aiCmQwenApplyParsedHistory', 'aiCmQwenEmitHistorySnapshot',
+    'applyHistoryPayload', 'renumberHistoryPage',
     // O-56: полная история — распознавание формы URL, парсер словаря и хронология по parentId.
     'isFullHistoryUrl', 'reindexByChain', 'qwenParseFullChain', 'qwenThinkingItem',
     'qwenReasoningOf', 'qwenContentText',
@@ -1211,7 +1213,7 @@ describe('O-57: fh=done — пагинационная страница не п�
   }
 
   test('S: гард стоит в обеих точках входа — до разбора тела', function () {
-    const apply = fnDecl(INTERCEPT_SRC, 'applyHistoryPayload');
+    const apply = fnDecl(INTERCEPT_SRC, 'aiCmQwenPrepareHistoryPage');
     expect(apply.indexOf('fullHistoryBlocksPage(')).toBeGreaterThan(-1);
     expect(apply.indexOf('fullHistoryBlocksPage(')).toBeLessThan(apply.indexOf('parseQwenHistory('));
     const xhr = fnDecl(INTERCEPT_SRC, 'consumeHistoryXhr');

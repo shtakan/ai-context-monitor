@@ -36,7 +36,7 @@ function sliceFunction(src, name) {
 
 /** Срез присваивания числа (D3): единственный `maxTokenCount = tokenEstimate;` … percentage. */
 function metricMaxBranch() {
-  const draw = sliceFunction(CONTENT, 'processAndSend');
+  const draw = sliceFunction(CONTENT, 'aiCmProcessCollectMetrics');
   const iStart = draw.indexOf('maxTokenCount = tokenEstimate;');
   expect(iStart).toBeGreaterThan(-1);
   expect(draw.indexOf('useMonotonic')).toBe(-1);
@@ -188,18 +188,20 @@ describe('v2.6 (R1) D5/D6: снимок метрики фиксируется О
   test('D5: одна точка записи снимка — после percentage и без удержания', () => {
     // единственная запись во всём контент-скрипте: иначе панель и файл разойдутся с бейджем
     expect(CONTENT.split(COMMIT).length - 1).toBe(1);
-    const draw = sliceFunction(CONTENT, 'processAndSend');
+    const draw = sliceFunction(CONTENT, 'aiCmProcessCommitAndPublish');
+    const process = sliceFunction(CONTENT, 'processAndSend');
     const iCommit = draw.indexOf(COMMIT);
     expect(iCommit).toBeGreaterThan(-1);
-    // maxTokenCount/percentage уже окончательны: запись идёт после lastPercentage
-    expect(iCommit).toBeGreaterThan(draw.indexOf('lastPercentage = percentage;'));
+    // maxTokenCount/percentage уже окончательны: сборка метрик идёт до коммита
+    expect(process.indexOf('aiCmProcessCommitAndPublish('))
+      .toBeGreaterThan(process.indexOf('aiCmProcessCollectMetrics('));
     expect(draw.slice(0, iCommit)).not.toContain('strictHoldTokens');
     // и до расчёта числа не пишется: запись ровно одна на проход
     expect(draw.split(COMMIT).length - 1).toBe(1);
   });
 
   test('D6: значение виджета пишется ДО ветвления — любая ветка видит посчитанное число', () => {
-    const draw = sliceFunction(CONTENT, 'processAndSend');
+    const draw = sliceFunction(CONTENT, 'aiCmProcessCommitAndPublish');
     // 2.4 Stage 10: чтение снимка и ветки отрисовки живут в core/widget.ts;
     // порядок «lastWidgetData → вердикт супрессии» проверяем в самой функции.
     const stage = sliceFunction(CONTENT, 'aiCmDrawBadgeStage');

@@ -185,13 +185,15 @@ describe('O-35 B2-терминал: D-пины (SPA-пересъём базы б
     expect((CONTENT.match(/isInitialized = true;/g) || []).length).toBe(1);
     // 3) база уходит в aiCmHistory ТОЛЬКО ниже гарда — новый путь гарда её пропускает
     const draw = fnDecl(CONTENT, 'processAndSend');
+    const commit = fnDecl(CONTENT, 'aiCmProcessCommitAndPublish');
     const iGuard = draw.indexOf('&& !aiCmAdapterBaseSeen()) {');
     expect(iGuard).toBeGreaterThan(-1);
-    expect(draw.indexOf('aiCmPublishAfterMetric(')).toBeGreaterThan(iGuard);
+    expect(draw.indexOf('aiCmProcessCommitAndPublish(aiCmProcessMetrics)')).toBeGreaterThan(iGuard);
+    expect(commit).toContain('aiCmPublishAfterMetric(');
     expect(PUBLISH).toContain("histPatchS24['aiCmHistory:' + window.location.hostname]");
     // 4) v54: та же ветка отпускает SPA-супрессию бейджа → число вместо «—»
     expect(PUBLISH).toContain('adapterBaseSeen = true;');
-    expect(draw).toContain('var badgeSuppressActive = (badgeSuppressed && !baseSeen && !adapterBaseSeen);');
+    expect(commit).toContain('var badgeSuppressActive = (badgeSuppressed && !baseSeen && !adapterBaseSeen);');
   });
 
   test('D3: локализация корня (b): svc-emit-trace печатается ВЫШЕ гарда — «тишина» в логе = processAndSend не вызван', function () {
