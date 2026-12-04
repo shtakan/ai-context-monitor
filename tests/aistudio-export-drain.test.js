@@ -177,14 +177,12 @@ describe('aiCmAistudioDrainDefer: гейт и ожидание pending=0', () =>
 });
 
 describe('разводка export-manager → хелпер ожидания очереди (статические пины)', () => {
-  test('doAutoExportDownload вызывает хелпер base-handler первой строкой под typeof-гардом', () => {
-    const dl = fnDecl(CONTENT, 'doAutoExportDownload');
-    const iTry = dl.indexOf('try {');
+  test('aiCmAutoExportShouldDefer вызывает хелпер base-handler под typeof-гардом', () => {
+    const dl = fnDecl(CONTENT, 'aiCmAutoExportShouldDefer');
     const iGuard = dl.indexOf('aiCmFilesDrainDefer(cid, percentage, reason, netSynced)');
-    expect(iTry).toBeGreaterThan(-1);
-    expect(iGuard).toBeGreaterThan(iTry);
-    expect(dl.slice(iTry, iGuard)).toContain("typeof filesApiD.aiCmFilesDrainDefer === 'function'");
-    expect(dl.slice(iTry, iGuard)).toContain('window.AiCmBaseHandler');
+    expect(iGuard).toBeGreaterThan(-1);
+    expect(dl.slice(0, iGuard)).toContain("typeof filesApiD.aiCmFilesDrainDefer === 'function'");
+    expect(dl.slice(0, iGuard)).toContain('window.AiCmBaseHandler');
     // вызов стоит ДО прежних гейтов (живой стрим / archive / base-pending)
     expect(iGuard).toBeLessThan(dl.indexOf('O-16'));
     // R1: в самом export-manager ни слова про aistudio — платформенный гейт живёт ниже

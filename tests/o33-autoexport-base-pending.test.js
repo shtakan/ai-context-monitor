@@ -87,6 +87,10 @@ const O33_SCOPE = 'with (ctx) { ' +
   fnDecl(MGR_SRC, 'aiCmAutoExportConvId') + '\n' +
   fnDecl(MGR_SRC, 'aiCmAutoExportBasePendingLog') + '\n' +
   fnDecl(MGR_SRC, 'aiCmExportBaseSource') + '\n' +
+  fnDecl(MGR_SRC, 'aiCmAutoExportShouldDefer') + '\n' +
+  fnDecl(MGR_SRC, 'aiCmAutoExportPrepareRun') + '\n' +
+  fnDecl(MGR_SRC, 'aiCmWriteAutoExportFile') + '\n' +
+  fnDecl(MGR_SRC, 'aiCmAutoExportRunDownload') + '\n' +
   fnDecl(MGR_SRC, 'aiCmAutoExportStartDownload') + '\n' +
   fnDecl(MGR_SRC, 'doAutoExportDownload') + '\n' +
   fnDecl(MGR_SRC, 'maybeAutoExport') + '\n' +

@@ -204,6 +204,10 @@ function makeExportSandbox(stand, over) {
     fnDecl(EXPORT_MGR_SRC, 'aiCmDeferAutoExportOnLiveStream') + '\n' +
     fnDecl(EXPORT_MGR_SRC, 'aiCmAutoExportConvId') + '\n' +
     fnDecl(EXPORT_MGR_SRC, 'maybeAutoExport') + '\n' +
+    fnDecl(EXPORT_MGR_SRC, 'aiCmAutoExportShouldDefer') + '\n' +
+    fnDecl(EXPORT_MGR_SRC, 'aiCmAutoExportPrepareRun') + '\n' +
+    fnDecl(EXPORT_MGR_SRC, 'aiCmWriteAutoExportFile') + '\n' +
+    fnDecl(EXPORT_MGR_SRC, 'aiCmAutoExportRunDownload') + '\n' +
     fnDecl(EXPORT_MGR_SRC, 'aiCmAutoExportStartDownload') + '\n' +
     fnDecl(EXPORT_MGR_SRC, 'doAutoExportDownload') + '\n' +
     ' return { run: maybeAutoExport, download: doAutoExportDownload }; }';
@@ -477,13 +481,15 @@ describe('O-18: source-пины проводки экспортного доза
     expect(reply).toContain('messages: host.getMessages()');
     expect(reply).toContain('isLowConfidenceBase: (host.isBaseComplete() !== true),');
     // автоэкспорт: гейт O-16 → дозапрос → (повторный вход) → композиция файла
-    const dl = fnDecl(EXPORT_MGR_SRC, 'doAutoExportDownload');
+    const dl = fnDecl(EXPORT_MGR_SRC, 'aiCmAutoExportShouldDefer');
     const iDefer = dl.indexOf('aiCmDeferAutoExportOnLiveStream(cid, percentage)');
     const iNet = dl.indexOf('aiCmExportNetSyncThen(cid, selfSync)');
     expect(iNet).toBeGreaterThan(iDefer);
     expect(dl).toContain('doAutoExportDownload(cid, percentage, reason, true)');
     expect(EXPORT_MGR_SRC).toContain('var aiCmNetSyncInFlight = {};');
     // латч и запись файла остались ПОСЛЕ дозапроса (порядок H21 не сдвинут)
-    expect(dl.indexOf('aiCmExportNetSyncThen(cid, selfSync)')).toBeLessThan(dl.indexOf('markAutoExportFired(autoExportFired,'));
+    const iNetSource = EXPORT_MGR_SRC.indexOf('aiCmExportNetSyncThen(cid, selfSync)');
+    const iLatchSource = EXPORT_MGR_SRC.indexOf('markAutoExportFired(autoExportFired,');
+    expect(iNetSource).toBeLessThan(iLatchSource);
   });
 });

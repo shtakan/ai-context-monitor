@@ -400,6 +400,10 @@ describe('T1-fix#3: объединённая база MAIN — поведени�
 describe('T1-fix#3: doAutoExportDownload — файл из объединённой базы (реальный код)', () => {
   const CONTENT_SCOPE = 'with (ctx) { ' +
     fnDecl(CORE_CONTENT, 'aiCmExportBaseSource') + '\n' +
+    fnDecl(CORE_CONTENT, 'aiCmAutoExportShouldDefer') + '\n' +
+    fnDecl(CORE_CONTENT, 'aiCmAutoExportPrepareRun') + '\n' +
+    fnDecl(CORE_CONTENT, 'aiCmWriteAutoExportFile') + '\n' +
+    fnDecl(CORE_CONTENT, 'aiCmAutoExportRunDownload') + '\n' +
     fnDecl(CORE_CONTENT, 'aiCmAutoExportStartDownload') + '\n' +
     fnDecl(CORE_CONTENT, 'doAutoExportDownload') + '\n' +
     ' return { src: aiCmExportBaseSource, dl: doAutoExportDownload }; }';
@@ -545,14 +549,15 @@ describe('T1-fix#3: doAutoExportDownload — файл из объединённ�
 // Д) пины проводки: единственная точка записи + архив НЕ перезаписывает объединённую базу
 // =====================================================================================
 describe('T1-fix#3: проводка (source-level)', () => {
-  test('гейт стоит в doAutoExportDownload ДО установки латча fired', () => {
-    const body = fnDecl(CORE_CONTENT, 'doAutoExportDownload');
-    expect(body).toContain('var baseSrc = aiCmExportBaseSource(cid, msgs);');
-    expect(body).toContain('baseSrc.blocked === true');
-    expect(body).toContain('source=archive-only-base');
-    expect(body).toContain('msgs = baseSrc.msgs;');
+  test('гейт стоит в сборке снимка ДО установки латча fired', () => {
+    const prepare = fnDecl(CORE_CONTENT, 'aiCmAutoExportPrepareRun');
+    expect(prepare).toContain('var baseSrc = aiCmExportBaseSource(cid, msgs);');
+    expect(prepare).toContain('baseSrc.blocked === true');
+    expect(prepare).toContain('source=archive-only-base');
+    expect(prepare).toContain('msgs = baseSrc.msgs;');
     // block-ветка выходит ДО markAutoExportFired (иначе поздний честный экспорт блокировался бы)
-    expect(body.indexOf('baseSrc.blocked === true')).toBeLessThan(body.indexOf('markAutoExportFired'));
+    expect(CORE_CONTENT.indexOf('baseSrc.blocked === true'))
+      .toBeLessThan(CORE_CONTENT.indexOf('markAutoExportFired(autoExportFired,'));
   });
 
   test('aiCmExportBaseSource: решение — чистая функция пайплайна, мост — CustomEvent', () => {

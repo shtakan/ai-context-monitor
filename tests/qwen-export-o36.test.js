@@ -393,6 +393,10 @@ describe('O-36 D1: имя файла qwen без префикса [LOW CONFIDENC
   // ---------------------------------------------------------------------------------
   const SCOPE = 'with (ctx) { ' +
     fnDecl(MGR_SRC, 'aiCmExportBaseSource') + '\n' +
+    fnDecl(MGR_SRC, 'aiCmAutoExportShouldDefer') + '\n' +
+    fnDecl(MGR_SRC, 'aiCmAutoExportPrepareRun') + '\n' +
+    fnDecl(MGR_SRC, 'aiCmWriteAutoExportFile') + '\n' +
+    fnDecl(MGR_SRC, 'aiCmAutoExportRunDownload') + '\n' +
     fnDecl(MGR_SRC, 'aiCmAutoExportStartDownload') + '\n' +
     fnDecl(MGR_SRC, 'doAutoExportDownload') + '\n' +
     ' return { dl: doAutoExportDownload }; }';

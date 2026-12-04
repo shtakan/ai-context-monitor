@@ -47,6 +47,10 @@ function fnDecl(src, name) {
 
 const SCOPE = 'with (ctx) { ' +
   fnDecl(CONTENT, 'aiCmExportBaseSource') + '\n' +
+  fnDecl(CONTENT, 'aiCmAutoExportShouldDefer') + '\n' +
+  fnDecl(CONTENT, 'aiCmAutoExportPrepareRun') + '\n' +
+  fnDecl(CONTENT, 'aiCmWriteAutoExportFile') + '\n' +
+  fnDecl(CONTENT, 'aiCmAutoExportRunDownload') + '\n' +
   fnDecl(CONTENT, 'aiCmAutoExportStartDownload') + '\n' +
   fnDecl(CONTENT, 'doAutoExportDownload') + '\n' +
   ' return { dl: doAutoExportDownload }; }';
@@ -252,37 +256,40 @@ describe('E-1 (в): fired-строка несёт histSource и histConvId', () 
 // =====================================================================================
 describe('E-1: пины исходника (единственная точка записи файла)', () => {
   const body = fnDecl(CONTENT, 'doAutoExportDownload');
+  const prepare = fnDecl(CONTENT, 'aiCmAutoExportPrepareRun');
+  const writer = fnDecl(CONTENT, 'aiCmWriteAutoExportFile');
+  const runDownload = fnDecl(CONTENT, 'aiCmAutoExportRunDownload');
 
   test('глобальный ключ aiCmHistory для тела не читается; фолбэк — только per-host', () => {
-    expect(body).not.toContain("chrome.storage.local.get(['aiCmHistory']");
+    expect(prepare).not.toContain("chrome.storage.local.get(['aiCmHistory']");
     // в теле нет строкового литерала ровно глобального ключа
-    expect(body).not.toContain("'aiCmHistory'");
-    expect(body).toContain("'aiCmHistory:' + hostFb");
-    expect(body).toContain("chrome.storage.local.get([hostKeyFb], onHostHistFb)");
+    expect(prepare).not.toContain("'aiCmHistory'");
+    expect(prepare).toContain("'aiCmHistory:' + hostFb");
+    expect(prepare).toContain("chrome.storage.local.get([hostKeyFb], onHostHistFb)");
   });
 
   test('provenance-гард стоит ДО скачивания и ДО установки латча', () => {
-    expect(body).toContain("'[AI CM][auto-export] abort reason=history-source-mismatch histConvId='");
-    expect(body).toContain("' site=' + histSite");
-    const iGuard = body.indexOf('history-source-mismatch');
+    expect(writer).toContain("'[AI CM][auto-export] abort reason=history-source-mismatch histConvId='");
+    expect(writer).toContain("' site=' + histSite");
+    const iGuard = writer.indexOf('history-source-mismatch');
     // O-11 (раунд 2): сам старт скачивания — единственная точка aiCmAutoExportStartDownload
     // (в её теле синхронный резерв имени + B.downloadBlob; пин точки — в O-11-сьюте).
-    expect(iGuard).toBeLessThan(body.indexOf('aiCmAutoExportStartDownload(content, file, fmt)'));
-    expect(iGuard).toBeLessThan(body.indexOf('markAutoExportFired'));
+    expect(iGuard).toBeLessThan(runDownload.indexOf('aiCmAutoExportStartDownload(content, file, fmt)'));
+    expect(iGuard).toBeLessThan(runDownload.indexOf('markAutoExportFired'));
   });
 
   test('in-memory — основной источник; фолбэк вынесен в ветку пустой истории', () => {
-    expect(body).toContain("aiCmWriteAutoExportFile(msgs, 'memory', histConvIdMem, histSiteMem);");
-    expect(body).toContain("aiCmWriteAutoExportFile(rec.messages, 'storage-host', rec.convId || '', rec.site || '');");
-    expect(body.indexOf('msgs.length === 0')).toBeLessThan(body.indexOf("'storage-host'"));
+    expect(body).toContain("aiCmWriteAutoExportFile(run, 'memory', run.histConvIdMem || '', run.histSiteMem || '');");
+    expect(prepare).toContain("aiCmWriteAutoExportFile(runFb, 'storage-host', rec.convId || '', rec.site || '');");
+    expect(prepare.indexOf('msgs.length === 0')).toBeLessThan(prepare.indexOf("'storage-host'"));
     // имена файлов, латч и T1-гейт не тронуты (O-11: в вызов имени добавлен ТОЛЬКО
     // набор занятых имён — гард коллизии; имя вне занятых имён строится байтово прежним
     // единственным источником buildAutoExportFileName)
-    expect(body).toContain('P.buildGsaExportFileName(siteNameD, gsaModelD, lowConfD, fmt, namesUsedD);');
-    expect(body).toContain('P.buildExportFileName(siteNameD, cid, reason, lowConfD, fmt, namesUsedD);');
-    expect(body).toContain('var namesUsedD = (typeof aiCmAutoExportNamesUsed === \'object\' && aiCmAutoExportNamesUsed)');
-    expect(body).toContain('var baseSrc = aiCmExportBaseSource(cid, msgs);');
-    expect(body).toContain('source=archive-only-base');
+    expect(prepare).toContain('P.buildGsaExportFileName(siteNameD, gsaModelD, lowConfD, fmt, namesUsedD);');
+    expect(prepare).toContain('P.buildExportFileName(siteNameD, cid, reason, lowConfD, fmt, namesUsedD);');
+    expect(prepare).toContain('var namesUsedD = (typeof aiCmAutoExportNamesUsed === \'object\' && aiCmAutoExportNamesUsed)');
+    expect(prepare).toContain('var baseSrc = aiCmExportBaseSource(cid, msgs);');
+    expect(prepare).toContain('source=archive-only-base');
   });
 
   test('не тронуто: resolveExportSource и GSA-архив (Gemini-only) прежние', () => {

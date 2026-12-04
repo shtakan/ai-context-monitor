@@ -80,6 +80,10 @@ const SCOPE = 'with (ctx) { ' +
   fnDecl(MGR_SRC, 'aiCmExportBaseSource') + '\n' +
   fnDecl(MGR_SRC, 'aiCmAutoExportFiredInStorage') + '\n' +
   fnDecl(MGR_SRC, 'aiCmAutoExportMarkFiredInStorage') + '\n' +
+  fnDecl(MGR_SRC, 'aiCmAutoExportShouldDefer') + '\n' +
+  fnDecl(MGR_SRC, 'aiCmAutoExportPrepareRun') + '\n' +
+  fnDecl(MGR_SRC, 'aiCmWriteAutoExportFile') + '\n' +
+  fnDecl(MGR_SRC, 'aiCmAutoExportRunDownload') + '\n' +
   fnDecl(MGR_SRC, 'aiCmAutoExportStartDownload') + '\n' +
   fnDecl(MGR_SRC, 'doAutoExportDownload') + '\n' +
   fnDecl(MGR_SRC, 'maybeAutoExport') + '\n' +
@@ -422,7 +426,7 @@ describe('O-59: SPA-возврат в уже экспортированный ч
 
   test('source-пины: проверка в трёх гейтах, установка после скачивания, pre-trim без флага', () => {
     expect(fnDecl(MGR_SRC, 'maybeAutoExport')).toContain('aiCmAutoExportFiredInStorage(cid)');
-    expect(fnDecl(MGR_SRC, 'doAutoExportDownload')).toContain('aiCmAutoExportMarkFiredInStorage(cid, reason)');
+    expect(fnDecl(MGR_SRC, 'aiCmAutoExportRunDownload')).toContain('aiCmAutoExportMarkFiredInStorage(cid, reason)');
     const get = fnDecl(MGR_SRC, 'aiCmAutoExportFiredInStorage');
     expect(get).toContain("sessionStorage.getItem('aiCmAutoExportFired_' + String(cid)) === '1'");
     expect(get).toContain("currentAdapter.siteName !== 'qwen'");
@@ -473,7 +477,7 @@ describe('O-37 A: проводка и границы (source-пины)', () => {
   });
 
   test('диагностика A — только под aiCmDebug и только на файре: вызов typeof-гардом в точке скачивания', () => {
-    const w = fnDecl(MGR_SRC, 'doAutoExportDownload');
+    const w = fnDecl(MGR_SRC, 'aiCmAutoExportRunDownload');
     expect(w).toContain("typeof aiCmAutoExportTrustedBaseDiag === 'function'");
     expect(w).toContain('aiCmAutoExportTrustedBaseDiag(reason, cid, percentage);');
     const diagFn = fnDecl(CONTENT, 'aiCmAutoExportTrustedBaseDiag');
