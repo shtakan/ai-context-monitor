@@ -301,8 +301,8 @@ describe('M-6: release.yml — руководство в ZIP и контроль
     expect(releaseYml).toContain('docs/index.html');
   });
 
-  // tsconfig.strict.json / tsconfig.chrome.json и build.mjs — dev-файлы
-  // репозитория; пакет строится из dist/, поэтому они в ZIP не попадают.
+  // dev-конфиги tsconfig.*.json и build.mjs — файлы репозитория;
+  // пакет строится из dist/, поэтому они в ZIP не попадают.
   test('dev-конфиги и сборщик не в ZIP: источник пакета — dist/', () => {
     const step = createZipStep();
     expect(step).not.toContain('tsconfig');

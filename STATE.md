@@ -664,10 +664,22 @@ Evidence: `acceptance/04.12.26/p2-2-tail/`. **P2-2 закрыт полность
   шапки (`aiCmAistudioNativePromptTokens`), это авторитетный numerator; `kind=count` —
   необязательный cross-check. В Firefox событие приходит (`serverTokens=47018`).
   Продуктового дефекта нет; паритет принят как ограничение, код не менялся.
-- **`aiCmPerf`-диагностика (решение 2026-12-02):** остаётся в коде под гейтом
-  `sessionStorage.aiCmPerf`, по умолчанию выключена; стоимость — один
-  `sessionStorage.getItem` на вызов `extractMessages`. Инструмент дал P1-профиль;
-  удалять только при отдельном решении о релизном бюджете.
+- **`aiCmPerf`-диагностика (решение 2026-12-04, подтверждено):** остаётся в коде
+  под гейтом `sessionStorage.aiCmPerf`, по умолчанию выключена. Цена измерена:
+  minified Qwen-адаптер 12 836 B с диагностикой против 11 170 B без неё
+  (**+1 666 B**, ~0,41 % `dist/content.js`); на выключенном гейте — один
+  `sessionStorage.getItem` на `extractMessages`. Считается диагностическим
+  бюджетом, не продуктовой функцией; удалять только при появлении отдельного
+  debug-билда/профилировщика. Решение:
+  `docs/decisions/runtime-diagnostics.md`.
+- **tsconfig-измерители (решение 2026-12-04):** `tsconfig.chrome.json` и
+  `tsconfig.strict.json` удалены вместе с двумя pin-тестами: оба прогона
+  исторические (сейчас дают десятки ошибок), в CI/package не входят. Актуальные
+  контуры — `tsconfig.json`, `tsconfig.lint.json`, `npm run lint:unused`.
+- **events-catalog boundaries (решение 2026-12-04):** литералы `ai-cm-*` в
+  classic- и runtime-registered-файлах остаются по архитектурной причине;
+  инвентаризация — `docs/decisions/events-catalog-boundaries.md`. Миграция
+  только при смене архитектуры (ESM/инъекция констант в classic-копии).
 - Qwen history endpoint на чате 4 МБ отвечает ~60 с; на 346 сообщениях
   в live — ~36 с. Это провайдерская задержка, не виджет.
 - Qwen history не содержит usage (`hasUsage=0`): `serverTokens=0` до

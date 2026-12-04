@@ -60,6 +60,12 @@
 
 ### Остальные пункты (после P2-2)
 
+> **2026-12-04: все три пункта закрыты.** `tsconfig.*`-измерители удалены,
+> `aiCmPerf` оставлен под гейтом (+1 666 B, решение в
+> `docs/decisions/runtime-diagnostics.md`), границы `events-catalog`
+> инвентаризированы в `docs/decisions/events-catalog-boundaries.md`.
+> Актуальное состояние — `STATE.md`.
+
 | Пункт | Действие | Приоритет |
 |---|---|---|
 | `tsconfig.chrome.json` / `tsconfig.strict.json` | проверить ссылки, удалить или пометить историческими | низкий, быстрый |
