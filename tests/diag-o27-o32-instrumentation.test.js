@@ -400,7 +400,7 @@ describe('O-27/O-32: source-пины инструментирования', () =
   });
 
   test('четыре точки скачивания: autoexport / Ctrl+Shift+D / options / print-pdf', () => {
-    const auto = fnDecl(MGR_SRC, 'doAutoExportDownload');
+    const auto = fnDecl(MGR_SRC, 'aiCmAutoExportRunDownload');
     expect(auto).toContain("aiCmDiagDownload('autoexport'");
     expect(auto.indexOf("aiCmDiagDownload('autoexport'"))
       .toBeLessThan(auto.indexOf('aiCmAutoExportStartDownload(content, file, fmt)'));

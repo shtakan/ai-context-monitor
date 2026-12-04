@@ -196,6 +196,10 @@ function makeExportSandbox(stand, over) {
     fnDecl(EXPORT_MGR_SRC, 'aiCmDeferAutoExportOnLiveStream') + '\n' +
     fnDecl(EXPORT_MGR_SRC, 'aiCmAutoExportConvId') + '\n' +
     fnDecl(EXPORT_MGR_SRC, 'maybeAutoExport') + '\n' +
+    fnDecl(EXPORT_MGR_SRC, 'aiCmAutoExportShouldDefer') + '\n' +
+    fnDecl(EXPORT_MGR_SRC, 'aiCmAutoExportPrepareRun') + '\n' +
+    fnDecl(EXPORT_MGR_SRC, 'aiCmWriteAutoExportFile') + '\n' +
+    fnDecl(EXPORT_MGR_SRC, 'aiCmAutoExportRunDownload') + '\n' +
     fnDecl(EXPORT_MGR_SRC, 'aiCmAutoExportStartDownload') + '\n' +
     fnDecl(EXPORT_MGR_SRC, 'doAutoExportDownload') + '\n' +
     ' return { run: maybeAutoExport, probe: aiCmDeepseekStreamProbe,' +
@@ -431,13 +435,14 @@ describe('O-16: source-пины проводки (перехватчик + эк�
     expect(INTERCEPT_SRC).toContain("console.log('[deepseek-intercept] перехватчик DeepSeek v12 установлен");
   });
 
-  test('экспортёр: гейт стоит в единственной точке записи файла (doAutoExportDownload)', () => {
-    const dl = fnDecl(EXPORT_MGR_SRC, 'doAutoExportDownload');
+  test('экспортёр: гейт стоит в решении defer/ready (aiCmAutoExportShouldDefer)', () => {
+    const dl = fnDecl(EXPORT_MGR_SRC, 'aiCmAutoExportShouldDefer');
     expect(dl).toContain("if (typeof aiCmDeferAutoExportOnLiveStream === 'function' &&");
-    expect(dl).toContain('aiCmDeferAutoExportOnLiveStream(cid, percentage)) return;');
+    expect(dl).toContain('aiCmDeferAutoExportOnLiveStream(cid, percentage)) return true;');
     // гейт — ДО латча/лога fired (пин порядка H21 не сдвинут)
-    expect(dl.indexOf('aiCmDeferAutoExportOnLiveStream(cid, percentage)'))
-      .toBeLessThan(dl.indexOf('markAutoExportFired(autoExportFired,'));
+    const iDeferSource = EXPORT_MGR_SRC.indexOf('aiCmDeferAutoExportOnLiveStream(cid, percentage)');
+    const iLatchSource = EXPORT_MGR_SRC.indexOf('markAutoExportFired(autoExportFired,');
+    expect(iDeferSource).toBeLessThan(iLatchSource);
     // «НЕ трогать»: гейты полноты, пороговый путь, формат [REASONING]/[ANSWER] не тронуты
     expect(EXPORT_MGR_SRC).toContain('function maybeAutoExport(');
     expect(EXPORT_MGR_SRC).toContain('shouldSkipAutoExport');

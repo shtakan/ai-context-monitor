@@ -184,6 +184,10 @@ function makeSnapshotApi() {
 
 const SCOPE = 'with (ctx) { ' +
   fnDecl(MGR, 'aiCmExportBaseSource') + '\n' +
+  fnDecl(MGR, 'aiCmAutoExportShouldDefer') + '\n' +
+  fnDecl(MGR, 'aiCmAutoExportPrepareRun') + '\n' +
+  fnDecl(MGR, 'aiCmWriteAutoExportFile') + '\n' +
+  fnDecl(MGR, 'aiCmAutoExportRunDownload') + '\n' +
   fnDecl(MGR, 'aiCmAutoExportStartDownload') + '\n' +
   fnDecl(MGR, 'doAutoExportDownload') + '\n' +
   ' return { dl: doAutoExportDownload }; }';

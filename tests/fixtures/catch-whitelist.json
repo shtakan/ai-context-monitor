@@ -768,7 +768,7 @@
       "lines": [
         370,
         1270,
-        2200
+        2276
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof aiCmDiagLine === 'function' && typeof aiCmDiagOn === 'functio"
     },
@@ -777,7 +777,7 @@
       "category": "defensive-assignment",
       "lines": [
         1083,
-        1994
+        2018
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: aiCmIncludeHiddenInExport = !!(data && data.aiCmIncludeHiddenInExport =="
     },
@@ -793,7 +793,7 @@
       "file": "core/export-manager.ts",
       "category": "feature-detect",
       "lines": [
-        2169
+        2245
       ],
       "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var BdiagDl = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportBu"
     },
@@ -823,7 +823,7 @@
       "category": "local-helper-guard",
       "lines": [
         606,
-        2039
+        2093
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmLatchCacheReady();"
     },

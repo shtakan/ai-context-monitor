@@ -273,6 +273,10 @@ describe('R1: source-пины пайплайна (классификация →
 describe('R1: авто-дорога doAutoExportDownload — qwen soft-final даёт [LOW CONFIDENCE]_', function () {
   const SCOPE = 'with (ctx) { ' +
     fnDecl(MGR_SRC, 'aiCmExportBaseSource') + '\n' +
+    fnDecl(MGR_SRC, 'aiCmAutoExportShouldDefer') + '\n' +
+    fnDecl(MGR_SRC, 'aiCmAutoExportPrepareRun') + '\n' +
+    fnDecl(MGR_SRC, 'aiCmWriteAutoExportFile') + '\n' +
+    fnDecl(MGR_SRC, 'aiCmAutoExportRunDownload') + '\n' +
     fnDecl(MGR_SRC, 'aiCmAutoExportStartDownload') + '\n' +
     fnDecl(MGR_SRC, 'doAutoExportDownload') + '\n' +
     ' return { dl: doAutoExportDownload }; }';

@@ -172,6 +172,10 @@ describe('O-11: гард коллизии (дисамбигуатор -2, -3, �
 describe('O-11: два автоэкспорта GSA в одну минуту — обе копии целы (реальный код)', () => {
   const SCOPE = 'with (ctx) { ' +
     fnDecl(CONTENT, 'aiCmExportBaseSource') + '\n' +
+    fnDecl(CONTENT, 'aiCmAutoExportShouldDefer') + '\n' +
+    fnDecl(CONTENT, 'aiCmAutoExportPrepareRun') + '\n' +
+    fnDecl(CONTENT, 'aiCmWriteAutoExportFile') + '\n' +
+    fnDecl(CONTENT, 'aiCmAutoExportRunDownload') + '\n' +
     fnDecl(CONTENT, 'aiCmAutoExportStartDownload') + '\n' +
     fnDecl(CONTENT, 'doAutoExportDownload') + '\n' +
     ' return { dl: doAutoExportDownload }; }';
@@ -329,6 +333,10 @@ describe('O-11-2: два файра разных чатов в одну мину
     fnDecl(CONTENT, 'aiCmGsaAutoExportSkipLog') + '\n' +
     fnDecl(CONTENT, 'maybeAutoExport') + '\n' +
     fnDecl(CONTENT, 'aiCmExportBaseSource') + '\n' +
+    fnDecl(CONTENT, 'aiCmAutoExportShouldDefer') + '\n' +
+    fnDecl(CONTENT, 'aiCmAutoExportPrepareRun') + '\n' +
+    fnDecl(CONTENT, 'aiCmWriteAutoExportFile') + '\n' +
+    fnDecl(CONTENT, 'aiCmAutoExportRunDownload') + '\n' +
     fnDecl(CONTENT, 'aiCmAutoExportStartDownload') + '\n' +
     fnDecl(CONTENT, 'doAutoExportDownload') + '\n' +
     ' return { fire: maybeAutoExport }; }';
@@ -472,6 +480,8 @@ describe('O-11-2: пины единственной точки старта ск
 
   const single = fnDecl(CONTENT, 'aiCmAutoExportStartDownload');
   const body = fnDecl(CONTENT, 'doAutoExportDownload');
+  const prepare = fnDecl(CONTENT, 'aiCmAutoExportPrepareRun');
+  const runDownload = fnDecl(CONTENT, 'aiCmAutoExportRunDownload');
   const MGR_SRC = read('core/export-manager.ts');
   const GSA_SRC = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
   const GSA_ADAPTER_SRC = fs.readFileSync(path.join(ROOT, 'adapters', 'google-search-adapter.ts'), 'utf8');
@@ -493,7 +503,8 @@ describe('O-11-2: пины единственной точки старта ск
 
   test('doAutoExportDownload не скачивает сам: ровно один старт через точку (все сайты)', () => {
     expect(body).not.toContain('B.downloadBlob');
-    expect(body.split('aiCmAutoExportStartDownload(content, file, fmt)').length - 1).toBe(1);
+    expect(body).not.toContain('aiCmAutoExportStartDownload(content, file, fmt)');
+    expect(runDownload.split('aiCmAutoExportStartDownload(content, file, fmt)').length - 1).toBe(1);
     // в export-manager.js вызов downloadBlob ровно один — в единственной точке
     expect(MGR_SRC.split('.downloadBlob(').length - 1).toBe(1);
     expect(fnDecl(CONTENT, 'aiCmAutoExportStartDownload')).toContain('Bdl.downloadBlob(content, file');
@@ -512,7 +523,7 @@ describe('O-11-2: пины единственной точки старта ск
     expect(GSA_ADAPTER_SRC).not.toContain('downloadBlob');
     expect(GSA_ADAPTER_SRC).not.toContain('createObjectURL');
     // имя GSA строится тем же единственным источником и с тем же реестром
-    expect(body).toContain('P.buildGsaExportFileName(siteNameD, gsaModelD, lowConfD, fmt, namesUsedD);');
+    expect(prepare).toContain('P.buildGsaExportFileName(siteNameD, gsaModelD, lowConfD, fmt, namesUsedD);');
   });
 
   test('M-10/F4 байтово прежние: маска GSA и имя прочих сервисов не изменились', () => {

@@ -436,6 +436,23 @@ Live `ff-run-k1.log`: `full-history-fail err=api Not_Found`, затем `baseCom
 тело 594 645 символов, hash совпал). Evidence: `ff-run-k1.log`,
 `ai-context-monitor-qwen-Qwen3.7-Plus-2026-12-02-18-32.md`.
 
+**P2-2 tail — `doAutoExportDownload` — закрыт 2026-12-04 (move-only):**
+`core/export-manager.ts`: 402-строчная функция разложена на `aiCmAutoExportShouldDefer`
+(78 строк), `aiCmAutoExportPrepareRun` (152), `aiCmWriteAutoExportFile` (98),
+`aiCmAutoExportRunDownload` (114); `doAutoExportDownload` — 12-строчный оркестратор.
+Хеши тел `tools/content-function-hash.mjs`: 104 функции до, 108 после; изменилась
+только обёртка `doAutoExportDownload`, 4 новых хелпера, остальные 103 тела совпали.
+Перенесённые блоки сверены построчно: defer 75/75, prepare 111/111 + 16/16,
+snapshot 84/84 (+ возврат снимка), start download 96/96; storage-колбэк переведён
+на `aiCmWriteAutoExportFile` → `aiCmAutoExportRunDownload` без изменения порядка.
+Поведение, имена событий, формат файла, метрики и тексты не менялись. Гейты:
+**332/4 959/7**, tsc 0, lint:unused 0, eslint 0/0, catch 13/13 (51/422),
+arch 7/231/0, build:prod 53 `.js`. Chrome Qwen smoke: `baseComplete=1`,
+376 сообщений, **22.2 %**, экспорт **678 167 B** / тело **594 645** /
+SHA-256 **`3a08eada…c951c`**. Evidence: `acceptance/04.12.26/p2-2-tail/`.
+Осталось по P2-2: `applyHistoryPayload` (`core/qwen-intercept.ts`, 280 строк) и
+`processAndSend` (`core/content.ts`, 379 строк, общий pipeline — последним).
+
 ## 4. Живая приёмка
 
 - **2.4.5 live 2026-12-04:** Chrome **8/8 PASS** (ChatGPT 0.3 %, Gemini 28.3 %,

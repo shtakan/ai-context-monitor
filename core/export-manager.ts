@@ -1808,6 +1808,487 @@ function aiCmAutoExportStartDownload(content: string, file: string, fmt: string)
   Bdl.downloadBlob(content, file, fmt === 'md' ? 'text/markdown' : (fmt === 'json' ? 'application/json' : 'text/plain;charset=utf-8'), 'autoexport');
   return file;
 }
+// P2-2 tail (move-only): doAutoExportDownload разложен на решение defer/ready,
+// сборку снимка и старт скачивания. Тела и порядок гейтов перенесены без изменений.
+type AiCmAutoExportRun = {
+  cid: any;
+  percentage: number;
+  reason: string;
+  fmt: string;
+  B: import('../types/export').ExportBuildersApi;
+  siteNameD: string;
+  lowConfD: boolean;
+  gsaModelD: string;
+  autoProj: string;
+  file: string;
+  msgs: AiCmExportMessage[];
+  histConvIdMem: string;
+  histSiteMem: string;
+};
+
+type AiCmAutoExportSnapshot = {
+  run: AiCmAutoExportRun;
+  histSource: string;
+  histConvId: string;
+  textLen: number;
+  content: string;
+};
+
+// Решение defer/ready: partial-барьер, files-drain, live-stream и net-sync.
+// true — снимок ещё не готов, файл не пишем (латч fired не выставляется).
+function aiCmAutoExportShouldDefer(cid: any, percentage: number, reason: string, netSynced?: boolean): boolean {
+  // S2.3 (ADR-001, I4, D4): БАРЬЕР частичного снимка — единственная точка, до files-drain
+  // и до сетевого дозапроса. Пока снимок partial, автоэкспорт не стартует: файл не
+  // пишется, а латч fired (он ниже) не выставляется, поэтому после «дозревания» базы
+  // обычный путь сработает как раньше. pre-trim идёт мимо гейта: это независимый
+  // одноразовый экспорт по обрезке. Fail-open: читателя снимка нет (срез-песочницы)
+  // или чтение бросило — поведение прежнее, файл пишется.
+  if (reason !== 'pre-trim') {
+    var snapPartD = null;
+    try {
+      snapPartD = (typeof aiCmReadContextSnapshot === 'function')
+        ? aiCmReadContextSnapshot((typeof aiCmCanonicalConvId === 'function')
+          ? aiCmCanonicalConvId() : (cid || '')) : null;
+    } catch (ePart) { snapPartD = null; }
+    if (snapPartD && snapPartD.partial === true) {
+      debugLog('log', '[AI CM][auto-export] skip reason=partial convId=' + cid +
+        ' partialReason=' + ((snapPartD.partialReason) || 'incomplete'));
+      return true;
+    }
+  }
+  // v2.0.35: файл не пишем, пока MAIN-мир догружает текст вложений в снимок
+  // (иначе в нём заглушка вместо содержимого). Ожидание очереди — общий хелпер
+  // base-handler (рядом с дренажом DeepSeek/Qwen, загружен раньше этого модуля):
+  // на платформах без очереди он отвечает false сразу. Гейт платформы живёт в
+  // хелпере, поэтому в этом файле нет ни одного упоминания конкретной площадки.
+  var filesApiD = (typeof window !== 'undefined' && window.AiCmBaseHandler) ? window.AiCmBaseHandler : null;
+  if (filesApiD && typeof filesApiD.aiCmFilesDrainDefer === 'function' &&
+      filesApiD.aiCmFilesDrainDefer(cid, percentage, reason, netSynced)) return true;
+  // O-16: живой SSE-стрим DeepSeek → файл по НЕДОПИСАННОЙ memory-базе не пишем:
+  // откладываем (дебаунс) до конца потока. При потолке отложек буфер флашится и
+  // запись идёт по актуальному состоянию (латч fired ставит обычный путь ниже).
+  // typeof-гард: функция живёт в этом же модуле; в срез-песочницах без неё
+  // поведение остаётся прежним (пишем файл как раньше).
+  if (typeof aiCmDeferAutoExportOnLiveStream === 'function' &&
+      aiCmDeferAutoExportOnLiveStream(cid, percentage)) return true;
+  // v12 (O-18, фаза 2): ПЕРЕД композицией файла — сетевой дозапрос истории (только DeepSeek:
+  // перехватчик MAIN-мира сам решает, нужен ли запрос, и сам выбирает текст по ходам:
+  // EQUAL → live, MIDDLE-HOLE/TAIL-CUT → сеть, ONE-SIDE → live + маркер в логе).
+  // R2: площадки с очередью вложений тоже ждут ПЕРЕД композицией: DeepSeek — дренаж + net-sync
+  // (порядок прежний), Qwen — только дренаж 6000 мс (текст файлов качается в MAIN-мире, без
+  // ожидания он не попадёт в файл). Дренажные хелперы берём с UMD-зеркала base-handler
+  // (window.AiCmBaseHandler), потому что в types/ они не объявлены, а bare-имена дали бы
+  // tsc TS2304. typeof-гарды сохранены: срез-песочницы тестов видят прежнее поведение 1:1.
+  var filesApiD2 = (typeof window !== 'undefined' && window.AiCmBaseHandler) ? window.AiCmBaseHandler : null;
+  var filesDrainSiteD = (filesApiD2 && typeof filesApiD2.aiCmFilesDrainSite === 'function')
+    ? filesApiD2.aiCmFilesDrainSite() === true : false;
+  var netSyncSiteD = (typeof aiCmExportNetSyncSite === 'function') ? aiCmExportNetSyncSite() : false;
+  if (netSynced !== true && (filesDrainSiteD || netSyncSiteD) &&
+      (typeof aiCmExportFilesThenNetSync === 'function' || typeof aiCmExportNetSyncThen === 'function' ||
+       (filesApiD2 && typeof filesApiD2.aiCmExportFilesDrainThen === 'function'))) {
+    if (!aiCmNetSyncInFlight[String(cid)]) {
+      aiCmNetSyncInFlight[String(cid)] = 1;
+      var selfSync = function () {
+        delete aiCmNetSyncInFlight[String(cid)];
+        doAutoExportDownload(cid, percentage, reason, true);
+      };
+      try {
+        if (netSyncSiteD && typeof aiCmExportFilesThenNetSync === 'function') {
+          aiCmExportFilesThenNetSync(cid, selfSync);
+        } else if (netSyncSiteD && typeof aiCmExportNetSyncThen === 'function') {
+          aiCmExportNetSyncThen(cid, selfSync);
+        } else if (filesApiD2 && typeof filesApiD2.aiCmExportFilesDrainThen === 'function') {
+          filesApiD2.aiCmExportFilesDrainThen(cid, selfSync, 6000);
+        } else {
+          selfSync();
+        }
+      } catch (eSync) {
+        delete aiCmNetSyncInFlight[String(cid)];
+        selfSync();
+      }
+      return true;
+    }
+    // дозапрос/дренаж для этого чата уже идёт (параллельный триггер) — ждём его результат
+    debugLog('log', '[AI CM][auto-export] net-sync уже выполняется convId=' + cid);
+    return true;
+  }
+  return false;
+}
+
+// Сборка снимка: имя файла, источник сообщений, provenance/empty-history guard.
+function aiCmAutoExportPrepareRun(cid: any, percentage: number, reason: string): AiCmAutoExportRun | null {
+  const B = ((typeof AiCmExportBuilders !== 'undefined') ? AiCmExportBuilders : null) as import('../types/export').ExportBuildersApi;
+  if (!B) throw new Error('utils/export-text-builders.js не загружен');
+  var fmt = (autoExportSettings.fmt === 'md') ? 'md' : ((autoExportSettings.fmt === 'json') ? 'json' : 'txt');
+  // v81 (2.6): имя файла — ТОЛЬКО через пайплайн (utils/export-emit-pipeline.ts);
+  // site/модель — из текущего адаптера, не из Gemini-констант.
+  var P = (typeof AiCmExportEmitPipeline !== 'undefined' && AiCmExportEmitPipeline) ? AiCmExportEmitPipeline : ((typeof window !== 'undefined' && window.AiCmExportEmitPipeline) ? window.AiCmExportEmitPipeline : null);
+  var siteNameD = (currentAdapter && currentAdapter.siteName) || '';
+  // v81 (2.5): low-confidence НЕ ставится автоматически для не-Gemini (полный DOM-адаптер);
+  // для Gemini — прежний флаг v63 (aiCmLowConfidenceByConv).
+  // v1.18 (F4): для GSA — РОВНО baseComplete=0 (префикс [LOW CONFIDENCE]_ в ручном шаблоне).
+  // R1: для Qwen — неполная база + soft-final (time-cap/page-cap/no-gain). Прочие сайты
+  // по-прежнему false (пин O-37: qwen-ветка только здесь, имена платформ не в пайплайне).
+  var lowConfD = (siteNameD === 'gemini')
+    ? (aiCmLowConfidenceByConv[String(cid)] === true)
+    : ((siteNameD === 'google_search') ? (baseComplete !== true)
+    : ((siteNameD === 'qwen') ? (baseComplete !== true &&
+        typeof aiCmPartialSoftByConv === 'object' && aiCmPartialSoftByConv &&
+        aiCmPartialSoftByConv[String(cid)] === true) : false));
+  // v1.18 (F7): модель снапшота для имени файла GSA. lastSnapshotModelName заполняется для
+  // GSA в resolveCurrentModel (реальная модель: сеть → DOM → дефолт сайта, как у бейджа);
+  // фолбэк 'model' в buildGsaExportFileName остаётся ТОЛЬКО при реально пустой модели.
+  var gsaModelD = (siteNameD === 'google_search' && typeof lastSnapshotModelName === 'string')
+    ? lastSnapshotModelName : '';
+  var file: string;
+  // O-11: набор занятых имён — гард коллизии единственного источника имени. Реестр
+  // модуля (typeof-гард: в срез-песочницах без него поведение прежнее, имена 1:1).
+  var namesUsedD = (typeof aiCmAutoExportNamesUsed === 'object' && aiCmAutoExportNamesUsed)
+    ? aiCmAutoExportNamesUsed : null;
+  if (siteNameD === 'google_search' && P && typeof P.buildGsaExportFileName === 'function') {
+    // v1.18 (F4): GSA — имя файла по шаблону РУЧНОГО экспорта GSA
+    // ([LOW CONFIDENCE]_ai-context-monitor-google_search-<model>-<метка>.<fmt>),
+    // с причиной в диагностике, а не в имени (форматы txt/md/json — из селектора).
+    // O-11: занятое имя (второй экспорт в ту же минуту) → дисамбигуатор -2, -3, …
+    file = P.buildGsaExportFileName(siteNameD, gsaModelD, lowConfD, fmt, namesUsedD);
+  } else if (P && typeof P.buildExportFileName === 'function') {
+    file = P.buildExportFileName(siteNameD, cid, reason, lowConfD, fmt, namesUsedD);
+  } else {
+    // фолбэк: прежнее имя файла (v54)
+    var dFb = new Date();
+    function ap2Fb(n: number): string { return (n < 10 ? '0' : '') + n; }
+    file = 'chat-' + String(cid).slice(0, 8) + '-' + dFb.getFullYear() + '-' + ap2Fb(dFb.getMonth() + 1) + '-' + ap2Fb(dFb.getDate()) +
+      '_' + ap2Fb(dFb.getHours()) + '-' + ap2Fb(dFb.getMinutes()) +
+      (reason === 'pre-trim' ? '-pretrim' : '') + '.' + fmt;
+  }
+  var msgs = buildHistoryMessages();
+  // v82 (D3): сеть ожидалась (baseSeen=true), но тексты пусты → skip БЕЗ установки латча
+  // (поздний корректный экспорт останется возможен); Gemini до этого не доходит — гейт лоадера.
+  if (baseSeen === true && lastBaseTexts.length === 0) {
+    debugLog('log', '[AI CM][auto-export] skip reason=source-mismatch convId=' + cid +
+      ' baseSeen=1 networkTexts=0');
+    return null;
+  }
+  // T1-fix#3 (v1.16.3): источник файла — ОБЪЕДИНЁННАЯ база (архив + live) из MAIN.
+  // Гейт «в базе только архив» стоит ЗДЕСЬ — в единственной точке записи файла, поэтому
+  // покрывает и пороговый путь, и триггер base-complete (v64), и pre-trim (v54), и
+  // поздний re-check: ни один из них не может выгрузить одну архивную часть.
+  var baseSrc = aiCmExportBaseSource(cid, msgs);
+  var srcTag = 'local'; // какой массив реально уходит в файл
+  var autoProj = '';    // S5.1 (I3): режим проекции тела файла ('' | 'projected')
+  if (baseSrc && baseSrc.blocked === true) {
+    debugLog('log', '[AI CM][auto-export] skip reason=archive-pending-live convId=' + cid +
+      ' baseMsgs=' + baseSrc.baseCount + ' liveMsgs=' + baseSrc.liveCount +
+      ' archiveMsgs=' + baseSrc.archiveCount + ' source=archive-only-base');
+    return null; // латч fired НЕ ставится — поздний честный экспорт после догрузки live состоится
+  }
+  if (baseSrc && Array.isArray(baseSrc.msgs)) {
+    debugLog('log', '[AI CM][auto-export] source=base-union convId=' + cid +
+      ' baseMsgs=' + baseSrc.baseCount + ' localMsgs=' + (Array.isArray(msgs) ? msgs.length : 0) +
+      ' liveMsgs=' + baseSrc.liveCount + ' archiveMsgs=' + baseSrc.archiveCount);
+    msgs = baseSrc.msgs;
+    srcTag = 'base-union';
+    if (typeof aiCmProjectFileMessages === 'function') { var projU = aiCmProjectFileMessages(msgs, (currentAdapter && currentAdapter.siteName) || ''); msgs = projU.messages; autoProj = projU.mode; }
+  }
+  // S1.3 (inv-i3): обычный автоэкспорт — из ТОГО ЖЕ канонического массива, что и [ctx-snap];
+  // Gemini union (srcTag='base-union') не заменяем: объединение архив+live — partial-исключение
+  // до S3 (иначе body.text !== effective и снимок потеряет chars/msgs/bodyHash).
+  if (baseSeen === true && srcTag !== 'base-union' &&
+      typeof aiCmBuildCanonicalBody === 'function') {
+    var canonAuto = aiCmBuildCanonicalBody(cid);
+    if (canonAuto && canonAuto.messages && canonAuto.messages.length) msgs = canonAuto.messages;
+    if (typeof aiCmProjectFileMessages === 'function') { var projA = aiCmProjectFileMessages(msgs, (currentAdapter && currentAdapter.siteName) || ''); msgs = projA.messages; autoProj = projA.mode; }
+  }
+  // v1.19 (E-1): паспорт in-memory истории стреляющей вкладки. convId — lastEmitConvId
+  // (та же запись EMIT, что питает бейдж и pct); у GSA url-id нет — историю адресует
+  // threadId; прочие сервисы — convId из URL.
+  var histConvIdMem = '';
+  try {
+    if (typeof lastEmitConvId === 'string' && lastEmitConvId) histConvIdMem = lastEmitConvId;
+    else if (siteNameD === 'google_search' && typeof lastThreadId === 'string' && lastThreadId) histConvIdMem = lastThreadId;
+    else if (typeof getCurrentConvId === 'function') histConvIdMem = getCurrentConvId() || '';
+  } catch (eHistCid) { histConvIdMem = ''; }
+  var histSiteMem = siteNameD;
+  if (!Array.isArray(msgs) || msgs.length === 0) {
+    // v1.19 (E-1): in-memory истории нет — единственный разрешённый фолбэк: per-host
+    // ключ 'aiCmHistory:<host>' СВОЕЙ вкладки. Глобальный ключ aiCmHistory
+    // (last-writer-wins между вкладками) для тела экспорта НЕ читается никогда.
+    // Тот же provenance-гард: convId/site записи против cid/сайта стреляющей вкладки.
+    var hostFb = '';
+    try { hostFb = (typeof window !== 'undefined' && window.location && window.location.hostname) || ''; } catch (eHostFb) { }
+    var hostKeyFb = hostFb ? ('aiCmHistory:' + hostFb) : '';
+    var readFb = false;
+    var fbDone = false;
+    var onHostHistFb = function (data: AiCmStorageData | null) {
+      if (fbDone) return;
+      fbDone = true;
+      var rec = (data && typeof data === 'object') ? data[hostKeyFb] : null;
+      if (!rec || !Array.isArray(rec.messages) || rec.messages.length === 0) {
+        debugLog('log', '[AI CM][auto-export] skip reason=empty-history convId=' + cid +
+          ' histSource=storage-host');
+        return;
+      }
+      var runFb: AiCmAutoExportRun = {
+        cid: cid, percentage: percentage, reason: reason, fmt: fmt, B: B,
+        siteNameD: siteNameD, lowConfD: lowConfD, gsaModelD: gsaModelD,
+        autoProj: autoProj, file: file, msgs: rec.messages,
+        histConvIdMem: rec.convId || '', histSiteMem: rec.site || ''
+      };
+      var planFb = aiCmWriteAutoExportFile(runFb, 'storage-host', rec.convId || '', rec.site || '');
+      if (planFb) aiCmAutoExportRunDownload(planFb);
+    };
+    try {
+      if (hostKeyFb && typeof chrome !== 'undefined' && chrome && chrome.storage && chrome.storage.local &&
+          typeof chrome.storage.local.get === 'function') {
+        readFb = true;
+        var maybePromiseFb: unknown = chrome.storage.local.get([hostKeyFb], onHostHistFb);
+        if (aiCmIsThenable(maybePromiseFb)) {
+          maybePromiseFb.then(onHostHistFb, function () { onHostHistFb(null); });
+        }
+      }
+    } catch (eHostRead) { readFb = false; }
+    if (!readFb) {
+      debugLog('log', '[AI CM][auto-export] skip reason=empty-history convId=' + cid);
+    }
+    return null;
+  }
+  return {
+    cid: cid,
+    percentage: percentage,
+    reason: reason,
+    fmt: fmt,
+    B: B,
+    siteNameD: siteNameD,
+    lowConfD: lowConfD,
+    gsaModelD: gsaModelD,
+    autoProj: autoProj,
+    file: file,
+    msgs: msgs,
+    histConvIdMem: histConvIdMem,
+    histSiteMem: histSiteMem
+  };
+}
+
+// v1.19 (E-1): ЕДИНСТВЕННАЯ точка записи файла. Тело собирается ТОЛЬКО из переданного
+// in-memory массива стреляющей вкладки (тот же массив, что питает бейдж и pct).
+// Provenance-гард: convId истории сверяется с cid стреляющей вкладки, site истории —
+// с currentAdapter.siteName; несовпадение → файл НЕ пишется (кросс-табная/кросс-чатная
+// подмена тела исключена; histSource/histConvId видны в fired-строке).
+function aiCmWriteAutoExportFile(run: AiCmAutoExportRun, histSource: string, histConvId: string, histSite: string): AiCmAutoExportSnapshot | null {
+  var cid = run.cid;
+  var percentage = run.percentage;
+  var fmt = run.fmt;
+  var B = run.B;
+  var siteNameD = run.siteNameD;
+  var autoProj = run.autoProj;
+  var msgs = run.msgs;
+  try {
+    if ((histSource === 'storage-host' && !histConvId && cid) || (histConvId && cid && String(histConvId) !== String(cid)) ||
+        (histSite && siteNameD && String(histSite) !== String(siteNameD))) {
+      debugLog('log', '[AI CM][auto-export] abort reason=history-source-mismatch histConvId=' +
+        histConvId + ' site=' + histSite);
+      return null;
+    }
+    // v61diag: дамп turnsMap в момент fired автоэкспорта (md/txt)
+    try { aiCmDumpTurnsSnapshot('snapshot-at-fired', cid, msgs); } catch (eDump) { }
+    // Фикс C: шапка файла берёт ТОТ ЖЕ эффективный лимит, что бейдж и pct
+    // (вариант «200k», автолимит модели), а не жёсткий 0 — иначе «Токены: 0 / 0».
+    // typeof-страховка: в unit-песочницах core/widget.js не подключён.
+    // v2.6 (R1): tokens/percent/limit — из ЕДИНОГО снимка метрики (state.ts:lastTokensSnapshot),
+    // который зафиксировал бейдж, поэтому шапка файла не может разойтись с кругом и панелью
+    // (было: 81 токен между файлом и бейджем сразу после F5). Снимка нет (срез-песочница или
+    // экспорт до первого прохода метрики) — прежние значения maxTokenCount/percentage.
+    var snapR1Auto = (typeof lastTokensSnapshot !== 'undefined' && lastTokensSnapshot) ? lastTokensSnapshot : null;
+    var dispLimitAuto = (snapR1Auto && snapR1Auto.limit > 0)
+      ? snapR1Auto.limit
+      : ((typeof computeEffectiveLimit === 'function') ? computeEffectiveLimit(lastResolvedModelId) : 0);
+    // v2.5 (Фикс D2): tokens, limit и percent — из ОДНОГО снимка. Глобальный
+    // percentage мог быть посчитан до финального flush/resync; если он не
+    // сходится с round(tokens/limit*100), пересчитываем из этих же tokens/limit,
+    // чтобы шапка «112753 / 128000 (73.6%)» не противоречила сама себе.
+    var snapTokens = (snapR1Auto && typeof snapR1Auto.tokens === 'number')
+      ? snapR1Auto.tokens
+      : ((typeof maxTokenCount === 'number') ? maxTokenCount : 0);
+    var snapPercent = (snapR1Auto && typeof snapR1Auto.percent === 'number')
+      ? snapR1Auto.percent
+      : ((typeof percentage === 'number') ? percentage : 0);
+    if (snapR1Auto && snapR1Auto.saturated === true) {
+      // BIG-02: платформа сказала «контекст заполнен» — 100% из снимка,
+      // а не пересчёт от консервативного порога.
+      snapPercent = 100;
+    } else if (dispLimitAuto > 0) {
+      var snapCalc = Math.round(snapTokens / dispLimitAuto * 1000) / 10;
+      if (snapCalc !== snapPercent) snapPercent = snapCalc;
+    }
+    // S2.3 (ADR-001): частичность — из того же читателя, что у барьера (единственный
+    // владелец partial/partialReason). typeof-гард — прецедент срез-песочниц тестов.
+    var snapPartAuto = (typeof aiCmReadContextSnapshot === 'function')
+      ? aiCmReadContextSnapshot((typeof aiCmCanonicalConvId === 'function')
+        ? aiCmCanonicalConvId() : (cid || '')) : null;
+    var hist = {
+      site: (currentAdapter && currentAdapter.siteName) || '',
+      model: (snapR1Auto && snapR1Auto.modelName) ? snapR1Auto.modelName : (ModelConfig.getModel(lastResolvedModelId || '')?.name || ''),
+      tokens: snapTokens,
+      limit: dispLimitAuto,
+      // 2.2/фаза 5: те же три подписи, что в попапе и MD/JSON.
+      windowLimit: (snapR1Auto && typeof snapR1Auto.windowLimit === 'number') ? snapR1Auto.windowLimit : undefined,
+      displayLimit: dispLimitAuto,
+      accountLimit: (snapR1Auto && (snapR1Auto.accountLimit === null || typeof snapR1Auto.accountLimit === 'number')) ? snapR1Auto.accountLimit : undefined,
+      limitPlan: (snapR1Auto && (snapR1Auto.limitPlan === null || typeof snapR1Auto.limitPlan === 'string')) ? snapR1Auto.limitPlan : undefined,
+      limitWarnings: (snapR1Auto && Array.isArray(snapR1Auto.limitWarnings)) ? snapR1Auto.limitWarnings : undefined,
+      saturated: (snapR1Auto && snapR1Auto.saturated === true) ? true : undefined,
+      percent: snapPercent,
+      // v1.9 (qwen): тот же источник, что у бейджа/панели (lastTokensSnapshot.src).
+      src: (snapR1Auto && snapR1Auto.src) ? snapR1Auto.src : undefined,
+      // Two-Tier (v89): метка источника — из ОБЪЕДИНЁННОЙ базы в момент сборки файла;
+      // сборщики TXT/MD ставят её первой строкой/блоком только для Gemini.
+      // typeof-гард — как у снимка истории выше (срез-песочницы тестов).
+      sourceTier: (typeof aiCmGetSourceTier === 'function') ? aiCmGetSourceTier() : undefined,
+      // S2.3 (ADR-001): метки частичности в ТЕЛЕ авто-файла. Читатель тот же, что у
+      // барьера (единственный владелец partial/partialReason), а не пересчёт.
+      // typeof-гард: срез-песочницы без state.ts → ключей нет (байты прежние).
+      partial: (typeof aiCmExportPartialView === 'function') ? aiCmExportPartialView(snapPartAuto).partial : ((snapPartAuto && snapPartAuto.partial === true) ? true : undefined),
+      partialReason: (typeof aiCmExportPartialView === 'function')
+        ? aiCmExportPartialView(snapPartAuto).partialReason : ((snapPartAuto && snapPartAuto.partial === true) ? ((snapPartAuto.partialReason) || 'incomplete') : undefined), bodyProjection: autoProj || undefined, dedupe: (typeof aiCmExportDedupeInfoAuto === 'function') ? aiCmExportDedupeInfoAuto(lastDetailMessages, msgs) : undefined,
+      messages: msgs as import('../types/export').ExportMessage[]
+    };
+    var content = (fmt === 'md')
+      ? B.buildMdFromHistory(hist, (typeof aiCmPlatformLabelForFile === 'function') ? aiCmPlatformLabelForFile(String((hist && hist.site) || '')) : (String((hist && hist.site) || '') || 'AI Chat'))
+      : ((fmt === 'json')
+        ? ((typeof B.buildJsonFromHistory === 'function')
+          ? B.buildJsonFromHistory(hist, (typeof aiCmPlatformLabelForFile === 'function') ? aiCmPlatformLabelForFile(String((hist && hist.site) || '')) : (String((hist && hist.site) || '') || 'AI Chat'))
+          : '')
+        : B.buildTxtFromHistory(hist));
+    if (typeof content !== 'string') content = '';
+    var textLen = String(content).replace(/^\uFEFF/, '').replace(/\s+/g, '').length;
+    if (textLen <= 0) {
+      debugLog('log', '[AI CM][auto-export] skip reason=empty-text convId=' + cid);
+      return null;
+    }
+    if (fmt === 'txt' && content.charAt(0) !== '\uFEFF') content = '\uFEFF' + content;
+    return { run: run, histSource: histSource, histConvId: histConvId, textLen: textLen, content: content };
+  } catch (eInner) {
+    debugLog('error', '[AI CM][auto-export] error:', eInner);
+    return null;
+  }
+}
+
+// Старт скачивания: латч, диагностика, downloadBlob и fired-строки.
+function aiCmAutoExportRunDownload(plan: AiCmAutoExportSnapshot): void {
+  try {
+    var cid = plan.run.cid;
+    var percentage = plan.run.percentage;
+    var reason = plan.run.reason;
+    var fmt = plan.run.fmt;
+    var file = plan.run.file;
+    var siteNameD = plan.run.siteNameD;
+    var lowConfD = plan.run.lowConfD;
+    var gsaModelD = plan.run.gsaModelD;
+    var content = plan.content;
+    var textLen = plan.textLen;
+    var histSource = plan.histSource;
+    var histConvId = plan.histConvId;
+    if (reason !== 'pre-trim') {
+      // v81 (2.5): латч «один раз на чат» — per service+convId (изоляция по сервису);
+      // для Gemini ключ по-прежнему уникален на чат — поведение 1:1.
+      var PDl = (typeof AiCmExportEmitPipeline !== 'undefined' && AiCmExportEmitPipeline) ? AiCmExportEmitPipeline : ((typeof window !== 'undefined' && window.AiCmExportEmitPipeline) ? window.AiCmExportEmitPipeline : null);
+      if (PDl && typeof PDl.markAutoExportFired === 'function') {
+        PDl.markAutoExportFired(autoExportFired, (currentAdapter && currentAdapter.siteName) || '', cid);
+        // O-38: модульный латч — переживает resetConversationState (SPA-возврат в уже
+        // экспортированный чат). Ключ site|convId — тот же, что у shouldSkipAutoExport.
+        try {
+          var siteOnce = (currentAdapter && currentAdapter.siteName) || '';
+          if (typeof aiCmAutoExportFiredOnce === 'object' && aiCmAutoExportFiredOnce) {
+            aiCmAutoExportFiredOnce[siteOnce + '|' + cid] = 1;
+          }
+        } catch (eOnce) { swallowSoft(eOnce, 'export:aiCmWriteAutoExportFile-once'); }
+        // v1.14.1 (O3): кросс-табовый латч — пишем через SW-канал (Шаг A.1: прямой
+        // storage.session из вкладки убран) и сразу в локальный кэш этой вкладки.
+        try {
+          var siteO3 = (currentAdapter && currentAdapter.siteName) || '';
+          var pkO3 = (typeof PDl.firedSessionKey === 'function') ? PDl.firedSessionKey(siteO3, cid) : null;
+          if (pkO3) {
+            aiCmLatchSet(siteO3, cid);
+            sessionFiredCache[pkO3] = 1;
+          }
+        } catch (eO3write) { swallowSoft(eO3write, 'export:aiCmWriteAutoExportFile-fired-latch'); }
+      } else {
+        autoExportFired[String(cid)] = 1;
+        // O-38: модульный латч — переживает resetConversationState
+        try {
+          var siteOnceFb = (currentAdapter && currentAdapter.siteName) || '';
+          if (typeof aiCmAutoExportFiredOnce === 'object' && aiCmAutoExportFiredOnce) {
+            aiCmAutoExportFiredOnce[siteOnceFb + '|' + cid] = 1;
+          }
+        } catch (eOnceFb) { swallowSoft(eOnceFb, 'export:aiCmWriteAutoExportFile-once-fallback'); }
+      }
+    }
+    aiCmCancelDeferredHistWrite(cid); // v54: экспорт состоялся — висящий deferred-таймер больше не нужен
+    // O-11 (раунд 2): ЕДИНСТВЕННАЯ точка старта скачивания автоэкспорта для ВСЕХ сайтов
+    // (Gemini/ChatGPT/DeepSeek/GSA/Claude/Perplexity приходят сюда одним путём
+    // maybeAutoExport → doAutoExportDownload, в т.ч. порог, base-complete и pre-trim).
+    // Точка сама СИНХРОННО консультирует реестр занятых имён и резервирует имя ДО старта
+    // скачивания; имя из неё же уходит в fired-строку. Гейты, латч и байты не тронуты.
+    // O-27/O-32 (диагностика, только измерение): точка старта скачивания автоэкспорта —
+    // триггер/reason, имя файла («пустое» — словом), первые 100 символов базы, URL,
+    // threadId и источник вызова. Только под гейтом aiCmDebug; байты и имя не меняются.
+    try {
+      var BdiagDl = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportBuilders : null;
+      if (BdiagDl && typeof BdiagDl.aiCmDiagDownload === 'function') {
+        BdiagDl.aiCmDiagDownload('autoexport', content, file, {
+          reason: reason,
+          site: (typeof currentAdapter !== 'undefined' && currentAdapter && currentAdapter.siteName) ? currentAdapter.siteName : '',
+          threadId: (typeof lastThreadId === 'string') ? lastThreadId : '',
+          mime: fmt
+        });
+      }
+    } catch (eDiagDl) { }
+    file = aiCmAutoExportStartDownload(content, file, fmt); if (typeof aiCmAutoExportMarkFiredInStorage === 'function') aiCmAutoExportMarkFiredInStorage(cid, reason);
+    debugLog('log', '[AI CM][auto-export] fired convId=' + cid + ' pct=' + percentage + ' file=' + file +
+      ' textLen=' + textLen + ' pendingCursor=' + (aiCmCursorLiveByConv[String(cid)] ? '1' : '0') +
+      ' baseComplete=' + (baseComplete === true ? '1' : '0') +
+      ' histSource=' + histSource + ' histConvId=' + histConvId);
+    // v88.1 (D2/D3): fired этого чата — наружу, в MAIN-мир. Загрузчик истории
+    // (core/gemini-loader-scroll.js) НЕ видит ISOLATED-латч aiCmAutoExportFiredOnce
+    // (core/state.js:157) — миры разные. Канал — тот же window-CustomEvent-мост
+    // content→MAIN, что у ai-cm-debug-logs / ai-cm-cache-refresh (core/content.js:2088 →
+    // core/gemini-archive.js:467). По нему загрузчик выходит из цикла скролла причиной
+    // done reason=export-done и не планирует collapse-retry: файл уже записан, догрузка
+    // старших окон его не исправит. Сбой нотификации на fired не влияет (файл и все латчи
+    // к этому моменту состоялись) — поэтому catch только логирует.
+    try {
+      // v2.0.29 (Xray/Firefox): detail — СТРОКОЙ JSON, иначе MAIN-мир получает объект
+      // чужого компартмента под Xray-обёрткой и падает на чтении полей
+      // («Permission denied to access property»). MAIN разбирает её aiCmBridgeDetail
+      // (core/gemini-hidden-scroll.js, core/gemini-loader-scroll.js).
+      window.dispatchEvent(new CustomEvent('ai-cm-auto-export-fired', { detail: JSON.stringify({
+        convId: cid, site: siteNameD || '', reason: reason || ''
+      }) }));
+    } catch (eFiredEvt) { swallowSoft(eFiredEvt, 'export:auto-export-fired-event'); }
+    // O-37 (A, ДИАГНОСТИКА, только измерение): пороговый файр по ДОВЕРЕННОЙ базе
+    // адаптера (сервис без сети). Печать — в content.js (там живёт признак), здесь только
+    // typeof-гард; строка выходит ровно под гейтом aiCmDebug (aiCmDiagLine) и НЕ влияет на
+    // байты файла. Прочие триггеры своим путём — строка та же.
+    try {
+      if (typeof aiCmAutoExportTrustedBaseDiag === 'function') {
+        aiCmAutoExportTrustedBaseDiag(reason, cid, percentage);
+      }
+    } catch (eTrustDiag) { }
+    // v1.18 (F5): GSA — дополнительная tagged-строка fired (общая строка выше сохранена
+    // байтово: на ней стоит пин порядка логов H21).
+    if (siteNameD === 'google_search') {
+      debugLog('log', '[AI CM][auto-export] site=google_search fired convId=' + cid +
+        ' pct=' + percentage + ' file=' + file + ' fmt=' + fmt +
+        ' model=' + (gsaModelD || '') +
+        ' lowConfidence=' + (lowConfD === true ? '1' : '0') +
+        ' baseComplete=' + (baseComplete === true ? '1' : '0') +
+        ' histSource=' + histSource + ' histConvId=' + histConvId);
+    }
+  } catch (eInner) {
+    debugLog('error', '[AI CM][auto-export] error:', eInner);
+  }
+}
+
 // v54: тело скачивания, вынесенное из maybeAutoExport для переиспользования спасательным
 // pre-trim экспортом. reason='threshold' — поведение ровно как раньше; reason='pre-trim'
 // добавляет суффикс -pretrim к имени файла и НЕ ставит латч autoExportFired
@@ -1818,402 +2299,12 @@ function aiCmAutoExportStartDownload(content: string, file: string, fmt: string)
 // не может ни задвоить файл, ни потерять латч; при недоступной сети поведение прежнее.
 function doAutoExportDownload(cid: any, percentage: number, reason: string, netSynced?: boolean): void {
   try {
-    // S2.3 (ADR-001, I4, D4): БАРЬЕР частичного снимка — единственная точка, до files-drain
-    // и до сетевого дозапроса. Пока снимок partial, автоэкспорт не стартует: файл не
-    // пишется, а латч fired (он ниже) не выставляется, поэтому после «дозревания» базы
-    // обычный путь сработает как раньше. pre-trim идёт мимо гейта: это независимый
-    // одноразовый экспорт по обрезке. Fail-open: читателя снимка нет (срез-песочницы)
-    // или чтение бросило — поведение прежнее, файл пишется.
-    if (reason !== 'pre-trim') {
-      var snapPartD = null;
-      try {
-        snapPartD = (typeof aiCmReadContextSnapshot === 'function')
-          ? aiCmReadContextSnapshot((typeof aiCmCanonicalConvId === 'function')
-            ? aiCmCanonicalConvId() : (cid || '')) : null;
-      } catch (ePart) { snapPartD = null; }
-      if (snapPartD && snapPartD.partial === true) {
-        debugLog('log', '[AI CM][auto-export] skip reason=partial convId=' + cid +
-          ' partialReason=' + ((snapPartD.partialReason) || 'incomplete'));
-        return;
-      }
-    }
-    // v2.0.35: файл не пишем, пока MAIN-мир догружает текст вложений в снимок
-    // (иначе в нём заглушка вместо содержимого). Ожидание очереди — общий хелпер
-    // base-handler (рядом с дренажом DeepSeek/Qwen, загружен раньше этого модуля):
-    // на платформах без очереди он отвечает false сразу. Гейт платформы живёт в
-    // хелпере, поэтому в этом файле нет ни одного упоминания конкретной площадки.
-    var filesApiD = (typeof window !== 'undefined' && window.AiCmBaseHandler) ? window.AiCmBaseHandler : null;
-    if (filesApiD && typeof filesApiD.aiCmFilesDrainDefer === 'function' &&
-        filesApiD.aiCmFilesDrainDefer(cid, percentage, reason, netSynced)) return;
-    // O-16: живой SSE-стрим DeepSeek → файл по НЕДОПИСАННОЙ memory-базе не пишем:
-    // откладываем (дебаунс) до конца потока. При потолке отложек буфер флашится и
-    // запись идёт по актуальному состоянию (латч fired ставит обычный путь ниже).
-    // typeof-гард: функция живёт в этом же модуле; в срез-песочницах без неё
-    // поведение остаётся прежним (пишем файл как раньше).
-    if (typeof aiCmDeferAutoExportOnLiveStream === 'function' &&
-        aiCmDeferAutoExportOnLiveStream(cid, percentage)) return;
-    // v12 (O-18, фаза 2): ПЕРЕД композицией файла — сетевой дозапрос истории (только DeepSeek:
-    // перехватчик MAIN-мира сам решает, нужен ли запрос, и сам выбирает текст по ходам:
-    // EQUAL → live, MIDDLE-HOLE/TAIL-CUT → сеть, ONE-SIDE → live + маркер в логе).
-    // R2: площадки с очередью вложений тоже ждут ПЕРЕД композицией: DeepSeek — дренаж + net-sync
-    // (порядок прежний), Qwen — только дренаж 6000 мс (текст файлов качается в MAIN-мире, без
-    // ожидания он не попадёт в файл). Дренажные хелперы берём с UMD-зеркала base-handler
-    // (window.AiCmBaseHandler), потому что в types/ они не объявлены, а bare-имена дали бы
-    // tsc TS2304. typeof-гарды сохранены: срез-песочницы тестов видят прежнее поведение 1:1.
-    var filesApiD2 = (typeof window !== 'undefined' && window.AiCmBaseHandler) ? window.AiCmBaseHandler : null;
-    var filesDrainSiteD = (filesApiD2 && typeof filesApiD2.aiCmFilesDrainSite === 'function')
-      ? filesApiD2.aiCmFilesDrainSite() === true : false;
-    var netSyncSiteD = (typeof aiCmExportNetSyncSite === 'function') ? aiCmExportNetSyncSite() : false;
-    if (netSynced !== true && (filesDrainSiteD || netSyncSiteD) &&
-        (typeof aiCmExportFilesThenNetSync === 'function' || typeof aiCmExportNetSyncThen === 'function' ||
-         (filesApiD2 && typeof filesApiD2.aiCmExportFilesDrainThen === 'function'))) {
-      if (!aiCmNetSyncInFlight[String(cid)]) {
-        aiCmNetSyncInFlight[String(cid)] = 1;
-        var selfSync = function () {
-          delete aiCmNetSyncInFlight[String(cid)];
-          doAutoExportDownload(cid, percentage, reason, true);
-        };
-        try {
-          if (netSyncSiteD && typeof aiCmExportFilesThenNetSync === 'function') {
-            aiCmExportFilesThenNetSync(cid, selfSync);
-          } else if (netSyncSiteD && typeof aiCmExportNetSyncThen === 'function') {
-            aiCmExportNetSyncThen(cid, selfSync);
-          } else if (filesApiD2 && typeof filesApiD2.aiCmExportFilesDrainThen === 'function') {
-            filesApiD2.aiCmExportFilesDrainThen(cid, selfSync, 6000);
-          } else {
-            selfSync();
-          }
-        } catch (eSync) {
-          delete aiCmNetSyncInFlight[String(cid)];
-          selfSync();
-        }
-        return;
-      }
-      // дозапрос/дренаж для этого чата уже идёт (параллельный триггер) — ждём его результат
-      debugLog('log', '[AI CM][auto-export] net-sync уже выполняется convId=' + cid);
-      return;
-    }
-    const B = ((typeof AiCmExportBuilders !== 'undefined') ? AiCmExportBuilders : null) as import('../types/export').ExportBuildersApi;
-    if (!B) throw new Error('utils/export-text-builders.js не загружен');
-    var fmt = (autoExportSettings.fmt === 'md') ? 'md' : ((autoExportSettings.fmt === 'json') ? 'json' : 'txt');
-    // v81 (2.6): имя файла — ТОЛЬКО через пайплайн (utils/export-emit-pipeline.ts);
-    // site/модель — из текущего адаптера, не из Gemini-констант.
-    var P = (typeof AiCmExportEmitPipeline !== 'undefined' && AiCmExportEmitPipeline) ? AiCmExportEmitPipeline : ((typeof window !== 'undefined' && window.AiCmExportEmitPipeline) ? window.AiCmExportEmitPipeline : null);
-    var siteNameD = (currentAdapter && currentAdapter.siteName) || '';
-    // v81 (2.5): low-confidence НЕ ставится автоматически для не-Gemini (полный DOM-адаптер);
-    // для Gemini — прежний флаг v63 (aiCmLowConfidenceByConv).
-    // v1.18 (F4): для GSA — РОВНО baseComplete=0 (префикс [LOW CONFIDENCE]_ в ручном шаблоне).
-    // R1: для Qwen — неполная база + soft-final (time-cap/page-cap/no-gain). Прочие сайты
-    // по-прежнему false (пин O-37: qwen-ветка только здесь, имена платформ не в пайплайне).
-    var lowConfD = (siteNameD === 'gemini')
-      ? (aiCmLowConfidenceByConv[String(cid)] === true)
-      : ((siteNameD === 'google_search') ? (baseComplete !== true)
-      : ((siteNameD === 'qwen') ? (baseComplete !== true &&
-          typeof aiCmPartialSoftByConv === 'object' && aiCmPartialSoftByConv &&
-          aiCmPartialSoftByConv[String(cid)] === true) : false));
-    // v1.18 (F7): модель снапшота для имени файла GSA. lastSnapshotModelName заполняется для
-    // GSA в resolveCurrentModel (реальная модель: сеть → DOM → дефолт сайта, как у бейджа);
-    // фолбэк 'model' в buildGsaExportFileName остаётся ТОЛЬКО при реально пустой модели.
-    var gsaModelD = (siteNameD === 'google_search' && typeof lastSnapshotModelName === 'string')
-      ? lastSnapshotModelName : '';
-    var file: string;
-    // O-11: набор занятых имён — гард коллизии единственного источника имени. Реестр
-    // модуля (typeof-гард: в срез-песочницах без него поведение прежнее, имена 1:1).
-    var namesUsedD = (typeof aiCmAutoExportNamesUsed === 'object' && aiCmAutoExportNamesUsed)
-      ? aiCmAutoExportNamesUsed : null;
-    if (siteNameD === 'google_search' && P && typeof P.buildGsaExportFileName === 'function') {
-      // v1.18 (F4): GSA — имя файла по шаблону РУЧНОГО экспорта GSA
-      // ([LOW CONFIDENCE]_ai-context-monitor-google_search-<model>-<метка>.<fmt>),
-      // с причиной в диагностике, а не в имени (форматы txt/md/json — из селектора).
-      // O-11: занятое имя (второй экспорт в ту же минуту) → дисамбигуатор -2, -3, …
-      file = P.buildGsaExportFileName(siteNameD, gsaModelD, lowConfD, fmt, namesUsedD);
-    } else if (P && typeof P.buildExportFileName === 'function') {
-      file = P.buildExportFileName(siteNameD, cid, reason, lowConfD, fmt, namesUsedD);
-    } else {
-      // фолбэк: прежнее имя файла (v54)
-      var dFb = new Date();
-      function ap2Fb(n: number): string { return (n < 10 ? '0' : '') + n; }
-      file = 'chat-' + String(cid).slice(0, 8) + '-' + dFb.getFullYear() + '-' + ap2Fb(dFb.getMonth() + 1) + '-' + ap2Fb(dFb.getDate()) +
-        '_' + ap2Fb(dFb.getHours()) + '-' + ap2Fb(dFb.getMinutes()) +
-        (reason === 'pre-trim' ? '-pretrim' : '') + '.' + fmt;
-    }
-    var msgs = buildHistoryMessages();
-    // v82 (D3): сеть ожидалась (baseSeen=true), но тексты пусты → skip БЕЗ установки латча
-    // (поздний корректный экспорт останется возможен); Gemini до этого не доходит — гейт лоадера.
-    if (baseSeen === true && lastBaseTexts.length === 0) {
-      debugLog('log', '[AI CM][auto-export] skip reason=source-mismatch convId=' + cid +
-        ' baseSeen=1 networkTexts=0');
-      return;
-    }
-    // T1-fix#3 (v1.16.3): источник файла — ОБЪЕДИНЁННАЯ база (архив + live) из MAIN.
-    // Гейт «в базе только архив» стоит ЗДЕСЬ — в единственной точке записи файла, поэтому
-    // покрывает и пороговый путь, и триггер base-complete (v64), и pre-trim (v54), и
-    // поздний re-check: ни один из них не может выгрузить одну архивную часть.
-    var baseSrc = aiCmExportBaseSource(cid, msgs);
-    var srcTag = 'local'; // какой массив реально уходит в файл
-    var autoProj = '';    // S5.1 (I3): режим проекции тела файла ('' | 'projected')
-    if (baseSrc && baseSrc.blocked === true) {
-      debugLog('log', '[AI CM][auto-export] skip reason=archive-pending-live convId=' + cid +
-        ' baseMsgs=' + baseSrc.baseCount + ' liveMsgs=' + baseSrc.liveCount +
-        ' archiveMsgs=' + baseSrc.archiveCount + ' source=archive-only-base');
-      return; // латч fired НЕ ставится — поздний честный экспорт после догрузки live состоится
-    }
-    if (baseSrc && Array.isArray(baseSrc.msgs)) {
-      debugLog('log', '[AI CM][auto-export] source=base-union convId=' + cid +
-        ' baseMsgs=' + baseSrc.baseCount + ' localMsgs=' + (Array.isArray(msgs) ? msgs.length : 0) +
-        ' liveMsgs=' + baseSrc.liveCount + ' archiveMsgs=' + baseSrc.archiveCount);
-      msgs = baseSrc.msgs;
-      srcTag = 'base-union';
-      if (typeof aiCmProjectFileMessages === 'function') { var projU = aiCmProjectFileMessages(msgs, (currentAdapter && currentAdapter.siteName) || ''); msgs = projU.messages; autoProj = projU.mode; }
-    }
-    // S1.3 (inv-i3): обычный автоэкспорт — из ТОГО ЖЕ канонического массива, что и [ctx-snap];
-    // Gemini union (srcTag='base-union') не заменяем: объединение архив+live — partial-исключение
-    // до S3 (иначе body.text !== effective и снимок потеряет chars/msgs/bodyHash).
-    if (baseSeen === true && srcTag !== 'base-union' &&
-        typeof aiCmBuildCanonicalBody === 'function') {
-      var canonAuto = aiCmBuildCanonicalBody(cid);
-      if (canonAuto && canonAuto.messages && canonAuto.messages.length) msgs = canonAuto.messages;
-      if (typeof aiCmProjectFileMessages === 'function') { var projA = aiCmProjectFileMessages(msgs, (currentAdapter && currentAdapter.siteName) || ''); msgs = projA.messages; autoProj = projA.mode; }
-    }
-    // v1.19 (E-1): паспорт in-memory истории стреляющей вкладки. convId — lastEmitConvId
-    // (та же запись EMIT, что питает бейдж и pct); у GSA url-id нет — историю адресует
-    // threadId; прочие сервисы — convId из URL.
-    var histConvIdMem = '';
-    try {
-      if (typeof lastEmitConvId === 'string' && lastEmitConvId) histConvIdMem = lastEmitConvId;
-      else if (siteNameD === 'google_search' && typeof lastThreadId === 'string' && lastThreadId) histConvIdMem = lastThreadId;
-      else if (typeof getCurrentConvId === 'function') histConvIdMem = getCurrentConvId() || '';
-    } catch (eHistCid) { histConvIdMem = ''; }
-    var histSiteMem = siteNameD;
-    if (!Array.isArray(msgs) || msgs.length === 0) {
-      // v1.19 (E-1): in-memory истории нет — единственный разрешённый фолбэк: per-host
-      // ключ 'aiCmHistory:<host>' СВОЕЙ вкладки. Глобальный ключ aiCmHistory
-      // (last-writer-wins между вкладками) для тела экспорта НЕ читается никогда.
-      // Тот же provenance-гард: convId/site записи против cid/сайта стреляющей вкладки.
-      var hostFb = '';
-      try { hostFb = (typeof window !== 'undefined' && window.location && window.location.hostname) || ''; } catch (eHostFb) { }
-      var hostKeyFb = hostFb ? ('aiCmHistory:' + hostFb) : '';
-      var readFb = false;
-      var fbDone = false;
-      var onHostHistFb = function (data: AiCmStorageData | null) {
-        if (fbDone) return;
-        fbDone = true;
-        var rec = (data && typeof data === 'object') ? data[hostKeyFb] : null;
-        if (!rec || !Array.isArray(rec.messages) || rec.messages.length === 0) {
-          debugLog('log', '[AI CM][auto-export] skip reason=empty-history convId=' + cid +
-            ' histSource=storage-host');
-          return;
-        }
-        aiCmWriteAutoExportFile(rec.messages, 'storage-host', rec.convId || '', rec.site || '');
-      };
-      try {
-        if (hostKeyFb && typeof chrome !== 'undefined' && chrome && chrome.storage && chrome.storage.local &&
-            typeof chrome.storage.local.get === 'function') {
-          readFb = true;
-          var maybePromiseFb: unknown = chrome.storage.local.get([hostKeyFb], onHostHistFb);
-          if (aiCmIsThenable(maybePromiseFb)) {
-            maybePromiseFb.then(onHostHistFb, function () { onHostHistFb(null); });
-          }
-        }
-      } catch (eHostRead) { readFb = false; }
-      if (!readFb) {
-        debugLog('log', '[AI CM][auto-export] skip reason=empty-history convId=' + cid);
-      }
-      return;
-    }
-    // v1.19 (E-1): ЕДИНСТВЕННАЯ точка записи файла. Тело собирается ТОЛЬКО из переданного
-    // in-memory массива стреляющей вкладки (тот же массив, что питает бейдж и pct).
-    // Provenance-гард: convId истории сверяется с cid стреляющей вкладки, site истории —
-    // с currentAdapter.siteName; несовпадение → файл НЕ пишется (кросс-табная/кросс-чатная
-    // подмена тела исключена; histSource/histConvId видны в fired-строке).
-    function aiCmWriteAutoExportFile(fileMsgs: AiCmExportMessage[], histSource: string, histConvId: string, histSite: string) {
-      try {
-        if ((histSource === 'storage-host' && !histConvId && cid) || (histConvId && cid && String(histConvId) !== String(cid)) ||
-            (histSite && siteNameD && String(histSite) !== String(siteNameD))) {
-          debugLog('log', '[AI CM][auto-export] abort reason=history-source-mismatch histConvId=' +
-            histConvId + ' site=' + histSite);
-          return;
-        }
-        var msgs = fileMsgs;
-        // v61diag: дамп turnsMap в момент fired автоэкспорта (md/txt)
-        try { aiCmDumpTurnsSnapshot('snapshot-at-fired', cid, msgs); } catch (eDump) { }
-        // Фикс C: шапка файла берёт ТОТ ЖЕ эффективный лимит, что бейдж и pct
-        // (вариант «200k», автолимит модели), а не жёсткий 0 — иначе «Токены: 0 / 0».
-        // typeof-страховка: в unit-песочницах core/widget.js не подключён.
-        // v2.6 (R1): tokens/percent/limit — из ЕДИНОГО снимка метрики (state.ts:lastTokensSnapshot),
-        // который зафиксировал бейдж, поэтому шапка файла не может разойтись с кругом и панелью
-        // (было: 81 токен между файлом и бейджем сразу после F5). Снимка нет (срез-песочница или
-        // экспорт до первого прохода метрики) — прежние значения maxTokenCount/percentage.
-        var snapR1Auto = (typeof lastTokensSnapshot !== 'undefined' && lastTokensSnapshot) ? lastTokensSnapshot : null;
-        var dispLimitAuto = (snapR1Auto && snapR1Auto.limit > 0)
-          ? snapR1Auto.limit
-          : ((typeof computeEffectiveLimit === 'function') ? computeEffectiveLimit(lastResolvedModelId) : 0);
-        // v2.5 (Фикс D2): tokens, limit и percent — из ОДНОГО снимка. Глобальный
-        // percentage мог быть посчитан до финального flush/resync; если он не
-        // сходится с round(tokens/limit*100), пересчитываем из этих же tokens/limit,
-        // чтобы шапка «112753 / 128000 (73.6%)» не противоречила сама себе.
-        var snapTokens = (snapR1Auto && typeof snapR1Auto.tokens === 'number')
-          ? snapR1Auto.tokens
-          : ((typeof maxTokenCount === 'number') ? maxTokenCount : 0);
-        var snapPercent = (snapR1Auto && typeof snapR1Auto.percent === 'number')
-          ? snapR1Auto.percent
-          : ((typeof percentage === 'number') ? percentage : 0);
-        if (snapR1Auto && snapR1Auto.saturated === true) {
-          // BIG-02: платформа сказала «контекст заполнен» — 100% из снимка,
-          // а не пересчёт от консервативного порога.
-          snapPercent = 100;
-        } else if (dispLimitAuto > 0) {
-          var snapCalc = Math.round(snapTokens / dispLimitAuto * 1000) / 10;
-          if (snapCalc !== snapPercent) snapPercent = snapCalc;
-        }
-        // S2.3 (ADR-001): частичность — из того же читателя, что у барьера (единственный
-        // владелец partial/partialReason). typeof-гард — прецедент срез-песочниц тестов.
-        var snapPartAuto = (typeof aiCmReadContextSnapshot === 'function')
-          ? aiCmReadContextSnapshot((typeof aiCmCanonicalConvId === 'function')
-            ? aiCmCanonicalConvId() : (cid || '')) : null;
-        var hist = {
-          site: (currentAdapter && currentAdapter.siteName) || '',
-          model: (snapR1Auto && snapR1Auto.modelName) ? snapR1Auto.modelName : (ModelConfig.getModel(lastResolvedModelId || '')?.name || ''),
-          tokens: snapTokens,
-          limit: dispLimitAuto,
-          // 2.2/фаза 5: те же три подписи, что в попапе и MD/JSON.
-          windowLimit: (snapR1Auto && typeof snapR1Auto.windowLimit === 'number') ? snapR1Auto.windowLimit : undefined,
-          displayLimit: dispLimitAuto,
-          accountLimit: (snapR1Auto && (snapR1Auto.accountLimit === null || typeof snapR1Auto.accountLimit === 'number')) ? snapR1Auto.accountLimit : undefined,
-          limitPlan: (snapR1Auto && (snapR1Auto.limitPlan === null || typeof snapR1Auto.limitPlan === 'string')) ? snapR1Auto.limitPlan : undefined,
-          limitWarnings: (snapR1Auto && Array.isArray(snapR1Auto.limitWarnings)) ? snapR1Auto.limitWarnings : undefined,
-          saturated: (snapR1Auto && snapR1Auto.saturated === true) ? true : undefined,
-          percent: snapPercent,
-          // v1.9 (qwen): тот же источник, что у бейджа/панели (lastTokensSnapshot.src).
-          src: (snapR1Auto && snapR1Auto.src) ? snapR1Auto.src : undefined,
-          // Two-Tier (v89): метка источника — из ОБЪЕДИНЁННОЙ базы в момент сборки файла;
-          // сборщики TXT/MD ставят её первой строкой/блоком только для Gemini.
-          // typeof-гард — как у снимка истории выше (срез-песочницы тестов).
-          sourceTier: (typeof aiCmGetSourceTier === 'function') ? aiCmGetSourceTier() : undefined,
-          // S2.3 (ADR-001): метки частичности в ТЕЛЕ авто-файла. Читатель тот же, что у
-          // барьера (единственный владелец partial/partialReason), а не пересчёт.
-          // typeof-гард: срез-песочницы без state.ts → ключей нет (байты прежние).
-          partial: (typeof aiCmExportPartialView === 'function') ? aiCmExportPartialView(snapPartAuto).partial : ((snapPartAuto && snapPartAuto.partial === true) ? true : undefined),
-          partialReason: (typeof aiCmExportPartialView === 'function')
-            ? aiCmExportPartialView(snapPartAuto).partialReason : ((snapPartAuto && snapPartAuto.partial === true) ? ((snapPartAuto.partialReason) || 'incomplete') : undefined), bodyProjection: autoProj || undefined, dedupe: (typeof aiCmExportDedupeInfoAuto === 'function') ? aiCmExportDedupeInfoAuto(lastDetailMessages, msgs) : undefined,
-          messages: msgs as import('../types/export').ExportMessage[]
-        };
-        var content = (fmt === 'md')
-          ? B.buildMdFromHistory(hist, (typeof aiCmPlatformLabelForFile === 'function') ? aiCmPlatformLabelForFile(String((hist && hist.site) || '')) : (String((hist && hist.site) || '') || 'AI Chat'))
-          : ((fmt === 'json')
-            ? ((typeof B.buildJsonFromHistory === 'function')
-              ? B.buildJsonFromHistory(hist, (typeof aiCmPlatformLabelForFile === 'function') ? aiCmPlatformLabelForFile(String((hist && hist.site) || '')) : (String((hist && hist.site) || '') || 'AI Chat'))
-              : '')
-            : B.buildTxtFromHistory(hist));
-        if (typeof content !== 'string') content = '';
-        var textLen = String(content).replace(/^\uFEFF/, '').replace(/\s+/g, '').length;
-        if (textLen <= 0) {
-          debugLog('log', '[AI CM][auto-export] skip reason=empty-text convId=' + cid);
-          return;
-        }
-        if (fmt === 'txt' && content.charAt(0) !== '\uFEFF') content = '\uFEFF' + content;
-        if (reason !== 'pre-trim') {
-          // v81 (2.5): латч «один раз на чат» — per service+convId (изоляция по сервису);
-          // для Gemini ключ по-прежнему уникален на чат — поведение 1:1.
-          var PDl = (typeof AiCmExportEmitPipeline !== 'undefined' && AiCmExportEmitPipeline) ? AiCmExportEmitPipeline : ((typeof window !== 'undefined' && window.AiCmExportEmitPipeline) ? window.AiCmExportEmitPipeline : null);
-          if (PDl && typeof PDl.markAutoExportFired === 'function') {
-            PDl.markAutoExportFired(autoExportFired, (currentAdapter && currentAdapter.siteName) || '', cid);
-            // O-38: модульный латч — переживает resetConversationState (SPA-возврат в уже
-            // экспортированный чат). Ключ site|convId — тот же, что у shouldSkipAutoExport.
-            try {
-              var siteOnce = (currentAdapter && currentAdapter.siteName) || '';
-              if (typeof aiCmAutoExportFiredOnce === 'object' && aiCmAutoExportFiredOnce) {
-                aiCmAutoExportFiredOnce[siteOnce + '|' + cid] = 1;
-              }
-            } catch (eOnce) { swallowSoft(eOnce, 'export:aiCmWriteAutoExportFile-once'); }
-            // v1.14.1 (O3): кросс-табовый латч — пишем через SW-канал (Шаг A.1: прямой
-            // storage.session из вкладки убран) и сразу в локальный кэш этой вкладки.
-            try {
-              var siteO3 = (currentAdapter && currentAdapter.siteName) || '';
-              var pkO3 = (typeof PDl.firedSessionKey === 'function') ? PDl.firedSessionKey(siteO3, cid) : null;
-              if (pkO3) {
-                aiCmLatchSet(siteO3, cid);
-                sessionFiredCache[pkO3] = 1;
-              }
-            } catch (eO3write) { swallowSoft(eO3write, 'export:aiCmWriteAutoExportFile-fired-latch'); }
-          } else {
-            autoExportFired[String(cid)] = 1;
-            // O-38: модульный латч — переживает resetConversationState
-            try {
-              var siteOnceFb = (currentAdapter && currentAdapter.siteName) || '';
-              if (typeof aiCmAutoExportFiredOnce === 'object' && aiCmAutoExportFiredOnce) {
-                aiCmAutoExportFiredOnce[siteOnceFb + '|' + cid] = 1;
-              }
-            } catch (eOnceFb) { swallowSoft(eOnceFb, 'export:aiCmWriteAutoExportFile-once-fallback'); }
-          }
-        }
-        aiCmCancelDeferredHistWrite(cid); // v54: экспорт состоялся — висящий deferred-таймер больше не нужен
-        // O-11 (раунд 2): ЕДИНСТВЕННАЯ точка старта скачивания автоэкспорта для ВСЕХ сайтов
-        // (Gemini/ChatGPT/DeepSeek/GSA/Claude/Perplexity приходят сюда одним путём
-        // maybeAutoExport → doAutoExportDownload, в т.ч. порог, base-complete и pre-trim).
-        // Точка сама СИНХРОННО консультирует реестр занятых имён и резервирует имя ДО старта
-        // скачивания; имя из неё же уходит в fired-строку. Гейты, латч и байты не тронуты.
-        // O-27/O-32 (диагностика, только измерение): точка старта скачивания автоэкспорта —
-        // триггер/reason, имя файла («пустое» — словом), первые 100 символов базы, URL,
-        // threadId и источник вызова. Только под гейтом aiCmDebug; байты и имя не меняются.
-        try {
-          var BdiagDl = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportBuilders : null;
-          if (BdiagDl && typeof BdiagDl.aiCmDiagDownload === 'function') {
-            BdiagDl.aiCmDiagDownload('autoexport', content, file, {
-              reason: reason,
-              site: (typeof currentAdapter !== 'undefined' && currentAdapter && currentAdapter.siteName) ? currentAdapter.siteName : '',
-              threadId: (typeof lastThreadId === 'string') ? lastThreadId : '',
-              mime: fmt
-            });
-          }
-        } catch (eDiagDl) { }
-        file = aiCmAutoExportStartDownload(content, file, fmt); if (typeof aiCmAutoExportMarkFiredInStorage === 'function') aiCmAutoExportMarkFiredInStorage(cid, reason);
-        debugLog('log', '[AI CM][auto-export] fired convId=' + cid + ' pct=' + percentage + ' file=' + file +
-          ' textLen=' + textLen + ' pendingCursor=' + (aiCmCursorLiveByConv[String(cid)] ? '1' : '0') +
-          ' baseComplete=' + (baseComplete === true ? '1' : '0') +
-          ' histSource=' + histSource + ' histConvId=' + histConvId);
-        // v88.1 (D2/D3): fired этого чата — наружу, в MAIN-мир. Загрузчик истории
-        // (core/gemini-loader-scroll.js) НЕ видит ISOLATED-латч aiCmAutoExportFiredOnce
-        // (core/state.js:157) — миры разные. Канал — тот же window-CustomEvent-мост
-        // content→MAIN, что у ai-cm-debug-logs / ai-cm-cache-refresh (core/content.js:2088 →
-        // core/gemini-archive.js:467). По нему загрузчик выходит из цикла скролла причиной
-        // done reason=export-done и не планирует collapse-retry: файл уже записан, догрузка
-        // старших окон его не исправит. Сбой нотификации на fired не влияет (файл и все латчи
-        // к этому моменту состоялись) — поэтому catch только логирует.
-        try {
-          // v2.0.29 (Xray/Firefox): detail — СТРОКОЙ JSON, иначе MAIN-мир получает объект
-          // чужого компартмента под Xray-обёрткой и падает на чтении полей
-          // («Permission denied to access property»). MAIN разбирает её aiCmBridgeDetail
-          // (core/gemini-hidden-scroll.js, core/gemini-loader-scroll.js).
-          window.dispatchEvent(new CustomEvent('ai-cm-auto-export-fired', { detail: JSON.stringify({
-            convId: cid, site: siteNameD || '', reason: reason || ''
-          }) }));
-        } catch (eFiredEvt) { swallowSoft(eFiredEvt, 'export:auto-export-fired-event'); }
-        // O-37 (A, ДИАГНОСТИКА, только измерение): пороговый файр по ДОВЕРЕННОЙ базе
-        // адаптера (сервис без сети). Печать — в content.js (там живёт признак), здесь только
-        // typeof-гард; строка выходит ровно под гейтом aiCmDebug (aiCmDiagLine) и НЕ влияет на
-        // байты файла. Прочие триггеры своим путём — строка та же.
-        try {
-          if (typeof aiCmAutoExportTrustedBaseDiag === 'function') {
-            aiCmAutoExportTrustedBaseDiag(reason, cid, percentage);
-          }
-        } catch (eTrustDiag) { }
-        // v1.18 (F5): GSA — дополнительная tagged-строка fired (общая строка выше сохранена
-        // байтово: на ней стоит пин порядка логов H21).
-        if (siteNameD === 'google_search') {
-          debugLog('log', '[AI CM][auto-export] site=google_search fired convId=' + cid +
-            ' pct=' + percentage + ' file=' + file + ' fmt=' + fmt +
-            ' model=' + (gsaModelD || '') +
-            ' lowConfidence=' + (lowConfD === true ? '1' : '0') +
-            ' baseComplete=' + (baseComplete === true ? '1' : '0') +
-            ' histSource=' + histSource + ' histConvId=' + histConvId);
-        }
-      } catch (eInner) {
-        debugLog('error', '[AI CM][auto-export] error:', eInner);
-      }
-    }
-    // v1.19 (E-1): тело файла — ТОЛЬКО in-memory история этой вкладки (histSource=memory)
-    aiCmWriteAutoExportFile(msgs, 'memory', histConvIdMem, histSiteMem);
+    if (aiCmAutoExportShouldDefer(cid, percentage, reason, netSynced)) return;
+    var run = aiCmAutoExportPrepareRun(cid, percentage, reason);
+    if (!run) return;
+    var plan = aiCmWriteAutoExportFile(run, 'memory', run.histConvIdMem || '', run.histSiteMem || '');
+    if (!plan) return;
+    aiCmAutoExportRunDownload(plan);
   } catch (e) {
     debugLog('error', '[AI CM][auto-export] error:', e);
   }
