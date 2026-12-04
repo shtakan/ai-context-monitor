@@ -62,8 +62,13 @@ node build.mjs --clean         # удалить dist/ и dist-firefox/ и вый
 ## ZIP для AMO (готовый пакет расширения)
 
 ```bash
+cp LICENSE dist-firefox/
 cd dist-firefox && tar -a -c -f ../ai-context-monitor-firefox.zip *
 ```
+
+Контент эквивалентен релизному пакету (release-упаковщик дополнительно фиксирует
+timestamp и порядок файлов; для побайтового сравнения используйте
+`node tools/package-firefox.mjs` из source ZIP).
 
 ## Пакет исходников для AMO (source code submission)
 
@@ -72,10 +77,13 @@ cd dist-firefox && tar -a -c -f ../ai-context-monitor-firefox.zip *
 логов и посторонних `.zip`/`.diff`/`.txt`. Страница помощи и её скриншоты в пакет входят:
 `docs/index.html` и `docs/screenshots/` сборка копирует в `dist/docs/`.
 
-PowerShell из корня репозитория (команда проверена на этом дереве: 158 файлов, посторонних нет):
+PowerShell из корня репозитория (команда проверена на этом дереве; посторонних нет).
+В пакет входят только два release-упаковщика из `tools/` — `package-firefox.mjs`
+и его зависимость `package-chrome.mjs`, чтобы команда сборки Firefox ZIP ниже
+работала прямо из source ZIP:
 
 ```powershell
-$inc = '^(build\.mjs|package\.json|package-lock\.json|manifest\.json|tsconfig\.json|eslint\.config\.mjs|LICENSE|README\.md|README\.en\.md|BUILD_INSTRUCTIONS\.md)$|^(core|utils|adapters|options|print|parser|types|icons|_locales|privacy)/|^docs/index\.html$|^docs/screenshots/'
+$inc = '^(build\.mjs|package\.json|package-lock\.json|manifest\.json|tsconfig\.json|eslint\.config\.mjs|LICENSE|README\.md|README\.en\.md|BUILD_INSTRUCTIONS\.md)$|^(core|utils|adapters|options|print|parser|types|icons|_locales|privacy)/|^docs/index\.html$|^docs/screenshots/|^tools/package-(firefox|chrome)\.mjs$'
 $files = git ls-files | Where-Object {
   $_ -match $inc -and $_ -notmatch '^tests/'
 }
@@ -98,7 +106,7 @@ tar -tf source-code-2.4.5.zip | Select-String -Pattern 'videos|PROJECT_HANDOFF|n
 ## Проверки (опционально, но так проверялся пакет)
 
 ```bash
-npx jest                 # 317 suites / 4 832 passed / 7 skipped
+npx jest                 # 332 suites / 4 959 passed / 7 skipped
 npx tsc --noEmit         # exit 0 (JavaScript под checkJs)
 ```
 
@@ -110,4 +118,6 @@ npx tsc --noEmit         # exit 0 (JavaScript под checkJs)
 - `PROJECT_HANDOFF.md` (1 МБ) — журнал состояния проекта, не исходник.
 - `tests/` (5 МБ) — тестовый набор; ревьюеру для сборки не нужен, но он есть в публичном
   репозитории (`homepage_url` в манифесте).
+- `tools/` — служебные скрипты; в пакет входят только `tools/package-firefox.mjs`
+  и `tools/package-chrome.mjs`, необходимые для точной сборки Firefox ZIP.
 - `node_modules/` — ставится из `package-lock.json` командой `npm ci`.
