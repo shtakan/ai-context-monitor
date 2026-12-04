@@ -19,8 +19,8 @@
 - Desktop apps 2.4.5 (2026-12-04): DeepSeek-Monitor **1.3.5** (`454f17f`,
   tag `v1.3.5`), Google-AI-Monitor **1.2.5** (`1918642`, tag `v1.2.5`);
   встроенное расширение **2.4.5**; MSI SHA-256 `84efd6d5…` / `45dffdbd…`.
-- handoff следующей сессии (live 2.4.5 + релиз):
-  `SESSION-HANDOFF-2026-12-03-live-release.md`
+- handoff следующей сессии (backlog P2):
+  `SESSION-HANDOFF-2026-12-04-backlog.md`
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
   firefox/source ZIPs uploaded manually, `SHA256SUMS.txt`); AMO 2.4.4
