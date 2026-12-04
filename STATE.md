@@ -6,8 +6,8 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main`, HEAD **`20381d6`** (docs desktop updater); release 2.4.5 =
-  `ef4f70d`; release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (updater docs `20381d6`); release 2.4.5 = `ef4f70d`;
+  release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.5`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.5** published 2026-12-04: tag `v2.4.5` → **`ef4f70d`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.5.zip`,
