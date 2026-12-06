@@ -220,6 +220,14 @@ Stages 15–24 закрыты и закоммичены:
 fallback на базовую страницу (`has_more_older=false`) → `baseComplete=1`, файл без
 `[LOW CONFIDENCE]`, тело экспорта не изменилось.
 
+**P1 Qwen evidence (2026-12-06):** evidence восстановлена в репозитории
+(`acceptance/02.12.26/qwen-perf/`); полные экспорты чата и сырой
+Firefox-профиль остаются вне git. Добавлена in-product метрика `applyMs`
+(payload → `qwen-history event=emit`, `performance.now()`, только под
+`aiCmDebug`) и тест в `tests/qwen-pagination.test.js`. Гейты: tsc 0,
+eslint 0, catch 13/13 (51/422), arch 7/239/0, build 53 `.js`,
+Jest 330/4952/7.
+
 **P1-1 adapter gateway — код готов 2026-12-02 (`e9ee377`, docs `7c2c241`,
 `21b4c6c`):** контракт `Adapter.countMessages()` (база — extract, Qwen —
 `countMessageNodes`), gateway `aiCmAdapterCount()` в prelude, `GET_STATS`
