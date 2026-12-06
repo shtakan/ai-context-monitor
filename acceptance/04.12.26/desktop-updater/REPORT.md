@@ -98,10 +98,20 @@ QA: app 1.3.5, QA MSI 1.3.6 (`5933cffc…20c43`), тестовый minisign-кл
   добавлены, локальная MSI 1.3.5 + `.sig` собрана.
 - Google: production key создан, pubkey `e0cb4d3`, GitHub secrets добавлены,
   локальная MSI 1.2.5 + `.sig` собрана.
-- Release-коммиты (не запушены): DeepSeek `09273a3` **1.3.6**, Google
-  `fa3ff49` **1.2.6**. Version-sync, release config gate, tool tests,
-  ESLint, rustfmt, `cargo test` — PASS.
-- Следующий шаг: merge в `main`, push, tags `v1.3.6` / `v1.2.6`, canary 5 %.
+- Release-коммиты: DeepSeek `51c2898` (tag `v1.3.6` → `91ecc48`), Google
+  `8e06e84` (tag `v1.2.6` → `1231994`). Version-sync, release config gate,
+  tool tests, ESLint, rustfmt, `cargo test` — PASS.
+- **GitHub Releases опубликованы 2026-12-06.** Оба `Release` workflow —
+  success. Assets: MSI + `.sig` + `latest.json` + `SHA256SUMS.txt`.
+- DeepSeek MSI SHA-256
+  `54d6689be26ff4447b4e52e82f94fbc36544928a16961c7cec5fd8bf20922e71`;
+  Google MSI SHA-256
+  `19c7f29cb997e6c90ba9811342a78829aef57bc313feef9abb3c5b5c298b45a2`.
+  `latest.json` обоих: version 1.3.6 / 1.2.6, `rollout: 5`, signature и
+  SHA-256 совпали с ассетами; `releases/latest/download/latest.json` отдаёт
+  новые версии.
+- Следующий шаг: разовая установка MSI 1.3.6 / 1.2.6 поверх Pake-версий;
+  затем canary 5 % → 25 → 100.
 
 ## 5. Секреты, которые нужны владельцу
 

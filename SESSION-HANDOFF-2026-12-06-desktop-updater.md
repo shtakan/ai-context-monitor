@@ -9,8 +9,8 @@
 | Репозиторий | Ветка | HEAD | Статус |
 |---|---|---|---|
 | `ai-context-monitor-clean` | `main` | `1895fa2` + этот handoff | docs/ADR/REPORT, дерево чистое до handoff |
-| `~/ai-desktop-app` | `main` | `91ecc48` | release 1.3.6, tag `v1.3.6` запушен |
-| `~/google-ai-desktop-app` | `master` | `1231994` | release 1.2.6, tag `v1.2.6` запушен |
+| `~/ai-desktop-app` | `main` | `51c2898` | release 1.3.6, tag `v1.3.6` → `91ecc48` |
+| `~/google-ai-desktop-app` | `master` | `8e06e84` | release 1.2.6, tag `v1.2.6` → `1231994` |
 
 Версии: DeepSeek **1.3.5**, Google **1.2.5**, встроенное расширение **2.4.5**.
 Версии не менялись; version-sync проходит (13 points).
@@ -61,18 +61,31 @@ Google `{1C20C118-69EF-5D6B-B87E-72ECDC2A4AAA}`, `ALLUSERS=1`, publisher
 - Ключи заархивированы с паролем и вынесены в другое место; пароли — отдельно.
 - `npm run check:updater:release` проходит в обоих репозиториях.
 
-## 5. Что осталось
+## 5. Релизы опубликованы (2026-12-06)
 
-1. Дождаться release-workflow для tag `v1.3.6` / `v1.2.6`; проверить
-   assets: MSI, `.sig`, `latest.json` (`rollout:5`), `SHA256SUMS.txt`.
-2. Если workflow упал — смотреть Actions; локальные гейты уже PASS.
-3. Canary: `UPDATER_ROLLOUT=5` → 25 → 100 (repo variable уже 5).
-4. Ручная матрица: полная установка поверх Pake, UAC-cancel, Windows 10 x64,
-   диск полон, обрыв загрузки, AV/SmartScreen.
+- DeepSeek `v1.3.6`: GitHub Release, assets MSI + `.sig` + `latest.json` +
+  `SHA256SUMS.txt`. MSI SHA-256
+  `54d6689be26ff4447b4e52e82f94fbc36544928a16961c7cec5fd8bf20922e71`,
+  `latest.json` version 1.3.6, rollout **5**, signature/sha match.
+- Google `v1.2.6`: GitHub Release, assets MSI + `.sig` + `latest.json` +
+  `SHA256SUMS.txt`. MSI SHA-256
+  `19c7f29cb997e6c90ba9811342a78829aef57bc313feef9abb3c5b5c298b45a2`,
+  `latest.json` version 1.2.6, rollout **5**, signature/sha match.
+- Оба `Release` workflow — success; `releases/latest/download/latest.json`
+  отдаёт 1.3.6 / 1.2.6.
+- CI-фиксы: explicit test file (`e56e475` / `c3f1587`), strip UTF-8 BOM
+  (`91ecc48` / `1231994`), build на `master` для Google.
 
-CI-фиксы после первого прогона: `node --test` на explicit test file
-(`e56e475` / `c3f1587`), strip UTF-8 BOM (`91ecc48` / `1231994`).
-Теги переставлены на эти коммиты; GitHub Release ещё не подтверждён.
+## 6. Что осталось
+
+1. **Разовая миграция:** установить MSI 1.3.6 / 1.2.6 вручную поверх Pake
+   1.3.5 / 1.2.5. Профиль/логин/настройки должны сохраниться.
+2. Проверить `Ctrl+Alt+U` в установленной 1.3.6/1.2.6: endpoint, «последняя
+   версия», окно обновления.
+3. Следующий релиз (1.3.7/1.2.7) проверит production minisign download/install.
+4. Canary: `UPDATER_ROLLOUT=5` → 25 → 100 (repo variable уже 5).
+5. Ручная матрица: UAC-cancel, Windows 10 x64, диск полон, обрыв загрузки,
+   AV/SmartScreen.
 
 QA-ключ этой сессии удалён с диска; в репозиториях только production pubkey.
 `src-tauri/tauri-qa.example.json` — шаблон QA-overlay; реальные

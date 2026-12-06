@@ -1,13 +1,13 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-04.
+Обновлено 2026-12-06.
 
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (updater docs `20381d6`); release 2.4.5 = `ef4f70d`;
-  release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
+- branch: `main` (release/updater docs; см. `git log`); release 2.4.5 =
+  `ef4f70d`; release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
 - version: **`2.4.5`** (`manifest.json`, `package.json`, `package-lock.json`)
 - release **2.4.5** published 2026-12-04: tag `v2.4.5` → **`ef4f70d`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.5.zip`,
@@ -16,20 +16,21 @@
   (0 errors, 5 warnings); Chrome 8/8 + Firefox 3/3 live PASS; Qwen-экспорт
   678 167 B / тело 594 645 / SHA-256 `3a08eada…` совпал. Evidence:
   `acceptance/04.12.26/release-2.4.5/`.
-- Desktop apps 2.4.5 (2026-12-04): DeepSeek-Monitor **1.3.5** (main `454f17f`,
-  tag `v1.3.5`), Google-AI-Monitor **1.2.5** (main `1918642`, tag `v1.2.5`);
-  встроенное расширение **2.4.5**; MSI SHA-256 `84efd6d5…` / `45dffdbd…`.
-  Feature-ветки updater (не запушены): DeepSeek `feature/free-mode-updater`
-  `07fadb2`, Google `feature/free-mode-updater` `a74fb69`.
-- **Desktop free-mode updater (2026-12-04, не релиз):** оба app-репозитория
-  переведены на собственный Tauri 2.12.7 shell +
-  `tauri-plugin-updater` (minisign, HTTPS GitHub Releases, passive MSI).
-  Версии приложений не менялись; расширение 2.4.5. Pake — референс, fallback
-  не понадобился. QA: check/download/minisign/SHA-256/rollout/kill-switch/
-  no-downgrade/offline/ACL/hotkeys/downloads/popups — PASS; UAC/Win10/диск/
-  обрыв — ручная матрица. Production-релиз заблокирован до production minisign
-  key + GitHub secrets. ADR: `docs/decisions/desktop-free-mode-updater.md`;
-  evidence: `acceptance/04.12.26/desktop-updater/REPORT.md`.
+- Desktop apps (2026-12-06): DeepSeek-Monitor **1.3.6** (main `51c2898`,
+  tag `v1.3.6` → `91ecc48`), Google-AI-Monitor **1.2.6** (master `8e06e84`,
+  tag `v1.2.6` → `1231994`); встроенное расширение **2.4.5**; MSI SHA-256
+  `54d6689b…` / `19c7f29c…`. GitHub Releases опубликованы, assets: MSI +
+  `.sig` + `latest.json` (`rollout:5`) + `SHA256SUMS.txt`.
+- **Desktop free-mode updater (2026-12-06, released):** оба app-репозитория
+  на собственном Tauri 2.12.7 shell + `tauri-plugin-updater` (minisign,
+  HTTPS GitHub Releases, passive MSI). Production keys и GitHub secrets
+  созданы; локальные подписанные MSI и `check:updater:release` — PASS.
+  Осталось: разовая установка 1.3.6/1.2.6 поверх Pake-версий (иначе
+  автообновление не может стартовать), canary 5 % → 25 → 100, ручная матрица
+  UAC/Win10/диск/обрыв/AV. ADR:
+  `docs/decisions/desktop-free-mode-updater.md`; evidence:
+  `acceptance/04.12.26/desktop-updater/REPORT.md`; handoff
+  `SESSION-HANDOFF-2026-12-06-desktop-updater.md`.
 - handoff следующей сессии (desktop updater):
   `SESSION-HANDOFF-2026-12-06-desktop-updater.md`
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
