@@ -125,6 +125,7 @@ test_write.txt
 *.log
 # 2.2 fixtures: curated, sanitized AI Studio metric excerpts are part of the golden set.
 !tests/fixtures/aistudio/*.log
+!acceptance/02.12.26/qwen-perf/*.log
 # Handoff backups
 PROJECT_HANDOFF_*.md
 

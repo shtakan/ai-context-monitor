@@ -130,6 +130,7 @@ function makeHistoryStore(opts) {
     'findHistoryChatId', 'historyFilesOf', 'parseQwenHistory', 'composeTurnText', 'recordTurn',
     'buildSignature', 'userTextOf', 'buildSnapshotData', 'emitSnapshot',
     'aiCmQwenPrepareHistoryPage', 'aiCmQwenApplyParsedHistory', 'aiCmQwenEmitHistorySnapshot',
+    'aiCmQwenPerfNow',
     'applyHistoryPayload', 'renumberHistoryPage',
     // O-56: полная история — распознавание формы URL, парсер словаря и хронология по parentId.
     'isFullHistoryUrl', 'reindexByChain', 'qwenParseFullChain', 'qwenThinkingItem',
@@ -1404,5 +1405,22 @@ describe('O-61: off-chain (abandoned) ветки не попадают в экс
     expect(b.count).toBe(a.count);
     expect(b.messages.length).toBe(a.messages.length);    // msgs одинаков
     expect(dirtyStore.ctx.turns.length).toBe(cleanStore.ctx.turns.length);
+  });
+});
+
+describe('P1 perf: payload -> history emit metric', function () {
+  test('emit diag carries applyMs >= 0', function () {
+    const store = makeHistoryStore();
+    const seen = [];
+    store.ctx.diagTag = function (tag, obj) { seen.push({ tag: tag, obj: obj }); };
+    const res = store.applyHistoryPayload(historyPage([histTurn('a', 'Aq', 'A')]),
+      { chatId: CHAT, url: BASE_URL });
+    expect(res.added).toBe(1);
+    const emit = seen.filter(function (e) {
+      return e.tag === 'qwen-history' && e.obj && e.obj.event === 'emit';
+    });
+    expect(emit.length).toBe(1);
+    expect(typeof emit[0].obj.applyMs).toBe('number');
+    expect(emit[0].obj.applyMs).toBeGreaterThanOrEqual(0);
   });
 });

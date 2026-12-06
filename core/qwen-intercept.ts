@@ -675,6 +675,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     fullDoc: boolean;
     chatId: string;
     payload: any;
+    perfStart?: number;
   }
   interface QwenHistoryApplied {
     applied: number;
@@ -986,6 +987,10 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       complete: !partialFlag,
       partial: partialFlag ? { pages: (pq ? pq.pages : 0), reason: 'in-progress' } : null
     });
+    // P1 perf: payload entry -> history emit (ms). -1, если старт не записан.
+    var applyMs = (typeof prepared.perfStart === 'number')
+      ? Math.max(0, Math.round((aiCmQwenPerfNow() - prepared.perfStart) * 10) / 10)
+      : -1;
     diagTag('qwen-history', {
       ts: Date.now(), event: 'emit', url: m.url || '', chat: String(chatId || '').slice(0, 8),
       nodes: parsed.nodes, messages: parsed.messages.length, turns: applied,
@@ -993,6 +998,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       thinking: parsed.thinkingDuplicates, filesOnly: filesOnlyTurns,
       hasUsage: (lastUsage && typeof lastUsage.input === 'number') ? 1 : 0,
       serverTokens: (lastUsage && typeof lastUsage.input === 'number') ? lastUsage.input : 0,
+      applyMs: applyMs,
       emitted: emitted ? 1 : 0
     });
     // O-53: added — сколько ходов добавила ИМЕННО эта страница (для pqStep), foreign=false.
@@ -1006,9 +1012,22 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   // Ходы истории → то же состояние turns (recordTurn) и ТОТ ЖЕ снимок (emitSnapshot): reasoning
   // уезжает в detail.messages[].reasoning и в текст хода секциями [REASONING]/[ANSWER].
   // usage для снимка — usage ПОСЛЕДНЕГО assistant-хода (как у стрима: последний кумулятивный).
+  // P1 perf (2026-12-06): in-product span "payload → history emit".
+  // Дополняет aiCmPerf адаптера (extractMessages): здесь меряется MAIN-путь
+  // parseQwenHistory -> apply -> emitSnapshot. Пишется только в diagTag
+  // (aiCmDebug), поэтому в production не создаёт нагрузки на лог.
+  function aiCmQwenPerfNow(): number {
+    if (typeof performance !== 'undefined' && performance && typeof performance.now === 'function') {
+      return performance.now();
+    }
+    return Date.now();
+  }
+
   function applyHistoryPayload(payload: any, meta?: QwenHistoryMeta): QwenApplyResult {
+    var perfStart = aiCmQwenPerfNow();
     var prepared = aiCmQwenPrepareHistoryPage(payload, meta);
     if ('skip' in prepared) return prepared.skip;
+    prepared.perfStart = perfStart;
     var applied = aiCmQwenApplyParsedHistory(prepared.parsed, prepared.m, prepared.chatId);
     return aiCmQwenEmitHistorySnapshot(prepared, applied);
   }
