@@ -9,8 +9,8 @@
 | Репозиторий | Ветка | HEAD | Статус |
 |---|---|---|---|
 | `ai-context-monitor-clean` | `main` | `1895fa2` + этот handoff | docs/ADR/REPORT, дерево чистое до handoff |
-| `~/ai-desktop-app` | `feature/free-mode-updater` | `07fadb2` | реализовано, не запушено |
-| `~/google-ai-desktop-app` | `feature/free-mode-updater` | `a74fb69` | реализовано, не запушено |
+| `~/ai-desktop-app` | `feature/free-mode-updater` | `ae128e4` | реализовано, production pubkey добавлен, не запушено |
+| `~/google-ai-desktop-app` | `feature/free-mode-updater` | `e0cb4d3` | реализовано, production pubkey добавлен, не запушено |
 
 Версии: DeepSeek **1.3.5**, Google **1.2.5**, встроенное расширение **2.4.5**.
 Версии не менялись; version-sync проходит (13 points).
@@ -49,23 +49,33 @@ Production MSI properties: DeepSeek `{BE916D6F-40E7-5500-A0DD-3BA602C6984C}`,
 Google `{1C20C118-69EF-5D6B-B87E-72ECDC2A4AAA}`, `ALLUSERS=1`, publisher
 `deepseek`/`shtakan`.
 
-## 4. Что осталось (порядок)
+## 4. Ключи и секреты — готово (2026-12-06)
 
-1. **DeepSeek production minisign key** — владелец:
-   `npx tauri signer generate -w <offline>\deepseek-monitor.key`.
-2. Публичный ключ → `~/ai-desktop-app/src-tauri/tauri.conf.json`
-   (`plugins.updater.pubkey`); `npm run check:updater:release`.
-3. GitHub Secrets DeepSeek:
-   `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
-4. Повторить 1–3 для Google (`google-ai-monitor.key`).
-5. Первый release через tag (`v1.3.6` / `v1.3.0` или следующий patch),
-   canary `UPDATER_ROLLOUT=5` → 25 → 100.
-6. Ручная матрица: полная установка поверх Pake, UAC-cancel, Windows 10 x64,
+- DeepSeek: production key `%USERPROFILE%\.tauri\deepseek-monitor.key`,
+  pubkey в `src-tauri/tauri.conf.json` (`ae128e4`), GitHub secrets
+  `TAURI_SIGNING_PRIVATE_KEY` + `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+  Локальная подписанная MSI 1.3.5 собрана, `.sig` создан.
+- Google: production key `%USERPROFILE%\.tauri\google-ai-monitor.key`,
+  pubkey в `src-tauri/tauri.conf.json` (`e0cb4d3`), те же два GitHub secrets.
+  Локальная подписанная MSI 1.2.5 собрана, `.sig` создан.
+- Ключи заархивированы с паролем и вынесены в другое место; пароли — отдельно.
+- `npm run check:updater:release` проходит в обоих репозиториях.
+
+## 5. Что осталось
+
+1. Подготовить release-коммиты: DeepSeek `1.3.6`, Google `1.2.6`;
+   CHANGELOG Unreleased → release section; version-sync.
+2. Слить `feature/free-mode-updater` в `main`, push (только по явному
+   указанию владельца).
+3. Tag `v1.3.6` / `v1.2.6`; release-workflow соберёт MSI + `.sig` +
+   `latest.json` + `SHA256SUMS.txt`.
+4. Canary: `UPDATER_ROLLOUT=5` → 25 → 100 (repo variable или dispatch).
+5. Ручная матрица: полная установка поверх Pake, UAC-cancel, Windows 10 x64,
    диск полон, обрыв загрузки, AV/SmartScreen.
 
-QA-ключ этой сессии удалён с диска; в репозиториях только placeholder pubkey.
-`src-tauri/tauri-qa.example.json` — шаблон QA-overlay; реальные `tauri.*.conf.json`
-gitignored.
+QA-ключ этой сессии удалён с диска; в репозиториях только production pubkey.
+`src-tauri/tauri-qa.example.json` — шаблон QA-overlay; реальные
+`tauri.*.conf.json` gitignored.
 
 ## 5. Границы
 
