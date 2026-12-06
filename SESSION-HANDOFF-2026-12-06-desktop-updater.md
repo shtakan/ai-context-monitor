@@ -1,0 +1,75 @@
+# SESSION HANDOFF — 2026-12-06 — desktop free-mode updater
+
+**Читать первым:** `STATE.md`, затем этот файл.
+Решение сессии: **context transfer** (не compaction). Следующая сессия
+продолжает с этого файла.
+
+## 1. Состояние
+
+| Репозиторий | Ветка | HEAD | Статус |
+|---|---|---|---|
+| `ai-context-monitor-clean` | `main` | `1895fa2` + этот handoff | docs/ADR/REPORT, дерево чистое до handoff |
+| `~/ai-desktop-app` | `feature/free-mode-updater` | `07fadb2` | реализовано, не запушено |
+| `~/google-ai-desktop-app` | `feature/free-mode-updater` | `a74fb69` | реализовано, не запушено |
+
+Версии: DeepSeek **1.3.5**, Google **1.2.5**, встроенное расширение **2.4.5**.
+Версии не менялись; version-sync проходит (13 points).
+
+## 2. Что сделано
+
+Оба приложения переведены на собственный Tauri 2.12.7 shell:
+`tauri-plugin-updater` + `tauri-plugin-single-instance` +
+`tauri-plugin-window-state` + `tauri-plugin-opener`; Pake — референс.
+
+- Профиль WebView2: `%APPDATA%\DeepSeek-Monitor` / `%APPDATA%\Google-AI-Monitor`
+  (тот же, что Pake), логин и настройки сохраняются.
+- Инжект бандла — `document_start`; Google CSP nonce/folwr-recovery сохранены.
+- Downloads/popups/single instance/window state — паритет с Pake.
+- Updater UI — локальное окно с отдельной capability; удалённая страница
+  получает `Command updater_state not allowed by ACL`.
+- Конфиг: MSI per-machine, `ALLUSERS=1`, `installMode=passive`,
+  `requireSignedVersion=true`, `allowDowngrades=false`.
+- CI: `build.yml`, `release.yml` (Windows, MSI + `.sig` + `latest.json` +
+  `SHA256SUMS.txt`, beta rolling release, rollout/kill-switch через dispatch).
+- Документы: `docs/UPDATER.md`, `docs/UPDATER-QA.md`,
+  `docs/decisions/free-mode-updater.md` в каждом app-репо;
+  общий ADR и REPORT — в `ai-context-monitor-clean`.
+
+## 3. Проверено (кратко)
+
+DeepSeek pilot (1.3.5 → QA 1.3.6): `available` → `ready` (minisign + SHA-256),
+битая подпись/SHA mismatch/offline — отказ, downgrade → `uptodate`,
+`disabled`/`rollout=0` → `disabled`, cohort 8: `rollout=1` → `paused`.
+Hotkeys, downloads, popups, single instance, ACL — PASS.
+
+Google (1.2.5 → QA 1.2.6): `available` → `ready`, minisign verified;
+`requireSignedVersion=true` проверен live; settings nonce, downloads, ACL — PASS.
+
+Production MSI properties: DeepSeek `{BE916D6F-40E7-5500-A0DD-3BA602C6984C}`,
+Google `{1C20C118-69EF-5D6B-B87E-72ECDC2A4AAA}`, `ALLUSERS=1`, publisher
+`deepseek`/`shtakan`.
+
+## 4. Что осталось (порядок)
+
+1. **DeepSeek production minisign key** — владелец:
+   `npx tauri signer generate -w <offline>\deepseek-monitor.key`.
+2. Публичный ключ → `~/ai-desktop-app/src-tauri/tauri.conf.json`
+   (`plugins.updater.pubkey`); `npm run check:updater:release`.
+3. GitHub Secrets DeepSeek:
+   `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+4. Повторить 1–3 для Google (`google-ai-monitor.key`).
+5. Первый release через tag (`v1.3.6` / `v1.3.0` или следующий patch),
+   canary `UPDATER_ROLLOUT=5` → 25 → 100.
+6. Ручная матрица: полная установка поверх Pake, UAC-cancel, Windows 10 x64,
+   диск полон, обрыв загрузки, AV/SmartScreen.
+
+QA-ключ этой сессии удалён с диска; в репозиториях только placeholder pubkey.
+`src-tauri/tauri-qa.example.json` — шаблон QA-overlay; реальные `tauri.*.conf.json`
+gitignored.
+
+## 5. Границы
+
+- Push и release — только по отдельному указанию владельца.
+- Не переиздавать 2.4.5.
+- Не коммитить `.key`, `.sig`, `latest.json`, `SHA256SUMS.txt`.
+- UpgradeCode не менять.
