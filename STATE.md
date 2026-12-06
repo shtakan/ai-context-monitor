@@ -16,18 +16,22 @@
   (0 errors, 5 warnings); Chrome 8/8 + Firefox 3/3 live PASS; Qwen-экспорт
   678 167 B / тело 594 645 / SHA-256 `3a08eada…` совпал. Evidence:
   `acceptance/04.12.26/release-2.4.5/`.
-- Desktop apps (2026-12-06): DeepSeek-Monitor **1.3.6** (main `51c2898`,
-  tag `v1.3.6` → `91ecc48`), Google-AI-Monitor **1.2.6** (master `8e06e84`,
+- Desktop apps (2026-12-06): DeepSeek-Monitor **1.3.6** (main `15a322d`,
+  tag `v1.3.6` → `91ecc48`), Google-AI-Monitor **1.2.6** (master `2d28bf4`,
   tag `v1.2.6` → `1231994`); встроенное расширение **2.4.5**; MSI SHA-256
   `54d6689b…` / `19c7f29c…`. GitHub Releases опубликованы, assets: MSI +
-  `.sig` + `latest.json` (`rollout:5`) + `SHA256SUMS.txt`.
+  `.sig` + `latest.json` (`rollout:5`) + `SHA256SUMS.txt`. Разовая миграция
+  выполнена владельцем: 1.3.6/1.2.6 установлены поверх Pake-версий, вход,
+  история, настройки и бейджи сохранились; update-окно показывает
+  «последняя версия», канал stable.
 - **Desktop free-mode updater (2026-12-06, released):** оба app-репозитория
   на собственном Tauri 2.12.7 shell + `tauri-plugin-updater` (minisign,
   HTTPS GitHub Releases, passive MSI). Production keys и GitHub secrets
   созданы; локальные подписанные MSI и `check:updater:release` — PASS.
-  Осталось: разовая установка 1.3.6/1.2.6 поверх Pake-версий (иначе
-  автообновление не может стартовать), canary 5 % → 25 → 100, ручная матрица
-  UAC/Win10/диск/обрыв/AV. ADR:
+  Осталось: production update 1.3.6 → 1.3.7 (minisign + passive MSI),
+  canary 5 % → 25 → 100, ручная матрица UAC-cancel на non-elevated машине /
+  Win10 / диск / обрыв / AV. На машине владельца UAC не появился (возможно,
+  elevated PowerShell/политика). ADR:
   `docs/decisions/desktop-free-mode-updater.md`; evidence:
   `acceptance/04.12.26/desktop-updater/REPORT.md`; handoff
   `SESSION-HANDOFF-2026-12-06-desktop-updater.md`.

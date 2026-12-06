@@ -9,8 +9,8 @@
 | Репозиторий | Ветка | HEAD | Статус |
 |---|---|---|---|
 | `ai-context-monitor-clean` | `main` | `1895fa2` + этот handoff | docs/ADR/REPORT, дерево чистое до handoff |
-| `~/ai-desktop-app` | `main` | `51c2898` | release 1.3.6, tag `v1.3.6` → `91ecc48` |
-| `~/google-ai-desktop-app` | `master` | `8e06e84` | release 1.2.6, tag `v1.2.6` → `1231994` |
+| `~/ai-desktop-app` | `main` | `15a322d` | release 1.3.6, tag `v1.3.6` → `91ecc48` |
+| `~/google-ai-desktop-app` | `master` | `2d28bf4` | release 1.2.6, tag `v1.2.6` → `1231994` |
 
 Версии: DeepSeek **1.3.5**, Google **1.2.5**, встроенное расширение **2.4.5**.
 Версии не менялись; version-sync проходит (13 points).
@@ -76,16 +76,24 @@ Google `{1C20C118-69EF-5D6B-B87E-72ECDC2A4AAA}`, `ALLUSERS=1`, publisher
 - CI-фиксы: explicit test file (`e56e475` / `c3f1587`), strip UTF-8 BOM
   (`91ecc48` / `1231994`), build на `master` для Google.
 
-## 6. Что осталось
+## 6. Миграция выполнена (2026-12-06)
 
-1. **Разовая миграция:** установить MSI 1.3.6 / 1.2.6 вручную поверх Pake
-   1.3.5 / 1.2.5. Профиль/логин/настройки должны сохраниться.
-2. Проверить `Ctrl+Alt+U` в установленной 1.3.6/1.2.6: endpoint, «последняя
-   версия», окно обновления.
-3. Следующий релиз (1.3.7/1.2.7) проверит production minisign download/install.
-4. Canary: `UPDATER_ROLLOUT=5` → 25 → 100 (repo variable уже 5).
-5. Ручная матрица: UAC-cancel, Windows 10 x64, диск полон, обрыв загрузки,
-   AV/SmartScreen.
+- DeepSeek 1.3.6 установлен поверх Pake 1.3.5 вручную: вход/история/настройки
+  сохранились, бейдж 8.1 %, `Ctrl+Alt+U` → «У вас последняя версия»,
+  канал stable. UAC на машине владельца не появился (вероятно, elevated
+  PowerShell / политика UAC) — это не отменяет ручную UAC-cancel проверку.
+- Google 1.2.6 установлен поверх Pake 1.2.5: AI Mode, вход, бейдж 14.8 %,
+  настройки, `Ctrl+Alt+U` → «У вас последняя версия», stable.
+
+## 7. Что осталось
+
+1. Следующий релиз (1.3.7/1.2.7) проверит production minisign download/install
+   и passive MSI на реальном обновлении 1.3.6 → 1.3.7.
+2. Canary: `UPDATER_ROLLOUT=5` → 25 → 100 (repo variable уже 5).
+3. Ручная матрица: UAC-cancel на чистой non-elevated машине, Windows 10 x64,
+   диск полон, обрыв загрузки, AV/SmartScreen.
+4. При желании — добавить в текст GitHub Releases абзац про разовую миграцию
+   (в body текущего релиза его нет; README/CHANGELOG уже обновлены).
 
 QA-ключ этой сессии удалён с диска; в репозиториях только production pubkey.
 `src-tauri/tauri-qa.example.json` — шаблон QA-overlay; реальные
