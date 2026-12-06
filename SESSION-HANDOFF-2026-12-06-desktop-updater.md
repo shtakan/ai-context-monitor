@@ -9,8 +9,8 @@
 | Репозиторий | Ветка | HEAD | Статус |
 |---|---|---|---|
 | `ai-context-monitor-clean` | `main` | `1895fa2` + этот handoff | docs/ADR/REPORT, дерево чистое до handoff |
-| `~/ai-desktop-app` | `feature/free-mode-updater` | `09273a3` | release 1.3.6 подготовлен, не запушено |
-| `~/google-ai-desktop-app` | `feature/free-mode-updater` | `fa3ff49` | release 1.2.6 подготовлен, не запушено |
+| `~/ai-desktop-app` | `main` | `91ecc48` | release 1.3.6, tag `v1.3.6` запушен |
+| `~/google-ai-desktop-app` | `master` | `1231994` | release 1.2.6, tag `v1.2.6` запушен |
 
 Версии: DeepSeek **1.3.5**, Google **1.2.5**, встроенное расширение **2.4.5**.
 Версии не менялись; version-sync проходит (13 points).
@@ -63,16 +63,16 @@ Google `{1C20C118-69EF-5D6B-B87E-72ECDC2A4AAA}`, `ALLUSERS=1`, publisher
 
 ## 5. Что осталось
 
-1. **Release-коммиты готовы:** DeepSeek `09273a3` (1.3.6), Google
-   `fa3ff49` (1.2.6); version-sync 13 points, `check:updater:release`,
-   `npm test`, eslint, `cargo test` — PASS.
-2. Слить `feature/free-mode-updater` в `main`, push (только по явному
-   указанию владельца).
-3. Tag `v1.3.6` / `v1.2.6`; release-workflow соберёт MSI + `.sig` +
-   `latest.json` + `SHA256SUMS.txt`.
-4. Canary: `UPDATER_ROLLOUT=5` → 25 → 100 (repo variable или dispatch).
-5. Ручная матрица: полная установка поверх Pake, UAC-cancel, Windows 10 x64,
+1. Дождаться release-workflow для tag `v1.3.6` / `v1.2.6`; проверить
+   assets: MSI, `.sig`, `latest.json` (`rollout:5`), `SHA256SUMS.txt`.
+2. Если workflow упал — смотреть Actions; локальные гейты уже PASS.
+3. Canary: `UPDATER_ROLLOUT=5` → 25 → 100 (repo variable уже 5).
+4. Ручная матрица: полная установка поверх Pake, UAC-cancel, Windows 10 x64,
    диск полон, обрыв загрузки, AV/SmartScreen.
+
+CI-фиксы после первого прогона: `node --test` на explicit test file
+(`e56e475` / `c3f1587`), strip UTF-8 BOM (`91ecc48` / `1231994`).
+Теги переставлены на эти коммиты; GitHub Release ещё не подтверждён.
 
 QA-ключ этой сессии удалён с диска; в репозиториях только production pubkey.
 `src-tauri/tauri-qa.example.json` — шаблон QA-overlay; реальные
