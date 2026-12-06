@@ -28,6 +28,12 @@
   на собственном Tauri 2.12.7 shell + `tauri-plugin-updater` (minisign,
   HTTPS GitHub Releases, passive MSI). Production keys и GitHub secrets
   созданы; локальные подписанные MSI и `check:updater:release` — PASS.
+  Проверка 2026-12-06: опубликованные MSI 1.3.6 / 1.2.6, `.sig`,
+  `latest.json` и `SHA256SUMS.txt` перепроверены; minisign сходится с
+  production pubkey (`version:1.3.6` / `1.2.6`), SHA-256 и size совпали,
+  MSI properties (`ProductVersion`, `UpgradeCode`, `ALLUSERS=1`) — PASS;
+  у владельца установлены 1.3.6 / 1.2.6. `install-id` ещё не создан
+  (обновление ни разу не было доступно).
   Осталось: production update 1.3.6 → 1.3.7 (minisign + passive MSI),
   canary 5 % → 25 → 100, ручная матрица UAC-cancel на non-elevated машине /
   Win10 / диск / обрыв / AV. На машине владельца UAC не появился (возможно,
