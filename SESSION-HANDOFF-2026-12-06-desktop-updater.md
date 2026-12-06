@@ -444,3 +444,47 @@ cargo check --locked --manifest-path src-tauri\Cargo.toml
   - `ai-context-monitor-clean/acceptance/04.12.26/desktop-updater/REPORT.md`
 - STATE:
   - `ai-context-monitor-clean/STATE.md`
+
+---
+
+## 14. Verification session 2026-12-06 (before 1.3.7)
+
+Состояние git совпало с таблицей: clean `1479e1c`, DeepSeek main `15a322d`
+(tag `v1.3.6` → `91ecc48`), Google master `2d28bf4` (tag `v1.2.6` → `1231994`).
+
+Проверено по опубликованным артефактам (не по локальным QA-сборкам):
+
+- `latest.json` → 1.3.6 / 1.2.6, stable, rollout 5; `signature` = `.sig`
+  asset; `sha256`/`size` совпали; MSI скачаны, SHA-256 совпал с
+  `SHA256SUMS.txt`.
+- minisign проверен production pubkey из `tauri.conf.json`: `ED`,
+  BLAKE2b-512, key id `346ae2c8…` / `1368c10a…`, signed version
+  1.3.6 / 1.2.6, trusted comment OK.
+- MSI properties: `ProductVersion` 1.3.6 / 1.2.6, `UpgradeCode`
+  `{BE916D6F…}` / `{1C20C118…}`, `ALLUSERS=1`; `LaunchApplication` /
+  `AUTOLAUNCHAPP` присутствуют.
+- У владельца установлены 1.3.6 / 1.2.6; `updater/` содержит только
+  `updater.log`, `install-id` отсутствует, `snooze.json` нет, channel stable.
+- Гейты: `check:version` 13 points, `check:updater:release`, `npm test` 5/5,
+  ESLint 0 errors (3 unused-disable warnings во вшитом бандле). Google
+  `cargo check` PASS; у DeepSeek локальный `cargo check` падает в `ring`
+  из-за cc-rs/VS18 (cl.exe не видит UCRT include) — окружение, не код;
+  CI Build `15a322d` success.
+
+Найдено:
+
+- UAC-cancel: updater запускает `msiexec` и выходит до появления UAC;
+  при отмене остаётся старая версия, автозапуск не происходит. `UPDATER.md`
+  в обоих app-репозиториях исправлены.
+- Beta-канал: `check-version-sync` принимает только `X.Y.Z`; prerelease
+  потребует отдельного изменения version-sync.
+- `release.yml`: `workflow_dispatch` по умолчанию ставит rollout 100, и при
+  отсутствии `UPDATER_ROLLOUT` fallback тоже 100 — fail-open для canary.
+  Рекомендация: default 5 или 0; менять только по решению владельца.
+
+Открытый гейт: 1.3.7 / 1.2.7 не выпускались — нужно явное указание
+владельца. После разрешения: bump 1.3.7 / 1.2.7 (13 points), CHANGELOG,
+commit, tag, push main/master + tag, rollout 100 на время теста,
+`Ctrl+Alt+U` → download → restart+install → UAC → passive MSI → 1.3.7,
+проверка профиля, затем `workflow_dispatch` rollout 5 (или repository
+variable + dispatch).

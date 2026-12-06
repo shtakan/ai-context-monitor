@@ -1,7 +1,9 @@
 # REPORT — desktop free-mode updater (DeepSeek pilot + Google)
 
-Дата: 2026-12-04. Автор: session. Статус: реализовано, локальные QA-гейты
-пройдены; production-релиз ждёт ключей владельца и ручной UAC-матрицы.
+Дата: 2026-12-04 (обновлено 2026-12-06). Автор: session. Статус:
+реализовано; 1.3.6 / 1.2.6 опубликованы и проверены на машине владельца.
+Осталось: production E2E 1.3.6 → 1.3.7 / 1.2.6 → 1.2.7, canary и ручная
+UAC-матрица.
 
 ## 1. Что сделано
 
@@ -119,6 +121,50 @@ QA: app 1.3.5, QA MSI 1.3.6 (`5933cffc…20c43`), тестовый minisign-кл
 - Следующий шаг: production update 1.3.6 → 1.3.7 (реальная проверка
   minisign + passive MSI), canary 5 % → 25 → 100, Windows 10/диск/обрыв/AV.
 
+## 4b. Production artifact verification (2026-12-06)
+
+Проверены именно опубликованные GitHub-ассеты, а не локальные QA-сборки.
+
+| Проверка | DeepSeek 1.3.6 | Google 1.2.6 |
+|---|---|---|
+| `releases/latest/download/latest.json` | 1.3.6, stable, rollout 5 | 1.2.6, stable, rollout 5 |
+| MSI size / SHA-256 | 2 830 336 B / `54d6689b…22e71` | 2 822 144 B / `19c7f29c…b45a2` |
+| `SHA256SUMS.txt` = MSI | PASS | PASS |
+| `latest.json.signature` = `.sig` asset | PASS | PASS |
+| minisign vs production pubkey в `tauri.conf.json` | PASS: `ED`, BLAKE2b-512, key id `346ae2c8…`, signed `version:1.3.6` | PASS: `ED`, BLAKE2b-512, key id `1368c10a…`, signed `version:1.2.6` |
+| MSI properties | `ProductVersion=1.3.6`, `UpgradeCode={BE916D6F-…}`, `ALLUSERS=1`, publisher `deepseek` | `ProductVersion=1.2.6`, `UpgradeCode={1C20C118-…}`, `ALLUSERS=1`, publisher `shtakan` |
+| MSI `LaunchApplication` / `AUTOLAUNCHAPP` | есть, `After=InstallFinalize` | есть, `After=InstallFinalize` |
+| Установлено у владельца | 1.3.6 (`pake-deepseekmonitor.exe` 1.3.6) | 1.2.6 (`pake-googleaimonitor.exe` 1.2.6) |
+
+Дополнительно:
+
+- `%APPDATA%\DeepSeek-Monitor\updater` и `%APPDATA%\Google-AI-Monitor\updater`
+  содержат только `updater.log`; `install-id` ещё не создан, потому что
+  обновление ни разу не было доступно. Первая проверка после выхода
+  1.3.7 / 1.2.7 создаст install-id и вычислит cohort. При rollout 5
+  вероятность попадания в когорту — 5 %; для гарантированного E2E нужен
+  rollout 100.
+- `snooze.json` отсутствует, `channel` = stable (по умолчанию).
+- UAC при ручной установке на машине владельца не появился (вероятно,
+  elevated shell или политика UAC). Это не доказывает отсутствие UAC
+  у пользователей.
+- UAC-cancel: Tauri updater на Windows запускает `msiexec` и завершает
+  процесс до появления UAC. При отмене UAC остаётся текущая версия,
+  автозапуск не происходит — приложение нужно открыть вручную. Это
+  ожидаемое поведение для ручной проверки.
+- Локальные гейты app-репозиториев: `check:version` 13 points PASS,
+  `check:updater:release` PASS, `npm test` 5/5 PASS, ESLint 0 errors
+  (3 unused-disable warnings во вшитом бандле расширения). `cargo check`
+  Google PASS; у DeepSeek локальный `cargo check` упал в `ring` из-за
+  cc-rs/VS18 (cl.exe не находит UCRT include) — это дефект локального
+  тулчейна, не кода: CI Build на `15a322d` success.
+- Известные ограничения: beta-канал описан, но `check-version-sync`
+  принимает только `X.Y.Z`, поэтому prerelease-версия потребует отдельного
+  изменения version-sync; `release.yml` при `workflow_dispatch` по
+  умолчанию ставит rollout 100, а при отсутствии переменной
+  `UPDATER_ROLLOUT` — тоже 100 (fail-open для canary; переменная сейчас
+  задана и равна 5).
+
 ## 5. Секреты, которые нужны владельцу
 
 1. Создать production minisign key:
@@ -136,10 +182,13 @@ QA: app 1.3.5, QA MSI 1.3.6 (`5933cffc…20c43`), тестовый minisign-кл
 
 ## 6. Что осталось
 
-- Владелец: production key + GitHub secrets + первый release через tag.
-- Ручная матрица: полная установка MSI поверх Pake-версии, UAC cancel,
-  Windows 10 x64, диск полон, обрыв загрузки, AV/SmartScreen.
-- Первый canary: 5 % → 25 % → 100 %, мониторинг downloads/issues/log.
+- Production E2E: выпустить 1.3.7 / 1.2.7 (patch, rollout 100), пройти
+  latest.json → minisign → passive MSI → UAC → restart, проверить
+  вход/историю/настройки/бейдж, затем вернуть rollout 5.
+- Canary: 5 % → 25 % → 100 % для следующего релиза, мониторинг
+  downloads/issues/log.
+- Ручная матрица: UAC-cancel на non-elevated машине, Windows 10 x64,
+  диск полон, обрыв загрузки, AV/SmartScreen.
 - Push/release — только по отдельному указанию владельца.
 
 ## 7. Принятые ограничения free-mode
