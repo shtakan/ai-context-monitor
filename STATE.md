@@ -30,8 +30,8 @@
   обрыв — ручная матрица. Production-релиз заблокирован до production minisign
   key + GitHub secrets. ADR: `docs/decisions/desktop-free-mode-updater.md`;
   evidence: `acceptance/04.12.26/desktop-updater/REPORT.md`.
-- handoff следующей сессии (backlog P2):
-  `SESSION-HANDOFF-2026-12-04-backlog.md`
+- handoff следующей сессии (desktop updater):
+  `SESSION-HANDOFF-2026-12-06-desktop-updater.md`
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
   firefox/source ZIPs uploaded manually, `SHA256SUMS.txt`); AMO 2.4.4
