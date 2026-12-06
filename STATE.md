@@ -53,13 +53,23 @@
   1.3.6/1.3.7/1.3.8 и 1.2.6/1.2.7/1.2.8: SHA-256/`SHA256SUMS.txt`,
   `latest.json` signature/size, minisign с production pubkey (`version`
   совпала), MSI properties (`ProductVersion`, `UpgradeCode`, `ALLUSERS=1`) —
-  PASS. Осталось: ручная матрица UAC-cancel на non-elevated машине / Win10 /
-  диск / обрыв / AV. ADR:
+  PASS. Машина владельца — **Windows 10 Pro 19045**; Windows 10 x64 E2E
+  PASS; Windows 11 не проверялся. Осталось: UAC-cancel на чистой
+  non-elevated VM / Windows 11 / диск / обрыв / AV. ADR:
   `docs/decisions/desktop-free-mode-updater.md`; evidence:
   `acceptance/04.12.26/desktop-updater/REPORT.md`; handoff
   `SESSION-HANDOFF-2026-12-06-desktop-updater.md`.
 - handoff следующей сессии (desktop updater):
   `SESSION-HANDOFF-2026-12-06-desktop-updater.md`
+- **2026-12-06 process fixes:** `check-version-sync` принимает app-версию
+  `X.Y.Z` и `X.Y.Z-beta.N` (версия расширения остаётся plain `X.Y.Z`);
+  `release.yml` при `workflow_dispatch` по умолчанию ставит rollout 5,
+  fallback при отсутствии `UPDATER_ROLLOUT` — тоже 5 (fail-closed).
+  Проверено: stable 1.3.8/1.2.8 и beta 1.3.9-beta.1/1.2.9-beta.1 проходят
+  sync; коммиты `052b46d` / `ee1fe6a`.
+- **2026-12-06 deps:** Dependabot #9–#12 merged — globals 17.15.0,
+  @types/chrome 0.3.9, eslint 10.16.0, jest 30.5.2; полный Jest
+  330/4952/7, lint/build PASS, extension main `450fb98`.
 - release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
   firefox/source ZIPs uploaded manually, `SHA256SUMS.txt`); AMO 2.4.4

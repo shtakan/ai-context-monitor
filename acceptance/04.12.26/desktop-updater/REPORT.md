@@ -158,12 +158,15 @@ QA: app 1.3.5, QA MSI 1.3.6 (`5933cffc…20c43`), тестовый minisign-кл
   Google PASS; у DeepSeek локальный `cargo check` упал в `ring` из-за
   cc-rs/VS18 (cl.exe не находит UCRT include) — это дефект локального
   тулчейна, не кода: CI Build на `15a322d` success.
-- Известные ограничения: beta-канал описан, но `check-version-sync`
-  принимает только `X.Y.Z`, поэтому prerelease-версия потребует отдельного
-  изменения version-sync; `release.yml` при `workflow_dispatch` по
-  умолчанию ставит rollout 100, а при отсутствии переменной
-  `UPDATER_ROLLOUT` — тоже 100 (fail-open для canary; переменная сейчас
-  задана и равна 5).
+- 2026-12-06 исправлено: `check-version-sync` принимает app-версию
+  `X.Y.Z` и `X.Y.Z-beta.N` (версия расширения остаётся plain `X.Y.Z`);
+  `release.yml` при `workflow_dispatch` по умолчанию ставит rollout 5,
+  fallback при отсутствии `UPDATER_ROLLOUT` — тоже 5 (fail-closed).
+  Проверено: beta 1.3.9-beta.1 / 1.2.9-beta.1 проходят sync; stable 1.3.8 /
+  1.2.8 — PASS. Коммиты `052b46d` / `ee1fe6a`.
+- Dependabot 2026-12-06: #9 globals 17.15.0, #10 @types/chrome 0.3.9,
+  #11 eslint 10.16.0, #12 jest 30.5.2 — merged; полный Jest
+  330/4952/7, lint/build — PASS.
 
 ## 4c. Production E2E 1.3.6 → 1.3.7 / 1.2.6 → 1.2.7 (2026-12-06)
 
@@ -226,8 +229,10 @@ E2E:
   повторный запуск открывает главное окно. DeepSeek PASS (PID 15376),
   Google PASS (PID 12620). Старый баг воспроизводился на 1.3.7/1.2.7
   (скрытое updater-окно удерживало процесс).
-- UAC на машине владельца не появился (elevated shell/политика);
-  UAC-cancel остаётся ручной проверкой.
+- Машина владельца — **Windows 10 Pro 19045**; Windows 10 x64 E2E PASS
+  (1.3.6 → 1.3.8 / 1.2.6 → 1.2.8). Windows 11 x64 не проверялся.
+- UAC на машине владельца не появился (non-elevated shell, вероятно
+  политика auto-elevate); UAC-cancel остаётся ручной проверкой на чистой VM.
 
 ## 5. Секреты, которые нужны владельцу
 
@@ -246,8 +251,8 @@ E2E:
 
 ## 6. Что осталось
 
-- Ручная матрица: UAC-cancel на non-elevated машине, Windows 10 x64,
-  диск полон, обрыв загрузки, AV/SmartScreen.
+- Ручная матрица: UAC-cancel на чистой non-elevated VM, Windows 11 x64,
+  диск полон, обрыв загрузки, AV/SmartScreen. Windows 10 x64 — PASS.
 - Push/release — только по отдельному указанию владельца.
 
 ## 7. Принятые ограничения free-mode

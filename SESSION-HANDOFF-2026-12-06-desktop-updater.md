@@ -545,5 +545,13 @@ variable + dispatch).
 - Текущее состояние: установлены 1.3.8 / 1.2.8; `latest.json` обоих —
   rollout 100; repository variable `UPDATER_ROLLOUT=5` для следующего
   релиза.
-- Осталось: ручная матрица UAC-cancel на non-elevated машине, Windows 10
-  x64, диск полон, обрыв загрузки, AV/SmartScreen.
+- Машина владельца — **Windows 10 Pro 19045**; Windows 10 x64 E2E PASS;
+  Windows 11 не проверялся.
+- Process fixes 2026-12-06: `check-version-sync` принимает app-версию
+  `X.Y.Z-beta.N` (extension остаётся plain `X.Y.Z`); `release.yml`
+  `workflow_dispatch` default/fallback rollout 5 (fail-closed). Коммиты
+  `052b46d` / `ee1fe6a`; stable и beta sync проверены.
+- Dependabot #9–#12 merged: globals 17.15.0, @types/chrome 0.3.9,
+  eslint 10.16.0, jest 30.5.2; полный Jest 330/4952/7, lint/build PASS.
+- Осталось: UAC-cancel на чистой non-elevated VM, Windows 11 x64, диск
+  полон, обрыв загрузки, AV/SmartScreen.
