@@ -524,3 +524,26 @@ variable + dispatch).
 Дальше: patch-релиз 1.3.8 / 1.2.8 с zombie-фиксом (нужно разрешение
 владельца), E2E 1.3.7 → 1.3.8, canary 5 % → 25 → 100, ручная UAC-матрица
 (Win10 / диск / обрыв / AV).
+
+---
+
+## 16. 1.3.8 / 1.2.8 и проверка zombie-фикса (2026-12-06)
+
+- DeepSeek 1.3.8: tag `v1.3.8` → `a38f638`; MSI 2 830 336 B,
+  SHA-256 `5be4baa6…a7e2`.
+- Google 1.2.8: tag `v1.2.8` → `cb51d12`; MSI 2 822 144 B,
+  SHA-256 `128db709…89df`.
+- В тегах уже исправленный release workflow (`$LASTEXITCODE`), tag release
+  прошёл с первого раза.
+- Canary 1.3.8 / 1.2.8: 5 % → 25 % → 100 %. Cohort 51 / 95: на 5 % и 25 %
+  оба `paused`, на 100 % установились. После замены `latest.json` asset
+  `releases/latest/download` отдавал старый манифест ~3 минуты (CDN).
+- E2E 1.3.7 → 1.3.8 и 1.2.7 → 1.2.8 PASS: download → minisign verified →
+  passive MSI → UAC → автозапуск; вход/история/настройки/бейджи сохранены.
+- Zombie-фикс проверен: `WM_CLOSE` главного окна завершает процесс,
+  повторный запуск открывает окно. DeepSeek PASS, Google PASS.
+- Текущее состояние: установлены 1.3.8 / 1.2.8; `latest.json` обоих —
+  rollout 100; repository variable `UPDATER_ROLLOUT=5` для следующего
+  релиза.
+- Осталось: ручная матрица UAC-cancel на non-elevated машине, Windows 10
+  x64, диск полон, обрыв загрузки, AV/SmartScreen.

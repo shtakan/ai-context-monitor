@@ -1,9 +1,9 @@
 # REPORT — desktop free-mode updater (DeepSeek pilot + Google)
 
 Дата: 2026-12-04 (обновлено 2026-12-06). Автор: session. Статус:
-1.3.7 / 1.2.7 опубликованы, production E2E 1.3.6 → 1.3.7 и 1.2.6 → 1.2.7
-PASS. Найден и исправлен zombie-баг окна; ждёт patch-релиз 1.3.8 / 1.2.8.
-Осталось: canary 5 % → 25 → 100 и ручная UAC-матрица.
+1.3.8 / 1.2.8 опубликованы; production E2E 1.3.6 → 1.3.7 → 1.3.8 и
+1.2.6 → 1.2.7 → 1.2.8 PASS; zombie-фикс проверен. Осталось: ручная
+UAC-матрица (Windows 10, диск, обрыв, AV/SmartScreen).
 
 ## 1. Что сделано
 
@@ -207,6 +207,28 @@ E2E:
   `$LASTEXITCODE` (те же коммиты); 1.3.8/1.2.8 будут собираться уже с
   исправленным workflow.
 
+## 4d. Patch 1.3.8 / 1.2.8 — zombie fix verification (2026-12-06)
+
+- DeepSeek 1.3.8: tag `v1.3.8` → `a38f638`; MSI 2 830 336 B, SHA-256
+  `5be4baa616a809dee66ed7c31c5cf5d3871ea786cf24f287307805651cb6a7e2`.
+- Google 1.2.8: tag `v1.2.8` → `cb51d12`; MSI 2 822 144 B, SHA-256
+  `128db709a2dcdb7c4737a579fca8b1f5e0118d95c7835d7f7dcbfe5016c289df`.
+- Release workflow в тегах уже с фиксом `$LASTEXITCODE`; tag release
+  опубликован с rollout 5.
+- Canary 1.3.8 / 1.2.8: 5 % → 25 % → 100 %. Cohort 51 / 95, поэтому на
+  5 % и 25 % оба были `paused`; на 100 % обновление установилось.
+  После замены `latest.json` asset `releases/latest/download` отдавал
+  старый манифест ~3 минуты (CDN) — проверять tag-specific URL или ждать.
+- E2E 1.3.7 → 1.3.8 и 1.2.7 → 1.2.8: download → minisign verified →
+  «Перезапустить и установить» → passive MSI → UAC → автозапуск; вход,
+  история, настройки и бейджи сохранились.
+- Zombie-фикс проверен: `WM_CLOSE` главного окна завершает процесс,
+  повторный запуск открывает главное окно. DeepSeek PASS (PID 15376),
+  Google PASS (PID 12620). Старый баг воспроизводился на 1.3.7/1.2.7
+  (скрытое updater-окно удерживало процесс).
+- UAC на машине владельца не появился (elevated shell/политика);
+  UAC-cancel остаётся ручной проверкой.
+
 ## 5. Секреты, которые нужны владельцу
 
 1. Создать production minisign key:
@@ -224,10 +246,6 @@ E2E:
 
 ## 6. Что осталось
 
-- Patch-релиз 1.3.8 / 1.2.8 с zombie-фиксом (и исправленным release
-  workflow); затем E2E 1.3.7 → 1.3.8 / 1.2.7 → 1.2.8.
-- Canary 1.3.8 / 1.2.8: 5 % → 25 % → 100 %; `latest.json` 1.3.7 / 1.2.7
-  остаётся на rollout 100, repository variable — 5.
 - Ручная матрица: UAC-cancel на non-elevated машине, Windows 10 x64,
   диск полон, обрыв загрузки, AV/SmartScreen.
 - Push/release — только по отдельному указанию владельца.

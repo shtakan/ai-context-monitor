@@ -16,41 +16,45 @@
   (0 errors, 5 warnings); Chrome 8/8 + Firefox 3/3 live PASS; Qwen-экспорт
   678 167 B / тело 594 645 / SHA-256 `3a08eada…` совпал. Evidence:
   `acceptance/04.12.26/release-2.4.5/`.
-- Desktop apps (2026-12-06): DeepSeek-Monitor **1.3.7** (main `5bda6bb`,
-  tag `v1.3.7` → `7423df7`), Google-AI-Monitor **1.2.7** (master `903e235`,
-  tag `v1.2.7` → `9ba38f3`); встроенное расширение **2.4.5**; MSI SHA-256
-  `89e78acc…690a` / `015652a1…1758`. GitHub Releases опубликованы, assets:
-  MSI + `.sig` + `latest.json` + `SHA256SUMS.txt`; `latest.json` 1.3.7 / 1.2.7,
-  stable, rollout 100 (на время E2E; repository variable `UPDATER_ROLLOUT=5`).
-  Release notes чистые (без строки даты). Предыдущая миграция: 1.3.6 / 1.2.6
-  установлены поверх Pake 1.3.5 / 1.2.5, профили сохранились.
-- **Production E2E 2026-12-06 PASS:** 1.3.6 → 1.3.7 и 1.2.6 → 1.2.7:
-  Ctrl+Alt+U/стартовая проверка → «Доступно обновление» → download →
-  minisign verified → «Перезапустить и установить» → passive MSI → UAC →
-  автозапуск; вход, история, настройки и бейджи сохранились. `install-id`
-  cohort 51 / 95, поэтому при rollout 5 оба были бы paused; для теста
-  использован rollout 100. UAC на машине владельца не появился (elevated
+- Desktop apps (2026-12-06): DeepSeek-Monitor **1.3.8** (main `a38f638`,
+  tag `v1.3.8` → `a38f638`), Google-AI-Monitor **1.2.8** (master `cb51d12`,
+  tag `v1.2.8` → `cb51d12`); встроенное расширение **2.4.5**; MSI SHA-256
+  `5be4baa6…a7e2` / `128db709…89df`. GitHub Releases опубликованы, assets:
+  MSI + `.sig` + `latest.json` + `SHA256SUMS.txt`; `latest.json` 1.3.8 / 1.2.8,
+  stable, rollout 100; repository variable `UPDATER_ROLLOUT=5` для следующего
+  релиза. Release notes чистые (без строки даты).
+- **Production E2E 2026-12-06 PASS (два цикла):** 1.3.6 → 1.3.7 и
+  1.2.6 → 1.2.7; затем 1.3.7 → 1.3.8 и 1.2.7 → 1.2.8: Ctrl+Alt+U/стартовая
+  проверка → «Доступно обновление» → download → minisign verified →
+  «Перезапустить и установить» → passive MSI → UAC → автозапуск; вход,
+  история, настройки и бейджи сохранились. `install-id` cohort 51 / 95;
+  canary 1.3.8/1.2.8: 5 % (paused для обоих) → 25 % (paused) → 100 %
+  (установлено). UAC на машине владельца не появился (elevated
   shell/политика).
-- **Zombie-баг (найден в E2E, исправлен на main/master, ждёт 1.3.8/1.2.8):**
-  закрытие главного окна оставляло скрытое updater-окно, процесс жил, а
-  single-instance при повторном запуске не находил `pake` и ничего не делал.
-  Фикс: `CloseRequested` главного окна → `app.exit(0)`; `focus_main` при
-  отсутствии окна пересоздаёт его (`create_main_window(app, true)`).
-  Коммиты DeepSeek `5bda6bb`, Google `903e235` (не входят в теги 1.3.7/1.2.7).
-- **Release-workflow баг (исправлен):** `if (gh release view ... *> $null)`
-  в PowerShell всегда ложно, поэтому `workflow_dispatch` для существующего
-  тега падал в `gh release create`. Фикс — `$LASTEXITCODE` (те же коммиты).
-  На 1.3.7/1.2.7 dispatch rollout 100 упал на Publish; `latest.json`
-  переключён заменой asset (rollout 100), MSI/подпись не менялись.
+- **Zombie-баг (исправлен и проверен в 1.3.8/1.2.8):** закрытие главного
+  окна оставляло скрытое updater-окно, процесс жил, а single-instance при
+  повторном запуске не находил `pake`. Фикс: `CloseRequested` главного
+  окна → `app.exit(0)`; `focus_main` при отсутствии окна пересоздаёт его.
+  Проверено: закрытие главного окна завершает процесс, повторный запуск
+  открывает окно. Коммиты DeepSeek `7bdd03e`, Google `8196871`; входят в
+  1.3.8/1.2.8.
+- **Release-workflow баг (исправлен в 1.3.8/1.2.8):**
+  `if (gh release view ... *> $null)` в PowerShell всегда ложно, поэтому
+  `workflow_dispatch` для существующего тега падал в `gh release create`.
+  Фикс — `$LASTEXITCODE` (коммиты `5bda6bb` / `903e235`). Для 1.3.7/1.2.7
+  rollout менялся заменой `latest.json` asset; для 1.3.8/1.2.8 canary
+  25/100 — так же (MSI/подпись не менялись). После замены
+  `releases/latest/download` может отдавать старый манифест ~3 минуты
+  (CDN).
 - **Desktop free-mode updater (2026-12-06, released):** оба app-репозитория
   на собственном Tauri 2.12.7 shell + `tauri-plugin-updater` (minisign,
   HTTPS GitHub Releases, passive MSI). Production keys и GitHub secrets
   созданы; `check:updater:release` — PASS. Проверены опубликованные MSI
-  1.3.6/1.3.7 и 1.2.6/1.2.7: SHA-256/`SHA256SUMS.txt`, `latest.json`
-  signature/size, minisign с production pubkey (`version` совпала), MSI
-  properties (`ProductVersion`, `UpgradeCode`, `ALLUSERS=1`) — PASS.
-  Осталось: canary 1.3.8/1.2.8 5 % → 25 → 100; ручная матрица UAC-cancel
-  на non-elevated машине / Win10 / диск / обрыв / AV. ADR:
+  1.3.6/1.3.7/1.3.8 и 1.2.6/1.2.7/1.2.8: SHA-256/`SHA256SUMS.txt`,
+  `latest.json` signature/size, minisign с production pubkey (`version`
+  совпала), MSI properties (`ProductVersion`, `UpgradeCode`, `ALLUSERS=1`) —
+  PASS. Осталось: ручная матрица UAC-cancel на non-elevated машине / Win10 /
+  диск / обрыв / AV. ADR:
   `docs/decisions/desktop-free-mode-updater.md`; evidence:
   `acceptance/04.12.26/desktop-updater/REPORT.md`; handoff
   `SESSION-HANDOFF-2026-12-06-desktop-updater.md`.
