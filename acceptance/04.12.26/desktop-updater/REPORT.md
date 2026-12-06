@@ -92,6 +92,17 @@ QA: app 1.3.5, QA MSI 1.3.6 (`5933cffc…20c43`), тестовый minisign-кл
 - Production MSI: `ProductName=Google-AI-Monitor`, `ProductVersion=1.2.5`,
   `UpgradeCode={1C20C118-…}`, `ALLUSERS=1`.
 
+## 4a. Production keys и release-подготовка (2026-12-06)
+
+- DeepSeek: production minisign key создан, pubkey `ae128e4`, GitHub secrets
+  добавлены, локальная MSI 1.3.5 + `.sig` собрана.
+- Google: production key создан, pubkey `e0cb4d3`, GitHub secrets добавлены,
+  локальная MSI 1.2.5 + `.sig` собрана.
+- Release-коммиты (не запушены): DeepSeek `09273a3` **1.3.6**, Google
+  `fa3ff49` **1.2.6**. Version-sync, release config gate, tool tests,
+  ESLint, rustfmt, `cargo test` — PASS.
+- Следующий шаг: merge в `main`, push, tags `v1.3.6` / `v1.2.6`, canary 5 %.
+
 ## 5. Секреты, которые нужны владельцу
 
 1. Создать production minisign key:

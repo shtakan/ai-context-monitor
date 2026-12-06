@@ -9,8 +9,8 @@
 | Репозиторий | Ветка | HEAD | Статус |
 |---|---|---|---|
 | `ai-context-monitor-clean` | `main` | `1895fa2` + этот handoff | docs/ADR/REPORT, дерево чистое до handoff |
-| `~/ai-desktop-app` | `feature/free-mode-updater` | `ae128e4` | реализовано, production pubkey добавлен, не запушено |
-| `~/google-ai-desktop-app` | `feature/free-mode-updater` | `e0cb4d3` | реализовано, production pubkey добавлен, не запушено |
+| `~/ai-desktop-app` | `feature/free-mode-updater` | `09273a3` | release 1.3.6 подготовлен, не запушено |
+| `~/google-ai-desktop-app` | `feature/free-mode-updater` | `fa3ff49` | release 1.2.6 подготовлен, не запушено |
 
 Версии: DeepSeek **1.3.5**, Google **1.2.5**, встроенное расширение **2.4.5**.
 Версии не менялись; version-sync проходит (13 points).
@@ -63,8 +63,9 @@ Google `{1C20C118-69EF-5D6B-B87E-72ECDC2A4AAA}`, `ALLUSERS=1`, publisher
 
 ## 5. Что осталось
 
-1. Подготовить release-коммиты: DeepSeek `1.3.6`, Google `1.2.6`;
-   CHANGELOG Unreleased → release section; version-sync.
+1. **Release-коммиты готовы:** DeepSeek `09273a3` (1.3.6), Google
+   `fa3ff49` (1.2.6); version-sync 13 points, `check:updater:release`,
+   `npm test`, eslint, `cargo test` — PASS.
 2. Слить `feature/free-mode-updater` в `main`, push (только по явному
    указанию владельца).
 3. Tag `v1.3.6` / `v1.2.6`; release-workflow соберёт MSI + `.sig` +
