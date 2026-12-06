@@ -1,9 +1,9 @@
 # REPORT — desktop free-mode updater (DeepSeek pilot + Google)
 
 Дата: 2026-12-04 (обновлено 2026-12-06). Автор: session. Статус:
-реализовано; 1.3.6 / 1.2.6 опубликованы и проверены на машине владельца.
-Осталось: production E2E 1.3.6 → 1.3.7 / 1.2.6 → 1.2.7, canary и ручная
-UAC-матрица.
+1.3.7 / 1.2.7 опубликованы, production E2E 1.3.6 → 1.3.7 и 1.2.6 → 1.2.7
+PASS. Найден и исправлен zombie-баг окна; ждёт patch-релиз 1.3.8 / 1.2.8.
+Осталось: canary 5 % → 25 → 100 и ручная UAC-матрица.
 
 ## 1. Что сделано
 
@@ -165,6 +165,48 @@ QA: app 1.3.5, QA MSI 1.3.6 (`5933cffc…20c43`), тестовый minisign-кл
   `UPDATER_ROLLOUT` — тоже 100 (fail-open для canary; переменная сейчас
   задана и равна 5).
 
+## 4c. Production E2E 1.3.6 → 1.3.7 / 1.2.6 → 1.2.7 (2026-12-06)
+
+Опубликованы:
+
+- DeepSeek-Monitor 1.3.7: tag `v1.3.7` → `7423df7`; MSI 2 830 336 B,
+  SHA-256 `89e78accb2644bfb12a7e553a9314ca8eb1a78656a84dd58207704f82660690a`.
+- Google-AI-Monitor 1.2.7: tag `v1.2.7` → `9ba38f3`; MSI 2 822 144 B,
+  SHA-256 `015652a1685b2d2cbd08813c1ae95cc28ac264fe29e309c0c97c1a30608e1758`.
+- `latest.json` 1.3.7 / 1.2.7, stable; release notes чистые (без строки
+  даты); minisign, SHA-256, size и MSI properties — PASS.
+
+E2E:
+
+- `install-id` cohort 51 (DeepSeek) и 95 (Google): при rollout 5 оба были
+  бы `paused`, поэтому манифест переключён на rollout 100.
+- 1.3.6 → 1.3.7 и 1.2.6 → 1.2.7: стартовая проверка/`Ctrl+Alt+U` →
+  «Доступно обновление» → download → `update downloaded and signature
+  verified` → «Перезапустить и установить» → passive MSI → UAC →
+  автозапуск. Установлены 1.3.7 / 1.2.7 (`pake-*.exe` 1.3.7 / 1.2.7).
+- Вход, история, настройки и бейджи сохранились; профили WebView2 не
+  пересоздавались.
+- UAC на машине владельца не появился (вероятно, elevated shell или
+  политика). UAC-cancel остаётся ручной проверкой.
+
+Найдено в E2E:
+
+- **Zombie-баг окна.** Закрытие главного окна оставляет скрытое
+  updater-окно, процесс продолжает жить; повторный запуск уходит в
+  single-instance, `focus_main` не находит `pake` и ничего не делает —
+  приложение «не запускается». Восстановление: завершить процесс и
+  запустить заново. Фикс на main/master: `CloseRequested` главного окна →
+  `app.exit(0)`; `focus_main` при отсутствии окна пересоздаёт его
+  (`create_main_window(app, true)`). Коммиты DeepSeek `5bda6bb`,
+  Google `903e235`; в теги 1.3.7/1.2.7 не входят, нужен 1.3.8 / 1.2.8.
+- **Release-workflow баг.** `if (gh release view ... *> $null)` в
+  PowerShell проверяет вывод, а не exit code, поэтому для существующего
+  тега workflow уходил в `gh release create` и падал. `workflow_dispatch`
+  rollout 100 для 1.3.7/1.2.7 упал на Publish; `latest.json` переключён
+  заменой asset (rollout 100), MSI/подпись не менялись. Фикс —
+  `$LASTEXITCODE` (те же коммиты); 1.3.8/1.2.8 будут собираться уже с
+  исправленным workflow.
+
 ## 5. Секреты, которые нужны владельцу
 
 1. Создать production minisign key:
@@ -182,11 +224,10 @@ QA: app 1.3.5, QA MSI 1.3.6 (`5933cffc…20c43`), тестовый minisign-кл
 
 ## 6. Что осталось
 
-- Production E2E: выпустить 1.3.7 / 1.2.7 (patch, rollout 100), пройти
-  latest.json → minisign → passive MSI → UAC → restart, проверить
-  вход/историю/настройки/бейдж, затем вернуть rollout 5.
-- Canary: 5 % → 25 % → 100 % для следующего релиза, мониторинг
-  downloads/issues/log.
+- Patch-релиз 1.3.8 / 1.2.8 с zombie-фиксом (и исправленным release
+  workflow); затем E2E 1.3.7 → 1.3.8 / 1.2.7 → 1.2.8.
+- Canary 1.3.8 / 1.2.8: 5 % → 25 % → 100 %; `latest.json` 1.3.7 / 1.2.7
+  остаётся на rollout 100, repository variable — 5.
 - Ручная матрица: UAC-cancel на non-elevated машине, Windows 10 x64,
   диск полон, обрыв загрузки, AV/SmartScreen.
 - Push/release — только по отдельному указанию владельца.

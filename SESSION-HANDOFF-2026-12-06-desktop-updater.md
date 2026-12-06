@@ -488,3 +488,39 @@ commit, tag, push main/master + tag, rollout 100 на время теста,
 `Ctrl+Alt+U` → download → restart+install → UAC → passive MSI → 1.3.7,
 проверка профиля, затем `workflow_dispatch` rollout 5 (или repository
 variable + dispatch).
+
+---
+
+## 15. Production E2E 1.3.7 / 1.2.7 (2026-12-06)
+
+- DeepSeek 1.3.7: tag `v1.3.7` → `7423df7`; MSI 2 830 336 B,
+  SHA-256 `89e78acc…690a`.
+- Google 1.2.7: tag `v1.2.7` → `9ba38f3`; MSI 2 822 144 B,
+  SHA-256 `015652a1…1758`.
+- Оба Release workflow (tag push) — success; assets MSI + `.sig` +
+  `latest.json` + `SHA256SUMS.txt`; notes чистые; minisign/SHA/properties
+  проверены.
+- E2E PASS: 1.3.6 → 1.3.7 и 1.2.6 → 1.2.7 через startup check /
+  `Ctrl+Alt+U` → download (`update downloaded and signature verified`) →
+  「Перезапустить и установить」 → passive MSI → UAC → автозапуск.
+  Вход/история/настройки/бейджи сохранились.
+- `install-id` cohort 51 / 95 → при rollout 5 оба paused; для теста
+  `latest.json` переключён на rollout 100 (заменой asset, без пересборки).
+  Repository variable `UPDATER_ROLLOUT` остаётся 5.
+
+Найдено:
+
+- **Zombie-баг:** закрытие главного окна оставляет скрытое updater-окно;
+  процесс жив, single-instance не находит `pake`, повторный запуск
+  «ничего не делает». Восстановление — kill + запуск. Фикс на main/master:
+  `CloseRequested` → `app.exit(0)`, `focus_main` пересоздаёт окно
+  (`create_main_window(app, true)`). Коммиты `5bda6bb` / `903e235`.
+- **Release-workflow баг:** `if (gh release view ... *> $null)` всегда
+  ложно в PowerShell → существующий релиз уходил в `gh release create` и
+  падал. `workflow_dispatch` rollout 100 для 1.3.7/1.2.7 упал на Publish;
+  manifest переключён заменой asset. Фикс — `$LASTEXITCODE` (те же
+  коммиты). 1.3.8/1.2.8 будут с исправленным workflow.
+
+Дальше: patch-релиз 1.3.8 / 1.2.8 с zombie-фиксом (нужно разрешение
+владельца), E2E 1.3.7 → 1.3.8, canary 5 % → 25 → 100, ручная UAC-матрица
+(Win10 / диск / обрыв / AV).
