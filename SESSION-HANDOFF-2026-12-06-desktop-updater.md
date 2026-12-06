@@ -555,3 +555,18 @@ variable + dispatch).
   eslint 10.16.0, jest 30.5.2; полный Jest 330/4952/7, lint/build PASS.
 - Осталось: UAC-cancel на чистой non-elevated VM, Windows 11 x64, диск
   полон, обрыв загрузки, AV/SmartScreen.
+
+---
+
+## 17. 2.4.6 + apps 1.3.9 / 1.2.9 (2026-12-06)
+
+- Extension 2.4.6: tag `v2.4.6` → `449a2d9`; GitHub Release + 4 assets;
+  Chrome `320c7b05…939a`, Firefox `37e3b0e1…6d35`, source `7225409d…3857`.
+  AMO/Chrome Web Store 2.4.6 — не отправлена.
+- `dist` 2.4.6 синхронизирован в оба app-репозитория; app-версии
+  1.3.9 / 1.2.9 (tags `v1.3.9` → `0431cd7`, `v1.2.9` → `d8c2960`).
+- MSI: DeepSeek 1.3.9 SHA-256 `67549b8c…87df`, Google 1.2.9
+  `9acdb88d…8ef1`; minisign, sums, MSI properties — PASS.
+- `latest.json` 1.3.9 / 1.2.9: 5 → 25 → 100; cohort 51 / 95 paused на 5/25,
+  на 100 доступно. E2E 1.3.9/1.2.9 не повторялся — только bundled extension.
+- Осталось: отправить 2.4.6 в AMO/CWS и закрыть ручную UAC-матрицу.

@@ -6,9 +6,19 @@
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
-- branch: `main` (release/updater docs; см. `git log`); release 2.4.5 =
-  `ef4f70d`; release 2.4.4 = `1ec1e8d`; previous 2.4.3 = merge `5166862`
-- version: **`2.4.5`** (`manifest.json`, `package.json`, `package-lock.json`)
+- branch: `main` (release/updater docs; см. `git log`); release 2.4.6 =
+  `449a2d9`; release 2.4.5 = `ef4f70d`; release 2.4.4 = `1ec1e8d`;
+  previous 2.4.3 = merge `5166862`
+- version: **`2.4.6`** (`manifest.json`, `package.json`, `package-lock.json`)
+- release **2.4.6** published 2026-12-06: tag `v2.4.6` → **`449a2d9`**;
+  GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.6.zip`,
+  `ai-context-monitor-firefox-v2.4.6.zip`, `source-code-2.4.6.zip`,
+  `SHA256SUMS.txt`); Chrome ZIP 3 439 298 B / `320c7b05…939a`, Firefox
+  3 439 384 B / `37e3b0e1…6d35`, source 3 704 349 B / `7225409d…3857`;
+  AMO/Chrome Web Store 2.4.6 — **не отправлена**. Гейты: Jest
+  330/4952/7, tsc 0, eslint 0, catch 13/13, arch 7/239/0, build:prod
+  53 `.js`, web-ext 0 errors/5 warnings. Evidence:
+  `acceptance/04.12.26/release-2.4.6/`.
 - release **2.4.5** published 2026-12-04: tag `v2.4.5` → **`ef4f70d`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.5.zip`,
   `ai-context-monitor-firefox-v2.4.5.zip`, `source-code-2.4.5.zip`,
@@ -16,11 +26,11 @@
   (0 errors, 5 warnings); Chrome 8/8 + Firefox 3/3 live PASS; Qwen-экспорт
   678 167 B / тело 594 645 / SHA-256 `3a08eada…` совпал. Evidence:
   `acceptance/04.12.26/release-2.4.5/`.
-- Desktop apps (2026-12-06): DeepSeek-Monitor **1.3.8** (main `a38f638`,
-  tag `v1.3.8` → `a38f638`), Google-AI-Monitor **1.2.8** (master `cb51d12`,
-  tag `v1.2.8` → `cb51d12`); встроенное расширение **2.4.5**; MSI SHA-256
-  `5be4baa6…a7e2` / `128db709…89df`. GitHub Releases опубликованы, assets:
-  MSI + `.sig` + `latest.json` + `SHA256SUMS.txt`; `latest.json` 1.3.8 / 1.2.8,
+- Desktop apps (2026-12-06): DeepSeek-Monitor **1.3.9** (main `0431cd7`,
+  tag `v1.3.9` → `0431cd7`), Google-AI-Monitor **1.2.9** (master `d8c2960`,
+  tag `v1.2.9` → `d8c2960`); встроенное расширение **2.4.6**; MSI SHA-256
+  `67549b8c…87df` / `9acdb88d…8ef1`. GitHub Releases опубликованы, assets:
+  MSI + `.sig` + `latest.json` + `SHA256SUMS.txt`; `latest.json` 1.3.9/1.2.9,
   stable, rollout 100; repository variable `UPDATER_ROLLOUT=5` для следующего
   релиза. Release notes чистые (без строки даты).
 - **Production E2E 2026-12-06 PASS (два цикла):** 1.3.6 → 1.3.7 и
@@ -29,8 +39,10 @@
   «Перезапустить и установить» → passive MSI → UAC → автозапуск; вход,
   история, настройки и бейджи сохранились. `install-id` cohort 51 / 95;
   canary 1.3.8/1.2.8: 5 % (paused для обоих) → 25 % (paused) → 100 %
-  (установлено). UAC на машине владельца не появился (elevated
-  shell/политика).
+  (установлено). canary 1.3.9/1.2.9: 5 % → 25 % → 100 % (на 5/25 paused
+  для cohort 51/95; на 100 — доступно). E2E 1.3.9/1.2.9 не повторялся:
+  изменилось только встроенное расширение 2.4.6. UAC на машине владельца
+  не появился (elevated shell/политика).
 - **Zombie-баг (исправлен и проверен в 1.3.8/1.2.8):** закрытие главного
   окна оставляло скрытое updater-окно, процесс жил, а single-instance при
   повторном запуске не находил `pake`. Фикс: `CloseRequested` главного
@@ -50,7 +62,7 @@
   на собственном Tauri 2.12.7 shell + `tauri-plugin-updater` (minisign,
   HTTPS GitHub Releases, passive MSI). Production keys и GitHub secrets
   созданы; `check:updater:release` — PASS. Проверены опубликованные MSI
-  1.3.6/1.3.7/1.3.8 и 1.2.6/1.2.7/1.2.8: SHA-256/`SHA256SUMS.txt`,
+  1.3.6/1.3.7/1.3.8/1.3.9 и 1.2.6/1.2.7/1.2.8/1.2.9: SHA-256/`SHA256SUMS.txt`,
   `latest.json` signature/size, minisign с production pubkey (`version`
   совпала), MSI properties (`ProductVersion`, `UpgradeCode`, `ALLUSERS=1`) —
   PASS. Машина владельца — **Windows 10 Pro 19045**; Windows 10 x64 E2E

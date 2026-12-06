@@ -4,22 +4,19 @@
 
 **Правила браузерных задач:** docs/BROWSER-TASK-PROTOCOL.md, docs/BSK-CHEATSHEET.md.
 
-> **АКТУАЛЬНО 2026-12-04 (2.4.5 выпущен на GitHub и одобрен AMO).**
-> Ветка `main`; release commit **`ef4f70d`**, тег `v2.4.5`; GitHub Release
-> с 4 ассетами (`ai-context-monitor-v2.4.5.zip`,
-> `ai-context-monitor-firefox-v2.4.5.zip`, `source-code-2.4.5.zip`,
+> **АКТУАЛЬНО 2026-12-06 (2.4.6 выпущен на GitHub; AMO/Chrome — не отправлена).**
+> Ветка `main`; release commit **`449a2d9`**, тег `v2.4.6`; GitHub Release
+> с 4 ассетами (`ai-context-monitor-v2.4.6.zip`,
+> `ai-context-monitor-firefox-v2.4.6.zip`, `source-code-2.4.6.zip`,
 > `SHA256SUMS.txt`) — все собраны workflow.
-> Версия: 2.4.5 (`manifest.json` / `package.json` / `package-lock.json`).
-> AMO 2.4.5 одобрена и опубликована 2026-12-04 (0 errors, 5 warnings);
-> desktop apps **1.3.5 / 1.2.5** (tag `v1.3.5` → `454f17f`,
-> `v1.2.5` → `1918642`) выпущены с MSI; локально установлены.
-> 2.4.5: патч без изменений поведения — P2-1 Qwen-runtime, P2-3 события и
-> ключи storage, P2-2 golden-фикстуры, P2-4/P2-4b упаковка, P2-5 noUnused,
-> P2-6 desktop-check.
-> Live: Chrome 8/8, Firefox 3/3; Qwen-экспорт 678 167 B / тело 594 645 /
-> SHA-256 `3a08eada…` совпал.
-> Jest **332/4959** (7 skipped); eslint 0; catch-hygiene 13/13; arch 0 (231);
-> `tsc` 0; `build`/`build:prod` 0, dist 53 `.js`; prod-ZIP 73/53.
+> Версия: 2.4.6 (`manifest.json` / `package.json` / `package-lock.json`).
+> AMO/Chrome Web Store 2.4.6 — **не отправлена**; desktop apps
+> **1.3.9 / 1.2.9** (tag `v1.3.9` → `0431cd7`, `v1.2.9` → `d8c2960`)
+> с bundled **2.4.6**, MSI; canary 100.
+> 2.4.6: патч без изменений поведения — Qwen `applyMs`, evidence
+> P1 Qwen/Firefox, dev-зависимости.
+> Jest **330/4952** (7 skipped); eslint 0; catch-hygiene 13/13; arch 0 (239);
+> `tsc` 0; `build:prod` 0, dist 53 `.js`; prod-ZIP 73/53/3 439 298.
 > История ниже сохранена как архив.
 
 > **АКТУАЛЬНО 2026-11-30 (2.4.1 выпущен и одобрен AMO).**

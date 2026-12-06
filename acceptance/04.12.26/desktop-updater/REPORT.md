@@ -1,9 +1,9 @@
 # REPORT — desktop free-mode updater (DeepSeek pilot + Google)
 
 Дата: 2026-12-04 (обновлено 2026-12-06). Автор: session. Статус:
-1.3.8 / 1.2.8 опубликованы; production E2E 1.3.6 → 1.3.7 → 1.3.8 и
-1.2.6 → 1.2.7 → 1.2.8 PASS; zombie-фикс проверен. Осталось: ручная
-UAC-матрица (Windows 10, диск, обрыв, AV/SmartScreen).
+2.4.6 и 1.3.9 / 1.2.9 опубликованы. E2E 1.3.6 → 1.3.8 PASS; 1.3.9 / 1.2.9
+содержат только bundled extension 2.4.6, отдельный E2E не повторялся.
+Осталось: AMO/CWS 2.4.6 и ручная UAC-матрица.
 
 ## 1. Что сделано
 
@@ -234,6 +234,21 @@ E2E:
 - UAC на машине владельца не появился (non-elevated shell, вероятно
   политика auto-elevate); UAC-cancel остаётся ручной проверкой на чистой VM.
 
+## 4e. Bundled extension 2.4.6 → apps 1.3.9 / 1.2.9 (2026-12-06)
+
+- Extension 2.4.6: tag `v2.4.6` → `449a2d9`; GitHub Release + 4 assets;
+  Chrome `320c7b05…939a`, Firefox `37e3b0e1…6d35`, source `7225409d…3857`.
+  AMO/Chrome Web Store 2.4.6 — не отправлена.
+- `dist` 2.4.6 синхронизирован в оба app-репозитория; app-версии
+  1.3.9 / 1.2.9 (tags `v1.3.9` → `0431cd7`, `v1.2.9` → `d8c2960`).
+- MSI: DeepSeek 1.3.9 SHA-256 `67549b8c…87df`, Google 1.2.9
+  `9acdb88d…8ef1`; minisign, `SHA256SUMS.txt`, MSI properties
+  (`ProductVersion`, `UpgradeCode`, `ALLUSERS=1`) — PASS.
+- `latest.json` 1.3.9 / 1.2.9: rollout 5 → 25 → 100; cohort 51 / 95
+  paused на 5/25, на 100 доступно.
+- E2E 1.3.9 / 1.2.9 не повторялся: изменилось только встроенное
+  расширение 2.4.6; E2E 1.3.6 → 1.3.8 остаётся в силе.
+
 ## 5. Секреты, которые нужны владельцу
 
 1. Создать production minisign key:
@@ -251,8 +266,12 @@ E2E:
 
 ## 6. Что осталось
 
+- AMO/Chrome Web Store 2.4.6: отправить и дождаться проверки; GitHub Release
+  и desktop-бандлы уже содержат 2.4.6.
 - Ручная матрица: UAC-cancel на чистой non-elevated VM, Windows 11 x64,
   диск полон, обрыв загрузки, AV/SmartScreen. Windows 10 x64 — PASS.
+- E2E 1.3.9 / 1.2.9 — опционально: изменилось только bundled extension
+  2.4.6; E2E 1.3.6 → 1.3.8 остаётся в силе.
 - Push/release — только по отдельному указанию владельца.
 
 ## 7. Принятые ограничения free-mode
