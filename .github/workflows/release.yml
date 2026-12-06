@@ -199,8 +199,11 @@ jobs:
           fi
           unzip -Z1 "$SRC" | grep -qx 'build.mjs'
           unzip -Z1 "$SRC" | grep -qx 'core/content.ts'
-          if unzip -Z1 "$SRC" | grep -qE '^(tests|tools|\.github)/'; then
-            echo "::error::source ZIP содержит tests/tools/.github"
+          BAD=$(unzip -Z1 "$SRC" | grep -E '^(tests|tools|\.github)/' \
+            | grep -vE '^tools/package-(chrome|firefox)\.mjs$' || true)
+          if [ -n "$BAD" ]; then
+            echo "::error::source ZIP содержит tests/tools/.github (кроме release-инструментов):"
+            printf '%s\n' "$BAD"
             exit 1
           fi
           sha256sum -c SHA256SUMS.txt

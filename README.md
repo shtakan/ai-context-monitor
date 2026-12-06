@@ -3,15 +3,15 @@
 
 Расширение для Chrome, Microsoft Edge (Chromium) и Firefox (Manifest V3), которое в реальном времени показывает, насколько заполнено контекстное окно AI в вашем диалоге, — на восьми платформах. Когда чат становится слишком длинным, модели начинают терять детали — AI Context Monitor предупреждает об этом заранее и может автоматически сохранить весь диалог.
 
-> **Версия 2.4.5.** Исправлена полнота истории Qwen (ложный `[LOW CONFIDENCE]_`
+> **Версия 2.4.6.** Исправлена полнота истории Qwen (ложный `[LOW CONFIDENCE]_`
 > на больших чатах), ускорен Qwen (снимок 12.9 → 3.4 с, токенизатор ×7) и добавлен
-> paste-queue fallback для Claude. Инструкция ниже относится к 2.4.5.
+> paste-queue fallback для Claude. Инструкция ниже относится к 2.4.6.
 
 ## Ручная установка
 
 Chrome и Edge устанавливаются из GitHub Releases (шаги ниже); Firefox — из [Mozilla Add-ons](https://addons.mozilla.org/firefox/addon/ai-context-monitor/). Публикация в Edge Add-ons отложена.
 
-1. Скачайте архив `ai-context-monitor-v2.4.5.zip` со страницы релиза: <https://github.com/shtakan/ai-context-monitor/releases/tag/v2.4.5>
+1. Скачайте архив `ai-context-monitor-v2.4.6.zip` со страницы релиза: <https://github.com/shtakan/ai-context-monitor/releases/tag/v2.4.6>
 2. Распакуйте архив в любую папку.
 3. **Microsoft Edge**: откройте `edge://extensions`, включите **«Режим разработчика»**, нажмите **«Загрузить распакованное расширение»** и выберите папку распаковки.
 4. **Google Chrome**: откройте `chrome://extensions` и выполните те же действия.

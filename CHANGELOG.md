@@ -1,5 +1,27 @@
 # Changelog
 
+## [2.4.6] - 2026-12-06
+
+Патч-релиз: диагностика Qwen и упаковка. **Пользовательских изменений
+поведения нет** — экспорт, метрики и проводные события не менялись.
+
+### Added
+
+- **Qwen: метрика `applyMs`.** В `qwen-history event=emit` добавлено поле
+  `applyMs` — длительность MAIN-пути payload → history emit, измеренная
+  через `performance.now()`. Пишется только под `aiCmDebug`, дополняет
+  `aiCmPerf` адаптера и не влияет на production-лог.
+
+### Changed
+
+- **Evidence P1 Qwen/Firefox восстановлена в репозитории**
+  (`acceptance/02.12.26/qwen-perf/`): PLAN/summary, perf-report, ключевые
+  FF-логи, Chrome dump и скриншот. Полные экспорты чата и сырой
+  Firefox-профиль остаются вне git.
+- Dev-зависимости: jest 30.5.2, eslint 10.16.0, @types/chrome 0.3.9,
+  globals 17.15.0 (runtime-код не менялся).
+- `perf-report.mjs` печатает `applyMs` из `qwen-history event=emit`.
+
 ## [2.4.5] - 2026-12-04
 
 Патч-релиз: внутренняя централизация, тесты и упаковка. **Пользовательских
