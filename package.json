@@ -8,6 +8,7 @@
   "scripts": {
     "test": "jest",
     "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
     "build": "node build.mjs",
     "build:prod": "node build.mjs --minify",
     "build:watch": "node build.mjs --watch",
@@ -65,6 +66,15 @@
       "\\.tsx?$": "<rootDir>/tools/jest-esbuild-transform.js"
     },
     "collectCoverage": false,
+    "collectCoverageFrom": [
+      "parser/**/*.ts",
+      "adapters/**/*.ts"
+    ],
+    "coverageProvider": "v8",
+    "coverageReporters": [
+      "text-summary",
+      "json-summary"
+    ],
     "verbose": true
   }
 }
