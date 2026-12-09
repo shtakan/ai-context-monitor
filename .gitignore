@@ -56,6 +56,9 @@ tools/*
 !tools/package-firefox.mjs
 !tools/package-source.mjs
 !tools/release-checksums.mjs
+# QA: стресс-тест updater'а (самодостаточный, не рабочий артефакт)
+!tools/updater-stress/
+!tools/updater-stress/*
 # §8: реальные сетевые дампы Claude/Perplexity для контрактных тестов адаптеров.
 # Обезличены (author_*/токены/источники вырезаны), но обязаны ехать в git — иначе
 # contract-*-network.test.js в чистом клоне уходят в skip и контракт не проверяется.

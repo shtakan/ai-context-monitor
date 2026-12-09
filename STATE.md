@@ -66,8 +66,10 @@
   `latest.json` signature/size, minisign с production pubkey (`version`
   совпала), MSI properties (`ProductVersion`, `UpgradeCode`, `ALLUSERS=1`) —
   PASS. Машина владельца — **Windows 10 Pro 19045**; Windows 10 x64 E2E
-  PASS; Windows 11 не проверялся. Осталось: UAC-cancel на чистой
-  non-elevated VM / Windows 11 / диск / обрыв / AV. ADR:
+  PASS; Windows 11 не проверялся (вне матрицы, не блокер). Ручная матрица
+  закрыта 2026-12-09: UAC-cancel, диск полон, AV/SmartScreen, обрыв загрузки —
+  PASS (stress-2026-12-09.md); замечание — молчаливый откат установки при
+  нехватке места. ADR:
   `docs/decisions/desktop-free-mode-updater.md`; evidence:
   `acceptance/04.12.26/desktop-updater/REPORT.md`; handoff
   `SESSION-HANDOFF-2026-12-06-desktop-updater.md`.

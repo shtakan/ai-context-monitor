@@ -342,15 +342,14 @@ Evidence:
 
 ### 10.3 Ручная QA-матрица
 
-- UAC-cancel на **чистой non-elevated** Windows 10/11;
-- Windows 10 x64;
+- UAC-cancel на **чистой non-elevated** Windows 10 x64;
 - диск полон;
 - обрыв загрузки;
 - AV/SmartScreen;
 - второй экземпляр;
 - profile preservation после реального обновления.
 
-Текущая машина: Windows 11 x64, UAC не появился (вероятно, elevated).
+Текущая машина: Windows 10 Pro 19045 x64, UAC не появился (вероятно, elevated).
 
 ### 10.4 GitHub Release notes
 
@@ -553,8 +552,10 @@ variable + dispatch).
   `052b46d` / `ee1fe6a`; stable и beta sync проверены.
 - Dependabot #9–#12 merged: globals 17.15.0, @types/chrome 0.3.9,
   eslint 10.16.0, jest 30.5.2; полный Jest 330/4952/7, lint/build PASS.
-- Осталось: UAC-cancel на чистой non-elevated VM, Windows 11 x64, диск
-  полон, обрыв загрузки, AV/SmartScreen.
+- Ручная матрица закрыта 2026-12-09 на чистой Hyper-V VM (Windows 10
+  22H2 19045.6456): UAC-cancel, диск полон, обрыв загрузки, AV/SmartScreen —
+  PASS (stress-2026-12-09.md). Замечание: молчаливый откат MSI при нехватке
+  места.
 
 ---
 

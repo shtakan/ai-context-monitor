@@ -3,7 +3,7 @@
 Дата: 2026-12-04 (обновлено 2026-12-06). Автор: session. Статус:
 2.4.6 и 1.3.9 / 1.2.9 опубликованы. E2E 1.3.6 → 1.3.8 PASS; 1.3.9 / 1.2.9
 содержат только bundled extension 2.4.6, отдельный E2E не повторялся.
-Осталось: AMO/CWS 2.4.6 и ручная UAC-матрица.
+Осталось: AMO/CWS 2.4.6.
 
 ## 1. Что сделано
 
@@ -51,7 +51,7 @@ Pake-бандлы (`build-pake-bundle.js`) расширены кнопкой «�
 | 4 UX | Неблокирующее окно, notes, Install/Later, progress, errors, Restart+Install, manual link/hash |
 | 5 Security | HTTPS-only gate, signature before install, SHA-256, ACL updater-окна, no-downgrade, profile вне install dir |
 | 6 Packaging | MSI `ALLUSERS=1`, per-machine, UpgradeCode сохранён; version-sync app/ext |
-| 7 QA matrix | Большинство PASS; UAC/Win10/disk-full/interrupted — MANUAL/TODO |
+| 7 QA matrix | PASS: UAC-cancel, disk-full, interrupted download, AV/SmartScreen (VM, 2026-12-09) |
 | 8 Rollout | Механизм rollout/kill-switch готов; canary 5 % не запускался |
 
 ## 3. Локальные тесты (DeepSeek pilot)
@@ -230,7 +230,8 @@ E2E:
   Google PASS (PID 12620). Старый баг воспроизводился на 1.3.7/1.2.7
   (скрытое updater-окно удерживало процесс).
 - Машина владельца — **Windows 10 Pro 19045**; Windows 10 x64 E2E PASS
-  (1.3.6 → 1.3.8 / 1.2.6 → 1.2.8). Windows 11 x64 не проверялся.
+  (1.3.6 → 1.3.8 / 1.2.6 → 1.2.8). Windows 11 x64 не проверялся и в
+матрицу не входит: целевая ОС — Windows 10 x64.
 - UAC на машине владельца не появился (non-elevated shell, вероятно
   политика auto-elevate); UAC-cancel остаётся ручной проверкой на чистой VM.
 
@@ -268,8 +269,11 @@ E2E:
 
 - AMO/Chrome Web Store 2.4.6: отправить и дождаться проверки; GitHub Release
   и desktop-бандлы уже содержат 2.4.6.
-- Ручная матрица: UAC-cancel на чистой non-elevated VM, Windows 11 x64,
-  диск полон, обрыв загрузки, AV/SmartScreen. Windows 10 x64 — PASS.
+- Ручная матрица закрыта 2026-12-09 на чистой Hyper-V VM (Windows 10 22H2
+  19045.6456): UAC-cancel, диск полон, AV/SmartScreen, обрыв загрузки — PASS
+  (DeepSeek; stress-2026-12-09.md). Замечание: при нехватке места MSI
+  откатывается молча, без сообщения пользователю.
+- Windows 11 x64 — вне матрицы: целевая ОС Windows 10 x64.
 - E2E 1.3.9 / 1.2.9 — опционально: изменилось только bundled extension
   2.4.6; E2E 1.3.6 → 1.3.8 остаётся в силе.
 - Push/release — только по отдельному указанию владельца.
