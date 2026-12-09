@@ -267,6 +267,9 @@ E2E:
 
 ## 6. Что осталось
 
+- Patch-релизы desktop **1.3.10 / 1.2.10**: фикс молчаливого отказа
+  установки (`install-pending.json` + фаза `install_failed`); canary
+  5 → 25 → 100.
 - AMO/Chrome Web Store 2.4.6: отправить и дождаться проверки; GitHub Release
   и desktop-бандлы уже содержат 2.4.6.
 - Ручная матрица закрыта 2026-12-09 на чистой Hyper-V VM (Windows 10 22H2
