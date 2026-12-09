@@ -47,11 +47,11 @@
   перезаписывает окно ошибки через 20 с. Tags `v1.3.11`/`v1.2.11`, canary
   5 → 25 → 100, CI зелёный. Marker-тест на 1.3.11: окно «Обновление не
   установлено» остаётся после 20 с, маркер удаляется.
-- **Ближайшие задачи (2026-12-09):** архивация PROJECT_HANDOFF/
-  RELEASE_CHECKLIST (BUGS уже вынесен), coverage-порог после целевых тестов,
-  `git filter-repo` в паузе релизов. Strict для `adapters/` — сделано
-  (`tsconfig.strict.json`, 0 ошибок). AMO 2.4.6 public; CWS/Edge недоступны
-  (`docs/DISTRIBUTION.md`). Аудит Qwen Code —
+- **Ближайшие задачи (2026-12-09):** архивация документов завершена (BUGS,
+  PROJECT_HANDOFF, RELEASE_CHECKLIST → `docs/history/`); осталось:
+  coverage-порог после целевых тестов, `git filter-repo` в паузе релизов.
+  Strict для `adapters/` — сделано (`tsconfig.strict.json`, 0 ошибок). AMO
+  2.4.6 public; CWS/Edge недоступны (`docs/DISTRIBUTION.md`). Аудит Qwen Code —
   `docs/audits/2026-12-09-qwen-code.md`.
 - **Production E2E 2026-12-06 PASS (два цикла):** 1.3.6 → 1.3.7 и
   1.2.6 → 1.2.7; затем 1.3.7 → 1.3.8 и 1.2.7 → 1.2.8: Ctrl+Alt+U/стартовая
