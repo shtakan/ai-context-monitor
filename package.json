@@ -17,6 +17,7 @@
     "lint:quiet": "eslint . --quiet",
     "lint:baseline": "eslint . --max-warnings 0",
     "lint:unused": "tsc -p tsconfig.lint.json",
+    "lint:strict": "tsc -p tsconfig.strict.json",
     "lint:arch": "node tools/architecture-lint.mjs",
     "check:permissions": "node tools/check-manifest-permissions.mjs",
     "check:size": "node tools/check-bundle-size.mjs",

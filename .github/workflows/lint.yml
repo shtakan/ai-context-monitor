@@ -70,6 +70,9 @@ jobs:
       - name: Unused symbols (blocking)
         run: npm run lint:unused
 
+      - name: Strict adapters (blocking)
+        run: npm run lint:strict
+
       - name: Build extension bundles
         run: npm run build
 

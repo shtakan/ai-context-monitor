@@ -199,7 +199,7 @@ export function historyThinkingOf(list: any[]): { text: string; occurrences: num
 var TOOL_EXTRA_KEYS = ['tool_call', 'toolCall', 'tool_calls', 'toolCalls', 'tool_result',
   'toolResult', 'tool_results', 'toolResults', 'mcp_call', 'mcpCall', 'mcp_tool_call',
   'mcpToolCall', 'function_call', 'functionCall'];
-var TOOL_EXTRA_SKIP = { status: 1, phase: 1, id: 1, tool_call_id: 1, call_id: 1,
+var TOOL_EXTRA_SKIP: Record<string, number> = { status: 1, phase: 1, id: 1, tool_call_id: 1, call_id: 1,
   created_at: 1, timestamp: 1, ts: 1, type: 1, role: 1 };
 export function collectToolPayloadText(value: any, parts: string[], depth: number): void {
   if (value == null || depth > 6) return;
@@ -225,7 +225,7 @@ export function toolExtrasTextOf(node: any): string {
   if (!node || typeof node !== 'object') return '';
   var extras = node.extras || node.extra || null;
   if (!extras || typeof extras !== 'object') return '';
-  var parts = [];
+  var parts: string[] = [];
   for (var i = 0; i < TOOL_EXTRA_KEYS.length; i++) {
     var v = extras[TOOL_EXTRA_KEYS[i]];
     if (v != null) collectToolPayloadText(v, parts, 0);
@@ -356,7 +356,7 @@ export function findHistoryChatId(node: any, depth: number, visited: any[]): str
  * Пустой массив — вложений нет (поле остаётся, чтобы форма сообщения была стабильной).
  */
 export function historyFilesOf(node: any): any[] {
-  var out = [];
+  var out: any[] = [];
   try {
     if (!node || typeof node !== 'object') return out;
     var list = Array.isArray(node.files) ? node.files : [];
@@ -378,9 +378,9 @@ export function historyFilesOf(node: any): any[] {
 // Агрегаты по content_list: фазы, типы/длины не-answer/thinking контента и ключи extras.
 // Нужны, чтобы отличить ОТСУТСТВИЕ tool-текста в сети от его потери при разборе.
 export function qwenPayloadShapeOf(nodes: any[]): QwenPayloadShape {
-  var phases = {}, keysSeen = {}, otherChars = 0, otherItems = 0, extrasNodes = 0, extrasChars = 0;
+  var phases: Record<string, number> = {}, keysSeen: Record<string, number> = {}, otherChars = 0, otherItems = 0, extrasNodes = 0, extrasChars = 0;
   var nonDialogItems = 0, nonDialogChars = 0;
-  var samples = [];
+  var samples: string[] = [];
   for (var i = 0; i < nodes.length; i++) {
     var node = nodes[i];
     if (!node || typeof node !== 'object' || node.offChain === true || node.role !== 'assistant') continue;
@@ -426,14 +426,14 @@ export function qwenPayloadShapeOf(nodes: any[]): QwenPayloadShape {
  * отбрасывается (первое вхождение побеждает — спека O-39 п.5).
  */
 export function parseQwenHistory(payload: unknown, deps?: QwenHistoryDeps): QwenParsedHistory {
-  var nodes = [], chain = false, chainTruncated = false, fullParsed = (typeof qwenParseFullChain === 'function') ? qwenParseFullChain(payload, deps) : null;
+  var nodes: any[] = [], chain = false, chainTruncated = false, fullParsed = (typeof qwenParseFullChain === 'function') ? qwenParseFullChain(payload, deps) : null;
   if (fullParsed && fullParsed.nodes && fullParsed.nodes.length) { nodes = fullParsed.nodes; chain = true; chainTruncated = fullParsed.truncated === true; } else { try { walkHistoryMessages(payload, nodes, 0, []); } catch (eWalk) { nodes = []; } }
-  var messages = [];
+  var messages: QwenHistoryMessage[] = [];
   // Stage 6: узлы для buildNativeChain. В отличие от messages сюда попадают и
   // abandoned-узлы (offChain), чтобы активную ветку выбрал чистый коллектор
   // по currentId/parentId, а не порядок словаря.
-  var nativeNodes = [];
-  var seen = {};
+  var nativeNodes: QwenNativeNode[] = [];
+  var seen: Record<string, number> = {};
   var chatId = '';
   var duplicates = 0;
   var thinkingDuplicates = 0;
@@ -448,7 +448,7 @@ export function parseQwenHistory(payload: unknown, deps?: QwenHistoryDeps): Qwen
   for (var i = 0; i < nodes.length; i++) {
     var node = nodes[i];
     var nodeOffChain = node.offChain === true;
-    var role = (node.role === 'user') ? 'user' : ((node.role === 'assistant') ? 'assistant' : '');
+    var role: 'user' | 'assistant' | '' = (node.role === 'user') ? 'user' : ((node.role === 'assistant') ? 'assistant' : '');
     if (!role) continue;
     var nodePending = (role === 'assistant' && node.done === false);
     if (!nodeOffChain && role === 'assistant') lastAssistantPending = nodePending;
@@ -621,7 +621,8 @@ export function qwenReasoningOf(node: any): string {
 // chat.history.messages (словарь) + currentId → цепочка предков от корня к currentId.
 // Узлы вне цепочки не теряем: дописываем в порядке ключей словаря.
 export function qwenParseFullChain(payload: unknown, deps?: QwenHistoryDeps): QwenFullChain {
-  function nodeIdOf(node) {
+  type FullChainRef = { messages: Record<string, any>; currentId: string };
+  function nodeIdOf(node: any) {
     if (!node || typeof node !== 'object') return '';
     var keys = ['id', 'message_id', 'msg_id', 'uuid', 'response_id', 'fid'];
     for (var i = 0; i < keys.length; i++) {
@@ -631,15 +632,15 @@ export function qwenParseFullChain(payload: unknown, deps?: QwenHistoryDeps): Qw
     }
     return '';
   }
-  function parentIdOf(node) {
+  function parentIdOf(node: any) {
     if (!node || typeof node !== 'object') return '';
     if (typeof node.parentId === 'string') return node.parentId;
     if (typeof node.parent_id === 'string') return node.parent_id;
     return '';
   }
-  var found = null;
-  var seenRoots = [];
-  function scan(node, depth) {
+  var found: FullChainRef | null = null;
+  var seenRoots: any[] = [];
+  function scan(node: any, depth: number) {
     if (found || !node || typeof node !== 'object' || depth > 6) return;
     for (var v = 0; v < seenRoots.length; v++) { if (seenRoots[v] === node) return; }
     seenRoots.push(node);
@@ -659,20 +660,21 @@ export function qwenParseFullChain(payload: unknown, deps?: QwenHistoryDeps): Qw
   }
   try { scan(payload, 0); } catch (eScan) { swallow(eScan, 'qwen:full-chain-scan'); }
   if (!found) return { nodes: [], currentId: '' };
-  var byKey = {}, byId = {}, keys = [];
-  for (var key in found.messages) {
-    if (!Object.prototype.hasOwnProperty.call(found.messages, key)) continue;
-    var node = found.messages[key];
+  var chain = found as FullChainRef;
+  var byKey: Record<string, any> = {}, byId: Record<string, any> = {}, keys: string[] = [];
+  for (var key in chain.messages) {
+    if (!Object.prototype.hasOwnProperty.call(chain.messages, key)) continue;
+    var node = chain.messages[key];
     if (!node || typeof node !== 'object' || Array.isArray(node)) continue;
     byKey[key] = node;
     var id = nodeIdOf(node);
     if (id && !byId[id]) byId[id] = node;
     keys.push(key);
   }
-  function resolve(ref) { return ref ? (byKey[ref] || byId[ref] || null) : null; }
+  function resolve(ref: string) { return ref ? (byKey[ref] || byId[ref] || null) : null; }
   // O-61: узел вне цепочки — копия с offChain:true, а не мутация payload (тело ответа
   // может разбираться повторно). Флаг переживает разбор и режет messages (parseQwenHistory).
-  function markOffChain(node) {
+  function markOffChain(node: any) {
     var copy: any = {};
     for (var k in node) {
       if (Object.prototype.hasOwnProperty.call(node, k)) copy[k] = node[k];
@@ -680,7 +682,7 @@ export function qwenParseFullChain(payload: unknown, deps?: QwenHistoryDeps): Qw
     copy.offChain = true;
     return copy;
   }
-  var seq = [], visited = [], cur = found.currentId, truncated = false;
+  var seq: any[] = [], visited: any[] = [], cur = chain.currentId, truncated = false;
   while (cur) {
     var curNode = resolve(cur);
     // Битый parentId / цикл: цепочка не дошла до корня. Ветвление тогда недоказано —
@@ -688,7 +690,7 @@ export function qwenParseFullChain(payload: unknown, deps?: QwenHistoryDeps): Qw
     if (!curNode || visited.indexOf(curNode) !== -1) { truncated = true; break; }
     visited.push(curNode); seq.push(curNode); cur = parentIdOf(curNode);
   }
-  if (!seq.length) return { nodes: [], truncated: truncated, currentId: found.currentId };
+  if (!seq.length) return { nodes: [], truncated: truncated, currentId: chain.currentId };
   seq.reverse();
   var chainLen = seq.length;
   for (var i = 0; i < keys.length; i++) {
@@ -704,8 +706,8 @@ export function qwenParseFullChain(payload: unknown, deps?: QwenHistoryDeps): Qw
   try {
     var offCount = 0;
     for (var oi = 0; oi < seq.length; oi++) { if (seq[oi] && seq[oi].offChain === true) offCount++; }
-    function idTail(from, to) {
-      var out = [];
+    function idTail(from: number, to: number) {
+      var out: string[] = [];
       for (var ti = from; ti < to && ti < seq.length; ti++) {
         var tid = nodeIdOf(seq[ti]);
         out.push(String(tid || '').slice(0, 8));
@@ -713,7 +715,7 @@ export function qwenParseFullChain(payload: unknown, deps?: QwenHistoryDeps): Qw
       return out.join(',');
     }
     if (deps && typeof deps.diag === 'function') deps.diag('qwen-chain', {
-      cur: String(found.currentId || '').slice(0, 8),
+      cur: String(chain.currentId || '').slice(0, 8),
       chain: chainLen,
       total: keys.length,
       extra: seq.length - chainLen,
@@ -723,5 +725,5 @@ export function qwenParseFullChain(payload: unknown, deps?: QwenHistoryDeps): Qw
       tail: idTail(Math.max(0, seq.length - 3), seq.length)
     });
   } catch (eChainDiag) { swallow(eChainDiag, 'qwen:chain-diag'); }
-  return { nodes: seq, truncated: truncated, currentId: found.currentId };
+  return { nodes: seq, truncated: truncated, currentId: chain.currentId };
 }

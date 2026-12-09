@@ -31,6 +31,9 @@ jobs:
       - name: Manifest permissions allow-list (blocking)
         run: npm run check:permissions
 
+      - name: Strict adapters (blocking)
+        run: npm run lint:strict
+
       # Phase 2 step 2: пакет собирается из бандлов (esbuild, 5 entry point).
       # Сборка обязана пройти ДО упаковки: build.mjs сам верифицирует результат
       # (verify + verifyDist) и падает, если dist/ неполон или остался legacy-вход.
