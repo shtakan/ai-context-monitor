@@ -9,7 +9,7 @@
 
 ## Ручная установка
 
-Chrome и Edge устанавливаются из GitHub Releases (шаги ниже); Firefox — из [Mozilla Add-ons](https://addons.mozilla.org/firefox/addon/ai-context-monitor/). Публикация в Edge Add-ons отложена.
+Chrome и Edge устанавливаются из GitHub Releases (шаги ниже); Firefox — из [Mozilla Add-ons](https://addons.mozilla.org/firefox/addon/ai-context-monitor/). Магазины Chrome Web Store и Edge Add-ons недоступны автору (оплата из РФ / страновой блок) — подробности в [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
 
 1. Скачайте архив `ai-context-monitor-v2.4.6.zip` со страницы релиза: <https://github.com/shtakan/ai-context-monitor/releases/tag/v2.4.6>
 2. Распакуйте архив в любую папку.
@@ -51,7 +51,7 @@ Chrome и Edge устанавливаются из GitHub Releases (шаги н�
 3. Включите **режим разработчика** (переключатель в левой боковой панели).
 4. Нажмите **«Загрузить распакованное расширение»** и выберите папку распаковки.
 
-Публикация в магазине [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons) запланирована; до этого момента поддерживаемый путь для Edge — установка распакованного расширения, описанная выше.
+Публикация в магазине [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons) недоступна: площадка блокирует регистрацию из России. Поддерживаемый путь для Edge — установка распакованного расширения, описанная выше, или desktop-приложение со встроенным расширением.
 
 ## Firefox
 

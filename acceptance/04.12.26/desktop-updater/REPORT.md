@@ -3,7 +3,8 @@
 Дата: 2026-12-04 (обновлено 2026-12-06). Автор: session. Статус:
 2.4.6 и 1.3.9 / 1.2.9 опубликованы. E2E 1.3.6 → 1.3.8 PASS; 1.3.9 / 1.2.9
 содержат только bundled extension 2.4.6, отдельный E2E не повторялся.
-Осталось: AMO/CWS 2.4.6.
+Осталось: strict adapters и архивация документов; AMO 2.4.6 public, CWS/Edge
+недоступны (`docs/DISTRIBUTION.md`).
 
 ## 1. Что сделано
 
@@ -239,7 +240,9 @@ E2E:
 
 - Extension 2.4.6: tag `v2.4.6` → `449a2d9`; GitHub Release + 4 assets;
   Chrome `320c7b05…939a`, Firefox `37e3b0e1…6d35`, source `7225409d…3857`.
-  AMO/Chrome Web Store 2.4.6 — не отправлена.
+  AMO 2.4.6 — public с 2026-12-07; Chrome Web Store и Edge Add-ons
+  недоступны (оплата из РФ / страновой блок), Chrome/Edge — GitHub Releases
+  ZIP и desktop-приложения (`docs/DISTRIBUTION.md`).
 - `dist` 2.4.6 синхронизирован в оба app-репозитория; app-версии
   1.3.9 / 1.2.9 (tags `v1.3.9` → `0431cd7`, `v1.2.9` → `d8c2960`).
 - MSI: DeepSeek 1.3.9 SHA-256 `67549b8c…87df`, Google 1.2.9
@@ -271,8 +274,9 @@ E2E:
   отказа установки (`install-pending.json` + фаза `install_failed`) и
   сохранение окна ошибки после стартовой проверки; canary 5 → 25 → 100,
   marker-тест PASS. 1.3.10/1.2.10 были промежуточными и перекрыты.
-- AMO/Chrome Web Store 2.4.6: отправить и дождаться проверки; GitHub Release
-  и desktop-бандлы уже содержат 2.4.6.
+- AMO 2.4.6 — public (review 2026-12-07); Chrome Web Store и Edge Add-ons
+  недоступны (`docs/DISTRIBUTION.md`). GitHub Release и desktop-бандлы
+  содержат 2.4.6.
 - Ручная матрица закрыта 2026-12-09 на чистой Hyper-V VM (Windows 10 22H2
   19045.6456): UAC-cancel, диск полон, AV/SmartScreen, обрыв загрузки — PASS
   (DeepSeek; stress-2026-12-09.md). Замечание: при нехватке места MSI

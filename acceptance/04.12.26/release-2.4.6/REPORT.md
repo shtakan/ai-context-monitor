@@ -21,7 +21,8 @@
   Пользовательских изменений поведения нет.
 - Гейты: Jest 330/4952/7, tsc 0, eslint 0, catch 13/13, arch 7/239/0,
   build:prod 53 `.js`, web-ext 0 errors / 5 warnings.
-- AMO/Chrome Web Store 2.4.6 — **не отправлена**; публикация в сторах
-  остаётся ручным шагом владельца.
+- AMO 2.4.6 — **public** с 2026-12-07. Chrome Web Store и Edge Add-ons
+  недоступны (оплата из РФ / страновой блок); Chrome/Edge — GitHub Releases
+  ZIP и desktop-приложения. Подробности: `docs/DISTRIBUTION.md`.
 - Desktop apps 1.3.9 / 1.2.9 содержат bundled 2.4.6; см.
   `acceptance/04.12.26/desktop-updater/REPORT.md`.

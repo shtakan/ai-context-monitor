@@ -33,6 +33,11 @@
   MSI + `.sig` + `latest.json` + `SHA256SUMS.txt`; `latest.json` 1.3.9/1.2.9,
   stable, rollout 100; repository variable `UPDATER_ROLLOUT=5` для следующего
   релиза. Release notes чистые (без строки даты).
+- **Распространение (2026-12-09):** Firefox AMO — единственный магазин,
+  2.4.6 **public** (review 2026-12-07). Chrome Web Store недоступен
+  (регистрационный сбор 5 USD нельзя оплатить из РФ), Microsoft Edge Add-ons
+  — страновой блок. Chrome/Edge устанавливаются из GitHub Releases (ZIP) или
+  через desktop-приложения; подробности — `docs/DISTRIBUTION.md`.
 - **2026-12-09 updater UX fix (released):** перед установкой пишется
   `install-pending.json`; если версия не изменилась (UAC-cancel, нехватка
   места), следующий старт показывает фазу `install_failed` с объяснением и
@@ -42,9 +47,9 @@
   перезаписывает окно ошибки через 20 с. Tags `v1.3.11`/`v1.2.11`, canary
   5 → 25 → 100, CI зелёный. Marker-тест на 1.3.11: окно «Обновление не
   установлено» остаётся после 20 с, маркер удаляется.
-- **Ближайшие задачи (2026-12-09):** отправить **2.4.6** в AMO/CWS; strict
-  для `adapters/` после чистки `utils/qwen-history-parser.ts`; архивация
-  документов. Аудит Qwen Code и приоритеты —
+- **Ближайшие задачи (2026-12-09):** strict для `adapters/` после чистки
+  `utils/qwen-history-parser.ts`; архивация документов. AMO 2.4.6 public;
+  CWS/Edge недоступны (`docs/DISTRIBUTION.md`). Аудит Qwen Code и приоритеты —
   `docs/audits/2026-12-09-qwen-code.md`.
 - **Production E2E 2026-12-06 PASS (два цикла):** 1.3.6 → 1.3.7 и
   1.2.6 → 1.2.7; затем 1.3.7 → 1.3.8 и 1.2.7 → 1.2.8: Ctrl+Alt+U/стартовая
