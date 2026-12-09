@@ -2,6 +2,9 @@
   "name": "ai-context-monitor-tests",
   "version": "2.4.6",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "jest",
     "test:watch": "jest --watch",
@@ -14,6 +17,7 @@
     "lint:baseline": "eslint . --max-warnings 0",
     "lint:unused": "tsc -p tsconfig.lint.json",
     "lint:arch": "node tools/architecture-lint.mjs",
+    "check:permissions": "node tools/check-manifest-permissions.mjs",
     "release:bump": "node tools/bump-version.mjs",
     "release:package": "node tools/package-chrome.mjs",
     "release:package:firefox": "node tools/package-firefox.mjs",
