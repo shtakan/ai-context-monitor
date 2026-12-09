@@ -1,7 +1,7 @@
 # Правила автономного агента DeepSeek Harness (DHS)
 
 Зеркало CLINE_PROMPT_RULES.md с DHS-спецификой. Работает в связке с
-ARCHITECTURE_STANDARDS.md, RELEASE_PROTOCOL.md, RELEASE_CHECKLIST.md.
+ARCHITECTURE_STANDARDS.md и docs/STANDARDS-MATRIX.md.
 
 ## 1. Выбор модели и effort
 - **pro + high** — архитектурные изменения, инварианты, связки гейтов.
@@ -19,8 +19,9 @@ ARCHITECTURE_STANDARDS.md, RELEASE_PROTOCOL.md, RELEASE_CHECKLIST.md.
 Перед каждой задачей читать и цитировать применимые пункты:
 - ARCHITECTURE_STANDARDS.md: «Консервативный дефолт оракула», «Мировая
   изоляция — эталон», «Оси порогов», «Политика версия-маркеров».
-- RELEASE_PROTOCOL.md: стоп-правила, доказательная приёмка.
-- RELEASE_CHECKLIST.md: матрица классов чатов для live-прогонов.
+- docs/STANDARDS-MATRIX.md: гейт P0/P1 и регистрация отклонений.
+- RELEASE_CHECKLIST.md — архив с 2026-11-16; исторические приёмки в
+  docs/history/RELEASE_CHECKLIST-2026-09.md.
 - Любое решение против инварианта — явное обоснование в отчёте.
 
 ## 4. Миграционный контракт
@@ -29,8 +30,8 @@ ARCHITECTURE_STANDARDS.md, RELEASE_PROTOCOL.md, RELEASE_CHECKLIST.md.
 
 ## 5. Version-bump контракт
 При любой нетривиальной правке в core/* или utils/*:
-version bump в manifest.json + секция в CHANGELOG.md + запись в
-RELEASE_CHECKLIST.md с хешем коммита.
+version bump в manifest.json + секция в CHANGELOG.md с хешем коммита;
+RELEASE_CHECKLIST.md — архив, новые записи туда не добавляются.
 
 ## 6. Evidence-контракт
 Утверждение «работает / готово» принимается ТОЛЬКО с цитатой из:
