@@ -75,3 +75,9 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Build production bundles
+        run: npm run build:prod
+
+      - name: Bundle size budget (blocking)
+        run: npm run check:size

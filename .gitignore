@@ -57,6 +57,7 @@ tools/*
 !tools/package-source.mjs
 !tools/release-checksums.mjs
 !tools/check-manifest-permissions.mjs
+!tools/check-bundle-size.mjs
 # QA: стресс-тест updater'а (самодостаточный, не рабочий артефакт)
 !tools/updater-stress/
 !tools/updater-stress/*

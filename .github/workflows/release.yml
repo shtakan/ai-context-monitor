@@ -39,6 +39,9 @@ jobs:
       - name: Build bundles
         run: npm run build:prod
 
+      - name: Bundle size budget (blocking)
+        run: npm run check:size
+
       # P2-4: пакет собирает tools/package-chrome.mjs — тот же воспроизводимый
       # артефакт, что проверяется локально (`npm run release:package`). Источник —
       # собранный dist/: build:prod уже положил туда rewired-манифест, бандлы,

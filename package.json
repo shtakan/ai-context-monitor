@@ -18,6 +18,7 @@
     "lint:unused": "tsc -p tsconfig.lint.json",
     "lint:arch": "node tools/architecture-lint.mjs",
     "check:permissions": "node tools/check-manifest-permissions.mjs",
+    "check:size": "node tools/check-bundle-size.mjs",
     "release:bump": "node tools/bump-version.mjs",
     "release:package": "node tools/package-chrome.mjs",
     "release:package:firefox": "node tools/package-firefox.mjs",
