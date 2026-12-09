@@ -33,6 +33,12 @@
   MSI + `.sig` + `latest.json` + `SHA256SUMS.txt`; `latest.json` 1.3.9/1.2.9,
   stable, rollout 100; repository variable `UPDATER_ROLLOUT=5` для следующего
   релиза. Release notes чистые (без строки даты).
+- **2026-12-09 updater UX fix (pushed):** перед установкой пишется
+  `install-pending.json`; если версия не изменилась (UAC-cancel, нехватка
+  места), следующий старт показывает фазу `install_failed` с объяснением и
+  кнопками повторной проверки/ручной загрузки. Коммиты `da00d50` (main) /
+  `08463b5` (master), CI зелёный. Версии не поднимались: нужен patch-релиз
+  1.3.10 / 1.2.10.
 - **Production E2E 2026-12-06 PASS (два цикла):** 1.3.6 → 1.3.7 и
   1.2.6 → 1.2.7; затем 1.3.7 → 1.3.8 и 1.2.7 → 1.2.8: Ctrl+Alt+U/стартовая
   проверка → «Доступно обновление» → download → minisign verified →
