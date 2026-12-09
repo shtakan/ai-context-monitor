@@ -15,8 +15,8 @@
   `ai-context-monitor-firefox-v2.4.6.zip`, `source-code-2.4.6.zip`,
   `SHA256SUMS.txt`); Chrome ZIP 3 439 298 B / `320c7b05…939a`, Firefox
   3 439 384 B / `37e3b0e1…6d35`, source 3 704 349 B / `7225409d…3857`;
-  AMO/Chrome Web Store 2.4.6 — **не отправлена**. Гейты: Jest
-  330/4952/7, tsc 0, eslint 0, catch 13/13, arch 7/239/0, build:prod
+  AMO 2.4.6 public; CWS/Edge недоступны. Гейты: Jest
+  331/4973/7, tsc 0, eslint 0, catch 13/13, arch 7/239/0, build:prod
   53 `.js`, web-ext 0 errors/5 warnings. Evidence:
   `acceptance/04.12.26/release-2.4.6/`.
 - release **2.4.5** published 2026-12-04: tag `v2.4.5` → **`ef4f70d`**;
@@ -49,8 +49,9 @@
   установлено» остаётся после 20 с, маркер удаляется.
 - **Ближайшие задачи (2026-12-09):** архивация документов завершена (BUGS,
   PROJECT_HANDOFF, RELEASE_CHECKLIST → `docs/history/`). Осталось:
-  coverage-порог — заблокирован песочницей `new Function` (V8 не видит
-  адаптеры; нужен слой прямых импортов), `git filter-repo` — в паузе релизов.
+  coverage для `adapters/` — нужен слой прямых импортов вместо
+  `new Function`-песочницы (`qwen-history-parser` ratchet 89,98 % уже есть);
+  `git filter-repo` — в паузе релизов.
   Strict для `adapters/` — сделано (`tsconfig.strict.json`, 0 ошибок). AMO
   2.4.6 public; CWS/Edge недоступны (`docs/DISTRIBUTION.md`). Аудит Qwen Code —
   `docs/audits/2026-12-09-qwen-code.md`.

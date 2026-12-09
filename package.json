@@ -69,13 +69,22 @@
     "collectCoverage": false,
     "collectCoverageFrom": [
       "parser/**/*.ts",
-      "adapters/**/*.ts"
+      "adapters/**/*.ts",
+      "utils/qwen-history-parser.ts"
     ],
     "coverageProvider": "v8",
     "coverageReporters": [
       "text-summary",
       "json-summary"
     ],
+    "coverageThreshold": {
+      "./utils/qwen-history-parser.ts": {
+        "statements": 85,
+        "branches": 60,
+        "functions": 90,
+        "lines": 85
+      }
+    },
     "verbose": true
   }
 }

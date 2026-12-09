@@ -9,7 +9,7 @@
 [архиве](docs/history/PROJECT_HANDOFF-2026-12.md).**
 
 - Версия: 2.4.6
-- **Тесты: 330 suites / 4952 passed / 7 skipped / 0 failed**
+- **Тесты: 331 suites / 4973 passed / 7 skipped / 0 failed**
 - **Исторический максимум: 332 suites / 4959 passed / 7 skipped / 0 failed**
 
 ## Архив 2026-12
