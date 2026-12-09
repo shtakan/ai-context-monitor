@@ -48,8 +48,9 @@
   5 → 25 → 100, CI зелёный. Marker-тест на 1.3.11: окно «Обновление не
   установлено» остаётся после 20 с, маркер удаляется.
 - **Ближайшие задачи (2026-12-09):** архивация документов завершена (BUGS,
-  PROJECT_HANDOFF, RELEASE_CHECKLIST → `docs/history/`); осталось:
-  coverage-порог после целевых тестов, `git filter-repo` в паузе релизов.
+  PROJECT_HANDOFF, RELEASE_CHECKLIST → `docs/history/`). Осталось:
+  coverage-порог — заблокирован песочницей `new Function` (V8 не видит
+  адаптеры; нужен слой прямых импортов), `git filter-repo` — в паузе релизов.
   Strict для `adapters/` — сделано (`tsconfig.strict.json`, 0 ошибок). AMO
   2.4.6 public; CWS/Edge недоступны (`docs/DISTRIBUTION.md`). Аудит Qwen Code —
   `docs/audits/2026-12-09-qwen-code.md`.
