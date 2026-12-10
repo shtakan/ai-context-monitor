@@ -61,6 +61,10 @@
   **E2E 2026-12-10 PASS:** DS 1.3.11 → 1.3.12 и Google 1.2.11 → 1.2.12
   установлены (registry `DisplayVersion`, `updater.log`: update available →
   signature verified → installing); встроенное расширение 2.4.7.
+- **2026-12-10 desktop CI:** workflow `Build` был красным на `cargo fmt --check`
+  (один перенос строки в `src-tauri/src/updater.rs`); rustfmt применён в обоих
+  репозиториях — DS `6f746f0`, Google `7b3ae4e`; `Build` #19 и `Lint` #74/#43
+  **success**, cargo 8/8 в каждом.
 - Desktop apps (2026-12-06): DeepSeek-Monitor **1.3.9** (main `0431cd7`,
   tag `v1.3.9` → `0431cd7`), Google-AI-Monitor **1.2.9** (master `d8c2960`,
   tag `v1.2.9` → `d8c2960`); встроенное расширение **2.4.6**; MSI SHA-256
