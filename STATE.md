@@ -55,17 +55,18 @@
   перезаписывает окно ошибки через 20 с. Tags `v1.3.11`/`v1.2.11`, canary
   5 → 25 → 100, CI зелёный. Marker-тест на 1.3.11: окно «Обновление не
   установлено» остаётся после 20 с, маркер удаляется.
-- **Ближайшие задачи (2026-12-09):** архивация документов завершена (BUGS,
-  PROJECT_HANDOFF, RELEASE_CHECKLIST → `docs/history/`). Осталось:
-  coverage для `adapters/` — нужен слой прямых импортов вместо
-  `new Function`-песочницы (`qwen-history-parser` ratchet 89,98 % уже есть);
-  `git filter-repo` — в паузе релизов.
-  Strict для `adapters/` — сделано (`tsconfig.strict.json`, 0 ошибок). AMO
-  2.4.6 public; CWS/Edge недоступны (`docs/DISTRIBUTION.md`). Аудит Qwen Code —
-  `docs/audits/2026-12-09-qwen-code.md`.
-- **Handoff 2026-12-10:** следующая сессия — direct-import coverage для
-  `adapters/` и (только в паузе релизов) `git filter-repo`; план, подзадачи и
-  стоп-условия — `SESSION-HANDOFF-2026-12-10-adapters-coverage.md`.
+- **Состояние 2026-12-10 (после сессии):** задача A закрыта — direct-import
+  coverage для всех `adapters/*.ts`, общий coverage **86,10 % st / 73,96 % br**,
+  per-file ratchet для 9 файлов. Задача B закрыта — `git filter-repo`, `main`
+  после перезаписи `d46966f`, 63 тега, Releases 59/73 без изменений, CI #682
+  green. Остаточные пункты: (1) `refs/pull/1..12` на GitHub — только запрос в
+  GitHub Support на purge; (2) CWS/Edge Add-ons недоступны (внешний блок);
+  (3) Windows 11 E2E для desktop updater не в матрице (не блокер);
+  (4) молчаливый откат установки при нехватке места — известное замечание
+  stress-теста. Активные дефекты: **0**; P0/P1: **0**.
+- **Handoff 2026-12-10:** direct-import coverage и `git filter-repo` выполнены;
+  детали и карта SHA — `docs/HISTORY-REWRITE-2026-12-10.md`,
+  `docs/audits/2026-12-10-adapters-coverage.md`.
 - **Production E2E 2026-12-06 PASS (два цикла):** 1.3.6 → 1.3.7 и
   1.2.6 → 1.2.7; затем 1.3.7 → 1.3.8 и 1.2.7 → 1.2.8: Ctrl+Alt+U/стартовая
   проверка → «Доступно обновление» → download → minisign verified →
