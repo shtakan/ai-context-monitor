@@ -1,7 +1,7 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-10 (history rewrite).
+Обновлено 2026-12-10 (release 2.4.7).
 
 > **2026-12-10: история переписана** (`git filter-repo`, удалён `docs/videos/*.mp4`).
 > SHA коммитов/тегов в старых записях ниже — из прежней истории и недействительны.
@@ -17,7 +17,17 @@
 - branch: `main` (release/updater docs; см. `git log`); release 2.4.6 =
   `d1bc5a9`; release 2.4.5 = `551734f`; release 2.4.4 = `bde4d1f`;
   previous 2.4.3 = merge `5771c28` (post-rewrite SHA)
-- version: **`2.4.6`** (`manifest.json`, `package.json`, `package-lock.json`)
+- version: **`2.4.7`** (`manifest.json`, `package.json`, `package-lock.json`)
+- release **2.4.7** published 2026-12-10: tag `v2.4.7` → **`39d08ff`**;
+  GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.7.zip`,
+  `ai-context-monitor-firefox-v2.4.7.zip`, `source-code-2.4.7.zip`,
+  `SHA256SUMS.txt`); Chrome ZIP 3 439 698 B / `299fe51b…7438`, Firefox
+  3 439 784 B / `645d2510…e4e6`, source 3 706 219 B / `8b2339ad…9980`;
+  `SHA256SUMS.txt` сверен с скачанными ассетами — PASS. CI: Lint #689
+  **success**, Release ZIP #63 **success**. AMO 2.4.7 — **не загружена**
+  (нужен вход владельца в AMO). Гейты: Jest **340/5109/7**, tsc 0,
+  eslint 0/0, catch 13/13 (51/422), arch 7/**240**/0, build:prod 53 `.js`,
+  size budget content 407 858/412 000, permissions 4 + 10.
 - release **2.4.6** published 2026-12-06: tag `v2.4.6` → **`d1bc5a9`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.6.zip`,
   `ai-context-monitor-firefox-v2.4.6.zip`, `source-code-2.4.6.zip`,
@@ -143,7 +153,18 @@
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
 
-## 2. Метрики (2026-12-04, release `2.4.5`)
+## 2. Метрики (2026-12-10, release `2.4.7`)
+
+- release 2.4.7: **340 suites / 5 109 passed / 7 skipped / 0 failed**;
+  `tsc --noEmit` 0; `lint:strict` 0; eslint 0/0; catch 13/13 (51/422);
+  architecture-lint 7/**240**/0; `build:prod` 53 `.js`; content
+  407 858 B (бюджет 412 000), background 61 498 B, options 73 790 B.
+- coverage (direct-import adapters, 2026-12-10): **86,10 % st / 73,96 % br**,
+  per-file ratchet 9 файлов.
+- локальный Chrome ZIP 2.4.7: 73 entries / 53 `.js` / 3 439 711 B (CRLF
+  `LICENSE`; CI-ассет с LF — 3 439 698 B, остальные файлы совпадают).
+
+## 2a. Метрики (2026-12-04, release `2.4.5`)
 
 - `content.ts`: **2 964** строки (P2-2 tail вынес метрики/публикацию)
 - `qwen-intercept.ts`: **2 375** строк (P2-2 tail вынес applyHistoryPayload)
