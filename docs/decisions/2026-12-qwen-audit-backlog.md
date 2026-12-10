@@ -81,11 +81,30 @@ build:prod 53 `.js`, size OK, coverage **86,10 / 73,96 / 93,19**.
 
 ### Фаза 3 — профайлер `base-adapter` (решение по данным)
 
+Статус: **закрыта 2026-12-10, no-go**. Код продукта не менялся.
+
 - Замер `extractMessages` / `countMessages` / `getFullDialogText` по адаптерам
   на DOM-фикстурах и, где доступно, на живых страницах.
 - Критерий выноса в базу: шаг повторяется ≥3 раз и даёт ≥30 % времени
   extraction. Иначе — ADR «no-go» с цифрами, код не трогаем.
 - Deliverable: `docs/audits/2026-12-base-adapter-profile.md` + решение.
+
+Реализация 2026-12-10:
+
+- `tools/adapter-profile.mjs` — jsdom-лента 50 сообщений на платформу, реальные
+  адаптеры, 25 замеров + instrumented-доли; отчёт
+  `adapter-profile-report.json` (gitignored), smoke-тест
+  `tests/adapter-profile.test.js`;
+- base-хелперы: `_getTextContent` — 0 вызовов, `_safeQuerySelector` — 0,
+  `_safeQuerySelectorAll` — 1 вызов/extract только у Qwen (2,68 % времени);
+- `_cleanText` — 2 активных DOM-адаптера (Gemini 4,09 %, AI Studio 13,51 %),
+  у Claude/Perplexity DOM-заглушки без вызовов;
+- текстовое извлечение — 4 адаптера, но ≥30 % только у ChatGPT (70,20 %) и
+  DeepSeek (53,18 %); реализации разные (markdown/reasoning/clone);
+- итог: ни один кандидат не набирает ≥3 адаптера и ≥30 % одновременно;
+  общий pipeline не выносим, `base-adapter` оставляем как есть.
+  Гейты: Jest **343/5125/7**, tsc 0, eslint 0/0, arch 7/240/0,
+  build:prod 53 `.js`, size OK, coverage 86,10 / 73,96 / 93,19.
 
 ### Фаза 4 — группировка `core/` (политика, не big-bang)
 
@@ -115,3 +134,5 @@ build:prod 53 `.js`, size OK, coverage **86,10 / 73,96 / 93,19**.
 - 2026-12-10 — Фаза 1 закрыта: coverage ratchet, baseline, `docs/TESTS.md`.
 - 2026-12-10 — Фаза 2 закрыта: корпус Qwen+Gemini, `dom-replay.mjs`,
   golden K1/K2, PR-гейт и weekly workflow; live-сеть не используется.
+- 2026-12-10 — Фаза 3 закрыта: `adapter-profile.mjs`, 8 адаптеров, 50
+  сообщений; решение **no-go** (нет шага ≥3 адаптера и ≥30 %), код не менялся.

@@ -103,6 +103,16 @@
   `.github/workflows/dom-fixtures.yml` (Mon 06:30 UTC) с artifact и issue при
   drift. Гейты: Jest **342/5124/7**, tsc 0, eslint 0/0, arch 7/240/0,
   build:prod 53 `.js`, size OK, coverage 86,10 / 73,96 / 93,19.
+- **2026-12-10 Qwen audit, фаза 3 (профайлер base-adapter):** `tools/adapter-profile.mjs`
+  — jsdom-лента 50 сообщений, 8 адаптеров, 25 замеров + instrumented-доли
+  (`countMessages`/`getFullDialogText`/текстовые шаги). Решение **no-go**:
+  base-хелперы почти не используются (`_getTextContent` 0, `_safeQuerySelector` 0,
+  `_safeQuerySelectorAll` только Qwen 2,68 %); `_cleanText` 2 активных адаптера
+  (4,09 / 13,51 %); текстовое извлечение ≥30 % только у ChatGPT (70,20 %) и
+  DeepSeek (53,18 %), реализации разные. Код не менялся; audit:
+  `docs/audits/2026-12-base-adapter-profile.md`. Гейты: Jest **343/5125/7**,
+  tsc 0, eslint 0/0, arch 7/240/0, build:prod 53 `.js`, size OK,
+  coverage 86,10 / 73,96 / 93,19.
 - **2026-12-10 console-hygiene (unreleased):** новый страж
   `tests/no-bare-console-log.test.js` + `tests/fixtures/console-log-allow.json`
   (51 запись: logger-definition, always-visible, gated-printer, diag-zone,

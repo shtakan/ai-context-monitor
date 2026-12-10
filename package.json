@@ -30,6 +30,7 @@
     "accept:compare": "node tools/accept-compare.js",
     "dom:replay": "node tools/dom-replay.mjs",
     "dom:replay:update": "node tools/dom-replay.mjs --update",
+    "profile:adapters": "node tools/adapter-profile.mjs",
     "test:mutation": "node tools/mutation-check.js"
   },
   "devDependencies": {

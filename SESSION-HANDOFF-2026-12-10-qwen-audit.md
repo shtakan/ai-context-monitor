@@ -127,3 +127,22 @@ npm run test:coverage        # thresholds + coverage summary
 
 Следующая — **Фаза 3** (профайлер `extractMessages`/`countMessages`/
 `getFullDialogText`), только после подтверждения Фазы 2 владельцем.
+
+## 8. Итог Фазы 3 (2026-12-10)
+
+Фаза 3 закрыта, решение **no-go**, код продукта не менялся:
+
+- `tools/adapter-profile.mjs` — jsdom-лента 50 сообщений на платформу,
+  8 адаптеров, 25 замеров + instrumented-доли; отчёт
+  `adapter-profile-report.json` (gitignored);
+- `tests/adapter-profile.test.js` — smoke-тест профайлера;
+- `docs/audits/2026-12-base-adapter-profile.md` — цифры и решение;
+- base-хелперы: `_getTextContent` 0 вызовов, `_safeQuerySelector` 0,
+  `_safeQuerySelectorAll` только Qwen (2,68 %); `_cleanText` — 2 активных
+  адаптера (4,09 / 13,51 %); текст ≥30 % только у ChatGPT (70,20 %) и
+  DeepSeek (53,18 %), реализации разные;
+- гейты: Jest **343/5125/7**, tsc 0, eslint 0/0, arch 7/240/0, build:prod
+  53 `.js`, size OK, coverage 86,10 / 73,96 / 93,19.
+
+Следующая — **Фаза 4** (политика `core/<platform>/`, без big-bang) после
+подтверждения Фазы 3 владельцем. Коммит Фазы 3 не сделан.

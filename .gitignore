@@ -62,8 +62,11 @@ tools/*
 !tools/coverage-summary.mjs
 # Qwen audit, фаза 2: offline replay DOM-корпуса (weekly workflow + npm test).
 !tools/dom-replay.mjs
+# Qwen audit, фаза 3: профайлер DOM-путей адаптеров (audit-документ).
+!tools/adapter-profile.mjs
 # Отчёт прогона — артефакт CI/локальной проверки, не исходник.
 /dom-replay-report.json
+/adapter-profile-report.json
 # QA: стресс-тест updater'а (самодостаточный, не рабочий артефакт)
 !tools/updater-stress/
 !tools/updater-stress/*
