@@ -91,7 +91,10 @@
   DOM-фикстуры → профайлер base-adapter → политика `core/`). Фаза 1 закрыта:
   `coverage.yml` — ratchet с issue и step summary, `tools/coverage-summary.mjs`,
   baseline **86,10 / 73,96 / 93,19** зафиксирован в `docs/TESTS.md`
-  (`npm run test:coverage` — зелёный, 341 suite / 5122 passed).
+  (`npm run test:coverage` — зелёный, 341 suite / 5122 passed). Workflow
+  проверен `workflow_dispatch`: Coverage #2 — **success** (`9cf5b6a`);
+  инструмент был в gitignore (`tools/*`) — добавлен negation и `git add -f`
+  (`e808e4c` → `9cf5b6a`).
 - **2026-12-10 console-hygiene (unreleased):** новый страж
   `tests/no-bare-console-log.test.js` + `tests/fixtures/console-log-allow.json`
   (51 запись: logger-definition, always-visible, gated-printer, diag-zone,
