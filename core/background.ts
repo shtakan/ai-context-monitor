@@ -40,7 +40,7 @@ function aiCmI18nMessage(key: string, fallback: string, substitutions?: string |
   return fallback;
 }
 
-console.log('AI Context Monitor: Service Worker запущен');
+debugLog('log', 'AI Context Monitor: Service Worker запущен');
 
 // v1.15 (COLD-START): маркер реального холодного старта — новый процесс браузера (или
 // перезапуск SW из остановленного состояния) будит Service Worker, и мы фиксируем время
@@ -48,7 +48,7 @@ console.log('AI Context Monitor: Service Worker запущен');
 // полного рестарта Chrome можно было доказательно сверить «браузер перезапускался».
 // Значение: 'COLD_START@<epochMs>'; перезаписывается при каждом новом старте SW.
 var aiCmSwBootTs = Date.now();
-console.log('[AI CM][COLD_START] Service Worker стартовал ts=' + aiCmSwBootTs +
+debugLog('log', '[AI CM][COLD_START] Service Worker стартовал ts=' + aiCmSwBootTs +
   ' iso=' + new Date(aiCmSwBootTs).toISOString() +
   ' ext=' + chrome.runtime.getManifest().version);
 try {
@@ -241,7 +241,7 @@ async function ensureInterceptor() {
         world: 'MAIN',
         allFrames: false
       });
-      console.log('AI Context Monitor: перехватчик ChatGPT зарегистрирован (мир сайта, document_start)');
+      debugLog('log', 'AI Context Monitor: перехватчик ChatGPT зарегистрирован (мир сайта, document_start)');
     }
 
     // перехватчик Gemini (v2.0, этап 3/3: id сменён на -v2 по решению B; сам кластер
@@ -353,7 +353,7 @@ async function ensureInterceptor() {
         world: 'MAIN',
         allFrames: false
       });
-      console.log('AI Context Monitor: перехватчик Gemini (v20) зарегистрирован (мир сайта, document_start)');
+      debugLog('log', 'AI Context Monitor: перехватчик Gemini (v20) зарегистрирован (мир сайта, document_start)');
     }
 
     // перехватчик DeepSeek (v2: новый id, чтобы Chrome гарантированно перезагрузил
@@ -407,7 +407,7 @@ async function ensureInterceptor() {
       // (gemini-oracle/overlay/archive-module) глобально проверяют отсутствие в этом файле
       // их ПРЕЖНЕГО лога (скобочная форма с номером -v10) — это их собственный сдвиг id
       // -v10 → -v11, а не признак отката DeepSeek. Версия DeepSeek в логе сохранена.
-      console.log('AI Context Monitor: перехватчик DeepSeek v12 зарегистрирован (мир сайта, document_start)');
+      debugLog('log', 'AI Context Monitor: перехватчик DeepSeek v12 зарегистрирован (мир сайта, document_start)');
     }
 
     // перехватчик Claude
@@ -420,7 +420,7 @@ async function ensureInterceptor() {
         world: 'MAIN',
         allFrames: false
       });
-      console.log('AI Context Monitor: перехватчик Claude зарегистрирован (мир сайта, document_start)');
+      debugLog('log', 'AI Context Monitor: перехватчик Claude зарегистрирован (мир сайта, document_start)');
     }
 
     // перехватчик Perplexity
@@ -433,7 +433,7 @@ async function ensureInterceptor() {
         world: 'MAIN',
         allFrames: false
       });
-      console.log('AI Context Monitor: перехватчик Perplexity зарегистрирован (мир сайта, document_start)');
+      debugLog('log', 'AI Context Monitor: перехватчик Perplexity зарегистрирован (мир сайта, document_start)');
     }
 
     // перехватчик Google Search AI
@@ -446,7 +446,7 @@ async function ensureInterceptor() {
         world: 'MAIN',
         allFrames: false
       });
-      console.log('AI Context Monitor: перехватчик Google Search AI зарегистрирован (мир сайта, document_start)');
+      debugLog('log', 'AI Context Monitor: перехватчик Google Search AI зарегистрирован (мир сайта, document_start)');
     }
 
     // O-35: перехватчик Qwen (chat.qwen.ai). Тот же паттерн, что у остальных шести:
@@ -490,7 +490,7 @@ async function ensureInterceptor() {
         world: 'MAIN',
         allFrames: false
       });
-      console.log('AI Context Monitor: перехватчик Qwen (v4, ESM-бандл кадров + пагинация + вложения) зарегистрирован (мир сайта, document_start)');
+      debugLog('log', 'AI Context Monitor: перехватчик Qwen (v4, ESM-бандл кадров + пагинация + вложения) зарегистрирован (мир сайта, document_start)');
     }
 
     // AI Studio: сетевой перехватчик истории ($rpc) + вложения (Drive API). Отдельный
@@ -507,7 +507,7 @@ async function ensureInterceptor() {
         world: 'MAIN',
         allFrames: false
       });
-      console.log('AI Context Monitor: перехватчик AI Studio (v2, история + вложения) зарегистрирован (мир сайта, document_start)');
+      debugLog('log', 'AI Context Monitor: перехватчик AI Studio (v2, история + вложения) зарегистрирован (мир сайта, document_start)');
     }
   } catch (err) {
     console.warn('AI Context Monitor: не удалось зарегистрировать перехватчик:', err);
@@ -515,7 +515,7 @@ async function ensureInterceptor() {
 }
 
 chrome.runtime.onInstalled.addListener(() => {
-  console.log('AI Context Monitor установлен');
+  debugLog('log', 'AI Context Monitor установлен');
   chrome.storage.sync.set({
     selectedModel: 'auto',
     customLimit: null,
