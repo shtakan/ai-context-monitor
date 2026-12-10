@@ -3,6 +3,10 @@
     "count": 1,
     "reason": "vm-harness"
   },
+  "tests/gemini-hidden-scroll-cache.test.js": {
+    "count": 1,
+    "reason": "vm-harness"
+  },
   "tests/qwen-dialog-metric.test.js": {
     "count": 1,
     "reason": "vm-harness"

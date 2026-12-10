@@ -65,11 +65,32 @@
     };
   }
 
+  var lastScroller = null;
+  function isUsableScroller(sc) {
+    try {
+      if (!sc || sc.mode !== 'el' || !sc.el) return false;
+      var el = sc.el;
+      if (el.isConnected === false) return false;
+      if (typeof el.closest === 'function' &&
+          !el.closest('infinite-scroller.chat-history, [class*="chat-history"]')) return false;
+      var sh = el.scrollHeight, ch = el.clientHeight;
+      return ch > 0 && sh > ch + 50;
+    } catch (e) { return false; }
+  }
+
   function findScrollContainer() {
     var root = document.querySelector('main'); // v1.17: структурный обход — только поддерево main
     if (!root) { debugLog('log', '[AI CM][scroll] findScrollContainer: main отсутствует — null'); return null; }
+    // Повторный поиск в том же чате не должен сканировать весь main: валидный кандидат
+    // обязан лежать под chat-history, поэтому кэш проверяем первым, а сканируем только
+    // поддерево chat-history (а не все `*`).
+    if (lastScroller && isUsableScroller(lastScroller)) return lastScroller;
+    var HISTORY_SEL = 'infinite-scroller.chat-history, [class*="chat-history"]';
+    var SCAN_SEL = HISTORY_SEL + ', ' + HISTORY_SEL + ' *';
+    var all = root.querySelectorAll(SCAN_SEL);
+    // Старые/тестовые песочницы без chat-history: fallback сохраняет прежний обход.
+    if (!all || all.length === 0) all = root.querySelectorAll('*');
     var HINT = /conversation|message|chat-turn|response|scroll|turn-list|infinite|virtual/i;
-    var all = root.querySelectorAll('*');
     var hinted = null;
     for (var i = 0; i < all.length; i++) {
       var el = all[i], st = ''; if (el === document.body || el === document.documentElement) continue;
@@ -77,15 +98,16 @@
       if (st !== 'auto' && st !== 'scroll' && st !== 'overlay') continue;
       var sh = el.scrollHeight, ch = el.clientHeight, hay = '';
       if (!(ch > 0)) continue; // v88: скелет-обёртка (ch=0) — не скролл-контейнер
-      if (sh <= ch + 50) continue; if (!el.closest('infinite-scroller.chat-history, [class*="chat-history"]')) continue;
+      if (sh <= ch + 50) continue; if (!el.closest(HISTORY_SEL)) continue;
       try { hay = el.tagName + ' ' + el.className + ' ' + el.id; } catch (e) { /* ignore */ }
       if (HINT.test(hay)) { if (!hinted || sh > hinted.height()) hinted = makeScroller(el); }
     }
-    if (hinted) return hinted;
+    if (hinted) { lastScroller = hinted; return hinted; }
     // v88: generic best-fallback удалён — на холодном старте он выбирал скелет-обёртку
     // (sh=884, ch=0) впереди ещё не набравшей высоту ленты. Кандидат теперь обязан быть
     // видимым (clientHeight > 0) и лежать под структурным якорем chat-history; иначе
     // возвращается null — «скроллить нечего» (document-фолбэка нет намеренно, v1.17).
+    lastScroller = null;
     return null;
   }
 

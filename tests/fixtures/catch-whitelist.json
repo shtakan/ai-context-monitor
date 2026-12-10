@@ -900,7 +900,7 @@
       "file": "core/gemini-hidden-scroll.js",
       "category": "best-effort-guard",
       "lines": [
-        172
+        194
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: sc.setTop(sc.height());"
     },
@@ -908,7 +908,7 @@
       "file": "core/gemini-hidden-scroll.js",
       "category": "debug-instrumentation",
       "lines": [
-        251
+        273
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var cid75 = D.getConvId(); if (cid75 && D.cacheRestoredMap.has(cid75) &&"
     },
@@ -917,7 +917,7 @@
       "category": "defensive-assignment",
       "lines": [
         43,
-        81
+        102
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: hay = el.tagName + ' ' + el.className + ' ' + el.id;"
     },
@@ -925,9 +925,9 @@
       "file": "core/gemini-hidden-scroll.js",
       "category": "event-guard",
       "lines": [
-        165,
-        166,
-        167
+        187,
+        188,
+        189
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: target.dispatchEvent(new Event('scroll', { bubbles: true }));"
     },
@@ -935,7 +935,7 @@
       "file": "core/gemini-hidden-scroll.js",
       "category": "noop-guard",
       "lines": [
-        76
+        97
       ],
       "reason": "noop-guard: единственный no-op — штатный выход из цикла/функции без восстановления; пример: st = getComputedStyle(el).overflowY;"
     },
@@ -943,8 +943,8 @@
       "file": "core/gemini-hidden-scroll.js",
       "category": "overlay-guard",
       "lines": [
-        290,
-        356
+        312,
+        378
       ],
       "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: sc.el.style.scrollBehavior = prevSmooth;"
     },
