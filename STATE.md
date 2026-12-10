@@ -24,8 +24,9 @@
   `SHA256SUMS.txt`); Chrome ZIP 3 439 698 B / `299fe51b…7438`, Firefox
   3 439 784 B / `645d2510…e4e6`, source 3 706 219 B / `8b2339ad…9980`;
   `SHA256SUMS.txt` сверен с скачанными ассетами — PASS. CI: Lint #689
-  **success**, Release ZIP #63 **success**. AMO 2.4.7 — **не загружена**
-  (нужен вход владельца в AMO). Гейты: Jest **340/5109/7**, tsc 0,
+  **success**, Release ZIP #63 **success**. AMO 2.4.7 — **одобрена и
+  опубликована** 2026-12-10 (0 errors / 5 warnings), версия видна на AMO.
+  Гейты: Jest **340/5109/7**, tsc 0,
   eslint 0/0, catch 13/13 (51/422), arch 7/**240**/0, build:prod 53 `.js`,
   size budget content 407 858/412 000, permissions 4 + 10.
 - release **2.4.6** published 2026-12-06: tag `v2.4.6` → **`d1bc5a9`**;
