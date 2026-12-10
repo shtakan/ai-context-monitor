@@ -67,18 +67,23 @@ git rev-list --objects FETCH_HEAD | findstr docs/videos
 
 ## Локальный клон
 
-Локальные ветки, которых нет на origin (`deps/globals-17.15.0`, `deps/jest-30`,
-`pr-1`, `pr-2`, `pr-3`, `pr-5`), всё ещё содержат старую историю. Remote
-`main`/теги/`feature/*`/`release/*` уже переписаны. Если старые объекты в
-локальном клоне не нужны:
+**Очищен 2026-12-10.** Удалены локальные ветки, державшие старую историю
+(`deps/globals-17.15.0`, `deps/jest-30`, `pr-1`, `pr-2`, `pr-3`, `pr-4`,
+`pr-5`, плюс временный `refs/tmp/pr1`), затем:
 
 ```powershell
-git branch -D deps/globals-17.15.0 deps/jest-30 pr-1 pr-2 pr-3 pr-5
 git reflog expire --expire=now --all
 git gc --prune=now
 ```
 
-Либо просто переклонировать репозиторий — рекомендуется всем потребителям.
+Проверка: `git rev-list --objects --all` больше не находит `docs/videos/`;
+pack локального клона — **12,95 MiB**. SHA удалённых веток сохранены в
+`D:\ai-context-monitor-backups\2026-12-10\deleted-local-branches.txt`.
+
+Remote `main`/теги/`feature/*`/`release/*` переписаны. Если старые объекты
+в другом локальном клоне не нужны — та же последовательность (удалить
+локальные ветки со старой историей → expire reflog → gc) либо просто
+переклонировать репозиторий.
 
 ## Карта коммитов `main`
 
