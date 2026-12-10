@@ -1,16 +1,23 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-06.
+Обновлено 2026-12-10 (history rewrite).
+
+> **2026-12-10: история переписана** (`git filter-repo`, удалён `docs/videos/*.mp4`).
+> SHA коммитов/тегов в старых записях ниже — из прежней истории и недействительны.
+> Актуальные: `main` = `d46966f`, `v2.4.6` = `d1bc5a9`, `v2.4.5` = `551734f`,
+> `v2.4.4` = `bde4d1f`, `v2.4.3` = `5771c28`. Полная карта:
+> `docs/HISTORY-REWRITE-2026-12-10.md`; бэкапы —
+> `D:\ai-context-monitor-backups\2026-12-10\`. Старые клоны нужно переклонировать.
 
 ## 1. Репозиторий
 
 - workspace: `ai-context-monitor-clean`
 - branch: `main` (release/updater docs; см. `git log`); release 2.4.6 =
-  `449a2d9`; release 2.4.5 = `ef4f70d`; release 2.4.4 = `1ec1e8d`;
-  previous 2.4.3 = merge `5166862`
+  `d1bc5a9`; release 2.4.5 = `551734f`; release 2.4.4 = `bde4d1f`;
+  previous 2.4.3 = merge `5771c28` (post-rewrite SHA)
 - version: **`2.4.6`** (`manifest.json`, `package.json`, `package-lock.json`)
-- release **2.4.6** published 2026-12-06: tag `v2.4.6` → **`449a2d9`**;
+- release **2.4.6** published 2026-12-06: tag `v2.4.6` → **`d1bc5a9`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.6.zip`,
   `ai-context-monitor-firefox-v2.4.6.zip`, `source-code-2.4.6.zip`,
   `SHA256SUMS.txt`); Chrome ZIP 3 439 298 B / `320c7b05…939a`, Firefox
@@ -19,7 +26,7 @@
   331/4973/7, tsc 0, eslint 0, catch 13/13, arch 7/239/0, build:prod
   53 `.js`, web-ext 0 errors/5 warnings. Evidence:
   `acceptance/04.12.26/release-2.4.6/`.
-- release **2.4.5** published 2026-12-04: tag `v2.4.5` → **`ef4f70d`**;
+- release **2.4.5** published 2026-12-04: tag `v2.4.5` → **`551734f`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.5.zip`,
   `ai-context-monitor-firefox-v2.4.5.zip`, `source-code-2.4.5.zip`,
   `SHA256SUMS.txt`); AMO 2.4.5 **одобрена и опубликована** 2026-12-04
@@ -109,23 +116,23 @@
 - **2026-12-06 deps:** Dependabot #9–#12 merged — globals 17.15.0,
   @types/chrome 0.3.9, eslint 10.16.0, jest 30.5.2; полный Jest
   330/4952/7, lint/build PASS, extension main `450fb98`.
-- release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`1ec1e8d`**;
+- release **2.4.4** published 2026-12-02: tag `v2.4.4` → **`bde4d1f`**;
   GitHub Release + 3 assets (`ai-context-monitor-v2.4.4.zip` from workflow,
   firefox/source ZIPs uploaded manually, `SHA256SUMS.txt`); AMO 2.4.4
   **одобрена и опубликована** 2026-12-02 (0 errors, 5 warnings);
   Chrome 8/8 + Firefox 3/3 live PASS
-- release **2.4.3** published 2026-12-02: tag `v2.4.3` → **`5166862`**
+- release **2.4.3** published 2026-12-02: tag `v2.4.3` → **`5771c28`**
   (merge PR #8); GitHub Release + 3 assets; AMO 2.4.3
   **одобрена и опубликована** 2026-12-02 (0 errors, 5 warnings)
-- релиз **`v2.4.2`** опубликован 2026-12-01: тег `v2.4.2` → **`a8889ed`**;
+- релиз **`v2.4.2`** опубликован 2026-12-01: тег `v2.4.2` → **`db98da0`**;
   GitHub Release + asset `ai-context-monitor-v2.4.2.zip`; AMO 2.4.2 **одобрена
   и опубликована** 2026-12-01 (0 errors, 5 warnings)
 - предыдущий релиз **`v2.4.1`** опубликован 2026-11-30:
   GitHub Release `v2.4.1` (3 ассета) + AMO 2.4.1 одобрена (0 errors,
   5 warnings); `v2.4.0` — 2026-11-27, AMO 2.4.0 одобрена
-- теги: `v2.4.5` → `ef4f70d`; `v2.4.4` → `1ec1e8d`; `v2.4.3` → `5166862`; `v2.4.2` → `a8889ed`;
-  `v2.4.1` → `718bc1e`; `v2.4.0` → `f8c2a33`; `v2.4.0-bug25` → `e85e063`;
-  `v2.2.1` → `231a3fb`; `v2.2.0` → `ab9e7b7`
+- теги (post-rewrite): `v2.4.5` → `551734f`; `v2.4.4` → `bde4d1f`; `v2.4.3` → `5771c28`; `v2.4.2` → `db98da0`;
+  `v2.4.1` → `f49554c`; `v2.4.0` → `285f573`; `v2.4.0-bug25` → `c7b526a`;
+  `v2.2.1` → `e174b20`; `v2.2.0` → `087128f`
 - CI: 2.4.5 Lint #628 **success** (`ef4f70d`); 2.4.4 Lint #607 **success** (`1ec1e8d`); Release ZIP #60 **success**;
   2.4.3 PR #8 Lint **success**; main Lint **success** (`5166862`)
 - P1 Qwen (2026-12-02): серия `2a10bb2`…`1d6042b` в `main` (HEAD `1d6042b`),

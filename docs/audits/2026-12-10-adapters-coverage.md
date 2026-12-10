@@ -1,6 +1,8 @@
 # Adapters coverage — direct-import слой (A1–A5)
 
-**Дата:** 2026-12-10. **Ветка:** `main`, база `2347311` (handoff-коммит после `cbec0d4`).
+**Дата:** 2026-12-10. **Ветка:** `main`, база `10eb1fc` (post-rewrite;
+до перезаписи — `2347311` после `cbec0d4`, см.
+`docs/HISTORY-REWRITE-2026-12-10.md`).
 **Задача A:** дать V8-coverage реальный сигнал по `adapters/*.ts`, не меняя runtime
 и classic-загрузку через `<script>`. Ниже — подзадачи A1–A5: инвентаризация,
 контракт экспорта, bootstrap, пилот Claude и остальные адаптеры.
