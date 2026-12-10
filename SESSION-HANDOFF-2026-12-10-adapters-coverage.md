@@ -1,7 +1,8 @@
 # SESSION HANDOFF — 2026-12-10 — adapters coverage + history rewrite
 
 > **2026-12-10: история переписана** (`git filter-repo`). SHA в этом файле —
-> до перезаписи. Актуально: `main` = `d46966f`; `cbec0d4` → `d8cd01f`;
+> до перезаписи. `main` после перезаписи = `d46966f` (docs-коммиты сверху;
+> фактический tip — `git log -1`); `cbec0d4` → `d8cd01f`;
 > `2347311` → `10eb1fc`; `85ff6ff` → `abc7844`. Полная карта и бэкапы:
 > `docs/HISTORY-REWRITE-2026-12-10.md`.
 
