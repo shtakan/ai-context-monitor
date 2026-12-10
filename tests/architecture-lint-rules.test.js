@@ -1,8 +1,9 @@
 /**
- * P1-1 шаг 4: правило architecture-lint `adapter-extract-via-gateway`.
+ * P1-1 шаг 4 + Фаза 4: правила architecture-lint.
  *
  * Тест гоняет РЕАЛЬНЫЙ tools/architecture-lint.mjs на временном дереве (--root):
- *   - правило ловит прямой currentAdapter.extractMessages() вне gateway/adapters;
+ *   - adapter-extract-via-gateway: прямой currentAdapter.extractMessages() вне gateway/adapters;
+ *   - core-platform-subdir: новый плоский core/<platform>-* ловится, подкаталог/shared/замороженный — нет;
  *   - санкционированные текст-пути (aiCmAdapterPassGet/Text, срез-фолбэк pass-кэша,
  *     aiCmTryGeminiDomBase) не ловятся;
  *   - существующие правила продолжают работать (chrome.* в MAIN).
@@ -53,8 +54,9 @@ describe('P1-1: architecture-lint — adapter-extract-via-gateway', function () 
     const res = runLint(null, ['--list-rules']);
     expect(res.status).toBe(0);
     expect(res.stdout).toContain('adapter-extract-via-gateway');
+    expect(res.stdout).toContain('core-platform-subdir');
     expect(res.stdout).toContain('events-catalog');
-    expect(res.stdout.trim().split(/\r?\n/)).toHaveLength(7);
+    expect(res.stdout.trim().split(/\r?\n/)).toHaveLength(8);
   });
 
   test('санкционированные пути и adapters/ — 0 нарушений', function () {
@@ -114,5 +116,58 @@ describe('P1-1: architecture-lint — adapter-extract-via-gateway', function () 
     const out = lintJson(tmp);
     expect(out.res.status).toBe(1);
     expect(out.report.violations.some(function (v) { return v.rule === 'main-no-chrome'; })).toBe(true);
+  });
+});
+
+describe('Фаза 4: architecture-lint — core-platform-subdir', function () {
+  let tmp;
+
+  beforeEach(function () {
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-cm-arch-lint-'));
+  });
+
+  afterEach(function () {
+    try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { void e; }
+  });
+
+  test('новый плоский platform-файл ловится, подкаталог и shared — нет', function () {
+    writeTree(tmp, {
+      'core/content.ts': CLEAN_CONTENT,
+      'core/content-new.ts': 'var shared = 1;\n',
+      'core/qwen/new-helper.ts': 'var nested = 1;\n',
+      'core/qwen-new-helper.ts': 'var flat = 1;\n'
+    });
+
+    const out = lintJson(tmp);
+    expect(out.res.status).toBe(1);
+    const hits = out.report.violations.filter(function (v) { return v.rule === 'core-platform-subdir'; });
+    expect(hits).toHaveLength(1);
+    expect(hits[0].file).toBe('core/qwen-new-helper.ts');
+    expect(hits[0].message).toContain('core/qwen/');
+  });
+
+  test('замороженный существующий плоский файл не ловится', function () {
+    writeTree(tmp, {
+      'core/content.ts': CLEAN_CONTENT,
+      'core/qwen-intercept.ts': 'var legacy = 1;\n',
+      'core/gemini-parse.ts': 'var legacyGemini = 1;\n'
+    });
+
+    const out = lintJson(tmp);
+    expect(out.res.status).toBe(0);
+    expect(out.report.violations).toEqual([]);
+  });
+
+  test('новый плоский файл другой платформы тоже ловится', function () {
+    writeTree(tmp, {
+      'core/content.ts': CLEAN_CONTENT,
+      'core/deepseek-extra.ts': 'var extra = 1;\n'
+    });
+
+    const out = lintJson(tmp);
+    expect(out.res.status).toBe(1);
+    expect(out.report.violations.some(function (v) {
+      return v.rule === 'core-platform-subdir' && v.file === 'core/deepseek-extra.ts';
+    })).toBe(true);
   });
 });

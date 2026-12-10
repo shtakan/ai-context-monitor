@@ -145,4 +145,19 @@ npm run test:coverage        # thresholds + coverage summary
   53 `.js`, size OK, coverage 86,10 / 73,96 / 93,19.
 
 Следующая — **Фаза 4** (политика `core/<platform>/`, без big-bang) после
-подтверждения Фазы 3 владельцем. Коммит Фазы 3 не сделан.
+подтверждения Фазы 3 владельцем. Коммит Фазы 3 — `da562ff`.
+
+## 9. Итог Фазы 4 (2026-12-10)
+
+Фаза 4 закрыта, переносов файлов нет:
+
+- `ARCHITECTURE_STANDARDS.md` — раздел «Группировка `core/` по платформам»:
+  новые платформенные файлы в `core/<platform>/`, shared-файлы остаются
+  плоскими, перенос кластера — только при следующем касании платформы;
+- `tools/architecture-lint.mjs` — правило `core-platform-subdir`: новый плоский
+  `core/<platform>-*` падает; 38 существующих путей заморожены allow-list'ом;
+- `tests/architecture-lint-rules.test.js` — 3 теста правила;
+- первый кандидат на перенос — Qwen (4 файла) при следующей задаче по Qwen;
+  big-bang 68 файлов не делали;
+- гейты: Jest **343/5128/7**, tsc 0, eslint 0/0, arch **8/240/0**,
+  build:prod 53 `.js`, size OK, coverage 86,10 / 73,96 / 93,19.

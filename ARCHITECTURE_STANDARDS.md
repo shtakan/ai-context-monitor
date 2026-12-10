@@ -196,6 +196,34 @@ Edge 153.0.4234.32, одинаковый результат). Минимальн
 - Комментарии vNN/O*/H* не чистятся ретроспективно.
 - При касании функции маркеры мигрируют в CHANGELOG; исторические приёмки — в `docs/history/RELEASE_CHECKLIST-2026-09.md`; имена переменных-артефактов (eO3D14 и т.п.) очищаются при следующем касании.
 
+## Группировка `core/` по платформам (2026-12-10, Фаза 4)
+
+**Правило:** новые платформенные файлы создаются в `core/<platform>/`
+(`qwen`, `gemini`, `deepseek`, `aistudio`, `claude`, `perplexity`,
+`google-search`). Плоские `core/<platform>-*.ts|js` — замороженное наследие,
+а не образец для новых файлов.
+
+**Что остаётся плоским:** shared-файлы, не принадлежащие одной платформе
+(`background.ts`, `content*.ts`, `state.ts`, `widget.ts`, `base-handler.ts`,
+`export-manager.ts`, `page-intercept.ts`, `metrics-dualrun.ts` и т.п.), и
+существующий `core/pagination/`.
+
+**Перенос существующего кластера:** только вместе со следующим касанием
+платформы, отдельным коммитом. В том же коммите обновляются `manifest.json`,
+`build.mjs`, `js[]`-регистрации, `tools/package-source.mjs`, тесты,
+allow-list и regex MAIN-перехватчиков в arch-lint; сначала — один кластер, не
+массовый перенос. Первый кандидат: **Qwen** (4 файла: `qwen-intercept.ts`,
+`qwen-files.ts`, `qwen-pagination.ts`, `qwen-dualrun.ts`) при следующей задаче
+по Qwen.
+
+**Big-bang 68 файлов не делаем:** пути перечислены явно в manifest/build,
+массовый diff даёт конфликты и нулевую пользовательскую ценность (рекомендация
+самого аудита).
+
+**Guard:** правило `core-platform-subdir` в `tools/architecture-lint.mjs`
+падает на новый плоский `core/<platform>-*`; 38 существующих путей заморожены
+явным allow-list'ом. При переносе кластера его пути удаляются из allow-list.
+
 ## Границы TypeScript
 - **Дата:** 2026-11-10 (аппендикс v133 handoff, спайк MAIN-мира `49c4157`).
 - **Правило:** TypeScript покрывает ISOLATED-мир, Service Worker, адаптеры и утилиты. MAIN-мир остается на JavaScript/JSDoc из-за использования `with()` и динамических `__bind`, которые несовместимы со строгой типизацией.

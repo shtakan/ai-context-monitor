@@ -113,6 +113,13 @@
   `docs/audits/2026-12-base-adapter-profile.md`. Гейты: Jest **343/5125/7**,
   tsc 0, eslint 0/0, arch 7/240/0, build:prod 53 `.js`, size OK,
   coverage 86,10 / 73,96 / 93,19.
+- **2026-12-10 Qwen audit, фаза 4 (группировка `core/`):** политика
+  `core/<platform>/` зафиксирована в `ARCHITECTURE_STANDARDS.md`; новые
+  платформенные файлы — только в подкаталоге, существующие 38 плоских путей
+  заморожены. Guard: правило arch-lint `core-platform-subdir` (+3 теста);
+  переносов файлов нет, big-bang не делали. Первый кандидат — Qwen (4 файла)
+  при следующей задаче по Qwen. Гейты: Jest **343/5128/7**, tsc 0, eslint 0/0,
+  arch **8/240/0**, build:prod 53 `.js`, size OK, coverage 86,10 / 73,96 / 93,19.
 - **2026-12-10 console-hygiene (unreleased):** новый страж
   `tests/no-bare-console-log.test.js` + `tests/fixtures/console-log-allow.json`
   (51 запись: logger-definition, always-visible, gated-printer, diag-zone,

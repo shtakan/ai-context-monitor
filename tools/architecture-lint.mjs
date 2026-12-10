@@ -52,6 +52,64 @@ const SKIP_DIRS = new Set([
 /** MAIN-перехватчики: собираются отдельными IIFE (build.mjs MAIN_INTERCEPTS). */
 const MAIN_INTERCEPT_RE = /^core\/(?:page|[a-z0-9-]+)-intercept\.(?:js|ts)$/;
 
+/**
+ * Фаза 4 (2026-12-10): новые платформенные файлы — только core/<platform>/.
+ * Плоские файлы ниже заморожены: перенос кластера делается отдельным коммитом
+ * при следующем касании платформы, а не big-bang. Список сокращается по мере
+ * переноса; новые плоские `core/<platform>-*.ts|js` падают в lint.
+ */
+const PLATFORM_PREFIXES = ['aistudio', 'claude', 'deepseek', 'gemini', 'google-search', 'perplexity', 'qwen'];
+const PLATFORM_FLAT_GRANDFATHERED = new Set([
+  'core/aistudio-dualrun.ts',
+  'core/aistudio-files.ts',
+  'core/aistudio-intercept.ts',
+  'core/claude-intercept.ts',
+  'core/deepseek-conv.js',
+  'core/deepseek-diag.js',
+  'core/deepseek-emit.js',
+  'core/deepseek-files.js',
+  'core/deepseek-ingest.js',
+  'core/deepseek-intercept.js',
+  'core/deepseek-net.js',
+  'core/deepseek-netsync.js',
+  'core/deepseek-parse.js',
+  'core/deepseek-refetch.js',
+  'core/deepseek-sse.js',
+  'core/gemini-active-refresh.js',
+  'core/gemini-archive.js',
+  'core/gemini-diag-dump.ts',
+  'core/gemini-diag.js',
+  'core/gemini-files.ts',
+  'core/gemini-hidden-scroll.js',
+  'core/gemini-ingest.js',
+  'core/gemini-intercept.js',
+  'core/gemini-loader-scroll.js',
+  'core/gemini-oracle.js',
+  'core/gemini-overlay.js',
+  'core/gemini-parse.ts',
+  'core/gemini-payload.ts',
+  'core/gemini-rpc.ts',
+  'core/gemini-spa-lifecycle.js',
+  'core/gemini-sse.js',
+  'core/gemini-state.js',
+  'core/google-search-intercept.ts',
+  'core/perplexity-intercept.ts',
+  'core/qwen-dualrun.ts',
+  'core/qwen-files.ts',
+  'core/qwen-intercept.ts',
+  'core/qwen-pagination.ts',
+]);
+
+/** Платформа плоского core-файла по префиксу; null — shared-файл или подкаталог. */
+function platformOfFlatCoreFile(file) {
+  if (!/^core\/[^/]+\.(?:js|ts)$/.test(file)) return null;
+  const name = file.slice('core/'.length);
+  for (const platform of PLATFORM_PREFIXES) {
+    if (name.startsWith(platform + '-')) return platform;
+  }
+  return null;
+}
+
 /** Швы 2.2: чистые модули без DOM/host-API (появятся в фазах 1–4). */
 const SEAM_DIRS = ['utils/messages', 'utils/metrics', 'utils/export'];
 
@@ -306,6 +364,27 @@ const RULES = [
         // Новая точка обязана быть в скобках: baseSeen = (true);
         if (node.right.extra && node.right.extra.parenthesized) return;
         ctx.bareWrites.push({ file, node });
+      });
+    },
+  },
+  {
+    id: 'core-platform-subdir',
+    description:
+      'новые платформенные файлы — core/<platform>/; плоские существующие заморожены ' +
+      'до переноса кластера (Фаза 4)',
+    applies: (file) => {
+      const platform = platformOfFlatCoreFile(file);
+      return !!platform && !PLATFORM_FLAT_GRANDFATHERED.has(file);
+    },
+    check(sourceFile, file, report) {
+      const platform = platformOfFlatCoreFile(file);
+      report({
+        file,
+        node: sourceFile.program,
+        message:
+          `новый файл платформы ${platform} должен лежать в core/${platform}/..., ` +
+          `а не плоским core/${file.slice('core/'.length)}; ` +
+          'старые плоские файлы размораживаются только переносом кластера отдельным коммитом',
       });
     },
   },
