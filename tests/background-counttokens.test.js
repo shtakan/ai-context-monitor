@@ -29,6 +29,9 @@ function loadBackground(opts) {
       warn: (...a) => logs.push(['warn', a.join(' ')]),
       error: (...a) => logs.push(['error', a.join(' ')])
     },
+    // «Подробные логи» включены: после миграции startup/prune/sweep на debugLog
+    // строки наблюдаемости печатаются только под этим флагом (utils/debug.ts:55-71).
+    window: { __aiCmDebugLogs: true },
     setTimeout: (...a) => globalThis.setTimeout(...a),
     clearTimeout: (...a) => globalThis.clearTimeout(...a),
     setInterval: (...a) => globalThis.setInterval(...a),

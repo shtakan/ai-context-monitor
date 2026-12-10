@@ -118,8 +118,8 @@ describe('resolveCurrentModel: лестница попап → DOM → сеть 
     expect(makeResolve(t.ctx).run()).toBe('gemini-2.5-flash');
     // источник — попап, а не сеть (snapshot) и не DOM
     expect(t.ctx.lastModelSourceSig).toBe('popup|gemini-2.5-flash');
-    expect(t.debugs[0]).toContain('model-source=popup');
-    expect(t.logs[0]).toContain('путь=попап');
+    expect(t.debugs.join('\n')).toContain('model-source=popup');
+    expect(t.debugs.join('\n')).toContain('путь=попап');
     // сеть по-прежнему заполняет имя снимка — это отдельный канал, не выбор модели
     expect(t.ctx.lastSnapshotModelName).toBe('Gemini 2.5 Pro');
   });
@@ -130,9 +130,9 @@ describe('resolveCurrentModel: лестница попап → DOM → сеть 
 
     expect(makeResolve(t.ctx).run()).toBe('gemini-3.6-flash');
     expect(t.ctx.lastModelSourceSig).toBe('dom|gemini-3.6-flash');
-    expect(t.debugs[0]).toContain('model-source=dom');
-    expect(t.debugs[0]).toContain('v48 dom raw="Gemini 3.6 Flash"');
-    expect(t.logs[0]).toContain('путь=dom');
+    expect(t.debugs.join('\n')).toContain('model-source=dom');
+    expect(t.debugs.join('\n')).toContain('v48 dom raw="Gemini 3.6 Flash"');
+    expect(t.debugs.join('\n')).toContain('путь=dom');
     // реальный UI-детектор отработал и обновил кэш семьи
     expect(t.ctx.geminiUiModelByFamily.flash).toBe('Gemini 3.6 Flash');
     // сеть по-прежнему заполняет имя снимка — отдельный канал (экспорт/лимит)
@@ -145,9 +145,9 @@ describe('resolveCurrentModel: лестница попап → DOM → сеть 
 
     expect(makeResolve(t.ctx).run()).toBe('gemini-2.5-pro');
     expect(t.ctx.lastModelSourceSig).toBe('snapshot|gemini-2.5-pro');
-    expect(t.debugs[0]).toContain('model-source=snapshot');
-    expect(t.debugs[0]).toContain('снимок="gemini-2.5-pro"');
-    expect(t.logs[0]).toContain('путь=сеть');
+    expect(t.debugs.join('\n')).toContain('model-source=snapshot');
+    expect(t.debugs.join('\n')).toContain('снимок="gemini-2.5-pro"');
+    expect(t.debugs.join('\n')).toContain('путь=сеть');
   });
 
   test('4) ни popup, ни сети: берётся DOM Gemini', function () {
@@ -156,9 +156,9 @@ describe('resolveCurrentModel: лестница попап → DOM → сеть 
 
     expect(makeResolve(t.ctx).run()).toBe('gemini-3.6-flash');
     expect(t.ctx.lastModelSourceSig).toBe('dom|gemini-3.6-flash');
-    expect(t.debugs[0]).toContain('model-source=dom');
-    expect(t.debugs[0]).toContain('v48 dom raw="Gemini 3.6 Flash"');
-    expect(t.logs[0]).toContain('путь=dom');
+    expect(t.debugs.join('\n')).toContain('model-source=dom');
+    expect(t.debugs.join('\n')).toContain('v48 dom raw="Gemini 3.6 Flash"');
+    expect(t.debugs.join('\n')).toContain('путь=dom');
     // реальный UI-детектор отработал и обновил кэш семьи
     expect(t.ctx.geminiUiModelByFamily.flash).toBe('Gemini 3.6 Flash');
   });
@@ -172,7 +172,7 @@ describe('resolveCurrentModel: лестница попап → DOM → сеть 
 
     expect(makeResolve(t.ctx).run()).toBe('deepseek-v3');
     expect(t.ctx.lastModelSourceSig).toBe('snapshot|deepseek-v3');
-    expect(t.logs[0]).toContain('путь=дефолт');
+    expect(t.debugs.join('\n')).toContain('путь=дефолт');
     // Gemini-ветка не выполнялась: DOM-меню есть, но кэш остался пустым
     expect(t.ctx.geminiUiModelByFamily).toEqual({});
   });
@@ -183,10 +183,10 @@ describe('resolveCurrentModel: лестница попап → DOM → сеть 
 
     expect(makeResolve(t.ctx).run()).toBe('gemini-auto');
     expect(t.ctx.lastModelSourceSig).toBe('snapshot|gemini-auto');
-    expect(t.logs[0]).toContain('путь=dom(auto)');
+    expect(t.debugs.join('\n')).toContain('путь=dom(auto)');
     // «Авто» — режим, а не модель: кэш семьи не заполняется выдуманным именем
     expect(t.ctx.geminiUiModelByFamily).toEqual({});
-    expect(t.debugs[0]).not.toContain('model-source=dom');
+    expect(t.debugs.join('\n')).not.toContain('model-source=dom');
   });
 });
 

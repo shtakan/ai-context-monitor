@@ -296,6 +296,8 @@ function loadBackground(opts) {
       warn: (...a) => logs.push(['warn', a.join(' ')]),
       error: (...a) => logs.push(['error', a.join(' ')])
     },
+    // «Подробные логи» включены: миграция byok после перехода на debugLog.
+    window: { __aiCmDebugLogs: true },
     setTimeout: (...a) => globalThis.setTimeout(...a),
     clearTimeout: (...a) => globalThis.clearTimeout(...a),
     setInterval: (...a) => globalThis.setInterval(...a),

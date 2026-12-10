@@ -88,6 +88,8 @@ function loadBackground(storage) {
       warn: (...a) => logs.push(['warn', a.join(' ')]),
       error: (...a) => logs.push(['error', a.join(' ')])
     },
+    // «Подробные логи» включены: prune/sweep после миграции идут через debugLog.
+    window: { __aiCmDebugLogs: true },
     setTimeout,
     clearTimeout,
     setInterval,

@@ -1,0 +1,107 @@
+{
+  "schema": "ai-cm/console-log-allow@1",
+  "scope": [
+    "core (кроме MAIN-мира)",
+    "adapters",
+    "options",
+    "print",
+    "utils (кроме MAIN-мира)",
+    "utils/debug.ts (явно)"
+  ],
+  "definition": "Allow-list стража tests/no-bare-console-log.test.js: строки, которым разрешено напрямую вызывать console.log/info/debug вне гейта «Подробные логи». Запись = { file, category, lines[], reason }; каждая строка обязана указывать на РЕАЛЬНЫЙ сайт (мёртвая запись валит страж). Легальные категории: (1) logger-definition — сам utils/debug.ts (computed console[level] и печать внутри aiCmDiagLine под гейтом); (2) always-visible — контракт utils/debug.ts: версия расширения, инициализация адаптеров, «база полной истории», логи экспорта и осознанно всегда видимые сигналы (потеря флага автоэкспорта, byok-настройки); (3) gated-printer — локальный принтер, который сам проверяет aiCmDebug/perf-гейт до вызова console; (4) harness-kept — SW-самопроверка PDF: изолированная песочница без debugLog (фикс 27d5efa). Всё остальное обязано идти через debugLog('log', …) или aiCmDiagLine(…) — новый bare console.log = падение.",
+  "totalEntries": 22,
+  "groups": [
+    {
+      "file": "utils/debug.ts",
+      "category": "logger-definition",
+      "lines": [
+        62,
+        69,
+        183,
+        299
+      ],
+      "reason": "Единственный легальный владелец console.*: computed console[level]/console[key] — канал A (warn/error всегда, log/info/debug под DEBUG); aiCmDiagLine/aiCmDiagWarn печатают только после проверки aiCmDiagOn()."
+    },
+    {
+      "file": "core/background.ts",
+      "category": "harness-kept",
+      "lines": [
+        146
+      ],
+      "reason": "PDF-самопроверка (фикс 27d5efa): изолированная песочница SW без debugLog; строка регистрации хелпера остаётся единственным сигналом, что MAIN-хелпер доехал."
+    },
+    {
+      "file": "core/content.ts",
+      "category": "always-visible",
+      "lines": [
+        75,
+        1000,
+        2374
+      ],
+      "reason": "Контракт utils/debug.ts: версия расширения (75), «база полной истории» (1000) и событие скачивания byok-дампа (2374) — логи экспорта/инициализации, видны всегда."
+    },
+    {
+      "file": "core/content-byok.ts",
+      "category": "always-visible",
+      "lines": [
+        147
+      ],
+      "reason": "«[byok] настройки загружены» — осознанно всегда видимый сигнал о состоянии BYOK (комментарий export-manager.ts:1042 ссылается на него как на эталон), нужен для диагностики без «Подробных логов»."
+    },
+    {
+      "file": "adapters/google-search-adapter.ts",
+      "category": "always-visible",
+      "lines": [
+        107
+      ],
+      "reason": "Инициализация адаптера — контракт utils/debug.ts («инициализация адаптеров» остаётся console.log напрямую)."
+    },
+    {
+      "file": "adapters/qwen-adapter.ts",
+      "category": "gated-printer",
+      "lines": [
+        649,
+        875
+      ],
+      "reason": "649 — node-diag под `if (diagOn)` (aiCmDebug), печатает только форму узлов и 60-символьные превью; 875 — aiCmPerfEnd, вызывается только при t0 !== 0, т.е. под гейтом sessionStorage.aiCmPerf."
+    },
+    {
+      "file": "core/export-manager.ts",
+      "category": "always-visible",
+      "lines": [
+        76,
+        1045
+      ],
+      "reason": "76 — sanitize skip, лог экспортного конвейера; 1045 — потеря флага автоэкспорта (M-13c): осознанно всегда видимая строка, антиспам одна на эпизод."
+    },
+    {
+      "file": "options/options.ts",
+      "category": "gated-printer",
+      "lines": [
+        46,
+        287,
+        828
+      ],
+      "reason": "46 — «Настройки загружены» (инициализация страницы); 287 — миграция byok-ключа; 828 — локальный aiCmPopupDiagLine, который сам возвращает false без гейта aiCmDebug. В options-бандл utils/debug.ts не входит (бюджет размера), поэтому console здесь — единственный канал."
+    },
+    {
+      "file": "print/print.ts",
+      "category": "gated-printer",
+      "lines": [
+        249,
+        277
+      ],
+      "reason": "249 — printDiag, вызывается только после printDiagOn(); 277 — «duplicate print suppressed», лог экспортного конвейера (печать)."
+    },
+    {
+      "file": "utils/export-text-builders.ts",
+      "category": "always-visible",
+      "lines": [
+        298,
+        815,
+        893
+      ],
+      "reason": "Логи экспорта (txt-roles, download trigger, download-blocked) — по контракту utils/debug.ts остаются видимыми всегда."
+    }
+  ]
+}

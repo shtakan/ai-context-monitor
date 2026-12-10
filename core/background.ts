@@ -820,7 +820,7 @@ function aiCmMigrateByokToSession() {
         }
       } catch (eSet) { swallowSoft(eSet, 'background:migrateByok-sessionWrite'); }
       aiCmPurgeLegacyByokKeys();
-      console.log('[AI CM][byok] migrated plaintext→session');
+      debugLog('log', '[AI CM][byok] migrated plaintext→session');
     });
   } catch (eMig) { swallowSoft(eMig, 'background:migrateByok-sessionRead'); }
 }
@@ -866,7 +866,7 @@ async function aiCmReadByokApiKey() {
     }
   } catch (eSet) { swallowSoft(eSet, 'background:readByokApiKey-sessionWrite'); }
   aiCmPurgeLegacyByokKeys();
-  console.log('[AI CM][byok] migrated plaintext→session');
+  debugLog('log', '[AI CM][byok] migrated plaintext→session');
   return legacy;
 }
 
@@ -1058,7 +1058,7 @@ function handleCountTokens(message: Extract<AiCmSwRequest, { type: 'COUNT_TOKENS
     // M-8 (вшивка A): путь cache-hit раньше отвечал без строки наблюдаемости —
     // несмотря на cached=1/debounced=0 в ответе, по логам нельзя было отличить
     // попадание кэша от сетевого ответа. Формат строки согласован с ok-строкой ниже.
-    console.log('[AI CM][countTokens] cache-hit model=' + model + ' tokens=' + hit.tokens + ' cached=1 debounced=0');
+    debugLog('log', '[AI CM][countTokens] cache-hit model=' + model + ' tokens=' + hit.tokens + ' cached=1 debounced=0');
     return Promise.resolve({
       ok: true,
       totalTokens: hit.tokens,
@@ -1124,12 +1124,12 @@ async function handleCountTokensRun(run: AiCmCountTokensRun): Promise<AiCmSwCoun
 
       if (response.ok) {
         lastGoodModel = cand;
-        console.log('[count-tokens] использована модель: ' + cand);
+        debugLog('log', '[count-tokens] использована модель: ' + cand);
         var json = await response.json();
         var totalTokens = (json && typeof json.totalTokens === 'number') ? json.totalTokens : 0;
         if (totalTokens > 0) countTokensCacheSet(model, text, totalTokens);
         // M-9: строка результата несёт cached=0|1 и debounced=0|1 (факт отмены предшественника).
-        console.log(logPrefix + ' ok model=' + cand + ' tokens=' + totalTokens + ' cached=0 debounced=' + isDebounced);
+        debugLog('log', logPrefix + ' ok model=' + cand + ' tokens=' + totalTokens + ' cached=0 debounced=' + isDebounced);
         return { ok: true, totalTokens: totalTokens, tokens: totalTokens, cached: 0, debounced: isDebounced };
       }
 
@@ -1141,7 +1141,7 @@ async function handleCountTokensRun(run: AiCmCountTokensRun): Promise<AiCmSwCoun
       if (abortReason === 'timeout') {
         // Таймаут: висящий запрос снят AbortController'ом. Сообщаем причину и выходим —
         // повторять кандидатов после таймаута смысла нет, content.js уходит в эвристику.
-        console.log(logPrefix + ' abort reason=timeout model=' + cand + ' debounced=' + isDebounced);
+        debugLog('log', logPrefix + ' abort reason=timeout model=' + cand + ' debounced=' + isDebounced);
         return { ok: false, error: 'timeout', reason: 'timeout', totalTokens: 0, cached: 0, debounced: isDebounced };
       }
       aiCmDiagWarn('background:handleCountTokensRun', '[count-tokens] модель ' + cand + ' fetch error: ' + (fetchError instanceof Error ? fetchError.message : String(fetchError)));
@@ -1172,10 +1172,10 @@ function aiCmHistoryEntryStale(rec: AiCmHistoryRecord | null | undefined, now: n
 }
 
 function aiCmHistoryPruneRemove(stale: string[]) {
-  if (!stale.length) { console.log('[AI CM][storage] prune removed=0'); return; }
+  if (!stale.length) { debugLog('log', '[AI CM][storage] prune removed=0'); return; }
   if (!chrome.storage || !chrome.storage.local || typeof chrome.storage.local.remove !== 'function') return;
   chrome.storage.local.remove(stale, function () {
-    console.log('[AI CM][storage] prune removed=' + stale.length);
+    debugLog('log', '[AI CM][storage] prune removed=' + stale.length);
   });
 }
 
@@ -1231,10 +1231,10 @@ function aiCmLiveTailPrune() {
           if (key.indexOf(AI_CM_LIVE_TAIL_PREFIX) !== 0) continue;
           if (aiCmLiveTailEntryStale(all[key] as Record<string, unknown>, now)) stale.push(key);
         }
-        if (!stale.length) { console.log('[AI CM][live-tail] sweep removed=0'); return; }
+        if (!stale.length) { debugLog('log', '[AI CM][live-tail] sweep removed=0'); return; }
         if (typeof chrome.storage.local.remove !== 'function') return;
         chrome.storage.local.remove(stale, function () {
-          console.log('[AI CM][live-tail] sweep removed=' + stale.length);
+          debugLog('log', '[AI CM][live-tail] sweep removed=' + stale.length);
         });
       } catch (e) {
         aiCmDiagWarn('background:liveTailPrune', '[AI CM][live-tail] sweep error:', e);
@@ -1264,10 +1264,10 @@ function aiCmProviderUsagePrune() {
           if (key.indexOf(AI_CM_PROVIDER_USAGE_PREFIX) !== 0) continue;
           if (aiCmLiveTailEntryStale(all[key] as Record<string, unknown>, now)) stale.push(key);
         }
-        if (!stale.length) { console.log('[AI CM][provider-input] sweep removed=0'); return; }
+        if (!stale.length) { debugLog('log', '[AI CM][provider-input] sweep removed=0'); return; }
         if (typeof chrome.storage.local.remove !== 'function') return;
         chrome.storage.local.remove(stale, function () {
-          console.log('[AI CM][provider-input] sweep removed=' + stale.length);
+          debugLog('log', '[AI CM][provider-input] sweep removed=' + stale.length);
         });
       } catch (e) {
         aiCmDiagWarn('background:providerUsagePrune', '[AI CM][provider-input] sweep error:', e);
@@ -1303,7 +1303,7 @@ function aiCmHistWinCount(changes: AiCmStorageChanges, keys: string[]) {
       w.count++;
       aiCmHistWin[k] = w;
       var nv = (changes[k]?.newValue) || {};
-      console.log('[AI CM][diag] o22-hist-onchanged key=' + k + ' ts=' + now +
+      debugLog('log', '[AI CM][diag] o22-hist-onchanged key=' + k + ' ts=' + now +
         ' win100ms=' + w.count + ' convId=' + (nv.convId || '(none)') +
         ' msgs=' + ((nv.messages && nv.messages.length) || 0) +
         ' updatedAt=' + (nv.updatedAt || '(нет)'));

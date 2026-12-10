@@ -82,6 +82,15 @@
   перезаписывает окно ошибки через 20 с. Tags `v1.3.11`/`v1.2.11`, canary
   5 → 25 → 100, CI зелёный. Marker-тест на 1.3.11: окно «Обновление не
   установлено» остаётся после 20 с, маркер удаляется.
+- **2026-12-10 console-hygiene (unreleased):** новый страж
+  `tests/no-bare-console-log.test.js` + `tests/fixtures/console-log-allow.json`
+  (22 записи: logger-definition, always-visible, gated-printer, harness-kept);
+  24 bare `console.log` в SW/ISOLATED переведены на `debugLog('log', …)`
+  (background 13, content-byok 6, content 1, content-model 1,
+  google-search-adapter 3). MAIN-мир (44 файла из js[]) исключён из скана —
+  следующий батч. Гейты: 341 suite / 5118 passed / 7 skipped, tsc 0,
+  eslint 0/0, arch 7/240/0, build 53 `.js`, size content 407 814/412 000,
+  background 61 446/63 000.
 - **Состояние 2026-12-10 (после сессии):** задача A закрыта — direct-import
   coverage для всех `adapters/*.ts`, общий coverage **86,10 % st / 73,96 % br**,
   per-file ratchet для 9 файлов. Задача B закрыта — `git filter-repo`, `main`

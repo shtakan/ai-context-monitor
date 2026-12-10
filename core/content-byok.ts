@@ -18,7 +18,7 @@ function requestExactTokens(fullText: string, modelId: string | null): void {
   if (aiCmIsFirefox() || !exactCountEnabled || !geminiApiKey) { netServerTokens = 0; return; }
   if (!fullText) { netServerTokens = 0; return; }
 
-  console.log('[byok-src] baseComplete=' + baseComplete +
+  debugLog('log', '[byok-src] baseComplete=' + baseComplete +
     ' baseSeen=' + baseSeen +
     ' fullIsBase=' + (fullText === baseText) +
     ' baseLen=' + baseText.length +
@@ -102,7 +102,7 @@ function requestExactTokens(fullText: string, modelId: string | null): void {
         }
       } catch (eCal) { swallowSoft(eCal, 'content:o23-calibration'); }
       netServerTokens = response.totalTokens;
-      console.log('[exact-tokens] countTokens вернул ' + response.totalTokens + ' токенов для модели ' + apiModelId);
+      debugLog('log', '[exact-tokens] countTokens вернул ' + response.totalTokens + ' токенов для модели ' + apiModelId);
       logTextProbe('post-ok:' + response.totalTokens, fullText);
       // Сохраняем точное значение в chrome.storage.local для восстановления после перезагрузки
       if (isExtensionValid()) {
@@ -111,7 +111,7 @@ function requestExactTokens(fullText: string, modelId: string | null): void {
           chrome.storage.local.set({
             'ai-cm-byok-cache': { convId: convId, text: fullText, count: response.totalTokens, ts: Date.now() }
           });
-          console.log('[byok-cache] точное значение сохранено в хранилище: ' + response.totalTokens);
+          debugLog('log', '[byok-cache] точное значение сохранено в хранилище: ' + response.totalTokens);
         } catch (e) { swallowSoft(e, 'content:requestExactTokens'); }
       }
       // Пересчитываем виджет с точным числом (кэш lastCountTokensText не даст повторному вызову уйти в API)
@@ -162,7 +162,7 @@ function loadByokSettingsAsync() {
       if (!isExtensionValid()) { resolve(false); return; }
       aiCmSwByokHasKey().then(function (hasKey) {
         geminiApiKey = aiCmByokFlag(hasKey);
-        console.log('[byok] ключ получен от SW: ' + (hasKey ? '***' : '(пусто)'));
+        debugLog('log', '[byok] ключ получен от SW: ' + (hasKey ? '***' : '(пусто)'));
         resolve(hasKey);
       });
     } catch (eByokP) { resolve(false); }
@@ -185,7 +185,7 @@ function aiCmByokKeyInvalidate(): void {
       lastCountTokensConvId = ''; // Шаг 2: чужой/отозванный ключ не оставляет авторитета
       lastCountTokensErrorText = ''; // Шаг 4: отметка отказа прошлого ключа не действует
       netServerTokens = 0; // при отключении BYOK сразу эвристика
-      console.log('[byok] ключ обновлён сообщением SW: ' + (geminiApiKey ? '***' : '(пусто)'));
+      debugLog('log', '[byok] ключ обновлён сообщением SW: ' + (geminiApiKey ? '***' : '(пусто)'));
       if (isInitialized) processAndSend();
     });
   } catch (eByokInv) { swallowSoft(eByokInv, 'content:aiCmByokKeyInvalidate'); }
@@ -204,7 +204,7 @@ function loadByokCache(): void {
     // Шаг 2: восстановленное значение принадлежит ТЕКУЩЕМУ чату (проверка entry.convId выше) —
     // без этой строки после перезагрузки страницы эвристика перебивала бы валидный кэш.
     lastCountTokensConvId = currentConvId!;
-    console.log('[byok-cache] восстановлено точное значение из хранилища: ' + entry.count + ' токенов');
+    debugLog('log', '[byok-cache] восстановлено точное значение из хранилища: ' + entry.count + ' токенов');
   });
 }
 

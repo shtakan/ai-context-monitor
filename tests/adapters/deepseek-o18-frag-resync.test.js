@@ -200,7 +200,7 @@ describe('O-18: десинхрон парсера фрагментов — си�
     expect([...types].filter((t) => t && WHITELIST.indexOf(t) === -1)).toEqual([]);
     expect(types.has('RESPONSE')).toBe(true);
     stand.dom.window.close();
-  });
+  }, 20000); // тяжёлая фикстура (1511+ дельт): под параллельными воркерами 5 с не хватает
 
   test('типоподобные СЛОВА ответа (OFFSCREEN_DOCUMENT/PARSER/URL/DOM) остаются контентом', async () => {
     const stand = makeStand(CID);

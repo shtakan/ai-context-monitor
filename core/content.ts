@@ -1470,7 +1470,7 @@ function logTextProbe(label: string, text: string): void {
       nonBase++;
     }
   }
-  console.log('[text-probe] ' + label + ' totalLen=' + totalLen + ' skelLen=' + skelLen + ' кусковБаза=' + baseHits + ' кусковНеБаза=' + nonBase);
+  debugLog('log', '[text-probe] ' + label + ' totalLen=' + totalLen + ' skelLen=' + skelLen + ' кусковБаза=' + baseHits + ' кусковНеБаза=' + nonBase);
 }
 
 // ============ T1 (v1.16): ПЕРВЫЙ ЯРУС — АРХИВ (импорт) ============

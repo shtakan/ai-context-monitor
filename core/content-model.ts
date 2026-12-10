@@ -198,7 +198,7 @@ function resolveCurrentModel(): string {
     lastResolvedModelId = modelId;
     const ctx = ModelConfig.getContextLimit(modelId);
     const eff = ModelConfig.getEffectiveLimit(modelId);
-    console.log('[model-detect] путь=' + path +
+    debugLog('log', '[model-detect] путь=' + path +
       (raw ? ', raw="' + raw + '"' : '') +
       ' → id=' + modelId + ', имя=' + (ModelConfig.getModel(modelId)?.name || modelId) +
       ', окно=' + ctx.toLocaleString() + ', порог потери деталей=' + eff.toLocaleString());

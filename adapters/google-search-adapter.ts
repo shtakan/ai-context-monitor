@@ -134,7 +134,7 @@ class GoogleSearchAdapter extends BaseAdapter {
     var hasAimfl = document.querySelector('[data-subtree="aimfl"]') !== null;
     var hasInput = document.querySelector('textarea, [contenteditable="true"]') !== null;
     var result = hasTurns || hasAimfl || hasInput;
-    console.log('[GoogleSearchAdapter] Страница диалога: ' + result);
+    debugLog('log', '[GoogleSearchAdapter] Страница диалога: ' + result);
     return result;
   }
 
@@ -146,7 +146,7 @@ class GoogleSearchAdapter extends BaseAdapter {
     try {
       var turns = document.querySelectorAll('[data-scope-id="turn"]');
       if (!turns || turns.length === 0) {
-        console.log('[GoogleSearchAdapter] Turn-контейнеров не найдено');
+        debugLog('log', '[GoogleSearchAdapter] Turn-контейнеров не найдено');
         return [];
       }
 
@@ -280,7 +280,7 @@ class GoogleSearchAdapter extends BaseAdapter {
       // Антиспам: печатаем только при изменении N сообщений.
       if (messages.length !== this._lastExtractedCount) {
         this._lastExtractedCount = messages.length;
-        console.log('[GoogleSearchAdapter] Извлечено ' + messages.length + ' сообщений');
+        debugLog('log', '[GoogleSearchAdapter] Извлечено ' + messages.length + ' сообщений');
       }
       return messages;
     } catch (error) {

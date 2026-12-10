@@ -371,6 +371,10 @@
     "count": 1,
     "reason": "static-linter"
   },
+  "tests/no-bare-console-log.test.js": {
+    "count": 1,
+    "reason": "static-linter"
+  },
   "tests/o14-reset-popup-snapshot.test.js": {
     "count": 6,
     "reason": "legacy-pin"
