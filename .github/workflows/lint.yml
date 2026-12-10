@@ -11,6 +11,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 2026-12-10 history rewrite guard: a merge/push of an old clone or a
+      # fork must not bring docs/videos/*.mp4 back into any reachable ref.
+      # The working-tree check in docs-hygiene covers the current commit only.
+      - name: No docs/videos in history (blocking)
+        run: |
+          if git rev-list --objects --all | grep -E ' docs/videos/'; then
+            echo "::error::docs/videos is reachable from git history; history rewrite regression"
+            exit 1
+          fi
+          echo "OK: docs/videos is absent from all refs"
 
       - name: Check JS syntax
         run: |

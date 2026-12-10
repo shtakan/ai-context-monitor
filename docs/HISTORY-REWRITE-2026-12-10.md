@@ -46,6 +46,9 @@
   фикстур — 339/5104 без падений. `tsc --noEmit` — 0.
 - GitHub Actions: Lint #679 **success** на `d46966f`
   (`https://github.com/shtakan/ai-context-monitor/actions/runs/48480089214`).
+- CI-гард: `.github/workflows/lint.yml` с `fetch-depth: 0` проверяет
+  `git rev-list --objects --all` и падает, если `docs/videos/` снова достижим
+  из любого ref (защита от merge старого клона/форка).
 - GitHub Releases: 59 релизов / 73 asset, манифест имён до/после идентичен.
 
 ## GitHub Support
