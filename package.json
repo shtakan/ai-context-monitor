@@ -28,6 +28,8 @@
     "desktop:check": "node tools/sync-desktop-apps.mjs --check",
     "catch:repin": "node tools/repin-catch-whitelist.mjs --check",
     "accept:compare": "node tools/accept-compare.js",
+    "dom:replay": "node tools/dom-replay.mjs",
+    "dom:replay:update": "node tools/dom-replay.mjs --update",
     "test:mutation": "node tools/mutation-check.js"
   },
   "devDependencies": {
@@ -37,6 +39,7 @@
     "globals": "^17.15.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
+    "jsdom": "^26.1.0",
     "pdfjs-dist": "6.5.438",
     "typescript": "^7.0.2"
   },

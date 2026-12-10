@@ -1,0 +1,36 @@
+{
+  "schema": "ai-cm-dom-replay/1",
+  "platform": "gemini",
+  "case": "basic-turns",
+  "fixture": "tests/fixtures/dom/gemini/basic-turns.json",
+  "domSha256": "a3a8ebc0e2a1c9fda7e09043e72096f5dc5a42d406a176f53afe8cb3b3f3c63e",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Синтетический вопрос про таблицу метрик."
+    },
+    {
+      "role": "assistant",
+      "content": "Ответ с таблицей: МетрикаЗначение metric_a12 metric_b34 total = 46"
+    },
+    {
+      "role": "assistant",
+      "content": "Второй ответ без вопроса."
+    }
+  ],
+  "model": "Gemini 2.5 Pro",
+  "counts": {
+    "messages": 3,
+    "user": 1,
+    "assistant": 2,
+    "extractMessages": 3,
+    "countMessages": 3,
+    "fullTextChars": 135
+  },
+  "roles": {
+    "user": 1,
+    "assistant": 2,
+    "sequence": "uaa"
+  },
+  "roleHash": "27b40ba6"
+}

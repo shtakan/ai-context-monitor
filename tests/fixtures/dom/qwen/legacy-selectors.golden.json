@@ -1,0 +1,32 @@
+{
+  "schema": "ai-cm-dom-replay/1",
+  "platform": "qwen",
+  "case": "legacy-selectors",
+  "fixture": "tests/fixtures/dom/qwen/legacy-selectors.json",
+  "domSha256": "380dea809d4109c7ae62ea5bcd2c1c6e10dbe0a80a279ec95dd7950a704e05bd",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Вопрос из старой сборки"
+    },
+    {
+      "role": "assistant",
+      "content": "Ответ из старой сборки"
+    }
+  ],
+  "model": null,
+  "counts": {
+    "messages": 2,
+    "user": 1,
+    "assistant": 1,
+    "extractMessages": 2,
+    "countMessages": 3,
+    "fullTextChars": 46
+  },
+  "roles": {
+    "user": 1,
+    "assistant": 1,
+    "sequence": "ua"
+  },
+  "roleHash": "544325e3"
+}

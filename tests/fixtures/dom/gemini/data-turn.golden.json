@@ -1,0 +1,32 @@
+{
+  "schema": "ai-cm-dom-replay/1",
+  "platform": "gemini",
+  "case": "data-turn",
+  "fixture": "tests/fixtures/dom/gemini/data-turn.json",
+  "domSha256": "a3da4c1fcfdd8311915c665813a868f85a34788600d9dc4c8e2dffc9134dec51",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Вопрос через data-turn"
+    },
+    {
+      "role": "assistant",
+      "content": "Ответ через data-turn"
+    }
+  ],
+  "model": "",
+  "counts": {
+    "messages": 2,
+    "user": 1,
+    "assistant": 1,
+    "extractMessages": 2,
+    "countMessages": 2,
+    "fullTextChars": 45
+  },
+  "roles": {
+    "user": 1,
+    "assistant": 1,
+    "sequence": "ua"
+  },
+  "roleHash": "544325e3"
+}

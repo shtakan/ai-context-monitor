@@ -1,0 +1,127 @@
+name: DOM fixtures
+
+# Weekly offline replay of the committed DOM corpus through real adapters.
+# A red run means selectors/roles/text drifted from the golden; it opens or
+# updates a visible issue and uploads dom-replay-report.json for triage.
+# Offline only: jsdom parses saved bodyOuterHTML, no page/network is touched.
+
+on:
+  schedule:
+    - cron: "30 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Replay DOM corpus (Qwen + Gemini)
+        id: replay
+        continue-on-error: true
+        run: node tools/dom-replay.mjs --report=dom-replay-report.json
+
+      - name: Upload replay report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dom-replay-report
+          path: dom-replay-report.json
+          if-no-files-found: warn
+
+      - name: Open or update the drift issue
+        if: steps.replay.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let failures = '- report could not be read';
+            try {
+              const report = JSON.parse(fs.readFileSync('dom-replay-report.json', 'utf8'));
+              failures = report.cases
+                .filter((c) => !c.ok)
+                .map((c) => {
+                  const detail = String(c.error || c.firstDiff || 'drift').split('\n')[0];
+                  return `- \`${c.platform}/${c.case}\`: ${detail}`;
+                })
+                .join('\n') || '- no failing case in report';
+            } catch (e) {
+              failures = `- report could not be read: ${e.message}`;
+            }
+            const title = 'dom fixtures: replay drift';
+            const body = [
+              `DOM replay drifted from the golden on ${new Date().toISOString()}.`,
+              '',
+              failures,
+              '',
+              `Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              '',
+              'Triage: inspect `dom-replay-report.json`; update the adapter or intentionally refresh the golden with `node tools/dom-replay.mjs --update`.',
+            ].join('\n');
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 100,
+            });
+            const existing = open.find((issue) => issue.title.startsWith('dom fixtures:'));
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+              });
+            }
+
+      - name: Close the drift issue when green
+        if: steps.replay.outcome == 'success'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 100,
+            });
+            const existing = open.find((issue) => issue.title.startsWith('dom fixtures:'));
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body: `DOM replay is green as of ${new Date().toISOString()}; closing.`,
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                state: 'closed',
+              });
+            }
+
+      - name: Fail when replay drifted
+        if: steps.replay.outcome == 'failure'
+        run: exit 1

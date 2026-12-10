@@ -1,0 +1,40 @@
+{
+  "schema": "ai-cm-dom-replay/1",
+  "platform": "qwen",
+  "case": "basic",
+  "fixture": "tests/fixtures/dom/qwen/basic.json",
+  "domSha256": "20d82b10aa252428c47546775ce50abd7ac48e7ac278b4553a47235182fa5579",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Синтетический вопрос: собери отчёт по трём метрикам."
+    },
+    {
+      "role": "assistant",
+      "content": "Собрал короткий отчёт.\nmetric_a: 12\nmetric_b: 34\nmetric_c: 56\nИтог: все три метрики в норме."
+    },
+    {
+      "role": "user",
+      "content": "Уточни формат вывода."
+    },
+    {
+      "role": "assistant",
+      "content": "Формат: таблица и список."
+    }
+  ],
+  "model": null,
+  "counts": {
+    "messages": 4,
+    "user": 2,
+    "assistant": 2,
+    "extractMessages": 4,
+    "countMessages": 4,
+    "fullTextChars": 193
+  },
+  "roles": {
+    "user": 2,
+    "assistant": 2,
+    "sequence": "uaua"
+  },
+  "roleHash": "3fa01a79"
+}

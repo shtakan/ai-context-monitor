@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "tool": "ai-cm-dom-snapshot-collector",
+    "version": 1,
+    "platform": "qwen",
+    "url": "https://chat.qwen.ai/c/synthetic-basic",
+    "hostname": "chat.qwen.ai",
+    "capturedAt": "2026-12-10T00:00:00.000Z",
+    "userAgent": "synthetic-dom-fixture/1.0",
+    "documentCharset": "UTF-8",
+    "bodyChildCount": 1,
+    "synthetic": true,
+    "notes": "Synthetic fixture for offline DOM replay. No personal data."
+  },
+  "bodyOuterHTML": "<body><main id=\"chat-container\">\n  <div class=\"chat-messages-container\">\n    <div class=\"qwen-chat-message-select-turn\">\n      <div class=\"qwen-chat-message-select-turn-message\">\n        <div class=\"qwen-chat-message qwen-chat-message-user\">\n          <div class=\"message-content\"><p>Синтетический вопрос: собери отчёт по трём метрикам.</p></div>\n        </div>\n      </div>\n      <div class=\"qwen-chat-message-select-turn-message\">\n        <div class=\"qwen-chat-message qwen-chat-message-assistant\">\n          <div class=\"message-content\">\n            <p>Собрал короткий отчёт.</p>\n            <pre><code>metric_a: 12\nmetric_b: 34\nmetric_c: 56</code></pre>\n            <p>Итог: все три метрики в норме.</p>\n          </div>\n        </div>\n      </div>\n    </div>\n    <div class=\"qwen-chat-message qwen-chat-message-user\">\n      <div class=\"message-content\"><p>Уточни формат вывода.</p></div>\n    </div>\n    <div class=\"qwen-chat-message qwen-chat-message-assistant\">\n      <div class=\"message-content\"><p>Формат: таблица и список.</p></div>\n    </div>\n  </div>\n  <textarea placeholder=\"Спросить Qwen\"></textarea>\n</main>\n</body>",
+  "bodyInnerText": "Синтетический вопрос: собери отчёт по трём метрикам.\nСобрал короткий отчёт.\nmetric_a: 12\nmetric_b: 34\nmetric_c: 56\nИтог: все три метрики в норме.\nУточни формат вывода.\nФормат: таблица и список.",
+  "counts": {
+    "totalNodes": 21,
+    "nodesInSerializedBody": 21,
+    "totalMessages": 12,
+    "totalTurns": 0,
+    "gsaTurns": 0,
+    "gsaUserMessages": 0,
+    "gsaAnswerNodes": 0
+  }
+}

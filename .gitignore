@@ -60,6 +60,10 @@ tools/*
 !tools/check-bundle-size.mjs
 # Qwen audit, фаза 1: markdown-сводка покрытия для Coverage workflow.
 !tools/coverage-summary.mjs
+# Qwen audit, фаза 2: offline replay DOM-корпуса (weekly workflow + npm test).
+!tools/dom-replay.mjs
+# Отчёт прогона — артефакт CI/локальной проверки, не исходник.
+/dom-replay-report.json
 # QA: стресс-тест updater'а (самодостаточный, не рабочий артефакт)
 !tools/updater-stress/
 !tools/updater-stress/*

@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "tool": "ai-cm-dom-snapshot-collector",
+    "version": 1,
+    "platform": "qwen",
+    "url": "https://chat.qwen.ai/c/synthetic-container-node",
+    "hostname": "chat.qwen.ai",
+    "capturedAt": "2026-12-10T00:00:00.000Z",
+    "userAgent": "synthetic-dom-fixture/1.0",
+    "documentCharset": "UTF-8",
+    "bodyChildCount": 1,
+    "synthetic": true,
+    "notes": "Synthetic fixture for offline DOM replay. No personal data."
+  },
+  "bodyOuterHTML": "<body><main id=\"chat-container\">\n  <div class=\"qwen-chat-message qwen-chat-message-assistant\" id=\"chat-container-node\">\n    <div class=\"qwen-chat-message qwen-chat-message-user\"><p>Первый вопрос</p></div>\n    <div class=\"qwen-chat-message qwen-chat-message-assistant\"><p>Первый ответ</p></div>\n    <div class=\"qwen-chat-message qwen-chat-message-user\"><p>Второй вопрос</p></div>\n    <div class=\"qwen-chat-message qwen-chat-message-assistant\"><p>Второй ответ</p></div>\n  </div>\n  <textarea placeholder=\"Спросить Qwen\"></textarea>\n</main>\n</body>",
+  "bodyInnerText": "Первый вопрос\nПервый ответ\nВторой вопрос\nВторой ответ",
+  "counts": {
+    "totalNodes": 11,
+    "nodesInSerializedBody": 11,
+    "totalMessages": 5,
+    "totalTurns": 0,
+    "gsaTurns": 0,
+    "gsaUserMessages": 0,
+    "gsaAnswerNodes": 0
+  }
+}

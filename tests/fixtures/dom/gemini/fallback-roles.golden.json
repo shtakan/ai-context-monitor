@@ -1,0 +1,44 @@
+{
+  "schema": "ai-cm-dom-replay/1",
+  "platform": "gemini",
+  "case": "fallback-roles",
+  "fixture": "tests/fixtures/dom/gemini/fallback-roles.json",
+  "domSha256": "35021cbbb1ebdea3ab9fba9100bea411b5c9200a2bedd0f57d3f3571018844f1",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Первый вопрос fallback-разметки"
+    },
+    {
+      "role": "user",
+      "content": "Второй вопрос fallback-разметки"
+    },
+    {
+      "role": "assistant",
+      "content": "Первый ответ fallback-разметки"
+    },
+    {
+      "role": "assistant",
+      "content": "Второй ответ fallback-разметки"
+    },
+    {
+      "role": "assistant",
+      "content": "Третий ответ fallback-разметки"
+    }
+  ],
+  "model": "",
+  "counts": {
+    "messages": 5,
+    "user": 2,
+    "assistant": 3,
+    "extractMessages": 5,
+    "countMessages": 5,
+    "fullTextChars": 160
+  },
+  "roles": {
+    "user": 2,
+    "assistant": 3,
+    "sequence": "uuaaa"
+  },
+  "roleHash": "d4f081e0"
+}

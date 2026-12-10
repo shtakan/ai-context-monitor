@@ -14,6 +14,10 @@ CI runs the same suite (plus syntax checks and `manifest.json` validation) in [.
 
 `npm run test:coverage` runs the suite with V8 coverage and enforces per-file floors from `package.json:coverageThreshold` (`adapters/*.ts` and `utils/qwen-history-parser.ts`). The weekly job [.github/workflows/coverage.yml](../.github/workflows/coverage.yml) (Monday 07:00 UTC) publishes a summary, opens an issue when a floor is missed and closes it when green. Baseline 2026-12-10 (A1–A5): **86,10 % statements / 73,96 % branches / 93,19 % functions**. Do not lower a floor — add targeted tests instead.
 
+## DOM replay fixtures
+
+`npm run dom:replay` replays the committed corpus in `tests/fixtures/dom/` through the real adapters with jsdom (`tests/helpers/adapter-direct.js`), offline and without a browser. The corpus is collector output (`meta`, `bodyOuterHTML`, `bodyInnerText`, `counts`); each case has a `<case>.golden.json` with `messages`, `counts`, `roles` and `roleHash`. Comparison uses accept-compare K1/K2, the report is `dom-replay-report.json` (gitignored). `npm test` runs the same check through `tests/dom-replay.test.js`, so drift fails on the PR rather than only in the weekly job [.github/workflows/dom-fixtures.yml](../.github/workflows/dom-fixtures.yml) (Monday 06:30 UTC). Update goldens only intentionally: `npm run dom:replay:update`. Pilot platforms: **Qwen + Gemini**; corpus rules and the add-a-platform recipe are in `tests/fixtures/dom/README.md`. Hard limit: 5 MB total, synthetic/sanitized only, no personal data.
+
 ## Test map
 
 | Test file | Covers | Key scenarios |
@@ -45,6 +49,7 @@ CI runs the same suite (plus syntax checks and `manifest.json` validation) in [.
 | `tests/claude-artifact-capture.test.js` | срез `core/claude-intercept.js` (`parseHistory`) + `content.ts`/`export-manager.ts`/`base-handler.ts` + builders | BUG-09: `tool_use(Artifact).structured_content` + `create_file.input.file_text` → per-message `artifacts`; title-only дубль склеивается с content-записью в обоих порядках; artifact-only ход сохранён; content-стадия/collect не теряют; JSON top-level `artifacts`, MD/TXT-блоки, per-message копий в JSON нет |
 | `tests/aistudio-messages-dualrun.test.js` | `core/aistudio-dualrun.ts` + `AistudioAdapter.capture()` | old merge vs canonicalize: verdict `same` на всех фикстурах; `roleHash`/`role-sequence`; diff на сыром 9A; флаг sessionStorage не включает capture при off; установщик идемпотентен |
 | `tests/accept-compare.test.js` | `tools/accept-compare.js` | K1 (каноническое равенство с игнором `exportedAt`), K2 (`roleHash` + счётчики), stable stringify, first diff path |
+| `tests/dom-replay.test.js` | `tools/dom-replay.mjs` + `tests/fixtures/dom/**` | offline jsdom-replay Qwen/Gemini через реальные адаптеры; K1/K2 против golden; лимит корпуса 5 МБ, синтетичность, отсутствие email/ключей/Bearer |
 | `tests/aistudio-export-roles.test.js` | `core/aistudio-dualrun.ts` + срезы `content.ts` | BUG-12: `aistudioDetailMessages` сохраняет роли/порядок/sections; `aiCmApplyAistudioNetBase` синхронизирует `lastDetailMessages`; `aiCmCollectExportSource` берёт роли из детали, не по индексу |
 | `tests/aistudio-export-boundaries.test.js` | `core/base-handler.ts` | BUG-13: merge assistant-сегментов идёт **до** dedupe; дубли user не склеивают разные ответы; настоящие подряд идущие сегменты склеиваются |
 | `tests/aistudio-export-dedupe.test.js` | `exportDedupeInfo` + `buildJsonFromHistory` + `aiCmExportDedupeInfoAuto` + `prepareExportMessages` | BUG-13: `removedUsers`/`foldedAssistants`; ключ `dedupe` только при изменении счёта; авто-JSON получает тот же маркер, гейт платформы — в `content.ts`, не в export-manager; файловый user-дубль (`text + [FILE:]` → тот же текст) схлопывается только для AI Studio, секции не теряются |
@@ -73,6 +78,7 @@ Sanitized, committed fixtures (`tests/fixtures/`):
 | `perplexity-thread.json` | Perplexity thread payload |
 | `searchai-folwr.json` | Google AI Search folwr JSON |
 | `aistudio/*.json` | AI Studio 2.1.4 snapshots (back/settled/fast/retest-merge/export-s1/export-s3) + `expected.json` — эталон канона 2.2 (ходы, first/last hash, `bodyHash`); `aistudio/metric4.log`, `metric5.log` — метрические последовательности |
+| `dom/<platform>/<case>.json` | Синтетический DOM-корпус Qwen/Gemini (collector-формат) + `<case>.golden.json` для offline replay; правила — `dom/README.md` |
 
 **Live personal samples pattern:** larger "live" captures from real personal accounts are gitignored (`google-folwr-sample.txt`, `gemini-network-sample.txt`, `chatgpt-conversation-sample.json`, `gemini-head-sample.txt`). Test suites that need them skip automatically when the file is absent, so CI stays green without private data while the same tests run locally when samples exist.
 

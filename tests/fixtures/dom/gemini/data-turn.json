@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "tool": "ai-cm-dom-snapshot-collector",
+    "version": 1,
+    "platform": "gemini",
+    "url": "https://gemini.google.com/app/synthetic-data-turn",
+    "hostname": "gemini.google.com",
+    "capturedAt": "2026-12-10T00:00:00.000Z",
+    "userAgent": "synthetic-dom-fixture/1.0",
+    "documentCharset": "UTF-8",
+    "bodyChildCount": 1,
+    "synthetic": true,
+    "notes": "Synthetic fixture for offline DOM replay. No personal data."
+  },
+  "bodyOuterHTML": "<body><main>\n  <div class=\"conversation-container\">\n    <div data-turn=\"user\">\n      <div class=\"user-turn\">\n        <div class=\"query-text\">Вопрос через data-turn</div>\n      </div>\n    </div>\n    <div data-turn=\"model\">\n      <div class=\"assistant-turn\">\n        <div class=\"markdown\"><p>Ответ через data-turn</p></div>\n      </div>\n    </div>\n  </div>\n  <rich-textarea></rich-textarea>\n</main>\n</body>",
+  "bodyInnerText": "Вопрос через data-turn\nОтвет через data-turn",
+  "counts": {
+    "totalNodes": 10,
+    "nodesInSerializedBody": 10,
+    "totalMessages": 0,
+    "totalTurns": 0,
+    "gsaTurns": 0,
+    "gsaUserMessages": 0,
+    "gsaAnswerNodes": 0
+  }
+}

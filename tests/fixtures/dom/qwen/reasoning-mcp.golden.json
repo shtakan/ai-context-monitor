@@ -1,0 +1,33 @@
+{
+  "schema": "ai-cm-dom-replay/1",
+  "platform": "qwen",
+  "case": "reasoning-mcp",
+  "fixture": "tests/fixtures/dom/qwen/reasoning-mcp.json",
+  "domSha256": "bc8d431614bc2405976d40969f0a1465f92a169657b845cfac12aeb2897da5d0",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Проверь файл и скажи, что внутри."
+    },
+    {
+      "role": "assistant",
+      "content": "В файле три строки.\nread_text_file\n{\"path\":\"synthetic/notes.txt\",\"lines\":3}",
+      "hiddenReasoning": "Сначала открываю файл и проверяю структуру.\n          read_text_file · 12 ms"
+    }
+  ],
+  "model": null,
+  "counts": {
+    "messages": 2,
+    "user": 1,
+    "assistant": 1,
+    "extractMessages": 2,
+    "countMessages": 2,
+    "fullTextChars": 109
+  },
+  "roles": {
+    "user": 1,
+    "assistant": 1,
+    "sequence": "ua"
+  },
+  "roleHash": "544325e3"
+}

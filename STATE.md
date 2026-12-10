@@ -95,6 +95,14 @@
   проверен `workflow_dispatch`: Coverage #2 — **success** (`9cf5b6a`);
   инструмент был в gitignore (`tools/*`) — добавлен negation и `git add -f`
   (`e808e4c` → `9cf5b6a`).
+- **2026-12-10 Qwen audit, фаза 2 (DOM-фикстуры):** корпус
+  `tests/fixtures/dom/` — 4 кейса Qwen + 3 кейса Gemini (collector-формат,
+  synthetic, ~12 КБ); `tools/dom-replay.mjs` (jsdom + direct-import адаптеры +
+  реальный `AiCmExportBuilders`) с golden K1/K2 и отчётом
+  `dom-replay-report.json`; PR-гейт `tests/dom-replay.test.js`; weekly
+  `.github/workflows/dom-fixtures.yml` (Mon 06:30 UTC) с artifact и issue при
+  drift. Гейты: Jest **342/5124/7**, tsc 0, eslint 0/0, arch 7/240/0,
+  build:prod 53 `.js`, size OK, coverage 86,10 / 73,96 / 93,19.
 - **2026-12-10 console-hygiene (unreleased):** новый страж
   `tests/no-bare-console-log.test.js` + `tests/fixtures/console-log-allow.json`
   (51 запись: logger-definition, always-visible, gated-printer, diag-zone,

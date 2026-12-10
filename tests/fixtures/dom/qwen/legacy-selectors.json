@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "tool": "ai-cm-dom-snapshot-collector",
+    "version": 1,
+    "platform": "qwen",
+    "url": "https://chat.qwen.ai/c/synthetic-legacy-selectors",
+    "hostname": "chat.qwen.ai",
+    "capturedAt": "2026-12-10T00:00:00.000Z",
+    "userAgent": "synthetic-dom-fixture/1.0",
+    "documentCharset": "UTF-8",
+    "bodyChildCount": 1,
+    "synthetic": true,
+    "notes": "Synthetic fixture for offline DOM replay. No personal data."
+  },
+  "bodyOuterHTML": "<body><main id=\"chat-container\">\n  <div class=\"qwen-chat-message-select-turn\">\n    <div data-message-id=\"legacy-1\" class=\"legacy-row\">\n      <span>Вопрос из старой сборки</span>\n    </div>\n    <div data-message-id=\"legacy-2\" class=\"legacy-row\">\n      <div class=\"markdown\"><span>Ответ из старой сборки</span></div>\n    </div>\n    <div data-message-id=\"legacy-3\" class=\"legacy-row\">.</div>\n  </div>\n  <textarea placeholder=\"Спросить Qwen\"></textarea>\n</main>\n</body>",
+  "bodyInnerText": "Вопрос из старой сборки\nОтвет из старой сборки\n.",
+  "counts": {
+    "totalNodes": 9,
+    "nodesInSerializedBody": 9,
+    "totalMessages": 1,
+    "totalTurns": 0,
+    "gsaTurns": 0,
+    "gsaUserMessages": 0,
+    "gsaAnswerNodes": 0
+  }
+}

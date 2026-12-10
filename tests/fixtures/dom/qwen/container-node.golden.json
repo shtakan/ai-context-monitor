@@ -1,0 +1,40 @@
+{
+  "schema": "ai-cm-dom-replay/1",
+  "platform": "qwen",
+  "case": "container-node",
+  "fixture": "tests/fixtures/dom/qwen/container-node.json",
+  "domSha256": "ef8a24c8d415d0296ce98b9c1311362fcf9d6e2419d50f982dc3575317f656a3",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Первый вопрос"
+    },
+    {
+      "role": "assistant",
+      "content": "Первый ответ"
+    },
+    {
+      "role": "user",
+      "content": "Второй вопрос"
+    },
+    {
+      "role": "assistant",
+      "content": "Второй ответ"
+    }
+  ],
+  "model": null,
+  "counts": {
+    "messages": 4,
+    "user": 2,
+    "assistant": 2,
+    "extractMessages": 4,
+    "countMessages": 5,
+    "fullTextChars": 53
+  },
+  "roles": {
+    "user": 2,
+    "assistant": 2,
+    "sequence": "uaua"
+  },
+  "roleHash": "3fa01a79"
+}

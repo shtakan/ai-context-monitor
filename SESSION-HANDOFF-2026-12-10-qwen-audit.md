@@ -108,3 +108,22 @@ npm run test:coverage        # thresholds + coverage summary
 - DOM-фикстуры: без личных чатов, ключей, email; размер корпуса держать малым.
 - `tools/*` игнорируется: для новых инструментов — negation в `.gitignore` и
   `git add -f`, иначе CI их не увидит.
+
+## 7. Итог Фазы 2 (2026-12-10)
+
+Фаза 2 закрыта в рабочем дереве, **без коммита** (по правилу — только по
+команде владельца):
+
+- корпус `tests/fixtures/dom/` — Qwen 4 + Gemini 3 кейса, collector-формат,
+  synthetic, ~12 КБ; golden рядом (`<case>.golden.json`), K1/K2;
+- `tools/dom-replay.mjs` — jsdom + direct-import адаптеры + реальный
+  `AiCmExportBuilders`; отчёт `dom-replay-report.json` (gitignored);
+- `tests/dom-replay.test.js` — PR-гейт + гигиена корпуса;
+- `.github/workflows/dom-fixtures.yml` — weekly + dispatch, artifact, issue;
+- `docs/TESTS.md`, `tests/fixtures/dom/README.md`, `STATE.md`,
+  `docs/decisions/2026-12-qwen-audit-backlog.md` обновлены;
+- гейты: Jest **342/5124/7**, tsc 0, eslint 0/0, arch 7/240/0, build:prod
+  53 `.js`, size OK, coverage 86,10 / 73,96 / 93,19.
+
+Следующая — **Фаза 3** (профайлер `extractMessages`/`countMessages`/
+`getFullDialogText`), только после подтверждения Фазы 2 владельцем.

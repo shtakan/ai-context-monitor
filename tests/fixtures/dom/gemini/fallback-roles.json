@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "tool": "ai-cm-dom-snapshot-collector",
+    "version": 1,
+    "platform": "gemini",
+    "url": "https://gemini.google.com/app/synthetic-fallback-roles",
+    "hostname": "gemini.google.com",
+    "capturedAt": "2026-12-10T00:00:00.000Z",
+    "userAgent": "synthetic-dom-fixture/1.0",
+    "documentCharset": "UTF-8",
+    "bodyChildCount": 1,
+    "synthetic": true,
+    "notes": "Synthetic fixture for offline DOM replay. No personal data."
+  },
+  "bodyOuterHTML": "<body><main>\n  <div class=\"conversation-container\"></div>\n  <div class=\"user-query\">Первый вопрос fallback-разметки</div>\n  <div class=\"query-text\">Второй вопрос fallback-разметки</div>\n  <div class=\"user-query\">   </div>\n  <div class=\"response-content\">Первый ответ fallback-разметки</div>\n  <div class=\"model-response\">Второй ответ fallback-разметки</div>\n  <div data-role=\"model\">Третий ответ fallback-разметки</div>\n  <rich-textarea></rich-textarea>\n</main>\n</body>",
+  "bodyInnerText": "Первый вопрос fallback-разметки\nВторой вопрос fallback-разметки\nПервый ответ fallback-разметки\nВторой ответ fallback-разметки\nТретий ответ fallback-разметки",
+  "counts": {
+    "totalNodes": 9,
+    "nodesInSerializedBody": 9,
+    "totalMessages": 0,
+    "totalTurns": 0,
+    "gsaTurns": 0,
+    "gsaUserMessages": 0,
+    "gsaAnswerNodes": 0
+  }
+}

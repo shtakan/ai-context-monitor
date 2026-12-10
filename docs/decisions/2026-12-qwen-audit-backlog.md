@@ -37,6 +37,9 @@
 
 ### Фаза 2 — weekly DOM-фикстуры (основная ценность)
 
+Статус: **закрыта 2026-12-10**. Пилот Qwen + Gemini, 7 кейсов; live-сеть
+в CI не тянется.
+
 1. Формат корпуса: `tests/fixtures/dom/<platform>/<case>.json` — выход
    коллектора (`bodyOuterHTML`, `bodyInnerText`, `counts`, `meta`).
    Лимит корпуса ~5 МБ; только синтетика или вычищенные данные (без личных
@@ -51,6 +54,30 @@
 5. Пилот: **Qwen + Gemini**. Остальные платформы — после зелёного пилота.
    Stop-условие: если jsdom не воспроизводит адаптер (нужны сеть/расширение),
    фиксируем ограничение в отчёте и не тащим live-сеть в CI.
+
+Реализация 2026-12-10:
+
+- корпус `tests/fixtures/dom/` — 4 кейса Qwen (basic, reasoning+MCP,
+  legacy-селекторы, контейнер-узел) + 3 кейса Gemini (turn-container, fallback,
+  data-turn); коллектор-формат, `meta.synthetic: true`, ~12 КБ;
+- `tools/dom-replay.mjs` — jsdom + `tests/helpers/adapter-direct.js` + реальный
+  `AiCmExportBuilders`; выход `schema/platform/case/domSha256/messages/model/
+  counts/roles/roleHash`, сравнение с `<case>.golden.json` через K1/K2;
+- `tests/dom-replay.test.js` — тот же прогон в `npm test` + гигиена корпуса
+  (5 МБ, синтетичность, нет email/ключей/Bearer);
+- `.github/workflows/dom-fixtures.yml` — weekly (Mon 06:30 UTC) +
+  `workflow_dispatch`, artifact, issue при drift, закрытие при зелёном;
+- `docs/TESTS.md`, `tests/fixtures/dom/README.md`, `package.json`
+  (`dom:replay`, `dom:replay:update`, devDependency jsdom).
+
+Ограничение jsdom: `innerText` не реализован, Qwen идёт структурным фолбэком
+(`_innerTextFallback`), `bodyInnerText` коллектора в replay не используется.
+Это зафиксировано в README корпуса; на поведение адаптера в браузере не влияет.
+Наблюдение (не фикс фазы 2): `qwen/reasoning-mcp` фиксирует текущее поведение,
+при котором `hiddenReasoning` включает текст вложенной `tool-status-card`;
+кандидат на отдельную задачу, golden пока пин.
+Гейты: Jest **342/5124/7**, tsc 0, eslint 0/0, arch 7/240/0,
+build:prod 53 `.js`, size OK, coverage **86,10 / 73,96 / 93,19**.
 
 ### Фаза 3 — профайлер `base-adapter` (решение по данным)
 
@@ -85,3 +112,6 @@
 ## Журнал
 
 - 2026-12-10 — план утверждён; начата Фаза 1.
+- 2026-12-10 — Фаза 1 закрыта: coverage ratchet, baseline, `docs/TESTS.md`.
+- 2026-12-10 — Фаза 2 закрыта: корпус Qwen+Gemini, `dom-replay.mjs`,
+  golden K1/K2, PR-гейт и weekly workflow; live-сеть не используется.

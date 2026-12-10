@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "tool": "ai-cm-dom-snapshot-collector",
+    "version": 1,
+    "platform": "qwen",
+    "url": "https://chat.qwen.ai/c/synthetic-reasoning-mcp",
+    "hostname": "chat.qwen.ai",
+    "capturedAt": "2026-12-10T00:00:00.000Z",
+    "userAgent": "synthetic-dom-fixture/1.0",
+    "documentCharset": "UTF-8",
+    "bodyChildCount": 1,
+    "synthetic": true,
+    "notes": "Synthetic fixture for offline DOM replay. No personal data."
+  },
+  "bodyOuterHTML": "<body><main id=\"chat-container\">\n  <div class=\"chat-messages-container\">\n    <div class=\"qwen-chat-message qwen-chat-message-user\">\n      <div class=\"message-content\"><p>Проверь файл и скажи, что внутри.</p></div>\n    </div>\n    <div class=\"qwen-chat-message qwen-chat-message-assistant\">\n      <div class=\"qwen-chat-thinking-panel\">\n        <div class=\"qwen-chat-thinking-header\">Завершено размышление</div>\n        <p>Сначала открываю файл и проверяю структуру.</p>\n        <div class=\"qwen-chat-thinking-tool-status-card-wraper\">\n          <span>read_text_file · 12 ms</span>\n        </div>\n      </div>\n      <div class=\"message-content\"><p>В файле три строки.</p></div>\n      <div class=\"qwen-mcp-tool-call-panel\">\n        <div class=\"qwen-mcp-tool-call-header\">read_text_file</div>\n        <button type=\"button\">Копировать</button>\n        <pre>{\"path\":\"synthetic/notes.txt\",\"lines\":3}</pre>\n      </div>\n    </div>\n  </div>\n  <textarea placeholder=\"Спросить Qwen\"></textarea>\n</main>\n</body>",
+  "bodyInnerText": "Проверь файл и скажи, что внутри.\nЗавершено размышление\nСначала открываю файл и проверяю структуру.\n          read_text_file · 12 ms\nВ файле три строки.\nread_text_file\n        Копировать\n{\"path\":\"synthetic/notes.txt\",\"lines\":3}",
+  "counts": {
+    "totalNodes": 18,
+    "nodesInSerializedBody": 18,
+    "totalMessages": 5,
+    "totalTurns": 0,
+    "gsaTurns": 0,
+    "gsaUserMessages": 0,
+    "gsaAnswerNodes": 0
+  }
+}

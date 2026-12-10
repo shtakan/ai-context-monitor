@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "tool": "ai-cm-dom-snapshot-collector",
+    "version": 1,
+    "platform": "gemini",
+    "url": "https://gemini.google.com/app/synthetic-basic-turns",
+    "hostname": "gemini.google.com",
+    "capturedAt": "2026-12-10T00:00:00.000Z",
+    "userAgent": "synthetic-dom-fixture/1.0",
+    "documentCharset": "UTF-8",
+    "bodyChildCount": 1,
+    "synthetic": true,
+    "notes": "Synthetic fixture for offline DOM replay. No personal data."
+  },
+  "bodyOuterHTML": "<body><main>\n  <div class=\"conversation-container\">\n    <turn-container>\n      <div class=\"user-query\">\n        <p>Синтетический вопрос про таблицу метрик.</p>\n      </div>\n      <div class=\"model-response\">\n        <p>Ответ с таблицей:</p>\n        <table>\n          <thead><tr><th>Метрика</th><th>Значение</th></tr></thead>\n          <tbody>\n            <tr><td>metric_a</td><td>12</td></tr>\n            <tr><td>metric_b</td><td>34</td></tr>\n          </tbody>\n        </table>\n        <pre><code>total = 46</code></pre>\n      </div>\n    </turn-container>\n    <turn-container>\n      <div class=\"user-query\">   </div>\n      <div class=\"model-response\">\n        <p>Второй ответ без вопроса.</p>\n      </div>\n    </turn-container>\n  </div>\n  <rich-textarea></rich-textarea>\n  <div class=\"model-name\">Gemini 2.5 Pro</div>\n</main>\n</body>",
+  "bodyInnerText": "Синтетический вопрос про таблицу метрик.\nОтвет с таблицей:\nМетрика\nЗначение\nmetric_a\n12\nmetric_b\n34\ntotal = 46\nВторой ответ без вопроса.\nGemini 2.5 Pro",
+  "counts": {
+    "totalNodes": 27,
+    "nodesInSerializedBody": 27,
+    "totalMessages": 0,
+    "totalTurns": 0,
+    "gsaTurns": 0,
+    "gsaUserMessages": 0,
+    "gsaAnswerNodes": 0
+  }
+}
