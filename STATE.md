@@ -51,16 +51,16 @@
   опубликованы workflow: MSI + `.sig` + `latest.json` + `SHA256SUMS.txt`;
   MSI 2 834 432 B / `cede76ca…91e6` (DS) и 2 826 240 B /
   `1fce9dbb…cc63` (Google); `.sig` проверена production pubkey
-  (minisign `ED`, keyid `346ae2c8…` / `1368c10a…`), `latest.json`
-  rollout **5** (stable), SHA256SUMS совпал, MSI properties
-  (`ProductVersion`, `UpgradeCode`, `ALLUSERS=1`) — PASS. Canary
-  5 → 25 → 100 выполнен; `latest.json` с rollout **100** (проверено
-  version+sha через endpoint, не только rollout), repo variable
-  `UPDATER_ROLLOUT` возвращён в **5** для следующего релиза. Инцидент:
-  параллельный canary-100 для DS прочитал общий temp-манифест Google
-  (version 1.2.12 в релизе DS) — исправлено повторной загрузкой DS-манифеста
-  и проверкой endpoint. Установка на машине владельца (cohort 51/95,
-  при 5/25 была бы paused) — ожидает E2E.
+  (minisign `ED`, keyid `346ae2c8…` / `1368c10a…`), SHA256SUMS совпал,
+  MSI properties (`ProductVersion`, `UpgradeCode`, `ALLUSERS=1`) — PASS.
+  Canary 5 → 25 → 100: `latest.json` в релизе — rollout **100** (проверено
+  version+sha через endpoint), repo variable `UPDATER_ROLLOUT` возвращён
+  в **5** для следующего релиза. Инцидент: параллельный canary-100 для DS
+  прочитал общий temp-манифест Google (в релизе DS оказался version 1.2.12) —
+  исправлено повторной загрузкой DS-манифеста и проверкой endpoint.
+  **E2E 2026-12-10 PASS:** DS 1.3.11 → 1.3.12 и Google 1.2.11 → 1.2.12
+  установлены (registry `DisplayVersion`, `updater.log`: update available →
+  signature verified → installing); встроенное расширение 2.4.7.
 - Desktop apps (2026-12-06): DeepSeek-Monitor **1.3.9** (main `0431cd7`,
   tag `v1.3.9` → `0431cd7`), Google-AI-Monitor **1.2.9** (master `d8c2960`,
   tag `v1.2.9` → `d8c2960`); встроенное расширение **2.4.6**; MSI SHA-256
@@ -612,6 +612,14 @@ Evidence: `acceptance/04.12.26/p2-2-tail/`. **P2-2 закрыт полность
 `doAutoExportDownload`, `applyHistoryPayload`, `processAndSend`.
 
 ## 4. Живая приёмка
+
+- **Desktop 1.3.12/1.2.12 live 2026-12-10:** DeepSeek-Monitor 1.3.11 → 1.3.12,
+  Google-AI-Monitor 1.2.11 → 1.2.12; «Доступно обновление» → download →
+  minisign verified → «Перезапустить и установить» → UAC → версия в registry
+  `DisplayVersion` 1.3.12 / 1.2.12. Встроенное расширение 2.4.7. Первый
+  canary-100 для DS отдал google-манифест (race temp-файла); после перезалива
+  DS-манифеста check нашёл 1.3.12. Disk-full сообщение отдельным прогоном
+  не воспроизводилось (unit `friendly_errors_cover_disk_full` PASS).
 
 - **2.4.5 live 2026-12-04:** Chrome **8/8 PASS** (ChatGPT 0.3 %, Gemini 28.3 %,
   DeepSeek 0.2 %, Claude 0.2 %, Perplexity 0.0 %, GSA 0.2 %, Qwen **22.2 %**,
