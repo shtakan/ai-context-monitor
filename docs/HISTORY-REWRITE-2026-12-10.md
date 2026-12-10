@@ -48,6 +48,15 @@
   (`https://github.com/shtakan/ai-context-monitor/actions/runs/48480089214`).
 - GitHub Releases: 59 релизов / 73 asset, манифест имён до/после идентичен.
 
+## GitHub Support
+
+- Тикет: **#5127064** («Sensitive data removal (Repositories)»), открыт
+  2026-12-10, статус **Open**, приоритет **Low**.
+- Запрошены: dereference/delete `refs/pull/1..12`, server-side GC и удаление
+  cached views. Ждём ответ Support; повторный тикет не создавать.
+- После ответа проверить: `git fetch origin refs/pull/7/head` +
+  `git rev-list --objects FETCH_HEAD | findstr docs/videos` — должно быть пусто.
+
 ## Ограничение: `refs/pull/*`
 
 GitHub хранит закрытые PR как скрытые refs `refs/pull/1..12/head`. Force-push
