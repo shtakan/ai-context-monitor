@@ -86,6 +86,12 @@
   перезаписывает окно ошибки через 20 с. Tags `v1.3.11`/`v1.2.11`, canary
   5 → 25 → 100, CI зелёный. Marker-тест на 1.3.11: окно «Обновление не
   установлено» остаётся после 20 с, маркер удаляется.
+- **2026-12-10 Qwen audit backlog:** план утверждён —
+  `docs/decisions/2026-12-qwen-audit-backlog.md` (порядок: coverage →
+  DOM-фикстуры → профайлер base-adapter → политика `core/`). Фаза 1 закрыта:
+  `coverage.yml` — ratchet с issue и step summary, `tools/coverage-summary.mjs`,
+  baseline **86,10 / 73,96 / 93,19** зафиксирован в `docs/TESTS.md`
+  (`npm run test:coverage` — зелёный, 341 suite / 5122 passed).
 - **2026-12-10 console-hygiene (unreleased):** новый страж
   `tests/no-bare-console-log.test.js` + `tests/fixtures/console-log-allow.json`
   (51 запись: logger-definition, always-visible, gated-printer, diag-zone,

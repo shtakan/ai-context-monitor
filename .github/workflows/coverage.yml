@@ -1,8 +1,9 @@
 name: Coverage
 
-# Weekly visibility for parser/ and adapters/, not a PR gate: the current
-# baseline is low (5.07% statements), so a hard threshold would be noise until
-# targeted tests land. Keep the trend visible and set a threshold later.
+# Weekly ratchet for parser/ and adapters/. Per-file floors live in
+# package.json:coverageThreshold and are enforced by `jest --coverage`: a red
+# run means coverage dropped below a pinned floor. The job opens/updates a
+# visible issue and fails, so a regression never passes silently.
 
 on:
   schedule:
@@ -11,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   coverage:
@@ -28,12 +30,86 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Coverage (parser + adapters)
+      - name: Coverage (parser + adapters) — threshold ratchet
+        id: coverage
+        continue-on-error: true
         run: npm run test:coverage
 
+      - name: Publish coverage summary
+        if: always()
+        run: node tools/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload coverage summary
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-summary
           path: coverage/coverage-summary.json
-          if-no-files-found: error
+          if-no-files-found: warn
+
+      - name: Open or update the coverage issue
+        if: steps.coverage.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = 'coverage: ratchet is below the pinned floor';
+            const body = [
+              `Coverage thresholds failed on ${new Date().toISOString()}.`,
+              '',
+              `Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              '',
+              'Fix the regression or add targeted tests; do not lower `coverageThreshold`.',
+            ].join('\n');
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 100,
+            });
+            const existing = open.find((issue) => issue.title.startsWith('coverage:'));
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+              });
+            }
+
+      - name: Close the coverage issue when green
+        if: steps.coverage.outcome == 'success'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 100,
+            });
+            const existing = open.find((issue) => issue.title.startsWith('coverage:'));
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body: `Coverage ratchet is green as of ${new Date().toISOString()}; closing.`,
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                state: 'closed',
+              });
+            }
+
+      - name: Fail when the ratchet is red
+        if: steps.coverage.outcome == 'failure'
+        run: exit 1

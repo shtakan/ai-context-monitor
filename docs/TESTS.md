@@ -10,6 +10,10 @@ npm test
 
 CI runs the same suite (plus syntax checks and `manifest.json` validation) in [.github/workflows/lint.yml](../.github/workflows/lint.yml) on every push to `main` and on pull requests.
 
+## Coverage ratchet
+
+`npm run test:coverage` runs the suite with V8 coverage and enforces per-file floors from `package.json:coverageThreshold` (`adapters/*.ts` and `utils/qwen-history-parser.ts`). The weekly job [.github/workflows/coverage.yml](../.github/workflows/coverage.yml) (Monday 07:00 UTC) publishes a summary, opens an issue when a floor is missed and closes it when green. Baseline 2026-12-10 (A1–A5): **86,10 % statements / 73,96 % branches / 93,19 % functions**. Do not lower a floor — add targeted tests instead.
+
 ## Test map
 
 | Test file | Covers | Key scenarios |

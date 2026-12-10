@@ -1,0 +1,87 @@
+# План — Qwen Code audit backlog (отложенные пункты)
+
+Дата: 2026-12-10. Статус: **план утверждён, реализация по фазам**.
+Источник: `docs/audits/2026-12-09-qwen-code.md`, раздел «Что отложено».
+Релизы на время работ приостановлены; изменения идут в `main` маленькими
+коммитами, по одной фазе.
+
+## Контекст
+
+Внешний аудит Qwen Code оставил четыре пункта. Разведка 2026-12-10 (read-only)
+показала, что пункты разного класса:
+
+| Пункт | Факт | Класс |
+| --- | --- | --- |
+| Группировка `core/` | 68 плоских файлов; пути перечислены в `manifest.json`, `build.mjs`, `js[]` регистраций, `package-source.mjs` и тестах | механический рефакторинг |
+| Общий pipeline в `base-adapter` | 187 строк, только `_getTextContent`/`_safeQuerySelector(All)`/`countMessages`; адаптеры принципиально разные (DOM vs история) | измерение |
+| Weekly DOM-фикстуры | есть коллектор `tools/ai-cm-dom-snapshot-collector.js`, `accept-compare`, 10 HTML-фикстур; нет replay-раннера и workflow | инфраструктура |
+| Coverage-ratchet адаптеров | direct-import A1–A5 сделаны, per-file thresholds в `package.json`, weekly `coverage.yml` есть | закрытие контура |
+
+## Решение
+
+Порядок: **1) coverage-контур → 2) DOM-фикстуры → 3) профайлер base-adapter →
+4) политика группировки `core/`**. Каждая фаза — отдельный коммит и гейты;
+следующая начинается после подтверждения предыдущей.
+
+### Фаза 1 — coverage-контур (закрыть долг, без нового кода продукта)
+
+- `coverage.yml`: убрать устаревший комментарий про 5,07 %, публиковать
+  summary в `$GITHUB_STEP_SUMMARY`, при падении thresholds создавать/обновлять
+  issue (образец — `audit.yml`), при зелёном прогоне закрывать его.
+- Зафиксировать baseline: **86,10 % st / 73,96 % br / 93,19 % fn** (2026-12-10,
+  A1–A5). Правило: порог не снижаем; новый адаптер получает запись в
+  `coverageThreshold`.
+- `docs/TESTS.md`: короткая секция «Coverage ratchet» с командой и правилом.
+- Гейты: `npm run test:coverage`, docs-hygiene, `actionlint`-совместимость
+  (YAML проверяется глазами + прогоном workflow_dispatch после пуша).
+
+### Фаза 2 — weekly DOM-фикстуры (основная ценность)
+
+1. Формат корпуса: `tests/fixtures/dom/<platform>/<case>.json` — выход
+   коллектора (`bodyOuterHTML`, `bodyInnerText`, `counts`, `meta`).
+   Лимит корпуса ~5 МБ; только синтетика или вычищенные данные (без личных
+   чатов, ключей, email).
+2. `tools/dom-replay.mjs`: jsdom + реальные адаптеры через существующий
+   `tests/helpers/adapter-direct.js`; на выходе export-like JSON
+   (`messages`, роли, counts, `roleHash`).
+3. Golden-эталоны рядом с кейсами; сравнение через `accept-compare` (K1/K2),
+   отчёт `dom-replay-report.json`.
+4. `.github/workflows/dom-fixtures.yml`: weekly + `workflow_dispatch`,
+   artifact с отчётом, issue при drift (по образцу `audit.yml`).
+5. Пилот: **Qwen + Gemini**. Остальные платформы — после зелёного пилота.
+   Stop-условие: если jsdom не воспроизводит адаптер (нужны сеть/расширение),
+   фиксируем ограничение в отчёте и не тащим live-сеть в CI.
+
+### Фаза 3 — профайлер `base-adapter` (решение по данным)
+
+- Замер `extractMessages` / `countMessages` / `getFullDialogText` по адаптерам
+  на DOM-фикстурах и, где доступно, на живых страницах.
+- Критерий выноса в базу: шаг повторяется ≥3 раз и даёт ≥30 % времени
+  extraction. Иначе — ADR «no-go» с цифрами, код не трогаем.
+- Deliverable: `docs/audits/2026-12-base-adapter-profile.md` + решение.
+
+### Фаза 4 — группировка `core/` (политика, не big-bang)
+
+- `ARCHITECTURE_STANDARDS.md`: новые файлы платформы создаются в
+  `core/<platform>/`; перенос существующего кластера — только вместе со
+  следующим касанием платформы, отдельным коммитом.
+- Первый перенос-кандидат — Qwen (4 файла) при следующей задаче по Qwen.
+- Big-bang перенос 68 файлов **не делаем**: риск конфликтов и нулевая
+  пользовательская ценность, рекомендация самого аудита.
+
+## Stop-условия
+
+- Любая фаза ломает гейты (`npm test`, tsc, eslint, arch, build, size) —
+  откат коммита, разбор, продолжение только после зелёного.
+- DOM-фикстуры требуют реальных сетевых запросов — стоп, только offline.
+- Профайлер не даёт воспроизводимых цифр — фиксируем ограничение, не выносим.
+
+## Гейты каждой фазы
+
+`npm test`, `npx tsc --noEmit`, `npm run lint:strict`, `npm run lint:baseline`,
+`npm run lint:arch`, `npm run build:prod`, `npm run check:size`,
+`npx jest tests/docs-hygiene.test.js --coverage=false`.
+
+## Журнал
+
+- 2026-12-10 — план утверждён; начата Фаза 1.
