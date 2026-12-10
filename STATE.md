@@ -53,9 +53,12 @@
   (minisign `ED`, keyid `346ae2c8…` / `1368c10a…`), `latest.json`
   rollout **5** (stable), SHA256SUMS совпал, MSI properties
   (`ProductVersion`, `UpgradeCode`, `ALLUSERS=1`) — PASS. Canary
-  5 → 25 → 100 выполнен; `latest.json` с rollout **100** (CDN проверен
-  cache-buster'ом), repo variable `UPDATER_ROLLOUT` возвращён в **5**
-  для следующего релиза. Установка на машине владельца (cohort 51/95,
+  5 → 25 → 100 выполнен; `latest.json` с rollout **100** (проверено
+  version+sha через endpoint, не только rollout), repo variable
+  `UPDATER_ROLLOUT` возвращён в **5** для следующего релиза. Инцидент:
+  параллельный canary-100 для DS прочитал общий temp-манифест Google
+  (version 1.2.12 в релизе DS) — исправлено повторной загрузкой DS-манифеста
+  и проверкой endpoint. Установка на машине владельца (cohort 51/95,
   при 5/25 была бы paused) — ожидает E2E.
 - Desktop apps (2026-12-06): DeepSeek-Monitor **1.3.9** (main `0431cd7`,
   tag `v1.3.9` → `0431cd7`), Google-AI-Monitor **1.2.9** (master `d8c2960`,
