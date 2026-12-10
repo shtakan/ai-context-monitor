@@ -1,0 +1,30 @@
+{
+  "schema": "ai-cm/platform-registry@1",
+  "platforms": [
+    {
+      "id": "qwen",
+      "label": "Qwen",
+      "adapter": "qwen-adapter",
+      "matches": [
+        "https://chat.qwen.ai/*"
+      ],
+      "registrationId": "ai-cm-qwen-intercept-v5",
+      "unregisterIds": [
+        "ai-cm-qwen-intercept",
+        "ai-cm-qwen-intercept-v2",
+        "ai-cm-qwen-intercept-v3",
+        "ai-cm-qwen-intercept-v4"
+      ],
+      "scripts": [
+        "utils/debug.js",
+        "core/qwen/pagination.js",
+        "core/qwen/files.js",
+        "core/qwen/intercept.js"
+      ],
+      "entry": "core/qwen/intercept.ts",
+      "runAt": "document_start",
+      "world": "MAIN",
+      "allFrames": false
+    }
+  ]
+}

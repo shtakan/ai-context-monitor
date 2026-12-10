@@ -298,7 +298,8 @@ export default [
       'core/claude-intercept.js',
       'core/perplexity-intercept.js',
       'core/google-search-intercept.js',
-      'core/qwen/intercept.js',
+      'core/qwen/intercept.ts',
+      'core/platforms/registry.ts',
       'options/options.ts',
     ],
     languageOptions: {

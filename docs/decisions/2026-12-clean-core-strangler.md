@@ -1,7 +1,7 @@
 # Clean core через strangler — план (2026-12-10)
 
-Статус: **Phase 1 (Qwen move-only) завершена 2026-12-10; Phase 2 ожидает
-подтверждения**. Инвентаризация и baseline:
+Статус: **Phase 2 (registry-driven проводка) завершена 2026-12-10; Phase 3
+ожидает подтверждения**. Инвентаризация и baseline:
 [`2026-12-clean-core-phase0.md`](2026-12-clean-core-phase0.md).
 
 ## 1. Зачем
@@ -105,21 +105,27 @@ fullText 12,21 ms / base 2,62 % — в пределах шума baseline. Chrom
 ### Phase 2 — registry-driven проводка (1–2 дня)
 
 - `core/platforms/registry.json`: Qwen-дескриптор (id, matches, adapter,
-  scripts, entry, runAt/world, порядок).
-- `types/platform.d.ts`: `PlatformDescriptor`, `PlatformRegistration`.
-- `core/platforms/registry.ts`: типизированная обёртка, валидация.
+  scripts, entry, runAt/world, порядок, unregisterIds).
+- `core/platforms/registry.ts`: generated-снимок с `PlatformDescriptor` и
+  `PLATFORM_REGISTRY` без import'ов (runtime/тестовые песочницы).
+- `tools/gen-platform-registry.mjs` + `npm run gen:check`: валидация файлов,
+  id/matches/registrationId, порядка scripts и drift generated-файла.
 - `core/background.ts`: Qwen-блок заменён циклом по registry; старые id
   снимаются по списку из дескриптора.
 - `build.mjs`: `MAIN_INTERCEPTS` и runtime-список выводятся из registry.
 - `tsconfig.json`: `core/qwen/**/*.ts`, `core/platforms/**/*.ts` вместо
   ручных Qwen-путей.
-- `eslint.config.mjs`: glob-пути вместо ручных.
-- `tools/check-platform-wiring.mjs` + `npm run gen:check`: файлы существуют,
-  id/матчи уникальны, порядок валиден, build-output совпадает.
-- Тесты: registry-валидация, `js[]`-порядок, id-uniqueness, build-output.
+- `eslint.config.mjs`: актуальные Qwen/registry пути.
+- Тесты: registry-валидация, `js[]`-порядок, id/scripts, generated drift;
+  `gen:check` добавлен в CI lint.
 
 **Гейт:** ни одного ручного Qwen-пути в `build.mjs`/`background.ts`;
-`gen:check` в локальных гейтах; Qwen-поведение и goldens прежние.
+`gen:check` в CI; Qwen-поведение и goldens прежние.
+
+**Результат 2026-12-10:** выполнено. `registry.json` — SSOT, `registry.ts`
+генерируется; background/build читают registry; allow-list arch-lint 34;
+`gen:check` в `lint.yml`; Qwen goldens 4/4; все 344 suite / 5130 passed.
+Chrome smoke — на этапе приёмки после Phase 5.
 
 ### Phase 3 — типизированный контракт платформы (1 день)
 

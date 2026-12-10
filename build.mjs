@@ -159,6 +159,16 @@ function readJSON(relPath) {
   }
 }
 
+/** Clean core Phase 2: платформенные регистрации — единый SSOT. */
+const PLATFORM_REGISTRY_REL = 'core/platforms/registry.json';
+function platformRegistry() {
+  const data = readJSON(PLATFORM_REGISTRY_REL);
+  if (!data || !Array.isArray(data.platforms) || data.platforms.length === 0) {
+    fail(`${PLATFORM_REGISTRY_REL}: platforms[] is missing/empty`);
+  }
+  return data.platforms;
+}
+
 // Статические зависимости background-бандла, склеиваемые ДО esbuild в одну область
 // видимости. Здесь остаётся только то, что не умеет ESM: классический IIFE, который
 // публикует window-API. importScripts в сборке запрещён: API только воркера, поэтому
@@ -187,8 +197,15 @@ const MAIN_INTERCEPTS = [
   'core/claude-intercept.ts',
   'core/perplexity-intercept.ts',
   'core/google-search-intercept.ts',
-  'core/qwen/intercept.ts',
 ];
+
+// Clean core Phase 2: MAIN-entry платформ добавляются из registry, а не
+// дублируются здесь. Qwen — первый пилот; следующие платформы появляются
+// автоматически вместе с записью в core/platforms/registry.json.
+for (const platform of platformRegistry()) {
+  if (!platform.entry) fail(`${PLATFORM_REGISTRY_REL}: ${platform.id}: entry is missing`);
+  if (!MAIN_INTERCEPTS.includes(platform.entry)) MAIN_INTERCEPTS.push(platform.entry);
+}
 
 /**
  * Ph2, шаг debug.js: модуль переведён на ESM (R1), поэтому подменять его
@@ -669,6 +686,11 @@ function runtimeRegisteredFiles() {
   }
   for (const m of src.matchAll(/importScripts\(\s*["']([^"']+)["']\s*\)/g)) {
     out.add(m[1].replace(/^\/+/, ''));
+  }
+  // Clean core Phase 2: registry-driven js[] больше не живут литералами в
+  // background.ts, поэтому runtime-файлы платформ добавляются из SSOT.
+  for (const platform of platformRegistry()) {
+    for (const script of platform.scripts || []) out.add(script);
   }
   if (out.size === 0) {
     fail(`${BACKGROUND_SRC}: no registerContentScripts js[] / importScripts path found`);

@@ -22,7 +22,7 @@
       "file": "core/background.ts",
       "category": "a-class-critical",
       "lines": [
-        131
+        132
       ],
       "reason": "v2.0.37 fix B: PDF self-check failure must stay visible in the SW console (no diag ring on this path). One shared warn site covers register / executeScript / not-ready reasons."
     },
@@ -30,7 +30,7 @@
       "file": "core/background.ts",
       "category": "a-class-critical",
       "lines": [
-        516
+        496
       ],
       "reason": "A-class: registerContentScripts failure is critical; not migrated"
     },

@@ -128,6 +128,14 @@
   **343/5128/7**, tsc 0, eslint 0/0, arch **8/240/0**, build:prod 53 `.js`,
   size OK (background 61 510/63 000), coverage 86,10 / 73,96 / 93,19; Qwen
   profile 13,23 / 0,22 / 12,21 ms, base 2,62 %.
+- **2026-12-10 Clean core, Phase 2 (registry-driven проводка):**
+  `core/platforms/registry.json` — SSOT; `registry.ts` — generated снимок;
+  `core/background.ts` регистрирует платформы циклом по registry, `build.mjs`
+  выводит `MAIN_INTERCEPTS`/runtime-файлы; `tsconfig`/eslint — wildcard-пути;
+  `npm run gen:check` в lint.yml. Qwen-блок в background удалён; поведение и
+  goldens не менялись. Гейты: Jest **344/5130/7**, tsc 0, eslint 0/0,
+  arch **8/241/0**, build:prod 53 `.js`, background 61 642/63 000,
+  coverage 86,10 / 73,96 / 93,19.
 - **2026-12-10 console-hygiene (unreleased):** новый страж
   `tests/no-bare-console-log.test.js` + `tests/fixtures/console-log-allow.json`
   (51 запись: logger-definition, always-visible, gated-printer, diag-zone,

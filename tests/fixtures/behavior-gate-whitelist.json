@@ -504,7 +504,7 @@
     "reason": "legacy-pin"
   },
   "tests/qwen-provider-wiring.test.js": {
-    "count": 42,
+    "count": 46,
     "reason": "legacy-pin"
   },
   "tests/qwen-r4-files-only.test.js": {

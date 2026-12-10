@@ -64,6 +64,8 @@ tools/*
 !tools/dom-replay.mjs
 # Qwen audit, фаза 3: профайлер DOM-путей адаптеров (audit-документ).
 !tools/adapter-profile.mjs
+# Clean core, фаза 2: генератор platform registry (SSOT -> registry.ts).
+!tools/gen-platform-registry.mjs
 # Отчёт прогона — артефакт CI/локальной проверки, не исходник.
 /dom-replay-report.json
 /adapter-profile-report.json

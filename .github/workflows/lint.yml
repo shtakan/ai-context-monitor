@@ -73,6 +73,11 @@ jobs:
       - name: Architecture lint (AST, blocking)
         run: npm run lint:arch
 
+      # Clean core Phase 2: registry.json — SSOT, registry.ts — generated snapshot.
+      # Drift between them is a CI failure, not a silent runtime surprise.
+      - name: Platform registry drift (blocking)
+        run: npm run gen:check
+
       # esbuild only transpiles — type-checking stays on tsc (Phase 1 contract).
       - name: Type-check
         run: npx tsc --noEmit

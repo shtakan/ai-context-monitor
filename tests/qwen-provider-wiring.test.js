@@ -26,6 +26,8 @@ const manifest = JSON.parse(read('manifest.json'));
 const manifestRaw = read('manifest.json');
 const background = read('core/background.ts');
 const content = read('core/content.ts');
+const registry = JSON.parse(read('core/platforms/registry.json'));
+const qwenPlatform = registry.platforms.find(function (p) { return p.id === 'qwen'; });
 const modelConfigRaw = read('utils/model-config.ts');
 const ModelConfig = require('./helpers/load-esm.js').loadEsm('utils/model-config.ts');
 const Builders = require('./helpers/load-esm.js').loadEsmGlobal('utils/export-text-builders.ts', 'AiCmExportBuilders');
@@ -106,38 +108,41 @@ describe('O-35: manifest.json — Qwen добавлен, прежние серв
   });
 });
 
-describe('O-35/O-53/R2: core/background.ts — регистрация перехватчика Qwen в MAIN-мире', function () {
-  test('новый id зарегистрирован с MAIN-миром и document_start', function () {
-    const m = /id: 'ai-cm-qwen-intercept-v5',[\s\S]*?matches: \['https:\/\/chat\.qwen\.ai\/\*'\],[\s\S]*?js: \[([^\]]*)\],[\s\S]*?runAt: 'document_start',[\s\S]*?world: 'MAIN'/.exec(background);
-    expect(m).not.toBeNull();
+describe('O-35/O-53/R2: registry — регистрация перехватчика Qwen в MAIN-мире', function () {
+  test('Qwen-дескриптор: id, matches, entry, runAt/world и порядок scripts', function () {
+    expect(qwenPlatform).toBeTruthy();
+    expect(qwenPlatform.registrationId).toBe('ai-cm-qwen-intercept-v5');
+    expect(qwenPlatform.matches).toEqual(['https://chat.qwen.ai/*']);
+    expect(qwenPlatform.entry).toBe('core/qwen/intercept.ts');
+    expect(qwenPlatform.runAt).toBe('document_start');
+    expect(qwenPlatform.world).toBe('MAIN');
+    expect(qwenPlatform.allFrames).toBe(false);
+
+    const scripts = qwenPlatform.scripts;
     // Ph2: utils/stream-frames.ts — ESM-модуль, esbuild вшивает его в core/qwen/intercept.js.
-    expect(m[1]).not.toContain('utils/stream-frames.ts');
-    // O-53: модуль пагинации едет ПЕРЕД перехватчиком (перехватчик читает window.AiCmQwenPagination).
-    expect(m[1]).toContain('core/qwen/pagination.js');
-    // R2: модуль вложений — ПЕРЕД перехватчиком: он объявляет window.AiCmQwenFiles при
-    // загрузке, а перехватчик делает __bind и читает секции файлов синхронно при emit.
-    expect(m[1]).toContain('core/qwen/files.js');
-    expect(m[1]).toContain('core/qwen/intercept.js');
-    // порядок: утилита кадров, пагинация, вложения — объявлены ПЕРЕД перехватчиком
-    expect(m[1].indexOf('utils/debug.ts')).toBeLessThan(m[1].indexOf('core/qwen/pagination.js'));
-    // Ph2: пакет ровно из четырёх скриптов — утилита кадров больше не отдельный файл.
-    expect((m[1].match(/\.js'/g) || []).length).toBe(4);
-    expect(m[1].indexOf('core/qwen/pagination.js')).toBeLessThan(m[1].indexOf('core/qwen/files.js'));
-    expect(m[1].indexOf('core/qwen/files.js')).toBeLessThan(m[1].indexOf('core/qwen/intercept.js'));
+    expect(scripts).not.toContain('utils/stream-frames.ts');
+    // O-53: модуль пагинации едет ПЕРЕД перехватчиком.
+    expect(scripts).toContain('core/qwen/pagination.js');
+    // R2: модуль вложений — ПЕРЕД перехватчиком.
+    expect(scripts).toContain('core/qwen/files.js');
+    expect(scripts).toContain('core/qwen/intercept.js');
+    expect(scripts[0]).toBe('utils/debug.js');
+    expect(scripts.indexOf('core/qwen/pagination.js')).toBeLessThan(scripts.indexOf('core/qwen/files.js'));
+    expect(scripts.indexOf('core/qwen/files.js')).toBeLessThan(scripts.indexOf('core/qwen/intercept.js'));
+    expect(scripts).toHaveLength(4);
   });
 
-  test('идемпотентность как у остальных: гард по ids.indexOf + registerSafe + снятие старых id', function () {
-    expect(background).toContain("if (ids.indexOf('ai-cm-qwen-intercept-v5') === -1) {");
-    const idx = background.indexOf("if (ids.indexOf('ai-cm-qwen-intercept-v5') === -1) {");
-    const block = background.slice(idx, idx + 1600);
-    expect(block).toContain("await registerSafe('ai-cm-qwen-intercept-v5'");
-    // O-53/R2: двойного инжекта нет — прежние id снимаются перед регистрацией нового.
-    const unreg = block.indexOf('unregisterContentScripts(');
-    expect(unreg).toBeGreaterThan(-1);
-    expect(unreg).toBeLessThan(block.indexOf("registerSafe('ai-cm-qwen-intercept-v5'"));
-    ['ai-cm-qwen-intercept', 'ai-cm-qwen-intercept-v2', 'ai-cm-qwen-intercept-v3', 'ai-cm-qwen-intercept-v4'].forEach(function (id) {
-      expect(block).toContain("'" + id + "'");
-    });
+  test('background: registry-driven loop и снятие прежних id', function () {
+    expect(background).toContain("from './platforms/registry.ts'");
+    expect(background).toContain('PLATFORM_REGISTRY');
+    expect(background).toContain('registerSafe(platform.registrationId');
+    expect(background).toContain('unregisterContentScripts({ ids: platform.unregisterIds })');
+    expect(qwenPlatform.unregisterIds).toEqual([
+      'ai-cm-qwen-intercept',
+      'ai-cm-qwen-intercept-v2',
+      'ai-cm-qwen-intercept-v3',
+      'ai-cm-qwen-intercept-v4'
+    ]);
   });
 
   test('R-пин: шесть существующих регистраций не тронуты', function () {

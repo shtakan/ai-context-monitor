@@ -172,4 +172,15 @@ npm run test:coverage        # thresholds + coverage summary
 - регистрация `ai-cm-qwen-intercept-v5`, снимаются v1..v4;
 - Qwen goldens 4/4; Qwen-тесты 35 suites / 671 passed; общий прогон
   343 suites / 5128 passed;
-- поведение не менялось; Chrome smoke — на приёмке после Phase 2–5.
+- поведение не менялось; Chrome smoke — на приёмке после Phase 5.
+
+## 11. Clean core Phase 2 (registry-driven проводка)
+
+- `core/platforms/registry.json` — SSOT: Qwen descriptor (id, matches,
+  registrationId v5, unregisterIds, scripts, entry, runAt/world);
+- `core/platforms/registry.ts` — generated-снимок без import'ов;
+  `tools/gen-platform-registry.mjs` + `npm run gen:check`;
+- `core/background.ts` — цикл по `PLATFORM_REGISTRY` вместо Qwen-блока;
+  `build.mjs` выводит `MAIN_INTERCEPTS` и runtime-файлы из registry;
+- `tsconfig`/eslint — wildcard-пути; `gen:check` добавлен в `lint.yml`;
+- Qwen goldens 4/4; общий прогон 344 suites / 5130 passed.

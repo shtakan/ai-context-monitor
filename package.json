@@ -31,6 +31,8 @@
     "dom:replay": "node tools/dom-replay.mjs",
     "dom:replay:update": "node tools/dom-replay.mjs --update",
     "profile:adapters": "node tools/adapter-profile.mjs",
+    "gen:platforms": "node tools/gen-platform-registry.mjs",
+    "gen:check": "node tools/gen-platform-registry.mjs --check",
     "test:mutation": "node tools/mutation-check.js"
   },
   "devDependencies": {

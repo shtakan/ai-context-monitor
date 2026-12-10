@@ -575,7 +575,7 @@ describe('R2: qfReset на SPA-переходе', function () {
 
 describe('R2: source-пины связки (перехватчик, регистрация, экспорт)', function () {
   const intercept = read('core/qwen/intercept.ts');
-  const background = read('core/background.ts');
+
   const baseHandler = read('core/base-handler.ts');
   const content = read('core/content-manual-export.ts');
   const exportManager = read('core/export-manager.ts');
@@ -601,9 +601,11 @@ describe('R2: source-пины связки (перехватчик, регист
     expect(intercept).toContain('get lastEmitMeta() { return lastEmitMeta; }');
   });
 
-  test('background: core/qwen/files.js в js[] ПЕРЕД перехватчиком', function () {
-    const iFiles = background.indexOf("'core/qwen/files.js'");
-    const iCore = background.indexOf("'core/qwen/intercept.js'");
+  test('registry: core/qwen/files.js в js[] ПЕРЕД перехватчиком', function () {
+    const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'core/platforms/registry.json'), 'utf8'));
+    const qwen = registry.platforms.find(function (p) { return p.id === 'qwen'; });
+    const iFiles = qwen.scripts.indexOf('core/qwen/files.js');
+    const iCore = qwen.scripts.indexOf('core/qwen/intercept.js');
     expect(iFiles).toBeGreaterThan(-1);
     expect(iCore).toBeGreaterThan(-1);
     expect(iFiles).toBeLessThan(iCore);

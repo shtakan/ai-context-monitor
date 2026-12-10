@@ -225,6 +225,11 @@ allow-list и regex MAIN-перехватчиков в arch-lint; сначала
 падает на новый плоский `core/<platform>-*`; 34 существующих пути заморожены
 явным allow-list'ом. При переносе кластера его пути удаляются из allow-list.
 
+**Проводка платформ:** `core/platforms/registry.json` — SSOT (id, matches,
+scripts, entry, порядок, unregisterIds); `core/platforms/registry.ts` —
+generated-снимок; `npm run gen:check` в CI ловит drift. В `core/background.ts`
+и `build.mjs` ручных платформенных списков нет.
+
 ## Границы TypeScript
 - **Дата:** 2026-11-10 (аппендикс v133 handoff, спайк MAIN-мира `49c4157`).
 - **Правило:** TypeScript покрывает ISOLATED-мир, Service Worker, адаптеры и утилиты. MAIN-мир остается на JavaScript/JSDoc из-за использования `with()` и динамических `__bind`, которые несовместимы со строгой типизацией.

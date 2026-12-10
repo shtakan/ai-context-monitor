@@ -1,0 +1,49 @@
+/**
+ * Clean core Phase 2: registry SSOT (core/platforms/registry.json) и
+ * generated-снимок registry.ts должны быть синхронны.
+ *
+ * Тест намеренно не читает продуктовые исходники: он гоняет CLI-генератор
+ * в режиме --check и проверяет его JSON-отчёт (behavior-only gate).
+ */
+
+'use strict';
+
+const path = require('path');
+const { spawnSync } = require('child_process');
+
+const ROOT = path.join(__dirname, '..');
+const GEN = path.join(ROOT, 'tools', 'gen-platform-registry.mjs');
+
+function runCheck() {
+  const result = spawnSync(process.execPath, [GEN, '--check', '--json'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    timeout: 20000,
+  });
+  expect(result.error).toBeUndefined();
+  expect(result.status).toBe(0);
+  return JSON.parse(result.stdout);
+}
+
+describe('platform registry', () => {
+  test('generated registry.ts синхронен с registry.json', () => {
+    const report = runCheck();
+    expect(report.changed).toBe(false);
+    expect(report.platforms).toBeGreaterThanOrEqual(1);
+  });
+
+  test('Qwen-дескриптор имеет порядок scripts и старые id', () => {
+    const report = runCheck();
+    const qwen = report.descriptors.find((p) => p.id === 'qwen');
+    expect(qwen).toBeTruthy();
+    expect(qwen.registrationId).toBe('ai-cm-qwen-intercept-v5');
+    expect(qwen.scripts).toEqual([
+      'utils/debug.js',
+      'core/qwen/pagination.js',
+      'core/qwen/files.js',
+      'core/qwen/intercept.js',
+    ]);
+    expect(qwen.unregisterIds).toContain('ai-cm-qwen-intercept-v4');
+    expect(qwen.entry).toBe('core/qwen/intercept.ts');
+  });
+});
