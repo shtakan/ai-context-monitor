@@ -149,7 +149,7 @@ describe('Фаза 4: architecture-lint — core-platform-subdir', function () {
   test('замороженный существующий плоский файл не ловится', function () {
     writeTree(tmp, {
       'core/content.ts': CLEAN_CONTENT,
-      'core/qwen-intercept.ts': 'var legacy = 1;\n',
+      'core/deepseek-parse.js': 'var legacy = 1;\n',
       'core/gemini-parse.ts': 'var legacyGemini = 1;\n'
     });
 

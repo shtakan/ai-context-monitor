@@ -819,7 +819,7 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
   netFilesPending = (typeof detail.filesPending === 'number' && detail.filesPending > 0) ? detail.filesPending : 0;
   netServerTokens = detail.serverTokens || 0;
   // O-35 (B1, фикс): серверный usage Qwen (output/reasoning/total) едет отдельным полем
-  // (core/qwen-intercept.js:482-488) — тултип показывает reasoning и output РАЗДЕЛЬНО
+  // (core/qwen/intercept.js:482-488) — тултип показывает reasoning и output РАЗДЕЛЬНО
   // (output ВКЛЮЧАЕТ reasoning). Прочие платформы поля не шлют → null → строк нет.
   netQwenUsage = (detail.qwenUsage && typeof detail.qwenUsage === 'object') ? detail.qwenUsage : null;
   // 2.4.1 (P2, метрика Qwen): диалоговый текст снимка (без веб-панелей/bio) — источник
@@ -1215,7 +1215,7 @@ function aiCmAssignAdapterByHost(): BaseAdapter | null {
   } else if (hostname.includes('perplexity.ai')) {
     currentAdapter = new PerplexityAdapter();
   } else if (hostname.includes('chat.qwen.ai')) {
-    // O-35: Qwen — живой SSE-перехватчик (core/qwen-intercept.js, MAIN-мир) даёт точные
+    // O-35: Qwen — живой SSE-перехватчик (core/qwen/intercept.js, MAIN-мир) даёт точные
     // тексты/токены; адаптер — ФОЛБЭК на случай отсутствия сетевого снимка.
     currentAdapter = new QwenAdapter();
   }
@@ -2702,7 +2702,7 @@ function aiCmDeepseekStopActive(): boolean {
 // whitelists. esbuild/TS хойстят import сами; в песочницах строка снимается,
 // поэтому установка под typeof-гардом.
 import { installAistudioDualRun, aistudioDetailMessages, exportDedupeInfo, aiCmV2MessagesDefaultEnabled } from './aistudio-dualrun.ts';
-import { installQwenDualRun } from './qwen-dualrun.ts';
+import { installQwenDualRun } from './qwen/dualrun.ts';
 import { aiCmV2MetricsDualRun } from './metrics-dualrun.ts';
 import type { AiCmV2MetricsProbe } from './metrics-dualrun.ts';
 import { canonicalizeBatch, canonicalizeMessages } from '../utils/messages/canonicalize';

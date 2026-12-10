@@ -13,13 +13,13 @@
  * ЧЕГО ЗДЕСЬ СОЗНАТЕЛЬНО НЕТ (вариант A + C-lite, решение владельца по O-35):
  *   - адаптеров провайдеров (qwen/openai/anthropic/gemini/generic/deepseekWeb) — они не
  *     задействуются: шесть существующих перехватчиков сохраняют собственные парсеры, а
- *     Qwen-перехватчик читает свои поля сам (core/qwen-intercept.js);
+ *     Qwen-перехватчик читает свои поля сам (core/qwen/intercept.js);
  *   - detectProvider/analyze-фасада и реестра PROVIDERS.
  *
  * Ph2 (ESM-pilot, единственное исключение из concat-сборки build.mjs):
  *   - файл — настоящий ESM: export-декларации, UMD-каркаса больше нет (глобальных публикаций
  *     в window/self и CJS-экспорта нет); подключается ТОЛЬКО статическим import;
- *   - единственный потребитель — core/qwen-intercept.js (тоже ESM): esbuild вшивает этот файл
+ *   - единственный потребитель — core/qwen/intercept.js (тоже ESM): esbuild вшивает этот файл
  *     в бандл MAIN-перехватчика (build.mjs, mainInterceptOptions); отдельным content-script
  *     из js[] и как importScripts файл больше НЕ подключается;
  *   - require('util') больше нет: при отсутствии TextDecoder работает ВСТРОЕННЫЙ потоковый

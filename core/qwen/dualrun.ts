@@ -7,14 +7,14 @@
  * aiCmV2Messages (sessionStorage '1' / storage.aiCmV2.messages=true).
  */
 
-import { canonicalizeBatch } from '../utils/messages/canonicalize';
+import { canonicalizeBatch } from '../../utils/messages/canonicalize';
 import {
   aiCmV2MessagesEnabled,
   aiCmV2MessagesWarmFlag,
   roleSequence,
   roleSequenceHash
-} from './aistudio-dualrun';
-import { debugLog, swallowSoft } from '../utils/debug';
+} from '../aistudio-dualrun';
+import { debugLog, swallowSoft } from '../../utils/debug';
 
 export interface QwenDualRunResult {
   verdict: 'same' | 'diff';

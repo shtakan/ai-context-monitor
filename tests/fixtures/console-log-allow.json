@@ -149,7 +149,7 @@
       "reason": "Локальный фолбэк aiCmPplxLog: aiCmPageLog отсутствует только в песочницах тестов."
     },
     {
-      "file": "core/qwen-intercept.ts",
+      "file": "core/qwen/intercept.ts",
       "category": "gated-printer",
       "lines": [
         144,

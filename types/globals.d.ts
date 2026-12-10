@@ -119,7 +119,7 @@ interface Window {
    * действовать (в .ts он не типизирует выражение).
    */
   AiCmPdf?: { fromUrl?: (url: string, opts?: any) => any; ready?: boolean; [key: string]: any };
-  /** core/qwen-files.ts — очередь текста вложений Qwen (MAIN-мир). */
+  /** core/qwen/files.ts — очередь текста вложений Qwen (MAIN-мир). */
   AiCmQwenFiles?: any;
   /** core/gemini-files.ts — очередь вложений Gemini (MAIN-мир). */
   AiCmGeminiFiles?: any;

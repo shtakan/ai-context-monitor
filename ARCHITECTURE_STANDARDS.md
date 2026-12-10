@@ -212,16 +212,17 @@ Edge 153.0.4234.32, одинаковый результат). Минимальн
 платформы, отдельным коммитом. В том же коммите обновляются `manifest.json`,
 `build.mjs`, `js[]`-регистрации, `tools/package-source.mjs`, тесты,
 allow-list и regex MAIN-перехватчиков в arch-lint; сначала — один кластер, не
-массовый перенос. Первый кандидат: **Qwen** (4 файла: `qwen-intercept.ts`,
-`qwen-files.ts`, `qwen-pagination.ts`, `qwen-dualrun.ts`) при следующей задаче
-по Qwen.
+массовый перенос. **Пилот Qwen выполнен 2026-12-10:** `intercept.ts`,
+`files.ts`, `pagination.ts`, `dualrun.ts` перенесены в `core/qwen/`;
+следующие кандидаты — Gemini и DeepSeek, каждый при следующем касании
+платформы.
 
 **Big-bang 68 файлов не делаем:** пути перечислены явно в manifest/build,
 массовый diff даёт конфликты и нулевую пользовательскую ценность (рекомендация
 самого аудита).
 
 **Guard:** правило `core-platform-subdir` в `tools/architecture-lint.mjs`
-падает на новый плоский `core/<platform>-*`; 38 существующих путей заморожены
+падает на новый плоский `core/<platform>-*`; 34 существующих пути заморожены
 явным allow-list'ом. При переносе кластера его пути удаляются из allow-list.
 
 ## Границы TypeScript

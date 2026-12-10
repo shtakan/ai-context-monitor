@@ -4,7 +4,7 @@
  * Исходник парсера истории Qwen для source-пинов после Stage 19.
  *
  * `parseQwenHistory` и helper-семейство (contentListOf/historyAnswerOf/...)
- * вынесены из `core/qwen-intercept.js` в `utils/qwen-history-parser.ts`.
+ * вынесены из `core/qwen/intercept.js` в `utils/qwen-history-parser.ts`.
  * Пин-тесты, которые режут объявления по имени, склеивают ядро с этим текстом:
  *
  *   const INTERCEPT_SRC = fs.readFileSync(..., 'qwen-intercept.js') +

@@ -1,5 +1,5 @@
 /**
- * core/qwen-files.ts — R2: экспорт вложений Qwen с ТЕКСТОМ (MAIN-мир).
+ * core/qwen/files.ts — R2: экспорт вложений Qwen с ТЕКСТОМ (MAIN-мир).
  *
  * Зачем: сообщение Qwen с вложением несёт в истории только МЕТАДАННЫЕ файла
  * (node.files[]: id, name, file_type, size, status, url), а тело лежит на CDN
@@ -9,7 +9,7 @@
  * остаётся пустой меткой, и содержимое файла теряется.
  *
  * Что делает модуль:
- *   • перехватчик (core/qwen-intercept.js) на каждом ходе истории отдаёт сюда
+ *   • перехватчик (core/qwen/intercept.js) на каждом ходе истории отдаёт сюда
  *     вложения ВОПРОСА — qfEnqueueUserFiles(chatId, userKey, files[]);
  *   • метаданные нормализуются (url/id/name/mime/size/isImage/status), мусорные
  *     записи отсекаются, картинки и нетекстовые файлы в очередь НЕ попадают
@@ -51,7 +51,7 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmQwenFiles) return;
 
-  // Зависимости ядра. Заполняется ровно один раз через __bind(...) из core/qwen-intercept.js.
+  // Зависимости ядра. Заполняется ровно один раз через __bind(...) из core/qwen/intercept.js.
   var D: any = null;
   var Fn: any = {};
 

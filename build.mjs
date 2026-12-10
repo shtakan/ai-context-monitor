@@ -92,7 +92,7 @@
  * ESM-пилот (Roadmap Ph2) is the one deliberate exception: a source may instead
  * carry a real `import` and let esbuild pull that module into the same bundle
  * (print/print.ts → markdown, options|content.js → platform, export-text-builders
- * → buildReferenceText, MAIN-перехватчики → intercept-common, core/qwen-intercept.js
+ * → buildReferenceText, MAIN-перехватчики → intercept-common, core/qwen/intercept.js
  * → utils/stream-frames.ts, core/background.ts + core/content.js → utils/debug.js).
  * utils/debug.js остаётся в js[] MAIN-регистраций (парсеры пакета — classic-скрипты
  * без import), поэтому для них дополнительно выводится classic-артефакт dist/.
@@ -177,17 +177,17 @@ const BACKGROUND_PRELUDE = [
 // содержат top-level import, поэтому они не копируются verbatim: каждый
 // собирается отдельным IIFE в тот же путь dist/core/<name>.js, на который
 // продолжает указывать js[] в core/background.ts.
-// Ph2, шаг stream-frames: core/qwen-intercept.js тоже ESM — он импортирует
+// Ph2, шаг stream-frames: core/qwen/intercept.js тоже ESM — он импортирует
 // utils/stream-frames.ts, поэтому esbuild вшивает модуль кадров прямо в
-// dist/core/qwen-intercept.js. Из js[] путь utils/stream-frames.ts удалён
-// (см. registration id -v4 в core/background.ts): копировать нечего, а старый
+// dist/core/qwen/intercept.js. Из js[] путь utils/stream-frames.ts удалён
+// (см. registration id -v5 в core/background.ts): копировать нечего, а старый
 // путь в dist больше не существует.
 const MAIN_INTERCEPTS = [
   'core/page-intercept.ts',
   'core/claude-intercept.ts',
   'core/perplexity-intercept.ts',
   'core/google-search-intercept.ts',
-  'core/qwen-intercept.ts',
+  'core/qwen/intercept.ts',
 ];
 
 /**
@@ -1549,7 +1549,7 @@ async function finishBuild(entries) {
   // Ph2: intercept-common.js вшит в MAIN-бандлы и больше не копируется. Копия
   // от предыдущей сборки иначе осталась бы в dist/ и упала бы в verifyDist.
   await fsp.rm(path.join(DIST, 'utils', 'intercept-common.js'), { force: true });
-  // Ph2: stream-frames.js переведён на ESM и вшит в бандл core/qwen-intercept.js,
+  // Ph2: stream-frames.js переведён на ESM и вшит в бандл core/qwen/intercept.js,
   // из js[] в background.js удалён. Копия от предыдущей сборки (verbatim из
   // runtimeRegisteredFiles) иначе осталась бы в dist/ и упала бы в verifyDist.
   await fsp.rm(path.join(DIST, 'utils', 'stream-frames.js'), { force: true });

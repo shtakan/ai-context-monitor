@@ -13,7 +13,7 @@
  *   4) mergeUsage(): cumulative=true — ПЕРЕЗАПИСЬ (Qwen: 63->174->337->553->884 даёт 884,
  *      а не 2011), cumulative=false — сумма; null не затирает собранное;
  *   5) паритет нативной и ручной веток frames() на одних и тех же телах;
- *   6) модуль подключается ТОЛЬКО статическим import (core/qwen-intercept.js), поэтому
+ *   6) модуль подключается ТОЛЬКО статическим import (core/qwen/intercept.js), поэтому
  *      глобальных window/self-имён больше нет.
  */
 const fs = require('fs');

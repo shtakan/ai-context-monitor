@@ -1,5 +1,5 @@
 /**
- * O-35: core/qwen-intercept.js — MAIN-world перехватчик chat.qwen.ai.
+ * O-35: core/qwen/intercept.js — MAIN-world перехватчик chat.qwen.ai.
  *
  * Стенд: РЕАЛЬНЫЙ файл перехватчика в jsdom + реальный utils/stream-frames.ts;
  * «сервер» — подменённый window.fetch, отдающий SSE-фикстуру спеки провайдера
@@ -27,14 +27,14 @@ const { TextEncoder } = require('util');
 const { readCore } = require('./helpers/core-src.js');
 
 const ROOT = path.join(__dirname, '..');
-const INTERCEPT_SRC = readCore('core/qwen-intercept.ts',
-  fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.ts'), 'utf8'));
+const INTERCEPT_SRC = readCore('core/qwen/intercept.ts',
+  fs.readFileSync(path.join(ROOT, 'core', 'qwen', 'intercept.ts'), 'utf8'));
 // R1 (Ph2): utils/debug.ts — ESM-модуль, поэтому песочнице нужен classic-срез без
 // `export`-префиксов (loadAsClassic снимает их и разворачивает import'ы).
 const DEBUG_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/debug.ts');
 const { loadAsClassic } = require('./helpers/load-esm.js');
 // Ph2: stream-frames.js — ESM; перехватчик исполняется с втянутыми импортами.
-const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.ts');
+const QWEN_CLASSIC = loadAsClassic('core/qwen/intercept.ts');
 
 const CHAT_ID = 'cda86f26-0155-4243-a134-777d909a936b';
 const RESPONSE_ID = '3d0a3654-aaaa-bbbb-cccc-000000000001';

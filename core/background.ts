@@ -453,44 +453,47 @@ async function ensureInterceptor() {
     // MAIN-мир, document_start, отдельный id. Пакет js[] грузится по порядку: пагинация
     // объявляет window.AiCmQwenPagination, модуль вложений — window.AiCmQwenFiles, перехватчик
     // читает оба при загрузке.
-    // O-53: id бампнут -v1 → -v2 — в js[] добавлен core/qwen-pagination.js. Причина бампа
+    // O-53: id бампнут -v1 → -v2 — в js[] добавлен core/qwen/pagination.js. Причина бампа
     // та же, что у Gemini/DeepSeek: MV3 registerContentScripts не перезаписывает js[] у уже
     // зарегистрированного id, и без нового id курсорная пагинация не доехала бы до профилей
     // (база осталась бы «полной» после первой страницы — исходный дефект).
-    // R2: id бампнут -v2 → -v3 — в js[] добавлен core/qwen-files.js (очередь текста вложений).
+    // R2: id бампнут -v2 → -v3 — в js[] добавлен core/qwen/files.js (очередь текста вложений).
     // Модуль идёт ПЕРЕД перехватчиком: он объявляет window.AiCmQwenFiles при загрузке, а
     // qwen-intercept делает __bind/читает секции уже синхронно. Старый -v2 остаётся в профиле
     // после обновления и нёс бы прежний js[] (без модуля) параллельно — двойной инжект.
     // Ph2: id бампнут -v3 → -v4 — utils/stream-frames.ts переведён на ESM и больше НЕ отдельный
-    // script: esbuild вшивает его в core/qwen-intercept.js (build.mjs, mainInterceptOptions),
+    // script: esbuild вшивает его в core/qwen/intercept.js (build.mjs, mainInterceptOptions),
     // поэтому путь удалён из js[]. Прежние id ссылались бы на отсутствующий в dist файл
     // utils/stream-frames.ts — chrome.scripting не инжектит пакет частично (упал бы весь
-    // перехватчик), поэтому старые регистрации снимаются. Пакет теперь: debug.js → пагинация →
-    // вложения → qwen-intercept (один IIFE-бандл).
+    // перехватчик), поэтому старые регистрации снимаются. Пакет: debug.js → пагинация →
+    // вложения → intercept (один IIFE-бандл).
+    // Clean core (Фаза 1, 2026-12-10): кластер переехал в core/qwen/. Пути js[] изменились,
+    // поэтому id бампнут -v4 → -v5 и снимаются ВСЕ прежние регистрации v1..v4: MV3 не
+    // перезаписывает js[] у существующего id, а старые пути в dist больше не существуют.
     // Своих запросов перехватчик истории не делает, КРОМЕ цикла пагинации O-53: он
     // реплеит страницы оригинальным fetch С ЗАГОЛОВКАМИ исходного запроса страницы
     // (включая антибот bx-ua/bx-umidtoken) и credentials:'include'. Вложения (R2) качает
-    // core/qwen-files.js тем же MAIN-мирным originalFetch и credentials:'omit': ссылки
+    // core/qwen/files.js тем же MAIN-мирным originalFetch и credentials:'omit': ссылки
     // files[].url — предподписанные CDN, cookie им не нужны, а ACAO у CDN только на chat.qwen.ai.
-    if (ids.indexOf('ai-cm-qwen-intercept-v4') === -1) {
+    if (ids.indexOf('ai-cm-qwen-intercept-v5') === -1) {
       // Снимаем ВСЕ прежние регистрации: они остались в профиле после обновления и несли бы
-      // старый js[] (с отдельным utils/stream-frames.ts) параллельно с новым пучком — двойной
-      // инжект, а в Ph2 ещё и битый пакет (файла больше нет в dist).
+      // старый js[] параллельно с новым пучком — двойной инжект, а после Clean core ещё и
+      // битый пакет (старых путей больше нет в dist).
       // Прежних id может не быть (чистая установка) — поэтому тихий catch без диагностики.
       try {
         await chrome.scripting.unregisterContentScripts({
-          ids: ['ai-cm-qwen-intercept', 'ai-cm-qwen-intercept-v2', 'ai-cm-qwen-intercept-v3']
+          ids: ['ai-cm-qwen-intercept', 'ai-cm-qwen-intercept-v2', 'ai-cm-qwen-intercept-v3', 'ai-cm-qwen-intercept-v4']
         });
       } catch (eUnregQwen) { }
-      await registerSafe('ai-cm-qwen-intercept-v4', {
-        id: 'ai-cm-qwen-intercept-v4',
+      await registerSafe('ai-cm-qwen-intercept-v5', {
+        id: 'ai-cm-qwen-intercept-v5',
         matches: ['https://chat.qwen.ai/*'],
-        js: ['utils/debug.js', 'core/qwen-pagination.js', 'core/qwen-files.js', 'core/qwen-intercept.js'],
+        js: ['utils/debug.js', 'core/qwen/pagination.js', 'core/qwen/files.js', 'core/qwen/intercept.js'],
         runAt: 'document_start',
         world: 'MAIN',
         allFrames: false
       });
-      debugLog('log', 'AI Context Monitor: перехватчик Qwen (v4, ESM-бандл кадров + пагинация + вложения) зарегистрирован (мир сайта, document_start)');
+      debugLog('log', 'AI Context Monitor: перехватчик Qwen (v5, clean-core пути + ESM-бандл кадров + пагинация + вложения) зарегистрирован (мир сайта, document_start)');
     }
 
     // AI Studio: сетевой перехватчик истории ($rpc) + вложения (Drive API). Отдельный

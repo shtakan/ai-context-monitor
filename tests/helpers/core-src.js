@@ -49,14 +49,14 @@ const STRIPPED = new Set([
   'core/content-qwen.ts',
   'core/aistudio-intercept.ts',
   'core/gemini-payload.ts',
-  'core/qwen-pagination.ts',
+  'core/qwen/pagination.ts',
   'core/gemini-parse.ts',
   'core/gemini-rpc.ts',
   'core/perplexity-intercept.ts',
   'core/page-intercept.ts',
   // Stage 20: classic MAIN-модули вложений переведены на TypeScript in-place;
   // тесты исполняют их в vm/new Function и потому читают stripped-текст.
-  'core/qwen-files.ts',
+  'core/qwen/files.ts',
   'core/gemini-files.ts',
   // Stage 21: classic MAIN-модуль вложений AI Studio переведён на TypeScript
   // in-place; тесты исполняют его в vm и потому читают stripped-текст.
@@ -64,7 +64,7 @@ const STRIPPED = new Set([
   // Stage 22a: ESM MAIN-перехватчик Claude; vm/eval-тесты читают stripped-текст.
   'core/claude-intercept.ts',
   // Stage 23a: ESM MAIN-перехватчик Qwen; vm/eval-тесты читают stripped-текст.
-  'core/qwen-intercept.ts',
+  'core/qwen/intercept.ts',
   // Stage 24a: ESM MAIN-перехватчик Google Search AI; vm/eval-тесты читают stripped-текст.
   'core/google-search-intercept.ts'
 ]);

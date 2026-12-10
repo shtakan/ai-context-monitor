@@ -50,7 +50,7 @@ const SKIP_DIRS = new Set([
 ]);
 
 /** MAIN-перехватчики: собираются отдельными IIFE (build.mjs MAIN_INTERCEPTS). */
-const MAIN_INTERCEPT_RE = /^core\/(?:page|[a-z0-9-]+)-intercept\.(?:js|ts)$/;
+const MAIN_INTERCEPT_RE = /^core\/(?:[a-z0-9-]+\/)?(?:page|[a-z0-9-]+-intercept|intercept)\.(?:js|ts)$/;
 
 /**
  * Фаза 4 (2026-12-10): новые платформенные файлы — только core/<platform>/.
@@ -94,10 +94,6 @@ const PLATFORM_FLAT_GRANDFATHERED = new Set([
   'core/gemini-state.js',
   'core/google-search-intercept.ts',
   'core/perplexity-intercept.ts',
-  'core/qwen-dualrun.ts',
-  'core/qwen-files.ts',
-  'core/qwen-intercept.ts',
-  'core/qwen-pagination.ts',
 ]);
 
 /** Платформа плоского core-файла по префиксу; null — shared-файл или подкаталог. */

@@ -1,5 +1,5 @@
 // =============================================================================
-// core/qwen-pagination.ts — O-53: курсорная пагинация истории chat.qwen.ai (вариант B).
+// core/qwen/pagination.ts — O-53: курсорная пагинация истории chat.qwen.ai (вариант B).
 //
 // Замер probe (2026-10-29, чат ab45dc99-cbab-435e-b0d3-f0440f6422df):
 //   data.chat.history.pagination = { enabled, oldest_id, newest_id,
@@ -11,7 +11,7 @@
 //
 // Модуль ЧИСТЫЙ: никакой сети и состояния — только URL, разбор payload, решение о шаге
 // и перенумерация ходов. Подключается отдельным content-script ПЕРЕД
-// core/qwen-intercept.js (window.AiCmQwenPagination) и как CommonJS для тестов.
+// core/qwen/intercept.js (window.AiCmQwenPagination) и как CommonJS для тестов.
 // =============================================================================
 (function () {
   if (typeof window !== 'undefined' && window.AiCmQwenPagination) return;

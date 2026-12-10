@@ -1161,7 +1161,7 @@ function updateWidget(percentage: number, tokens: number, effectiveLimit: number
     // Источник — netQwenUsage из общего лексического скоупа контент-скрипта (state.js):
     // тот же паттерн, что у stale/baseSeen/baseCount (widget.js:498 читает их напрямую),
     // поэтому подпись и вызовы updateWidget остаются байтово прежними. Диспатч поля —
-    // core/qwen-intercept.js:482-488 → content.js:detail.qwenUsage. output ВКЛЮЧАЕТ
+    // core/qwen/intercept.js:482-488 → content.js:detail.qwenUsage. output ВКЛЮЧАЕТ
     // reasoning, поэтому цифры идут раздельно. Ключ/формат локали — существующие
     // (content_tooltip_tokens), новых ru-литералов нет (страж i18n-locales).
     // Нет usage (шесть прежних платформ / стрим без кадра usage) → строк нет вовсе.

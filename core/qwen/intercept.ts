@@ -1,5 +1,5 @@
 /**
- * core/qwen-intercept.js — MAIN-world перехватчик chat.qwen.ai (O-35, вариант A + C-lite).
+ * core/qwen/intercept.js — MAIN-world перехватчик chat.qwen.ai (O-35, вариант A + C-lite).
  *
  * НАЗНАЧЕНИЕ: единственный источник ТОЧНЫХ токенов Qwen. Спека провайдера снята живым
  * сниффером (экспорт чата ai-context-monitor-deepseek-DeepSeek-R1-2026-09-18-17-53.txt):
@@ -55,13 +55,13 @@
  * (build.mjs, mainInterceptOptions). Отдельным script'ом из js[] он больше не грузится, поэтому
  * ленивого разрешения через window нет: функции доступны статически.
  */
-import { frames as framesApi, normalizeUsage, mergeUsage } from '../utils/stream-frames.ts';
-import { fetchGuarded } from '../utils/intercept-common.ts';
+import { frames as framesApi, normalizeUsage, mergeUsage } from '../../utils/stream-frames.ts';
+import { fetchGuarded } from '../../utils/intercept-common.ts';
 // Stage 19: разбор payload истории (O-39/O-56) вынесен в ESM-модуль; esbuild вшивает
 // его в этот же MAIN-бандл. Диагностика остаётся в ядре — парсер получает diagTag
 // callback'ом (deps.diag), чтобы не тащить MAIN-гейт в чистый модуль.
-import { parseQwenHistory, PHASE_THINKING } from '../utils/qwen-history-parser.ts';
-import { AI_CM_EVENTS } from '../utils/events.ts';
+import { parseQwenHistory, PHASE_THINKING } from '../../utils/qwen-history-parser.ts';
+import { AI_CM_EVENTS } from '../../utils/events.ts';
 (function () {
   if (window.__aiCmQwenInterceptInstalled) return;
   window.__aiCmQwenInterceptInstalled = true;
@@ -220,7 +220,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   var currentChatId: string = chrOf();
   var lastReqChatId: string = '';
 
-  // R2: модуль вложений (core/qwen-files.ts грузится ПЕРЕД перехватчиком). null — срезанная
+  // R2: модуль вложений (core/qwen/files.ts грузится ПЕРЕД перехватчиком). null — срезанная
   // сборка без модуля/старый манифест: каждое касание ниже проверяет наличие и молчит.
   var aiCmQwenFiles: any = (typeof window !== 'undefined' && window.AiCmQwenFiles) ? window.AiCmQwenFiles : null;
   // Ph2: каркас кадров импортирован статически. Фасад повторяет прежний контракт вызовов
@@ -816,7 +816,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       // BUG-23: ход пришёл из истории (не из SSE) — при полной истории такие ходы
       // сверяются с активной цепочкой и лишние (из усечённой страницы) удаляются.
       if (rec && rec.turn) rec.turn.fromHistory = true;
-      // R2/R4: вложения хода — в очередь core/qwen-files.ts. Ключ — userKey ИМЕННО
+      // R2/R4: вложения хода — в очередь core/qwen/files.ts. Ключ — userKey ИМЕННО
       // этого хода (rec.turn.userKey): emitSnapshot достаёт пользовательский блок
       // через userTextOf, а filesOnly-ход ассистента подавляется при сборке снимка.
       if (rec && rec.turn && rec.turn.userKey) {
@@ -1338,7 +1338,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
         lastNativeChain.nodes && lastNativeChain.nodes.length &&
         (!lastNativeChain.chatId || !snapshotChatId ||
           String(lastNativeChain.chatId) === String(snapshotChatId))) {
-      // R2: текст вложений живёт в core/qwen-files.ts и приходит асинхронно, поэтому
+      // R2: текст вложений живёт в core/qwen/files.ts и приходит асинхронно, поэтому
       // накладываем его в момент экспорта (как buildSnapshotData), а не при парсинге.
       var nativeNodes = [];
       for (var nni = 0; nni < lastNativeChain.nodes.length; nni++) {
@@ -2087,7 +2087,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     window.addEventListener('popstate', function () { try { checkChatChange(); } catch (ePop) { /* ignore */ } });
   } catch (eHist) { /* ignore */ }
 
-  // ===== R2: связка с модулем вложений (core/qwen-files.ts) =====
+  // ===== R2: связка с модулем вложений (core/qwen/files.ts) =====
   // Ядро отдаёт модулю два форвардера (emitSnapshot/diagLine) и три геттера
   // (currentChatId/originalFetch/lastEmitMeta). Обратных записей в состояние
   // перехватчика модуль не делает: секции вложений он отдаёт функциями qfSectionsFor /

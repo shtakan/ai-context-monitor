@@ -140,7 +140,7 @@ describe('pdf.js в провайдерах: Gemini', () => {
 
 describe('pdf.js в провайдерах: Qwen', () => {
   test('PDF-вложение уходит в pdf.js вместо чтения тела как текста', async () => {
-    const windowObj = loadProvider('core/qwen-files.ts');
+    const windowObj = loadProvider('core/qwen/files.ts');
     const Fn = windowObj.AiCmQwenFiles;
     windowObj.AiCmPdf = pdfStub();
     const fetchMock = jest.fn();
@@ -159,7 +159,7 @@ describe('pdf.js в провайдерах: Qwen', () => {
   });
 
   test('PDF из files[] проходит очередь и отдаёт текст pdf.js в секцию экспорта', async () => {
-    const windowObj = loadProvider('core/qwen-files.ts');
+    const windowObj = loadProvider('core/qwen/files.ts');
     const Fn = windowObj.AiCmQwenFiles;
     windowObj.AiCmPdf = pdfStub();
     const fetchMock = jest.fn();
@@ -179,7 +179,7 @@ describe('pdf.js в провайдерах: Qwen', () => {
   });
 
   test('без MAIN-хелпера PDF не читается как текст: reason=pdf-unavailable', async () => {
-    const windowObj = loadProvider('core/qwen-files.ts');
+    const windowObj = loadProvider('core/qwen/files.ts');
     const Fn = windowObj.AiCmQwenFiles;
     const textSpy = jest.fn(() => Promise.resolve('%PDF-1.4 мусор как utf-8'));
     const fetchMock = jest.fn(async () => ({
@@ -204,7 +204,7 @@ describe('pdf.js в провайдерах: Qwen', () => {
   });
 
   test('без MAIN-хелпера Qwen пишет pdf-unavailable в запись, а не молчит', () => {
-    const windowObj = loadProvider('core/qwen-files.ts');
+    const windowObj = loadProvider('core/qwen/files.ts');
     const Fn = windowObj.AiCmQwenFiles;
     Fn.__bind({ originalFetch: jest.fn() });
 

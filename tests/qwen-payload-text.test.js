@@ -2,9 +2,9 @@
  * P2-2 (2.4.7): golden-поведение qfTextFromBody через ПУБЛИЧНЫЙ вход модуля.
  *
  * qfTextFromBody/qfPayloadText/qfLooksLoginHtml — чистый разбор тела вложения
- * Qwen. Тест не читает исходники: он грузит `core/qwen-files.ts` как модуль
+ * Qwen. Тест не читает исходники: он грузит `core/qwen/files.ts` как модуль
  * (module.exports = Fn, Stage 20) и вызывает публичный `fetchText`, который
- * заканчивается ровно на qfTextFromBody (core/qwen-files.ts:596).
+ * заканчивается ровно на qfTextFromBody (core/qwen/files.ts:596).
  *
  * Вход — тело + content-type + метаданные файла, выход — {ok, reason, text}
  * (и truncated для успеха). Это контракт, который видит очередь вложений и
@@ -21,7 +21,7 @@
 const path = require('path');
 const CASES = require(path.join(__dirname, 'fixtures', 'qwen-payload', 'text-cases.json'));
 
-const Fn = require('../core/qwen-files.ts');
+const Fn = require('../core/qwen/files.ts');
 
 function makeResponse(body, ctype) {
   return {

@@ -98,8 +98,8 @@ describe('BUG-26: resolveQwenDomSettle', function () {
 
 describe('BUG-26: проводка в content.ts', function () {
   const CONTENT = contentSource;
-const INTERCEPT = readCore('core/qwen-intercept.ts',
-  fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.ts'), 'utf8'));
+const INTERCEPT = readCore('core/qwen/intercept.ts',
+  fs.readFileSync(path.join(ROOT, 'core', 'qwen', 'intercept.ts'), 'utf8'));
 
   test('эталон назначается ДО resetConversationState и не читает DOM события', function () {
     const listener = CONTENT.slice(CONTENT.indexOf('addEventListener(AI_CM_EVENTS.conversationChanged'));

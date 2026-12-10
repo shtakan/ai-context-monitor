@@ -130,9 +130,9 @@
       "file": "core/background.ts",
       "category": "debug-instrumentation",
       "lines": [
-        572,
-        1293,
-        1311
+        575,
+        1296,
+        1314
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: chrome.action.setBadgeText({ text: '', tabId: tabIdR }); debugLog('log',"
     },
@@ -140,7 +140,7 @@
       "file": "core/background.ts",
       "category": "defensive-assignment",
       "lines": [
-        1138
+        1141
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: errText = await response.text();"
     },
@@ -148,7 +148,7 @@
       "file": "core/background.ts",
       "category": "guard-clause",
       "lines": [
-        950
+        953
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: for (var k in (all || {})) { if (k.indexOf(AI_CM_FIRED_SESSION_PREFIX) ="
     },
@@ -163,11 +163,11 @@
         98,
         347,
         397,
-        484,
-        501,
-        691,
-        767,
-        769
+        487,
+        504,
+        694,
+        770,
+        772
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: void chrome.runtime.lastError;"
     },
@@ -1481,7 +1481,7 @@
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: raw = decodeURIComponent(raw);"
     },
     {
-      "file": "core/qwen-files.ts",
+      "file": "core/qwen/files.ts",
       "category": "guard-clause",
       "lines": [
         129,
@@ -1490,7 +1490,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmDiagLine === 'function') { aiCmDiagLine('qwen-files-' + t"
     },
     {
-      "file": "core/qwen-intercept.ts",
+      "file": "core/qwen/intercept.ts",
       "category": "best-effort-guard",
       "lines": [
         127,
@@ -1500,7 +1500,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: iterator.return();"
     },
     {
-      "file": "core/qwen-intercept.ts",
+      "file": "core/qwen/intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
         80,
@@ -1513,7 +1513,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: for (var i = 0; i < diagRing.length; i++) printDiag(diagRing[i][0], diag"
     },
     {
-      "file": "core/qwen-intercept.ts",
+      "file": "core/qwen/intercept.ts",
       "category": "event-guard",
       "lines": [
         2053,
@@ -1522,7 +1522,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); dis"
     },
     {
-      "file": "core/qwen-intercept.ts",
+      "file": "core/qwen/intercept.ts",
       "category": "guard-clause",
       "lines": [
         164,
@@ -1531,7 +1531,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof input === 'string') return input; if (input && typeof input.u"
     },
     {
-      "file": "core/qwen-intercept.ts",
+      "file": "core/qwen/intercept.ts",
       "category": "host-api-guard",
       "lines": [
         109
@@ -1539,7 +1539,7 @@
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof sessionStorage !== 'undefined' && sessionStorage && sessionSt"
     },
     {
-      "file": "core/qwen-intercept.ts",
+      "file": "core/qwen/intercept.ts",
       "category": "local-helper-guard",
       "lines": [
         2083,
@@ -1549,7 +1549,7 @@
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkChatChange();"
     },
     {
-      "file": "core/qwen-intercept.ts",
+      "file": "core/qwen/intercept.ts",
       "category": "logging-guard",
       "lines": [
         145
@@ -1557,7 +1557,7 @@
       "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: var f = fields || {}; diagLineCount++; if (typeof aiCmDiagLine === 'func"
     },
     {
-      "file": "core/qwen-intercept.ts",
+      "file": "core/qwen/intercept.ts",
       "category": "parse-guard",
       "lines": [
         201,

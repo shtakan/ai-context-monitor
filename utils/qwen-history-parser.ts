@@ -1,7 +1,7 @@
 /**
  * utils/qwen-history-parser.ts — O-39/O-56: разбор payload истории chat.qwen.ai.
  *
- * ВЫНЕСЕНО из core/qwen-intercept.js (Stage 19) без изменения поведения:
+ * ВЫНЕСЕНО из core/qwen/intercept.js (Stage 19) без изменения поведения:
  *   - parseQwenHistory — payload истории → { chatId, messages[], nativeNodes[], ... };
  *   - qwenParseFullChain — chat.history.messages + currentId → цепочка parentId;
  *   - helper-семейство: content_list / thinking / tool-extras / files / native-chain.
@@ -11,7 +11,7 @@
  * без callback'а парсер молчит. swallow — глобал MAIN-мира (utils/debug.js),
  * как и в остальных перехватчиках: импорт debug.ts дал бы вторую копию модуля.
  *
- * ПОТРЕБИТЕЛЬ: core/qwen-intercept.js — статический import; esbuild вшивает
+ * ПОТРЕБИТЕЛЬ: core/qwen/intercept.js — статический import; esbuild вшивает
  * модуль в тот же MAIN-бандл (build.mjs, MAIN_INTERCEPTS). Регистрация, js[]
  * и порядок загрузки не меняются.
  */
@@ -352,7 +352,7 @@ export function findHistoryChatId(node: any, depth: number, visited: any[]): str
  * R2: вложения сообщения истории. Живой протокол Qwen кладёт их в node.files[]
  * (объект: id/name/url/file_type/size/status/type/file_class); встречается и форма, где
  * ссылка лежит прямо в content_list элементе с url. Разбор защитный: берём всё, что похоже
- * на файл, а нормализацию/отсев мусора делает core/qwen-files.ts (qfRefFromEntry).
+ * на файл, а нормализацию/отсев мусора делает core/qwen/files.ts (qfRefFromEntry).
  * Пустой массив — вложений нет (поле остаётся, чтобы форма сообщения была стабильной).
  */
 export function historyFilesOf(node: any): any[] {
@@ -535,7 +535,7 @@ export function parseQwenHistory(payload: unknown, deps?: QwenHistoryDeps): Qwen
       model: (typeof node.model === 'string') ? node.model : '',
       parentId: (typeof node.parent_id === 'string') ? node.parent_id
         : ((typeof node.parentId === 'string') ? node.parentId : ''),
-      // R2: вложения хода. Уходят в core/qwen-files.ts уже на recordTurn (ниже).
+      // R2: вложения хода. Уходят в core/qwen/files.ts уже на recordTurn (ниже).
       files: nodeFiles,
       // v97 (диагностика qwen-mcp-diag): символы tool-вклада extras в тексте хода.
       toolChars: toolStats.toolChars,

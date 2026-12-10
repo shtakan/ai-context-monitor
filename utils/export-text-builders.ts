@@ -622,7 +622,7 @@ export function buildMdFromHistory(history: ExportHistory, platform?: string): s
  *
  * В `files[]` Qwen лежит raw signed URL (`cdn.qwenlm.ai/...?key=<JWT>`) и
  * вложенный `file` с `user_id`; сам URL нужен только внутреннему
- * core/qwen-files.ts для скачивания текста и в файл попадать не должен.
+ * core/qwen/files.ts для скачивания текста и в файл попадать не должен.
  * В JSON остаются только метаданные, по которым вложение можно опознать.
  * undefined/пусто → поле не пишется (байты остальных платформ не меняются).
  */

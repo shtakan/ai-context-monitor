@@ -7,7 +7,7 @@
  * (no-gain) база остаётся неполной, но продолжать нечем. До R1 любой не-'end' навсегда
  * блокировал автоэкспорт (O-54: not-complete на каждом следующем эмите).
  *
- * Контракт R1: причина классифицируется ТОЛЬКО в core/qwen-pagination.js
+ * Контракт R1: причина классифицируется ТОЛЬКО в core/qwen/pagination.js
  * (SOFT_PARTIAL_REASONS / isSoftPartialReason); дальше по пайплайну идёт булев:
  *   pqFinish → detail.partialSoft → aiCmPartialSoftByConv[chatId] (content.js) →
  *   4-й аргумент aiCmHistoryPaginationIncomplete → historyIncomplete=false в гейте →
@@ -23,7 +23,7 @@ const fs = require('fs');
 const { readCore } = require('./helpers/core-src.js');
 const path = require('path');
 
-const P = require('../core/qwen-pagination.ts');
+const P = require('../core/qwen/pagination.ts');
 const { AI_CM_EVENTS } = require('../utils/events.ts');
 const Gate = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');
 const Builders = require('./helpers/load-esm.js').loadEsmGlobal('utils/export-text-builders.ts', 'AiCmExportBuilders');
@@ -35,8 +35,8 @@ function read(rel) {
   const src = readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
   return /\.tsx?$/.test(rel) ? stripTypesKeepComments(src, rel) : src;
 }
-const PAGINATION_SRC = read('core/qwen-pagination.ts');
-const INTERCEPT_SRC = read('core/qwen-intercept.ts');
+const PAGINATION_SRC = read('core/qwen/pagination.ts');
+const INTERCEPT_SRC = read('core/qwen/intercept.ts');
 const STATE_SRC = read('core/state.ts');
 const WIDGET_SRC = read('core/widget.ts');
 const CONTENT_SRC = read('core/content.ts');
@@ -226,7 +226,7 @@ describe('R1: buildSignature — s:-сегмент защищает soft-фин�
 });
 
 describe('R1: source-пины пайплайна (классификация → булев → имя файла)', function () {
-  test('core/qwen-pagination.js — единственный владелец классификации', function () {
+  test('core/qwen/pagination.js — единственный владелец классификации', function () {
     expect(PAGINATION_SRC).toContain("var SOFT_PARTIAL_REASONS = ['time-cap', 'page-cap', 'no-gain'];");
     expect(PAGINATION_SRC).toContain('function isSoftPartialReason(reason) {');
     expect(PAGINATION_SRC).toContain("return SOFT_PARTIAL_REASONS.indexOf(String(reason || '')) !== -1;");
@@ -234,7 +234,7 @@ describe('R1: source-пины пайплайна (классификация →
     expect(PAGINATION_SRC).toContain('isSoftPartialReason: isSoftPartialReason,');
   });
 
-  test('core/qwen-intercept.js — soft в pqFinish, s:-сегмент и partialSoft в снимке', function () {
+  test('core/qwen/intercept.js — soft в pqFinish, s:-сегмент и partialSoft в снимке', function () {
     expect(INTERCEPT_SRC).toContain('var pqApi = qwenPaginationApi();');
     expect(INTERCEPT_SRC).toContain('? pqApi.isSoftPartialReason(reason) === true : false;');
     expect(INTERCEPT_SRC).toContain('partialSoft: (!honest && soft)');

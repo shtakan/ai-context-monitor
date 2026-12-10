@@ -206,7 +206,7 @@ function aiCmExportNetSyncSite(): boolean {
   } catch (eSite) { return false; }
 }
 // R2 (Qwen): площадки, у которых в MAIN-мире есть ОЧЕРЕДЬ текста вложений. DeepSeek — свой
-// модуль (Step D.10, core/deepseek-files.js), Qwen — core/qwen-files.ts (R2). Протокол
+// модуль (Step D.10, core/deepseek-files.js), Qwen — core/qwen/files.ts (R2). Протокол
 // ожидания общий: имена событий ai-cm-deepseek-files-* исторические, поэтому различается
 // только сайт — экспорт получает шанс дождаться текста вложения до композиции файла.
 function aiCmFilesDrainSite(): boolean {

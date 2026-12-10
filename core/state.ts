@@ -306,7 +306,7 @@ var aiCmBaseConfirmedByConv: AiCmLatchMap = {};
 var aiCmLowConfidenceByConv: Record<string, boolean | number> = {};
 // R1: convId → true — база Qwen неполная, но продолжать нечем (soft-final: time-cap/
 // page-cap/no-gain). Автоэкспорт разрешён, имя файла получает префикс [LOW CONFIDENCE]_.
-// Классификация причин живёт в core/qwen-pagination.js; сюда доезжает только булев.
+// Классификация причин живёт в core/qwen/pagination.js; сюда доезжает только булев.
 var aiCmPartialSoftByConv: Record<string, boolean> = {};
 // v53: convId → 1 — «ждём поздний re-check, когда база впервые станет полной».
 // Одноразовый: гасится после фактического re-check (см. aiCmTryLateAutoExport).

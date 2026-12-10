@@ -244,7 +244,7 @@ function aiCmHandleManualExport(
       ? host.dedupeInfo(host.getLastDetailMessages(), manualSnapshot.messages) : undefined;
     sendResponse({ data: manualSnapshot } as AiCmExportCurrentResponse);
   };
-  // R2: площадки с очередью вложений (DeepSeek — свой модуль, Qwen - core/qwen-files.ts)
+  // R2: площадки с очередью вложений (DeepSeek — свой модуль, Qwen - core/qwen/files.ts)
   // дожидаются текста файлов ДО композиции: у Qwen это только дренаж (6000 мс: файлы
   // качаются по одному, конкурентность 2, кап 10 с на файл), у DeepSeek порядок прежний —
   // дренаж, затем net-sync. Дренажные хелперы живут в base-handler; host решает,

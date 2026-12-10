@@ -11,7 +11,7 @@ const {
   aiCmV2QwenDualRun,
   installQwenDualRun,
   resetQwenDualRunForTests
-} = require('../core/qwen-dualrun.ts');
+} = require('../core/qwen/dualrun.ts');
 const { resetAistudioDualRunForTests } = require('../core/aistudio-dualrun.ts');
 
 function batchOf(messages) {

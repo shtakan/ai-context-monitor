@@ -2,7 +2,7 @@
  * O-47 (badge-метрика Qwen): badge/pct Qwen считаются ТОЛЬКО эвристикой tokens~.
  *
  * КОРЕНЬ (спецификация владельца, 2026-09-25). У Qwen netServerTokens приходил из
- * `usage.input` SSE-стрима (core/qwen-intercept.js:emitSnapshot, detail.serverTokens) — это
+ * `usage.input` SSE-стрима (core/qwen/intercept.js:emitSnapshot, detail.serverTokens) — это
  * КУМУЛИРОВАННОЕ сервисом потребление API (input текущего запроса + контекст на его стороне),
  * а НЕ размер текущего контекста диалога. Число растёт от хода к ходу, к кольцу/окну отношения
  * не имеет, поэтому в метрике оно ложно: живой замер — 1709 «токенов» на диалоге из двух
@@ -42,8 +42,8 @@ const { readCore } = require('./helpers/core-src.js');
 
 const ROOT = path.join(__dirname, '..');
 const CONTENT = H.contentSource;
-const INTERCEPT_SRC = readCore('core/qwen-intercept.ts',
-  fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.ts'), 'utf8'));
+const INTERCEPT_SRC = readCore('core/qwen/intercept.ts',
+  fs.readFileSync(path.join(ROOT, 'core', 'qwen', 'intercept.ts'), 'utf8'));
 const WIDGET_SRC = H.readSource('core/widget.ts');
 
 // =====================================================================================

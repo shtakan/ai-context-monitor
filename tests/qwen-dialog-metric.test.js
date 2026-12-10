@@ -22,8 +22,8 @@ const { readCore } = require('./helpers/core-src.js');
 
 const ROOT = path.join(__dirname, '..');
 const CONTENT = H.contentSource;
-const INTERCEPT_SRC = readCore('core/qwen-intercept.ts',
-  fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.ts'), 'utf8'));
+const INTERCEPT_SRC = readCore('core/qwen/intercept.ts',
+  fs.readFileSync(path.join(ROOT, 'core', 'qwen', 'intercept.ts'), 'utf8'));
 const WIDGET_SRC = H.readSource('core/widget.ts');
 const METRICS_SRC = H.readSource('core/content-metrics.ts');
 

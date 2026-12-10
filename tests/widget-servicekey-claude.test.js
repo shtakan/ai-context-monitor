@@ -56,10 +56,10 @@
  * Новые пины v64: P-aistudio-1/-1b (ключ + палитра), P-aistudio-2 (миграция safePct), S-1/S-2 обновлены
  *   (5 ключей THEME_CONFIGS, 8 host.includes в getServiceKey).
  * ШАГ 2 (qwen, read-only — сцепления НЕТ): qwen-intercept не публикует serverTokens (O-47,
- *   core/qwen-intercept.js:932-941), поэтому netServerTokens на chat.qwen.ai = 0 и
+ *   core/qwen/intercept.js:932-941), поэтому netServerTokens на chat.qwen.ai = 0 и
  *   aiCmMetricServerTokens (core/content.ts:1917-1920) возвращает 0 и ДО, и ПОСЛЕ правки;
  *   прочие гейты content.js сравнивают currentAdapter.siteName, а не getServiceKey().
- *   core/content.ts и core/qwen-intercept.js НЕ тронуты.
+ *   core/content.ts и core/qwen/intercept.js НЕ тронуты.
  * THEME_CONFIGS в v63 не тронут (было ровно 4 ключа) — S-2/P6; в v64 ключей стало 5 (добавлен 'aistudio').
  */
 const CONTENT = require('./helpers/content-source.js').contentSource;

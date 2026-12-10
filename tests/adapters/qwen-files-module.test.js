@@ -1,7 +1,7 @@
 /**
  * tests/adapters/qwen-files-module.test.js — R2: экспорт вложений Qwen с текстом.
  *
- * Контракт core/qwen-files.js: нормализация files[] (url/id/name/mime/size/isImage/status),
+ * Контракт core/qwen/files.js: нормализация files[] (url/id/name/mime/size/isImage/status),
  * FIFO-очередь текста вложений (concurrency 2, дедуп `chatId|fileKey`), fetch тела через
  * originalFetch с credentials:'omit' и таймаутом 10 с, жёсткий кап 200 000 символов на файл
  * и 2 000 000 на чат, секции «[FILE: имя]\n<текст>» / «[FILE: имя — текст не получен: reason]»,
@@ -25,7 +25,7 @@ const Tokenizer = require('../helpers/load-esm.js').loadEsm('utils/tokenizer.ts'
 
 const ROOT = path.join(__dirname, '..', '..');
 const read = function (rel) { return readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')); };
-const MODULE_SRC = read('core/qwen-files.ts');
+const MODULE_SRC = read('core/qwen/files.ts');
 
 const CHAT = 'chat-1';
 const URL_MD = 'https://cdn.qwenlm.ai/u1/f1_%D0%9F%D1%80%D0%BE%D1%82%D0%BE%D0%BA%D0%BE%D0%BB.md?key=JWT.SIGNATURE';
@@ -102,7 +102,7 @@ function makeHarness(over) {
     aiCmDiagLine: jest.fn()
   };
   const ctx = vm.createContext(sandbox);
-  vm.runInContext(MODULE_SRC, ctx, { filename: 'core/qwen-files.js' });
+  vm.runInContext(MODULE_SRC, ctx, { filename: 'core/qwen/files.js' });
   const Fn = sandbox.window.AiCmQwenFiles;
 
   const deps = Object.assign({
@@ -574,7 +574,7 @@ describe('R2: qfReset на SPA-переходе', function () {
 });
 
 describe('R2: source-пины связки (перехватчик, регистрация, экспорт)', function () {
-  const intercept = read('core/qwen-intercept.ts');
+  const intercept = read('core/qwen/intercept.ts');
   const background = read('core/background.ts');
   const baseHandler = read('core/base-handler.ts');
   const content = read('core/content-manual-export.ts');
@@ -601,9 +601,9 @@ describe('R2: source-пины связки (перехватчик, регист
     expect(intercept).toContain('get lastEmitMeta() { return lastEmitMeta; }');
   });
 
-  test('background: core/qwen-files.js в js[] ПЕРЕД перехватчиком', function () {
-    const iFiles = background.indexOf("'core/qwen-files.js'");
-    const iCore = background.indexOf("'core/qwen-intercept.js'");
+  test('background: core/qwen/files.js в js[] ПЕРЕД перехватчиком', function () {
+    const iFiles = background.indexOf("'core/qwen/files.js'");
+    const iCore = background.indexOf("'core/qwen/intercept.js'");
     expect(iFiles).toBeGreaterThan(-1);
     expect(iCore).toBeGreaterThan(-1);
     expect(iFiles).toBeLessThan(iCore);

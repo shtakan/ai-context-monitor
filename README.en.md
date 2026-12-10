@@ -105,7 +105,7 @@ Percentages are relative to the display limit (Qwen "Auto" = 1,000,000 tokens). 
 
 ### Pipeline
 
-1. **History interception.** The MAIN interceptor (`core/qwen-intercept.js`) reads
+1. **History interception.** The MAIN interceptor (`core/qwen/intercept.js`) reads
    `GET /api/v2/chats/<id>` responses (XHR and fetch). The base page contains the last
    10 turns; the full history is fetched with cursor pagination. The payload is cached for
    up to 3 chats and replayed on SPA return when Qwen does not repeat the request.

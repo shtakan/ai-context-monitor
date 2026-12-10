@@ -115,11 +115,19 @@
   coverage 86,10 / 73,96 / 93,19.
 - **2026-12-10 Qwen audit, фаза 4 (группировка `core/`):** политика
   `core/<platform>/` зафиксирована в `ARCHITECTURE_STANDARDS.md`; новые
-  платформенные файлы — только в подкаталоге, существующие 38 плоских путей
-  заморожены. Guard: правило arch-lint `core-platform-subdir` (+3 теста);
-  переносов файлов нет, big-bang не делали. Первый кандидат — Qwen (4 файла)
-  при следующей задаче по Qwen. Гейты: Jest **343/5128/7**, tsc 0, eslint 0/0,
-  arch **8/240/0**, build:prod 53 `.js`, size OK, coverage 86,10 / 73,96 / 93,19.
+  платформенные файлы — только в подкаталоге, на момент фазы 4 было 38 плоских
+  путей (Qwen-4 сняты в Clean core Phase 1). Guard: правило arch-lint
+  `core-platform-subdir` (+3 теста); big-bang не делали. Гейты: Jest
+  **343/5128/7**, tsc 0, eslint 0/0, arch **8/240/0**, build:prod 53 `.js`,
+  size OK, coverage 86,10 / 73,96 / 93,19.
+- **2026-12-10 Clean core, Phase 1 (Qwen move-only):** `qwen-intercept.ts`,
+  `qwen-files.ts`, `qwen-pagination.ts`, `qwen-dualrun.ts` → `core/qwen/`;
+  обновлены импорты, `build.mjs`, `tsconfig`, eslint, arch-lint allow-list/regex,
+  тесты и catch/console-пины; регистрация Qwen — `ai-cm-qwen-intercept-v5`
+  (снятие v1..v4). Поведение не менялось; Qwen goldens 4/4. Гейты: Jest
+  **343/5128/7**, tsc 0, eslint 0/0, arch **8/240/0**, build:prod 53 `.js`,
+  size OK (background 61 510/63 000), coverage 86,10 / 73,96 / 93,19; Qwen
+  profile 13,23 / 0,22 / 12,21 ms, base 2,62 %.
 - **2026-12-10 console-hygiene (unreleased):** новый страж
   `tests/no-bare-console-log.test.js` + `tests/fixtures/console-log-allow.json`
   (51 запись: logger-definition, always-visible, gated-printer, diag-zone,

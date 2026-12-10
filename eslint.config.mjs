@@ -233,7 +233,7 @@ export default [
   //    отдельные IIFE-бандлы (build.mjs, mainInterceptOptions).
   //    Ph2, шаг stream-frames: utils/stream-frames.ts — ESM (frames/normalizeUsage/
   //    mergeUsage + эталонные framesManual/splitJsonObjects), его единственный
-  //    потребитель core/qwen-intercept.js тоже переведён на статический import и
+  //    потребитель core/qwen/intercept.js тоже переведён на статический import и
   //    собирается отдельным IIFE-бандлом.
   //    Ph2, шаг debug.js: utils/debug.js — настоящий ESM (R1 закрыт), поэтому его
   //    импортируют core/background.ts, core/content.js и utils/intercept-common.ts.
@@ -298,7 +298,7 @@ export default [
       'core/claude-intercept.js',
       'core/perplexity-intercept.js',
       'core/google-search-intercept.js',
-      'core/qwen-intercept.js',
+      'core/qwen/intercept.js',
       'options/options.ts',
     ],
     languageOptions: {

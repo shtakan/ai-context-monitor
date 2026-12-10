@@ -333,7 +333,7 @@ interface Window {
   WIZ_global_data?: any;
   /** core/gemini-payload.ts: слой предикатов/сбора payload Gemini (MAIN-мир). */
   AiCmGeminiPayload?: any;
-  /** core/qwen-pagination.ts: курсорная пагинация Qwen (MAIN-мир). */
+  /** core/qwen/pagination.ts: курсорная пагинация Qwen (MAIN-мир). */
   AiCmQwenPagination?: any;
   /** core/aistudio-intercept.ts: API MAIN-перехватчика AI Studio (_handlers/reset/stats). */
   AiCmAistudioIntercept?: any;

@@ -152,7 +152,7 @@ function aiCmMetricTextForTokens(svc: string | null, fullText: string, dialogTex
 
 // ===== O-47: КАКОЙ серверный счётчик идёт в МЕТРИКУ (badge/pct) =====
 // Корень дефекта: у Qwen netServerTokens — это usage.input из SSE-стрима
-// (core/qwen-intercept.js:emitSnapshot), то есть КУМУЛИРОВАННОЕ сервисом потребление API
+// (core/qwen/intercept.js:emitSnapshot), то есть КУМУЛИРОВАННОЕ сервисом потребление API
 // (input текущего запроса + контекст на его стороне), а НЕ размер текущего контекста диалога.
 // Такое число растёт от хода к ходу и не описывает ни окно, ни базу: живой замер O-47 —
 // 1709 «токенов» на диалоге из двух сообщений. Поэтому для Qwen серверный счётчик в метрике

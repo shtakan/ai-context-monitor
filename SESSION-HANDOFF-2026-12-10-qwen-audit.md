@@ -155,9 +155,21 @@ npm run test:coverage        # thresholds + coverage summary
   новые платформенные файлы в `core/<platform>/`, shared-файлы остаются
   плоскими, перенос кластера — только при следующем касании платформы;
 - `tools/architecture-lint.mjs` — правило `core-platform-subdir`: новый плоский
-  `core/<platform>-*` падает; 38 существующих путей заморожены allow-list'ом;
+  `core/<platform>-*` падает; 34 существующих пути заморожены allow-list'ом
+  после переноса Qwen;
 - `tests/architecture-lint-rules.test.js` — 3 теста правила;
-- первый кандидат на перенос — Qwen (4 файла) при следующей задаче по Qwen;
+- Qwen-кластер перенесён в `core/qwen/` в Clean core Phase 1;
   big-bang 68 файлов не делали;
 - гейты: Jest **343/5128/7**, tsc 0, eslint 0/0, arch **8/240/0**,
   build:prod 53 `.js`, size OK, coverage 86,10 / 73,96 / 93,19.
+
+## 10. Clean core Phase 1 (Qwen move-only)
+
+- `core/qwen/intercept.ts`, `files.ts`, `pagination.ts`, `dualrun.ts` —
+  перенесены из плоского `core/`;
+- обновлены импорты, `build.mjs`, `tsconfig`, eslint, arch-lint allow-list/regex,
+  тесты и catch/console-пины;
+- регистрация `ai-cm-qwen-intercept-v5`, снимаются v1..v4;
+- Qwen goldens 4/4; Qwen-тесты 35 suites / 671 passed; общий прогон
+  343 suites / 5128 passed;
+- поведение не менялось; Chrome smoke — на приёмке после Phase 2–5.

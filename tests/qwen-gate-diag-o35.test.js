@@ -2,7 +2,7 @@
  * O-35 (инспекция 2026-09-19, пункты C/D/B/A): ПИНЫ ГЕЙТ-ИЗМЕРЕНИЯ И МЕХАНИЗМОВ.
  *
  * Здесь ровно две группы:
- *   1) РАНТАЙМ (реальные core/qwen-intercept.js + utils/stream-frames.ts на jsdom-стенде,
+ *   1) РАНТАЙМ (реальные core/qwen/intercept.js + utils/stream-frames.ts на jsdom-стенде,
  *      реальный core/widget.ts updateWidget): строки qwen-sse / qwen-spa / qwen-badge
  *      печатаются ТОЛЬКО под гейтом aiCmDebug, идут через канон utils/debug.ts:aiCmDiagLine
  *      и НЕ меняют байты выхода (G1/G2);
@@ -31,14 +31,14 @@ const ROOT = path.join(__dirname, '..');
 const CONTENT = H.contentSource;
 const WIDGET_SRC = H.moduleSource('core/widget.ts');
 const BASE_HANDLER_SRC = H.moduleSource('core/base-handler.ts');
-const INTERCEPT_SRC = readCore('core/qwen-intercept.ts',
-  fs.readFileSync(path.join(ROOT, 'core', 'qwen-intercept.ts'), 'utf8'));
+const INTERCEPT_SRC = readCore('core/qwen/intercept.ts',
+  fs.readFileSync(path.join(ROOT, 'core', 'qwen', 'intercept.ts'), 'utf8'));
 // R1 (Ph2): utils/debug.ts — ESM-модуль, поэтому песочнице нужен classic-срез без
 // `export`-префиксов (loadAsClassic снимает их и разворачивает import'ы).
 const DEBUG_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/debug.ts');
 const { loadAsClassic } = require('./helpers/load-esm.js');
 // Ph2: stream-frames.js — ESM; перехватчик исполняется с втянутыми импортами.
-const QWEN_CLASSIC = loadAsClassic('core/qwen-intercept.ts');
+const QWEN_CLASSIC = loadAsClassic('core/qwen/intercept.ts');
 const OPTIONS_SRC = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 const ADAPTER_SRC = fs.readFileSync(path.join(ROOT, 'adapters', 'qwen-adapter.ts'), 'utf8');
 // ru-словарь M-4.2: песочницы виджета получают ТОЧНО ТУ ЖЕ подстановку, что chrome.i18n
