@@ -78,6 +78,12 @@
       "json-summary"
     ],
     "coverageThreshold": {
+      "./adapters/claude-adapter.ts": {
+        "statements": 95,
+        "branches": 80,
+        "functions": 95,
+        "lines": 95
+      },
       "./utils/qwen-history-parser.ts": {
         "statements": 85,
         "branches": 60,

@@ -138,3 +138,9 @@ class GeminiAdapter extends BaseAdapter {
       .trim();
   }
 }
+
+// Экспорт для direct-import unit-тестов: в браузере `module` нет — guard не срабатывает,
+// classic-скрипт и общая лексическая область content-бандла не меняются.
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = GeminiAdapter;
+}
