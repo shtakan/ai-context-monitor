@@ -1,0 +1,110 @@
+# SESSION HANDOFF — 2026-12-10 — Qwen audit backlog, фаза 1
+
+Решение по контексту: **продолжать в новом чате с этим handoff.** Причина:
+следующая фаза (DOM-фикстуры) — самая «прожорливая» по чтению файлов, а текущая
+сессия уже прошла релизы и console-hygiene. Точные SHA и правила — ниже.
+
+## 1. Состояние репозиториев
+
+| Репозиторий | Ветка | HEAD | Версия | Что в HEAD |
+| --- | --- | --- | --- | --- |
+| `ai-context-monitor` | `main` | `e198614` | 2.4.7 (released) | STATE: coverage workflow validated |
+| `deepseek-monitor-desktop` | `main` | `6f746f0` | 1.3.12 | rustfmt updater.rs |
+| `google-ai-monitor` | `master` | `7b3ae4e` | 1.2.12 | rustfmt updater.rs |
+
+Рабочие папки:
+
+- `C:\Users\oleg\Desktop\Prompts\ai-context-monitor-clean` — расширение (здесь работаем).
+- `C:\Users\oleg\Desktop\~AI~\ai-desktop-app` — DeepSeek.
+- `C:\Users\oleg\Desktop\~AI~\google-ai-desktop-app` — Google.
+
+Незакоммиченного нет. Релизы на паузе до отдельного решения.
+
+## 2. Что закрыто в этой сессии
+
+- **Расширение 2.4.7** — выпущено: commit `39d08ff`, tag `v2.4.7`, GitHub Release
+  (4 ассета, Release ZIP #63 success), **AMO 2.4.7 public** (0 errors / 5 warnings).
+  Lint #689/#693 зелёные.
+- **Desktop 1.3.12 / 1.2.12** — выпущены: `4eda5c2` / `0e6146a`, tags `v1.3.12` /
+  `v1.2.12`; MSI `cede76ca…91e6` / `1fce9dbb…cc63`; подписи minisign проверены,
+  canary 5→25→100, **E2E установки PASS** (registry `DisplayVersion`).
+  Инцидент: параллельный canary-100 для DS взял google-манифест — исправлен
+  повторной загрузкой DS-манифеста; проверять endpoint по `version+sha`, не только
+  по `rollout`.
+- **Desktop CI** — `Build` был красным на `cargo fmt --check`; rustfmt применён
+  (`6f746f0` / `7b3ae4e`), **Build #19 и Lint зелёные** в обоих.
+- **Console-hygiene** — два батча:
+  - `21ea53a`: страж `tests/no-bare-console-log.test.js` + allow-list; 24 точки
+    SW/ISOLATED → `debugLog('log', …)`;
+  - `df1af8f`: MAIN-мир, 78 точек в 15 файлах → локальные alias-гейты
+    `aiCm*Log` → `aiCmPageLog` (utils/debug.ts; гейт `aiCmDebug` или чекбокс,
+    в тестах — fallback `console.log`). Страж расширен на MAIN; allow-list 51
+    запись. Гейты: 341/5122/7, tsc 0, eslint 0/0, arch 7/240/0.
+- **Qwen audit backlog** — план утверждён и Фаза 1 закрыта:
+  - `docs/decisions/2026-12-qwen-audit-backlog.md` (`e808e4c`) — порядок фаз,
+    stop-условия;
+  - `coverage.yml` — ratchet с issue и step summary; `tools/coverage-summary.mjs`;
+    baseline **86,10 / 73,96 / 93,19** в `docs/TESTS.md`;
+  - `Coverage #2` — **success** (`9cf5b6a`). Урок: `tools/*` в `.gitignore`;
+    новый трекаемый инструмент требует negation + `git add -f` (первый прогон
+    Coverage #1 упал именно на отсутствии файла в CI).
+
+## 3. Следующая задача — Фаза 2: weekly DOM-фикстуры
+
+План: `docs/decisions/2026-12-qwen-audit-backlog.md`, раздел «Фаза 2».
+
+Порядок:
+
+1. **Корпус** `tests/fixtures/dom/<platform>/<case>.json` — выход существующего
+   `tools/ai-cm-dom-snapshot-collector.js` (`meta`, `bodyOuterHTML`,
+   `bodyInnerText`, `counts`). Лимит ~5 МБ, только синтетика/вычищенные данные.
+2. **Раннер** `tools/dom-replay.mjs`: jsdom + реальные адаптеры через
+   `tests/helpers/adapter-direct.js`; выход — export-like JSON (`messages`, роли,
+   counts, `roleHash`). Новый инструмент не забыть: negation в `.gitignore` +
+   `git add -f`.
+3. **Golden** рядом с кейсами, сравнение через `tools/accept-compare.js` (K1/K2),
+   отчёт `dom-replay-report.json`.
+4. **Workflow** `.github/workflows/dom-fixtures.yml`: weekly + `workflow_dispatch`,
+   artifact, issue при drift (образец — `audit.yml`).
+5. **Пилот: Qwen + Gemini.** Остальные платформы — после зелёного пилота.
+
+Stop-условия: адаптер требует сети/расширения — фиксируем ограничение, live-сеть
+в CI не тащим; персональные данные в фикстуры не попадают.
+
+Что уже есть: коллектор, `accept-compare`, direct-import harness адаптеров,
+10 HTML-фикстур (Gemini UI, GSA). Чего нет: replay-раннера, корпуса DOM и
+workflow.
+
+## 4. Очередь после Фазы 2
+
+- **Фаза 3** — профайлер `extractMessages`/`countMessages`/`getFullDialogText`;
+  вынос в `base-adapter` только при ≥3 повторениях и ≥30 % времени, иначе ADR
+  «no-go» с цифрами.
+- **Фаза 4** — политика `core/<platform>/`: новые файлы сразу в подкаталог,
+  перенос кластера — при следующем касании платформы; big-bang 68 файлов не делаем.
+- Внешнее: GitHub Support #5127064 (purge `refs/pull/1..12`; на 2026-12-10 все
+  12 refs ещё доступны), CWS/Edge (внешний блок), Windows 11 E2E (опционально).
+
+## 5. Гейты и команды
+
+```powershell
+npm test
+npx tsc --noEmit
+npm run lint:strict
+npm run lint:baseline
+npm run lint:arch
+npm run build:prod
+npm run check:size
+npm run catch:repin          # после правок catch-строк
+npx jest tests/docs-hygiene.test.js --coverage=false
+npm run test:coverage        # thresholds + coverage summary
+```
+
+## 6. Ограничения
+
+- Релизы — только по явному «да»; коммиты/теги/push — по команде владельца.
+- Не понижать `coverageThreshold`; регресс закрывается тестами.
+- Не мержить старые ветки/клоны: CI-гард ловит `docs/videos` (Lint).
+- DOM-фикстуры: без личных чатов, ключей, email; размер корпуса держать малым.
+- `tools/*` игнорируется: для новых инструментов — negation в `.gitignore` и
+  `git add -f`, иначе CI их не увидит.
