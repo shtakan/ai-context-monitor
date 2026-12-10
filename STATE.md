@@ -44,6 +44,16 @@
   (0 errors, 5 warnings); Chrome 8/8 + Firefox 3/3 live PASS; Qwen-экспорт
   678 167 B / тело 594 645 / SHA-256 `3a08eada…` совпал. Evidence:
   `acceptance/04.12.26/release-2.4.5/`.
+- Desktop apps (2026-12-10): DeepSeek-Monitor **1.3.12** (main `4eda5c2`,
+  tag `v1.3.12`), Google-AI-Monitor **1.2.12** (master `0e6146a`,
+  tag `v1.2.12`); встроенное расширение **2.4.7**. GitHub Releases
+  опубликованы workflow: MSI + `.sig` + `latest.json` + `SHA256SUMS.txt`;
+  MSI 2 834 432 B / `cede76ca…91e6` (DS) и 2 826 240 B /
+  `1fce9dbb…cc63` (Google); `.sig` проверена production pubkey
+  (minisign `ED`, keyid `346ae2c8…` / `1368c10a…`), `latest.json`
+  rollout **5** (stable), SHA256SUMS совпал, MSI properties
+  (`ProductVersion`, `UpgradeCode`, `ALLUSERS=1`) — PASS. Canary
+  25/100 — после подтверждения установки на машине владельца.
 - Desktop apps (2026-12-06): DeepSeek-Monitor **1.3.9** (main `0431cd7`,
   tag `v1.3.9` → `0431cd7`), Google-AI-Monitor **1.2.9** (master `d8c2960`,
   tag `v1.2.9` → `d8c2960`); встроенное расширение **2.4.6**; MSI SHA-256
