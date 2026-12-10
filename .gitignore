@@ -58,6 +58,8 @@ tools/*
 !tools/release-checksums.mjs
 !tools/check-manifest-permissions.mjs
 !tools/check-bundle-size.mjs
+# Qwen audit, фаза 1: markdown-сводка покрытия для Coverage workflow.
+!tools/coverage-summary.mjs
 # QA: стресс-тест updater'а (самодостаточный, не рабочий артефакт)
 !tools/updater-stress/
 !tools/updater-stress/*
