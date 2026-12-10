@@ -53,7 +53,9 @@
   (minisign `ED`, keyid `346ae2c8…` / `1368c10a…`), `latest.json`
   rollout **5** (stable), SHA256SUMS совпал, MSI properties
   (`ProductVersion`, `UpgradeCode`, `ALLUSERS=1`) — PASS. Canary
-  25/100 — после подтверждения установки на машине владельца.
+  5 → 25 → 100 выполнен; `latest.json` с rollout **100** (CDN проверен
+  cache-buster'ом), repo variable `UPDATER_ROLLOUT=100`. Установка на
+  машине владельца (cohort 51/95, при 5/25 была бы paused) — ожидает E2E.
 - Desktop apps (2026-12-06): DeepSeek-Monitor **1.3.9** (main `0431cd7`,
   tag `v1.3.9` → `0431cd7`), Google-AI-Monitor **1.2.9** (master `d8c2960`,
   tag `v1.2.9` → `d8c2960`); встроенное расширение **2.4.6**; MSI SHA-256
