@@ -184,3 +184,13 @@ npm run test:coverage        # thresholds + coverage summary
   `build.mjs` выводит `MAIN_INTERCEPTS` и runtime-файлы из registry;
 - `tsconfig`/eslint — wildcard-пути; `gen:check` добавлен в `lint.yml`;
 - Qwen goldens 4/4; общий прогон 344 suites / 5130 passed.
+
+## 12. Clean core Phase 3 (типизированный контракт)
+
+- `core/platforms/runtime.ts`: `PlatformRegistration`, `PlatformRuntime`,
+  `platformRuntimes()` — чистый descriptor → registration маппинг;
+- `core/background.ts`: `platformRuntimes(PLATFORM_REGISTRY)` вместо ручного
+  `js[]`-литерала; `registerSafe` принимает `PlatformRegistration`;
+- `tests/platform-registry.test.js`: drift + descriptor → registration;
+  `qwen-provider-wiring` проверяет registry/runtime, а не литералы background;
+- Qwen goldens 4/4; общий прогон 344 suites / 5131 passed; arch 8/242/0.

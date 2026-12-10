@@ -171,9 +171,13 @@ function main() {
     descriptors: data.platforms.map((p) => ({
       id: p.id,
       registrationId: p.registrationId,
+      matches: p.matches,
       scripts: p.scripts,
       unregisterIds: p.unregisterIds,
       entry: p.entry,
+      runAt: p.runAt,
+      world: p.world,
+      allFrames: p.allFrames,
     })),
   };
   if (args.json) console.log(JSON.stringify(result, null, 2));

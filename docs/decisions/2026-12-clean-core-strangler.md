@@ -1,7 +1,7 @@
 # Clean core через strangler — план (2026-12-10)
 
-Статус: **Phase 2 (registry-driven проводка) завершена 2026-12-10; Phase 3
-ожидает подтверждения**. Инвентаризация и baseline:
+Статус: **Phase 3 (типизированный контракт) завершена 2026-12-10; Phase 4
+(single extraction snapshot) ожидает решения**. Инвентаризация и baseline:
 [`2026-12-clean-core-phase0.md`](2026-12-clean-core-phase0.md).
 
 ## 1. Зачем
@@ -129,14 +129,21 @@ Chrome smoke — на этапе приёмки после Phase 5.
 
 ### Phase 3 — типизированный контракт платформы (1 день)
 
-- `PlatformDescriptor`/`PlatformRuntime`/`PlatformCapabilities` — реальные
-  типы, без `any`-роста.
-- Qwen-дескриптор типизирован; адаптер/скрипты подключаются через поля
-  дескриптора, а не через строки в разных файлах.
-- Контрактные тесты дескриптора и загрузки.
-- Source-пины Qwen не трогаем массово; только те, что ломаются от переноса.
+- `PlatformDescriptor` — generated-тип в `core/platforms/registry.ts`.
+- `PlatformRegistration`/`PlatformRuntime` — `core/platforms/runtime.ts`;
+  чистый descriptor → registration маппинг, без `any`-роста.
+- `core/background.ts` использует `platformRuntimes(PLATFORM_REGISTRY)` и
+  типизированный `registerSafe(cfg: PlatformRegistration)`; ручной литерал
+  регистрации удалён.
+- Контрактные тесты: drift registry, Qwen descriptor, descriptor → registration.
+- Source-пины Qwen не трогали массово; только сломанные переносом/контрактом.
 
 **Гейт:** `tsc` 0, новые типы не требуют правок продуктового поведения.
+
+**Результат 2026-12-10:** выполнено. `runtime.ts` добавлен; background больше
+не собирает `js[]`-объект вручную; `registerSafe` принимает
+`PlatformRegistration`; тесты 344 suite / 5131 passed; arch 8/242/0;
+background 61 799/63 000. Chrome smoke — на приёмке после Phase 5.
 
 ### Phase 4 — single extraction snapshot (2–3 дня, R&D)
 

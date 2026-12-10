@@ -136,6 +136,14 @@
   goldens не менялись. Гейты: Jest **344/5130/7**, tsc 0, eslint 0/0,
   arch **8/241/0**, build:prod 53 `.js`, background 61 642/63 000,
   coverage 86,10 / 73,96 / 93,19.
+- **2026-12-10 Clean core, Phase 3 (типизированный контракт):**
+  `core/platforms/runtime.ts` — `PlatformRegistration`/`PlatformRuntime` и
+  чистый descriptor → registration маппинг; `core/background.ts` использует
+  `platformRuntimes(PLATFORM_REGISTRY)`, `registerSafe` типизирован
+  `PlatformRegistration`, ручной `js[]`-литерал удалён. Контрактные тесты
+  descriptor/runtime; Qwen goldens 4/4. Гейты: Jest **344/5131/7**, tsc 0,
+  eslint 0/0, arch **8/242/0**, build:prod 53 `.js`,
+  background 61 799/63 000, coverage 86,10 / 73,96 / 93,19.
 - **2026-12-10 console-hygiene (unreleased):** новый страж
   `tests/no-bare-console-log.test.js` + `tests/fixtures/console-log-allow.json`
   (51 запись: logger-definition, always-visible, gated-printer, diag-zone,

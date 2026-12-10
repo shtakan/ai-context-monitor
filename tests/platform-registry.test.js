@@ -13,6 +13,7 @@ const { spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const GEN = path.join(ROOT, 'tools', 'gen-platform-registry.mjs');
+const { platformRuntimes } = require('../core/platforms/runtime.ts');
 
 function runCheck() {
   const result = spawnSync(process.execPath, [GEN, '--check', '--json'], {
@@ -45,5 +46,24 @@ describe('platform registry', () => {
     ]);
     expect(qwen.unregisterIds).toContain('ai-cm-qwen-intercept-v4');
     expect(qwen.entry).toBe('core/qwen/intercept.ts');
+  });
+
+  test('runtime-слой: descriptor → registration без ручного литерала', () => {
+    const report = runCheck();
+    const runtime = platformRuntimes(report.descriptors)[0];
+    expect(runtime.descriptor).toBe(report.descriptors[0]);
+    expect(runtime.registration).toEqual({
+      id: 'ai-cm-qwen-intercept-v5',
+      matches: ['https://chat.qwen.ai/*'],
+      js: [
+        'utils/debug.js',
+        'core/qwen/pagination.js',
+        'core/qwen/files.js',
+        'core/qwen/intercept.js',
+      ],
+      runAt: 'document_start',
+      world: 'MAIN',
+      allFrames: false,
+    });
   });
 });

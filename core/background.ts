@@ -103,10 +103,12 @@ try {
 // core/gemini-*.js в MAIN-мире грузят его classic-артефактом и читают window.GeminiInterceptLogic.
 import { getProactiveThresholds, pickProactiveThreshold } from '../utils/gemini-intercept-logic.ts';
 import { PLATFORM_REGISTRY } from './platforms/registry.ts';
+import { platformRuntimes } from './platforms/runtime.ts';
+import type { PlatformRegistration } from './platforms/runtime.ts';
 
 // v52: дубликаты регистраций после перезагрузки расширения гасим здесь:
 // при "Duplicate script ID" снимаем старую и регистрируем заново.
-async function registerSafe(id: string, cfg: AiCmContentScriptRegistration) {
+async function registerSafe(id: string, cfg: PlatformRegistration) {
   try {
     await chrome.scripting.registerContentScripts([cfg]);
   } catch (e) {
@@ -450,13 +452,16 @@ async function ensureInterceptor() {
       debugLog('log', 'AI Context Monitor: перехватчик Google Search AI зарегистрирован (мир сайта, document_start)');
     }
 
-    // Clean core Phase 2: платформенные регистрации берутся из registry (SSOT).
+    // Clean core Phase 3: descriptor → runtime маппинг типизирован в
+    // core/platforms/runtime.ts; здесь не собираем объект регистрации вручную.
     // Qwen-пакет: debug.js → pagination → files → intercept; id, matches, порядок
     // и старые unregisterIds живут в core/platforms/registry.json.
     // MV3 не перечитывает js[] у уже зарегистрированного id, поэтому перед
     // регистрацией снимаются все прежние id платформы из unregisterIds.
-    for (var pi = 0; pi < PLATFORM_REGISTRY.length; pi++) {
-      var platform = PLATFORM_REGISTRY[pi];
+    var platformRuntime = platformRuntimes(PLATFORM_REGISTRY);
+    for (var pi = 0; pi < platformRuntime.length; pi++) {
+      var runtime = platformRuntime[pi];
+      var platform = runtime.descriptor;
       if (ids.indexOf(platform.registrationId) !== -1) continue;
       if (platform.unregisterIds && platform.unregisterIds.length > 0) {
         // Прежних id может не быть (чистая установка) — тихий catch без диагностики.
@@ -464,14 +469,7 @@ async function ensureInterceptor() {
           await chrome.scripting.unregisterContentScripts({ ids: platform.unregisterIds });
         } catch (eUnregPlatform) { }
       }
-      await registerSafe(platform.registrationId, {
-        id: platform.registrationId,
-        matches: platform.matches,
-        js: platform.scripts,
-        runAt: platform.runAt,
-        world: platform.world,
-        allFrames: platform.allFrames
-      });
+      await registerSafe(runtime.registration.id, runtime.registration);
       debugLog('log', 'AI Context Monitor: перехватчик ' + platform.label +
         ' (' + platform.registrationId + ') зарегистрирован (мир сайта, document_start)');
     }
@@ -1379,17 +1377,6 @@ interface AiCmCountTokensRun {
   debounced?: number;
 }
 
-// Поля сужены до литералов: этого достаточно для assignability к
-// chrome.scripting.RegisteredContentScript (RunAt / world), не наследуя чужой тип
-// (в main-сборке chrome — shim `any`, interface extends any невалиден).
-interface AiCmContentScriptRegistration {
-  id: string;
-  matches: string[];
-  js: string[];
-  runAt: 'document_start' | 'document_end' | 'document_idle';
-  world: 'ISOLATED' | 'MAIN';
-  allFrames: boolean;
-}
 
 interface AiCmHistoryRecord {
   ts?: number;
