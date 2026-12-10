@@ -1116,7 +1116,7 @@
       D.lastCycleEndedHidden = false;
       D.quietDecisionMade = false;       // разрешаем повторное решение о старте тихого цикла
       delete D.loaderDoneMap[convIdVis]; // лоадер обязан перезапуститься
-      console.log('[AI CM][loader] resume-on-visible convId=' + convIdVis +
+      aiCmGemLoaderLog('[AI CM][loader] resume-on-visible convId=' + convIdVis +
         ' msgs=' + D.baseSize() + ' pendingCursor=' + (D.pendingCursor ? '1' : '0'));
       if (!D.quietActive) {
         if (D.pendingCursor) {
@@ -1144,3 +1144,11 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = Api;
   if (typeof window !== 'undefined') window.AiCmGeminiLoaderScroll = Api;
 })();
+
+// Гейт MAIN-диагностики: под aiCmDebug/«Подробными логами»
+// делает печать aiCmPageLog (utils/debug.js приходит первым в js[]); в песочницах
+// тестов без него — прежний console.log. Своих catch нет: aiCmPageLog не бросает.
+function aiCmGemLoaderLog() {
+  if (typeof aiCmPageLog === 'function') aiCmPageLog.apply(null, arguments);
+  else console.log.apply(console, arguments);
+}

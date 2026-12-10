@@ -139,7 +139,7 @@
                   var emptyMERGE = cs && cs.is_empty !== true && (!Array.isArray(bd.chat_messages) || bd.chat_messages.length === 0);
                   if (emptyMERGE && guardCheck(historyConvId)) {
                     if (diagOn()) diagHistRecord(json, 'fetch-history:emptyMERGE');   // O-18 (ИЗМЕРЕНИЕ)
-                    console.log('[deepseek-intercept] кеш MERGE → тихий дозапрос полной истории (без cache_version)');
+                    aiCmDsNetLog('[deepseek-intercept] кеш MERGE → тихий дозапрос полной истории (без cache_version)');
                     lastLoadedConvId = currentConvId;
                     refetchFullHistory(url, historyAuthHeaders, historyConvId);
                     return;
@@ -267,7 +267,7 @@
                   var emptyMERGE = csH && csH.is_empty !== true && (!Array.isArray(bdH.chat_messages) || bdH.chat_messages.length === 0);
                   if (emptyMERGE && guardCheck(info2.historyConvId)) {
                     if (diagOn()) diagHistRecord(jsonH, 'xhr-history:emptyMERGE');   // O-18 (ИЗМЕРЕНИЕ)
-                    console.log('[deepseek-intercept] кеш MERGE → тихий дозапрос полной истории (без cache_version)');
+                    aiCmDsNetLog('[deepseek-intercept] кеш MERGE → тихий дозапрос полной истории (без cache_version)');
                     lastLoadedConvId = currentConvId;
                     refetchFullHistory(loadUrl, info2.headers || {}, info2.historyConvId);
                     return;
@@ -301,3 +301,11 @@
   if (typeof window !== 'undefined') window.AiCmDeepseekNet = Fn;
   if (typeof module !== 'undefined' && module.exports) module.exports = Fn;
 }());
+
+// Гейт MAIN-диагностики: под aiCmDebug/«Подробными логами»
+// делает печать aiCmPageLog (utils/debug.js приходит первым в js[]); в песочницах
+// тестов без него — прежний console.log. Своих catch нет: aiCmPageLog не бросает.
+function aiCmDsNetLog() {
+  if (typeof aiCmPageLog === 'function') aiCmPageLog.apply(null, arguments);
+  else console.log.apply(console, arguments);
+}

@@ -747,7 +747,8 @@ describe('Step D.9: core/deepseek-sse.js — контракт модуля SSE (
     // D.11 — форвардер filesMessageHasRefs, его строка в __bind и правка шапки: +5 строк ядра;
     // фикс утечки файлового кэша между чатами — ещё +5 строк ядра: форвардер resetFiles,
     // его строка в контракте D.5 и правка шапки)
-    expect(KERNEL_SRC.split('\n').length).toBe(1218);
+    // 2026-12-10 console-hygiene: локальный гейт aiCmDsCoreLog в ядре — +9 строк.
+    expect(KERNEL_SRC.split('\n').length).toBe(1227);
     expect(KERNEL_SRC.split('\n').length).toBeLessThan(1700);
     expect(MODULE_SRC.trimEnd().split('\n').length).toBe(702);
     expect(MODULE_SRC.trimEnd().split('\n').length).toBeGreaterThan(600);

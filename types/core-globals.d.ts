@@ -282,6 +282,12 @@ declare function debugLog(level: string, ...args: unknown[]): void;
 declare function swallow(error: unknown, tag: string): void;
 declare function swallowSoft(error: unknown, tag: string): void;
 declare function aiCmDiagWarn(tag: string, message: string, detail?: unknown): void;
+/**
+ * Гейтированная печать для MAIN-перехватчиков: как console.log, но только при
+ * aiCmDebug/«Подробных логах» (utils/debug.ts). В песочницах тестов функции нет —
+ * каждый файл держит локальный фолбэк на console.log.
+ */
+declare function aiCmPageLog(...args: unknown[]): void;
 /** utils/debug.ts: короткий превью-заголовок тела (MAIN-мир). */
 declare function aiCmDiagHead(v: unknown, n?: number): string;
 declare function aiCmDiagDownload(trigger: string, content: unknown, fileName: string, extra?: unknown): boolean;

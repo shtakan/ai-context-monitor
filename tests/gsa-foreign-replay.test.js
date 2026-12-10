@@ -231,6 +231,7 @@ function loopCtx(over) {
     FOLWR_PAGE_DELAY_MS: 400,
     location: { href: FOLWR_URL, hostname: 'www.google.com', search: '?udm=50' },
     console: { log: function (m) { sink.push(String(m)); } },
+    aiCmGsaLog: function (msg) { sink.push(String(msg)); },
     debugLog: function (lvl, msg) { sink.push(String(msg)); },
     document: { querySelectorAll: function () { return []; }, querySelector: function () { return null; } },
     URL: URL,

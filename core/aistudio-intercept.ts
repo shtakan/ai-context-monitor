@@ -942,7 +942,7 @@
     if (sig === lastHistorySig) return;
     lastHistorySig = sig;
     // Критерий приёмки задачи: строка видна в консоли страницы при загрузке AI Studio.
-    console.log(LOG_TAG + ' history loaded msgs=' + msgs.length);
+    aiCmAsLog(LOG_TAG + ' history loaded msgs=' + msgs.length);
     emit({ kind: 'history', msgs: msgs, count: msgs.length, url: url });
   }
 
@@ -1198,7 +1198,7 @@
   // v2.0.34: без строки установки «нет history loaded» не отличить от «хук не встал».
   // Гейт тот же, что у канала B: по умолчанию консоль страницы остаётся чистой.
   if (debugGateOn()) {
-    console.log(LOG_TAG + ' hooks installed fetch=' + (typeof window.fetch === 'function' ? 'wrapped' : 'absent') +
+    aiCmAsLog(LOG_TAG + ' hooks installed fetch=' + (typeof window.fetch === 'function' ? 'wrapped' : 'absent') +
       ' xhr=' + (typeof window.XMLHttpRequest === 'function' ? 'wrapped' : 'absent'));
   }
 
@@ -1245,3 +1245,11 @@
     }
   };
 })();
+
+// Гейт MAIN-диагностики: под aiCmDebug/«Подробными логами»
+// делает печать aiCmPageLog (utils/debug.js приходит первым в js[]); в песочницах
+// тестов без него — прежний console.log. Своих catch нет: aiCmPageLog не бросает.
+function aiCmAsLog(...args: unknown[]): void {
+  if (typeof aiCmPageLog === 'function') aiCmPageLog(...args);
+  else console.log(...args);
+}

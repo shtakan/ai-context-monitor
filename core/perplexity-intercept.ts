@@ -26,7 +26,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   // v31: флаг «Подробные логи» транслируется из content.js (ISOLATED) через CustomEvent
   try { window.addEventListener(AI_CM_EVENTS.debugLogs, function (ev: any) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
 
-  console.log('[perplexity-intercept] parser available: ' + typeof parsePerplexityThread);
+  aiCmPplxLog('[perplexity-intercept] parser available: ' + typeof parsePerplexityThread);
 
   var originalFetch = window.fetch;
   if (typeof originalFetch !== 'function') return;
@@ -69,7 +69,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
 
   function scheduleBootstrapAcceptJsonRetry(): void {
     if (bootstrapAcceptJsonRetryCount >= 3) {
-      console.log('[perplexity-intercept] bootstrap: Accept=json не ответил JSON после 3 ретраев — сдаёмся до смены треда');
+      aiCmPplxLog('[perplexity-intercept] bootstrap: Accept=json не ответил JSON после 3 ретраев — сдаёмся до смены треда');
       return;
     }
     if (bootstrapAcceptJsonRetryTimer) return; // один таймер
@@ -349,13 +349,13 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     try {
       parsed = parsePerplexityThread(data) || { text: '', count: 0 };
     } catch (e) {
-      console.log('[perplexity-intercept] ошибка emitSnapshot:', e && e.message);
+      aiCmPplxLog('[perplexity-intercept] ошибка emitSnapshot:', e && e.message);
       return;
     }
     if (!parsed || !parsed.text) return;
     var model = parsed.model || lastModel || '';
     if (model) lastModel = model;
-    console.log('[perplexity-intercept] ' + String.fromCodePoint(0x1F4E5) + ' полный снимок (' + when + '): ' + parsed.count +
+    aiCmPplxLog('[perplexity-intercept] ' + String.fromCodePoint(0x1F4E5) + ' полный снимок (' + when + '): ' + parsed.count +
       ' сообщений, model=' + (model || '(неизвестно)'));
     try {
       window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.fullHistory, {
@@ -368,7 +368,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
         }
       }));
     } catch (e) {
-      console.log('[perplexity-intercept] ошибка emitSnapshot:', e && e.message);
+      aiCmPplxLog('[perplexity-intercept] ошибка emitSnapshot:', e && e.message);
     }
   }
 
@@ -448,7 +448,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
         return;
       }
     }
-    console.log('[perplexity-intercept] сниффинг: снимок истории пойман (' + source + '), URL: ' + url);
+    aiCmPplxLog('[perplexity-intercept] сниффинг: снимок истории пойман (' + source + '), URL: ' + url);
     if (bootstrapTimer) { clearTimeout(bootstrapTimer); bootstrapTimer = null; }
     snapshotReceived = true;
     lastHistoryUrl = url;
@@ -474,7 +474,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     var sep = url.indexOf('?') === -1 ? '?' : '&';
     originalFetch(url + sep + guardToken + '=1', { method: 'GET', credentials: 'include' })
       .then(function (resp) {
-        if (!loggedActiveStatus) { loggedActiveStatus = true; console.log('[perplexity-vf5] первый запрос: статус ' + (resp ? resp.status : 'none')); }
+        if (!loggedActiveStatus) { loggedActiveStatus = true; aiCmPplxLog('[perplexity-vf5] первый запрос: статус ' + (resp ? resp.status : 'none')); }
         if (!resp || !resp.ok) {
           // v31: не вечный latch — активный режим отключаем до планового retry
           activeDisabled = true;
@@ -483,7 +483,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
           return null;
         }
         clearActiveRetry(); // v31: успех — сбрасываем backoff
-        console.log('[perplexity-vf5] \u2713 работает (' + reason + ')');
+        aiCmPplxLog('[perplexity-vf5] \u2713 работает (' + reason + ')');
         return resp.json();
       })
       .then(function (data) { if (!data || sentConvId !== currentConvId) return; emitSnapshot(data, 'виртуальный F5'); dirty = false; })
@@ -508,7 +508,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
           var data = JSON.parse(rawText);
           if (hasEntriesAndMetadata(data)) processHistoryData(data, url, source);
           else { var he = getTrim(data, 'entries'); if (he !== undefined) debugLog('log', '[perplexity-intercept] JSON с entries но нет thread_metadata'); }
-        } catch (e) { console.log('[perplexity-intercept] ошибка emitSnapshot:', e && e.message); }
+        } catch (e) { aiCmPplxLog('[perplexity-intercept] ошибка emitSnapshot:', e && e.message); }
       }).catch(function () {});
     } catch (e) { swallow(e, 'perplexity:sniffResponseText'); }
   }
@@ -534,12 +534,12 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
           var self: any = this;
           var respUrl = self.responseURL;
           try { respUrl = new URL(respUrl || url, location.href).href; } catch (e) { /* ignore */ }
-          console.log("[perplexity-intercept] diag: XHR same-host GET", (respUrl || url).slice(0, 140));
+          aiCmPplxLog("[perplexity-intercept] diag: XHR same-host GET", (respUrl || url).slice(0, 140));
           try {
             var data = JSON.parse(xhr.responseText);
             if (hasEntriesAndMetadata(data)) processHistoryData(data, respUrl || url, 'XHR');
             else { var he = getTrim(data, 'entries'); if (he !== undefined) debugLog('log', '[perplexity-intercept] XHR: JSON с entries но нет thread_metadata'); }
-          } catch (e) { console.log('[perplexity-intercept] ошибка emitSnapshot:', e && e.message); }
+          } catch (e) { aiCmPplxLog('[perplexity-intercept] ошибка emitSnapshot:', e && e.message); }
         });
       }
       return origXHRSend.apply(this, arguments);
@@ -557,7 +557,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     var shouldSniff = method !== 'POST' && isSameHost && !isExcluded && !isGuard;
 
     if (isSameHost && !isExcluded && !isGuard) {
-      console.log("[perplexity-intercept] diag: same-host GET", url.slice(0, 140));
+      aiCmPplxLog("[perplexity-intercept] diag: same-host GET", url.slice(0, 140));
     }
 
     // onfreeze: синхронный бросок нативного fetch гасится в fetchGuarded
@@ -595,5 +595,13 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   aiCmPoll(function () { if (dirty && !refreshBusy) activeRefresh('таймер-страховка'); }, 15000);
   bootstrapTimer = setTimeout(function () { bootstrapSnapshot(); }, 1500);
 
-  console.log('[perplexity-intercept] перехватчик Perplexity установлен (parsePerplexityThread + extractUrl + сниффинг, MAIN world, document_start)');
+  aiCmPplxLog('[perplexity-intercept] перехватчик Perplexity установлен (parsePerplexityThread + extractUrl + сниффинг, MAIN world, document_start)');
 })();
+
+// Гейт MAIN-диагностики: под aiCmDebug/«Подробными логами»
+// делает печать aiCmPageLog (utils/debug.js приходит первым в js[]); в песочницах
+// тестов без него — прежний console.log. Своих catch нет: aiCmPageLog не бросает.
+function aiCmPplxLog(...args: unknown[]): void {
+  if (typeof aiCmPageLog === 'function') aiCmPageLog(...args);
+  else console.log(...args);
+}

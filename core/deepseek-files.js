@@ -869,7 +869,7 @@
           turns: ids.length,
           applied: applied
         });
-        console.log('[deepseek-intercept] ✓ текст вложения: fileId=' + item.fileId +
+        aiCmDsFilesLog('[deepseek-intercept] ✓ текст вложения: fileId=' + item.fileId +
           ', символов=' + item.result.text.length + (item.result.truncated === true ? ' (обрезан)' : '') +
           ', ходов=' + ids.length + ', применено=' + applied);
         scheduleFilesEmit();
@@ -900,3 +900,11 @@
   if (typeof window !== 'undefined') window.AiCmDeepseekFiles = Fn;
   if (typeof module !== 'undefined' && module.exports) module.exports = Fn;
 }());
+
+// Гейт MAIN-диагностики: под aiCmDebug/«Подробными логами»
+// делает печать aiCmPageLog (utils/debug.js приходит первым в js[]); в песочницах
+// тестов без него — прежний console.log. Своих catch нет: aiCmPageLog не бросает.
+function aiCmDsFilesLog() {
+  if (typeof aiCmPageLog === 'function') aiCmPageLog.apply(null, arguments);
+  else console.log.apply(console, arguments);
+}

@@ -160,7 +160,7 @@
       if (!chain.length && chatMessages.length === 0 && !baseEmptyAuthoritative && !historyRefetchDone && !exportSync) {
         historyRefetchDone = true;
         diagMark('ingest-branch-MERGE-refetch', { chainLen: 0, chatMessages: 0 });   // O-18 (ИЗМЕРЕНИЕ)
-        console.log('[deepseek-intercept] пустой кеш (MERGE) без авторитетной пустоты → тихий дозапрос полной истории (без cache_version)');
+        aiCmDsIngestLog('[deepseek-intercept] пустой кеш (MERGE) без авторитетной пустоты → тихий дозапрос полной истории (без cache_version)');
         refetchFullHistory(lastHistoryUrl, lastAuthHeaders, currentConvId);
         return;
       }
@@ -181,7 +181,7 @@
           histCompletion.reachedRoot = false;
           histCompletion.historyComplete = true;
           histCompletion.baseEmpty = true;
-          console.log('[deepseek-intercept] ✓ база пустая и авторитетная (чат без ходов): история ПОЛНАЯ по сети (0 ходов)');
+          aiCmDsIngestLog('[deepseek-intercept] ✓ база пустая и авторитетная (чат без ходов): история ПОЛНАЯ по сети (0 ходов)');
           // Поверх уже собранных live-ходов (дозапрос пришёл после первого обмена) полноту
           // 0→1 надо отдать content.js СРАЗУ: пустой снимок он игнорирует (`!detail.text`),
           // а следующий непустой EMIT может прийти нескоро — и экспорт ушёл бы по 60s-таймауту.
@@ -210,7 +210,7 @@
         // O-18 (ИЗМЕРЕНИЕ): ветка «цепочка оборвана → дозапрос».
         diagMark('ingest-branch-TRUNCATED-refetch', { chainLen: chain.length, chatMessages: chatMessages.length });
         // НЕ помечаем loggedHistory = true — лог и диагностический дамп сработают на полной истории
-        console.log('[deepseek-intercept] кеш усечён (цепочка оборвана) → тихий дозапрос полной истории (без cache_version)');
+        aiCmDsIngestLog('[deepseek-intercept] кеш усечён (цепочка оборвана) → тихий дозапрос полной истории (без cache_version)');
         refetchFullHistory(lastHistoryUrl, lastAuthHeaders, currentConvId);
         return; // не обрабатываем усечённый ответ — ждём полный (собранные live-ходы сохранены)
       }
@@ -220,7 +220,7 @@
       if (truncated && exportSync) {
         exportSyncTruncated = true;
         diagMark('ingest-branch-TRUNCATED-export-sync', { chainLen: chain.length, chatMessages: chatMessages.length });
-        console.log('[deepseek-intercept] экспорт: сетевой снимок усечён (цепочка оборвана) → база не тронута, прежний live-путь');
+        aiCmDsIngestLog('[deepseek-intercept] экспорт: сетевой снимок усечён (цепочка оборвана) → база не тронута, прежний live-путь');
         return;
       }
 
@@ -377,7 +377,7 @@
       var em = emitBaseSnapshot(lastAccumulated, chatMode);
       if (!loggedHistory) {
         loggedHistory = true;
-        console.log('[deepseek-intercept] ✓ история загружена: ходов=' + em.count +
+        aiCmDsIngestLog('[deepseek-intercept] ✓ история загружена: ходов=' + em.count +
           ', символов=' + em.textLen + ', модель=' + (em.lastModel || '?') +
           ', serverTokens=' + lastAccumulated +
           (lastAccumulated > 0 ? ' (' + Math.round(lastAccumulated / MODEL_WINDOW_DEFAULT * 1000) / 10 + '%)' : '') +
@@ -413,3 +413,11 @@
   if (typeof window !== 'undefined') window.AiCmDeepseekIngest = Fn;
   if (typeof module !== 'undefined' && module.exports) module.exports = Fn;
 }());
+
+// Гейт MAIN-диагностики: под aiCmDebug/«Подробными логами»
+// делает печать aiCmPageLog (utils/debug.js приходит первым в js[]); в песочницах
+// тестов без него — прежний console.log. Своих catch нет: aiCmPageLog не бросает.
+function aiCmDsIngestLog() {
+  if (typeof aiCmPageLog === 'function') aiCmPageLog.apply(null, arguments);
+  else console.log.apply(console, arguments);
+}

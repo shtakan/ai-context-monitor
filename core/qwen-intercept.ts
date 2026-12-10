@@ -2183,7 +2183,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   } catch (eTailTimer) { swallow(eTailTimer, 'qwen:live-tail-request-timer'); }
 
   diagLine('installed', { chat: String(currentChatId || '').slice(0, 8) });
-  console.log('[qwen-intercept] перехватчик Qwen установлен (только нативные запросы страницы, ' +
+  aiCmQwenPrintLog('[qwen-intercept] перехватчик Qwen установлен (только нативные запросы страницы, ' +
     'SSE через utils/stream-frames.ts, usage кумулятивный → последний кадр, ' +
     'фазы thinking_summary(REPLACE)/answer(APPEND), фолбэк — DOM-адаптер, ' +
     'O-39: JSON-история GET /api/v*N*/chats/{id} через resp.clone().json() (fetch) ' +
@@ -2393,3 +2393,11 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     return 'pending';
   }
 })();
+
+// Гейт MAIN-диагностики: под aiCmDebug/«Подробными логами»
+// делает печать aiCmPageLog (utils/debug.js приходит первым в js[]); в песочницах
+// тестов без него — прежний console.log. Своих catch нет: aiCmPageLog не бросает.
+function aiCmQwenPrintLog(...args: unknown[]): void {
+  if (typeof aiCmPageLog === 'function') aiCmPageLog(...args);
+  else console.log(...args);
+}

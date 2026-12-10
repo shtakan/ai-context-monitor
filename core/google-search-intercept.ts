@@ -68,7 +68,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     var wasActive = Date.now() <= sorryCooldownUntil;
     sorryCooldownUntil = Date.now() + SORRY_COOLDOWN_MS;
     if (!wasActive) {
-      console.log('[ai-cm-google-search] 429/sorry → cooldown 10min: свои запросы отключены');
+      aiCmGsaLog('[ai-cm-google-search] 429/sorry → cooldown 10min: свои запросы отключены');
     }
   }
 
@@ -1525,7 +1525,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       endFolwrRun(key);
       if (added > 0) {
         accountGain();
-        console.log('[ai-cm-google-search] пагинация folwr: досбор=' + added +
+        aiCmGsaLog('[ai-cm-google-search] пагинация folwr: досбор=' + added +
           ' ходов, страниц=' + pages + ', итого=' + lastFullTurns.length);
       } else {
         // v1.25: API-пагинация не добавила ходов → фолбэк Вариант Б.
@@ -1539,7 +1539,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       if (!nextCursor) { finish(); return; }
       // v1.24: circuit-breaker — во время cooldown свои запросы запрещены.
       if (!ownRequestsAllowed()) {
-        console.log('[ai-cm-google-search] досбор пропущен: cooldown 429/sorry активен');
+        aiCmGsaLog('[ai-cm-google-search] досбор пропущен: cooldown 429/sorry активен');
         activeFolwrInFlight[key] = false;
         endFolwrRun(key);
         return; // во время cooldown сетевой фолбэк невозможен
@@ -1547,7 +1547,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       // v1.24: ≤12 страниц за одно открытие (первая уже применена вызывающим кодом).
       if (pages >= FOLWR_MAX_PAGES - 1) {
         if (added > 0) {
-          console.log('[ai-cm-google-search] пагинация folwr: лимит страниц, досбор=' + added +
+          aiCmGsaLog('[ai-cm-google-search] пагинация folwr: лимит страниц, досбор=' + added +
             ', итого=' + lastFullTurns.length);
         }
         activeFolwrInFlight[key] = false;
@@ -1584,7 +1584,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
           added += gained;
           var cursor = extractToken(txt);
           var pageInfo = describeFolwrPage(page.resp, txt, gained, cursor, nextCursor);
-          console.log('[ai-cm-google-search] пагинация folwr шаг ' + pages + ': ' + pageInfo.line);
+          aiCmGsaLog('[ai-cm-google-search] пагинация folwr шаг ' + pages + ': ' + pageInfo.line);
           debugLog('log', '[ai-cm-google-search] пагинация folwr шаг ' + pages +
             ' raw(' + txt.length + 'B): ' + diagPreview(txt));
           if (gained > 0) {
@@ -1644,12 +1644,12 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       return false;
     }
     if (!ownRequestsAllowed()) {
-      console.log('[ai-cm-google-search] виртуальный скролл пропущен: cooldown (' + reason + ')');
+      aiCmGsaLog('[ai-cm-google-search] виртуальный скролл пропущен: cooldown (' + reason + ')');
       return false;
     }
     var scroller: any = findChatScroller();
     if (!scroller) {
-      console.log('[ai-cm-google-search] виртуальный скролл: контейнер не найден (' + reason + ')');
+      aiCmGsaLog('[ai-cm-google-search] виртуальный скролл: контейнер не найден (' + reason + ')');
       return false;
     }
     var tid = currentThreadId || emittedThreadId || readDomThreadId();
@@ -1661,7 +1661,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     var prevOpacity = scroller.style.opacity;
     var prevScrollTop = scroller.scrollTop;
     scroller.style.opacity = '0';
-    console.log('[ai-cm-google-search] виртуальный скролл запущен (' + reason + ')');
+    aiCmGsaLog('[ai-cm-google-search] виртуальный скролл запущен (' + reason + ')');
 
     function restore() {
       scroller.style.opacity = prevOpacity;
@@ -1674,7 +1674,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       done = true;
       vsActive = null;
       restore();
-      if (logLine) console.log(logLine);
+      if (logLine) aiCmGsaLog(logLine);
     }
 
     function tick() {
@@ -1691,7 +1691,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
         done = true;
         vsActive = null;
         gsaDiagVs('gsa-vs-thread-mismatch', { expected: tid || '', actual: tidNow, verdict: 'abort', reason: reason });
-        console.log('[ai-cm-google-search] виртуальный скролл прерван: тред сменился (' +
+        aiCmGsaLog('[ai-cm-google-search] виртуальный скролл прерван: тред сменился (' +
           (tid || '(пусто)') + ' → ' + (tidNow || '(пусто)') + ')');
         return;
       }
@@ -1778,7 +1778,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       return;
     }
     probedTids[tid] = true;
-    console.log('[ai-cm-google-search] probe запущен: threadId=' + tid);
+    aiCmGsaLog('[ai-cm-google-search] probe запущен: threadId=' + tid);
     emitProbeState(true, tid); // v1.18: probe в полёте — content.js отличает probe-running от not-complete
     // BUG-I: busy/fetch-hang не оставляют флаг probe-running навсегда — watchdog завершает
     // прогон неполным, снимает флаг и разрешает повторный probe на следующем открытии.
@@ -1852,7 +1852,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       // ai-cm-full-history → content.js baseComplete=1 (гейт shouldSkipAutoExport).
       // Отдельного дублирующего вердикта у content.js нет.
       emitProbeState(false, tid);
-      console.log('[ai-cm-google-search] folwr-open: ходов=' + lastFullTurns.length +
+      aiCmGsaLog('[ai-cm-google-search] folwr-open: ходов=' + lastFullTurns.length +
         ', DOM-контейнеров=' + document.querySelectorAll('[data-scope-id="turn"]').length +
         ', probe +ходов=' + addedTotal +
         ', шагов=' + steps +
@@ -1912,7 +1912,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
           var pageInfo = describeFolwrPage(page.resp, txt, added, next, cursor);
           // v1.17: детальный лог ответа страницы продолжения: статус, ok, длина, разбор,
           // число новых ходов, курсор (новый/повтор) и raw-превью тела + finalUrl.
-          console.log('[ai-cm-google-search] probe шаг ' + steps + ': ' + pageInfo.line);
+          aiCmGsaLog('[ai-cm-google-search] probe шаг ' + steps + ': ' + pageInfo.line);
           debugLog('log', '[ai-cm-google-search] probe шаг ' + steps + ': +ходов=' + added +
             ' всего=' + merged.length + ' raw(' + txt.length + 'B): ' + diagPreview(txt));
           if (added > 0) {
@@ -1941,7 +1941,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     if (!lastFolwrOpenUrl) return;
     // v1.24: circuit-breaker — рефетч истории запрещён во время cooldown 429/sorry.
     if (!ownRequestsAllowed()) {
-      console.log('[ai-cm-google-search] активная загрузка пропущена: cooldown 429/sorry (' + reason + ')');
+      aiCmGsaLog('[ai-cm-google-search] активная загрузка пропущена: cooldown 429/sorry (' + reason + ')');
       return;
     }
     var tid = readDomThreadId() || currentThreadId || emittedThreadId;
@@ -1950,11 +1950,11 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     if (activeFolwrInFlight[key]) return;
     // гонка: если пассивный folwr того же threadId|authuser пришёл <3с назад — не дёргаем активный.
     if (Date.now() - (lastPassiveFolwrTs[key] || 0) < 3000) {
-      console.log('[ai-cm-google-search] активная загрузка пропущена: пассивный folwr <3с (' + reason + ')');
+      aiCmGsaLog('[ai-cm-google-search] активная загрузка пропущена: пассивный folwr <3с (' + reason + ')');
       return;
     }
     activeFolwrInFlight[key] = true;
-    console.log('[ai-cm-google-search] активная загрузка истории по шаблону folwr (' + reason + ')');
+    aiCmGsaLog('[ai-cm-google-search] активная загрузка истории по шаблону folwr (' + reason + ')');
     try {
       window.fetch(lastFolwrOpenUrl, { credentials: 'include' })
         .catch(function () { })
@@ -2001,7 +2001,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       lastFullMessages = (cached.messages || []).slice();
       lastFullSnapshot = cached.snapshot;
       emittedThreadId = tid;
-      console.log('[ai-cm-google-search] threadId сменился → эмит кэша (' + tid + ')');
+      aiCmGsaLog('[ai-cm-google-search] threadId сменился → эмит кэша (' + tid + ')');
       emitDetail(lastFullSnapshot);
     } else {
       // нет кэша — сбрасываем базу и пытаемся активно догрузить историю
@@ -2010,7 +2010,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       lastFullSnapshot = null;
       seenKeys = {};
       emittedThreadId = '';
-      console.log('[ai-cm-google-search] threadId сменился → кэша нет (' + tid + ')');
+      aiCmGsaLog('[ai-cm-google-search] threadId сменился → кэша нет (' + tid + ')');
       activeLoadFolwr('thread-switch:' + tid);
     }
     return true;
@@ -2166,7 +2166,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
                     var unionFn = (window.GoogleFolwrUtils && window.GoogleFolwrUtils.mergeTurnsById) ||
                       function (a, b) { return a.concat(b); };
                     mergedTurns = unionTurnsByDirection(unionFn, mergedTurns, lastFullTurns, 'append');
-                    console.log('[ai-cm-google-search] база сжата — сохранён максимум (' +
+                    aiCmGsaLog('[ai-cm-google-search] база сжата — сохранён максимум (' +
                       mergedTurns.length + ' ходов)');
                   }
 
@@ -2219,7 +2219,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
                     historyComplete, tid].join('|');
                   if (sig !== lastFolwrSig) {
                     lastFolwrSig = sig;
-                    console.log('[ai-cm-google-search] folwr-open: распарсено=' + baseTurns.length +
+                    aiCmGsaLog('[ai-cm-google-search] folwr-open: распарсено=' + baseTurns.length +
                       ', folwr-контейнеров=' + folwrTurnCount +
                       ', DOM-контейнеров=' + domTurnCount +
                       ', досбор=' + dopasbor +
@@ -2251,14 +2251,14 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
                   // v1.17: страница без ходов — печатаем фактическое содержимое (статус, длина,
                   // курсор, raw-превью), чтобы отличать «истории нет» от ошибки/смены формата.
                   var openPageInfo = describeFolwrPage(resp, txt, 0, null, null);
-                  console.log('[ai-cm-google-search] folwr-open: ходов не распарсено, ' + openPageInfo.line);
+                  aiCmGsaLog('[ai-cm-google-search] folwr-open: ходов не распарсено, ' + openPageInfo.line);
                   debugLog('log', '[ai-cm-google-search] folwr-open raw(' + txt.length + 'B): ' + diagPreview(txt));
                   // O-27/O-32 (диагностика): тело folwr-open БЕЗ ходов — первый байтовый след
                   // мусора captcha (`)]}' [""]`): путь, вердикт парсера и первые 100 символов.
                   if (typeof gsaDiagBaseWrite === 'function') gsaDiagBaseWrite('open', [], 'no-turns-parsed', tid, { bodyLen: (txt ? txt.length : 0), head: (typeof aiCmDiagHead === 'function') ? aiCmDiagHead(txt, 100) : String(txt || '').slice(0, 100), kind: openPageInfo.cls.kind, status: (resp && resp.status) || 0, ok: (resp && resp.ok) ? 1 : 0 });
                 }
               } catch (e) {
-                console.log('[ai-cm-google-search] folwr-open: ошибка:', e && e.message);
+                aiCmGsaLog('[ai-cm-google-search] folwr-open: ошибка:', e && e.message);
               }
             }
           }).catch(function () { });
@@ -2333,7 +2333,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
   // Handshake
   window.addEventListener(AI_CM_EVENTS.googleSearchReady, function () {
     if (lastFullSnapshot) {
-      console.log('[ai-cm-google-search] folwr-open: повторный эмит по handshake');
+      aiCmGsaLog('[ai-cm-google-search] folwr-open: повторный эмит по handshake');
       emitDetail(lastFullSnapshot);
     } else {
       activeLoadFolwr('handshake');
@@ -2409,6 +2409,14 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     return true;
   }
 
-  console.log('[ai-cm-google-search] Перехватчик установлен');
-  console.log('[ai-cm-google-search] parser available: ' + typeof window.parseGoogleFolwrOpen);
+  aiCmGsaLog('[ai-cm-google-search] Перехватчик установлен');
+  aiCmGsaLog('[ai-cm-google-search] parser available: ' + typeof window.parseGoogleFolwrOpen);
 })();
+
+// Гейт MAIN-диагностики: под aiCmDebug/«Подробными логами»
+// делает печать aiCmPageLog (utils/debug.js приходит первым в js[]); в песочницах
+// тестов без него — прежний console.log. Своих catch нет: aiCmPageLog не бросает.
+function aiCmGsaLog(...args: unknown[]): void {
+  if (typeof aiCmPageLog === 'function') aiCmPageLog(...args);
+  else console.log(...args);
+}

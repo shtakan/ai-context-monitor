@@ -391,7 +391,7 @@ describe('Google Search AI folwr-open parser', () => {
     it('probe и пагинация используют классификатор и печатают status/len/raw', () => {
       expect(src).toContain('function describeFolwrPage(');
       expect(src).toContain('classifyFolwrContinuation');
-      expect(src).toContain("console.log('[ai-cm-google-search] probe шаг ' + steps + ': ' + pageInfo.line);");
+      expect(src).toContain("aiCmGsaLog('[ai-cm-google-search] probe шаг ' + steps + ': ' + pageInfo.line);");
       expect(src).toContain('pageInfo.cls.complete');
       expect(src).toContain('pageInfo.cls.canContinue');
       expect(src).toContain('diagPreview(txt)');

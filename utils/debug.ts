@@ -319,3 +319,24 @@ export type AiCmDiagDocKind = 'captcha' | 'chat' | 'search';
 export type DiagFields = Record<string, unknown>;
 /** Форма диагностических хелперов и их window-зеркал (__aiCmSwallow / __aiCmSwallowSoft). */
 export type DiagFn = (error: unknown, tag?: string) => void;
+
+/**
+ * Гейтированная печать для MAIN-перехватчиков (page world).
+ *
+ * Отличие от debugLog: MAIN-перехватчики в live-диагностике включают
+ * sessionStorage 'aiCmDebug'='1', а не чекбокс «Подробные логи». Поэтому гейт —
+ * aiCmDiagOn() (sessionStorage ИЛИ window.__aiCmDebugLogs). Строка печатается
+ * ровно одна, формат сообщения не меняется (перехватчики пишут готовый текст).
+ *
+ * Тестовые песочницы грузят исходники перехватчиков без utils/debug.js, поэтому
+ * каждый файл держит локальный фолбэк на console.log (прежнее поведение пинов).
+ *
+ * @param {unknown} message готовая строка диагностики (допустимы доп. аргументы, как у console.log)
+ * @returns {void}
+ */
+export function aiCmPageLog(...args: unknown[]): void {
+  try {
+    if (typeof aiCmDiagOn !== 'function' || !aiCmDiagOn()) return;
+  } catch (eGate) { return; }
+  try { console.log(...args); } catch (ePrint) { /* диагностика не должна бросать */ }
+}

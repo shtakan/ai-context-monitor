@@ -114,7 +114,7 @@ const MOVED_BLOCKS = [
   {
     name: 'guardCheck', start: '  function guardCheck(reqConvId) {',
     sigs: ['  function guardCheck(reqConvId) {'],
-    sha: '6933ce90adf51b98f56ec01113fd93451f6673def7ad8991b0bd642625e456fb'
+    sha: '473086173d0e31f24d64f3564018e3b1f051bd090788686052f127ffa4f6b696'
   },
   {
     name: 'historyRefetchUrl', start: '  // v11 (O-17): КАНОНИЧЕСКИЙ URL полной истории текущего чата',
@@ -142,7 +142,7 @@ const MOVED_BLOCKS = [
     sigs: ['  function scheduleHistoryRefetch() {'],
     // Step E.2c-B2b-2 (swallowSoft): тот же catch переведён на канал B —
     // `swallowSoft(e, 'deepseek:scheduleHistoryRefetch')`; pin пересчитан по новой версии.
-    sha: '92a86cc37afe95365d4d4722184e4a17c427e79e412ccc0591217c8564ba74b9'
+    sha: '0bed118e60393d6f633582e293805e8443785b9f2bf1837c88a14cc6688eb3a4'
   }
 ];
 
@@ -155,13 +155,13 @@ const BIND_BODIES = ['guardCheck', 'historyRefetchUrl', 'refetchFullHistory', 's
 const BODY_MARKERS = [
   "var m = url.match(/[?&]chat_session_id=([A-Za-z0-9_-]+)/);",
   'var obj = JSON.parse(bodyStr);',
-  "console.log('[deepseek-intercept] пропущен ответ (convId запроса ' + reqConvId + ' != текущий ' + currentConvId + ')');",
+  "aiCmDsRefetchLog('[deepseek-intercept] пропущен ответ (convId запроса ' + reqConvId + ' != текущий ' + currentConvId + ')');",
   'var src = (init && init.headers) || (input && input.headers ? input.headers : null);',
   "u.searchParams.delete('cache_version');",
   "return location.origin + '/api/v0/chat/history_messages?chat_session_id=' + encodeURIComponent(currentConvId);",
   "if (typeof url !== 'string' || url.indexOf('history_messages') === -1) return '';",
   "diagMark('refetch-full-history', { conv: String(convId).slice(0, 8) });   // O-18 (ИЗМЕРЕНИЕ)",
-  "console.log('[deepseek-intercept] история не пришла после смены чата → тихий дозапрос по таймеру (convId=' + currentConvId + ')');"
+  "aiCmDsRefetchLog('[deepseek-intercept] история не пришла после смены чата → тихий дозапрос по таймеру (convId=' + currentConvId + ')');"
 ];
 
 // ---- состояние, которое осталось в ЯДРЕ (его пишут K5/K9/K11) -----------------------

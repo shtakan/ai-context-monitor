@@ -52,7 +52,8 @@ const EXPORT_TAIL = `
   diagStack: aiCmDiagStack,
   diagLine: aiCmDiagLine,
   diagDownload: aiCmDiagDownload,
-  diagDownloadBlocked: aiCmDiagDownloadBlocked
+  diagDownloadBlocked: aiCmDiagDownloadBlocked,
+  pageLog: aiCmPageLog
 };
 `;
 
@@ -872,5 +873,30 @@ describe('core/background.ts: хелперы канала A приходят и�
       noLocalSwallow: !BG_SRC.includes('function swallow(error, tag)'),
       noDebugFlag: !BG_SRC.includes('var DEBUG = false;')
     }).toEqual({ importLine: true, noLocalDebugLog: true, noLocalSwallow: true, noDebugFlag: true });
+  });
+});
+
+describe('utils/debug.ts: aiCmPageLog — гейт MAIN-диагностики', () => {
+  test('гейт выключен → console.log не вызывается', () => {
+    Api.pageLog('тихо');
+    expect(consoleLog).not.toHaveBeenCalled();
+  });
+
+  test("sessionStorage 'aiCmDebug'='1' → печатает строку", () => {
+    window.sessionStorage.setItem('aiCmDebug', '1');
+    Api.pageLog('[AI CM][diag] test');
+    expect(consoleLog).toHaveBeenCalledWith('[AI CM][diag] test');
+  });
+
+  test('window.__aiCmDebugLogs === true → печатает строку', () => {
+    window.__aiCmDebugLogs = true;
+    Api.pageLog('подробные логи');
+    expect(consoleLog).toHaveBeenCalledWith('подробные логи');
+  });
+
+  test('передаёт все аргументы, как console.log', () => {
+    window.sessionStorage.setItem('aiCmDebug', '1');
+    Api.pageLog('строка', { a: 1 });
+    expect(consoleLog).toHaveBeenCalledWith('строка', { a: 1 });
   });
 });

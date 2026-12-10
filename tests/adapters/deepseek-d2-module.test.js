@@ -135,12 +135,12 @@ const MOVED_BLOCKS = [
     // FIX-FIREFOX-LIVE-ANSWER-EMPTY: перед diagVerdict добавлена ветка «live answer пуст,
     // сетевой — нет» (вердикт LIVE-ANSWER-EMPTY, сетевой текст не затирается); pin
     // пересчитан по новой версии.
-    sha: 'a278133cf485899d45a8e14e826af3827df4f738309db24d75f8cb971e0f2e42'
+    sha: 'e4e7c20fe86a52ad05f578219266c50be1bb6901894f96c05d0e0298e3aee67d'
   },
   {
     name: 'applyExportNetSnapshot', mode: 'func', start: '  // Приёмка сетевого снимка в режиме экспорта:',
     sig: '  function applyExportNetSnapshot(json, convId) {',
-    sha: 'accb51c5b4b5514c704a99bbf7ef51b1aac390f35ec77363314f27c373668e84'
+    sha: '05bee8894d57c723e6aa7c3ed5e1dcbdf71c90adf63878d59a115f5274522306'
   },
   {
     // FIX-NETSYNC-FETCH-BINDING (хотфикс после D.8): вызов дозапроса стал
@@ -156,7 +156,7 @@ const MOVED_BLOCKS = [
     // `swallowSoft(eD, 'deepseek:exportNetSync-reply')`; pin пересчитан по новой версии.
     // Step E.2c-B2c-1 (aiCmDiagWarn): сетевой дозапрос не удался (строка 254) переведён на
     // `aiCmDiagWarn('deepseek:exportNetSync', …)`; pin пересчитан по новой версии.
-    sha: '4be1c7ecc81cc1bcc7090c3ced060938cbbeadec8cc61953ca80bb5d3e4ef355'
+    sha: 'f759cb2109a53d0d5237354aa4775248dd01cfec30b63d8cd1b0b1ac243dab90'
   },
   {
     // Step E.2a.1 (swallow): молчаливый catch тела слушателя моста (строка 266) стал

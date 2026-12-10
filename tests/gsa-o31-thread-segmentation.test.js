@@ -140,6 +140,7 @@ function interceptCtx(over) {
     logs: logs,
     loads: loads,
     console: { log: function () { } },
+    aiCmGsaLog: function (msg) { logs.push(String(msg)); },
     debugLog: function (lvl, msg) { logs.push(String(msg)); },
     window: {
       GoogleFolwrUtils: require('./helpers/load-esm.js').loadEsmModule('utils/google-search-folwr-parser.ts'),

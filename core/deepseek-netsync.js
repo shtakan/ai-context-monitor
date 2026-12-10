@@ -131,14 +131,14 @@
         // Пробельный answer ответом не считается: пустая строка и одни пробелы — одно и то же.
         if (String(lv.answer || '').trim() === '' && String(t.answer || '').trim() !== '') {
           bump('LIVE-ANSWER-EMPTY');
-          console.log('[deepseek-intercept] экспорт: ход ' + String(id).slice(0, 8) +
+          aiCmDsNetsyncLog('[deepseek-intercept] экспорт: ход ' + String(id).slice(0, 8) +
             ' — live answer пуст, но сетевой ответ непустой (LIVE-ANSWER-EMPTY), берём сеть');
           continue;                                                  // остаётся сетевой текст
         }
         v = diagVerdict(lv.text, t.text);                            // lt=live, nt=net
         bump(v.verdict);
         if (v.verdict === 'MIDDLE-HOLE' || v.verdict === 'MIDDLE-HOLE-PARTIAL' || v.verdict === 'TAIL-CUT') {
-          console.log('[deepseek-intercept] экспорт: ход ' + String(id).slice(0, 8) + ' — сетевой текст полнее live (' +
+          aiCmDsNetsyncLog('[deepseek-intercept] экспорт: ход ' + String(id).slice(0, 8) + ' — сетевой текст полнее live (' +
             v.verdict + ', live=' + lv.text.length + ' net=' + t.text.length + '), берём сеть');
           continue;                                                  // остаётся сетевой текст
         }
@@ -156,7 +156,7 @@
           text: lv.text, answer: lv.answer, reasoning: lv.reasoning, modelSlug: lv.modelSlug,
           order: orderCounter++, ts: lv.ts, role: lv.role
         };
-        console.log('[deepseek-intercept] экспорт: ход ' + String(id).slice(0, 8) +
+        aiCmDsNetsyncLog('[deepseek-intercept] экспорт: ход ' + String(id).slice(0, 8) +
           ' есть только в live-базе (ONE-SIDE, сети нет) — в файл идёт live-текст ' + lv.text.length + ' симв.');
       }
     } catch (e) { swallowSoft(e, 'deepseek:exportComposeTurns'); }
@@ -175,7 +175,7 @@
         // Сети нет: авторитетно пустая история (SPA-созданный чат) — базу НЕ трогаем,
         // файл собирается live-путём, как и раньше. Маркер — в лог.
         netSyncStats.empty++;
-        console.log('[deepseek-intercept] экспорт: history_messages пуста (чат без истории в сети) → ' +
+        aiCmDsNetsyncLog('[deepseek-intercept] экспорт: history_messages пуста (чат без истории в сети) → ' +
           'файл из live-базы, ходов live=' + liveTurnOrder.length + ' (ONE-SIDE)');
         res.ok = false; res.reason = 'empty';
         res.verdicts = { 'ONE-SIDE': liveTurnOrder.length };
@@ -212,7 +212,7 @@
       } catch (eO22s1467) { /* ignore */ }
       emitBaseSnapshot(Math.max(lastBaseServerTokens || 0, sseRealtimeFinalTokens || 0), sseModelType || lastBaseChatMode);
       res.ok = turns > 0; res.reason = 'merged';
-      console.log('[deepseek-intercept] экспорт: сетевой дозапрос применён — ходов в базе=' + turns +
+      aiCmDsNetsyncLog('[deepseek-intercept] экспорт: сетевой дозапрос применён — ходов в базе=' + turns +
         ', вердикты=' + JSON.stringify(res.verdicts));
     } catch (e) {
       res.ok = false; res.reason = 'error';
@@ -255,7 +255,7 @@
       }
       var url = historyRefetchUrl();
       netSyncStats.fetched++;
-      console.log('[deepseek-intercept] экспорт: сетевой дозапрос истории (convId=' +
+      aiCmDsNetsyncLog('[deepseek-intercept] экспорт: сетевой дозапрос истории (convId=' +
         String(convId).slice(0, 8) + ', live-ходов=' + liveTurnOrder.length + ', снимок сети=' +
         (netSnapshotAt ? 'старше хода' : 'отсутствует') + ')');
       var p;
@@ -300,3 +300,11 @@
   if (typeof window !== 'undefined') window.AiCmDeepseekNetsync = Fn;
   if (typeof module !== 'undefined' && module.exports) module.exports = Fn;
 }());
+
+// Гейт MAIN-диагностики: под aiCmDebug/«Подробными логами»
+// делает печать aiCmPageLog (utils/debug.js приходит первым в js[]); в песочницах
+// тестов без него — прежний console.log. Своих catch нет: aiCmPageLog не бросает.
+function aiCmDsNetsyncLog() {
+  if (typeof aiCmPageLog === 'function') aiCmPageLog.apply(null, arguments);
+  else console.log.apply(console, arguments);
+}

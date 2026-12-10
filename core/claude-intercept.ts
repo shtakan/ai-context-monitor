@@ -1194,7 +1194,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       ' textLen=' + parsed.text.length +
       ' tokens~' + (Math.round(parsed.text.length / 4) + (parsed.attachTokens || 0)) +
       ' attachTokens=' + (parsed.attachTokens || 0));
-    console.log('[claude-intercept] ' + String.fromCodePoint(0x1F4E5) + ' полный снимок (' + when + '): ' + parsed.count +
+    aiCmClaudeLog('[claude-intercept] ' + String.fromCodePoint(0x1F4E5) + ' полный снимок (' + when + '): ' + parsed.count +
       ' сообщений' + (parsed.modelSlug ? ', model=' + parsed.modelSlug : '') +
       ((parsed.attachTokens || 0) > 0 ? ', вложений' + String.fromCodePoint(0x2248) + parsed.attachTokens + ' ток' : '') +
       ' (без скролла)');
@@ -1244,7 +1244,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     }
     traceLog('re-emit (' + reason + ') msgs=' + (lastEmitDetail.count || 0) +
       ' convId=' + (lastEmitDetailConvId || '-') + ' textLen=' + ((lastEmitDetail.text || '').length));
-    console.log('[claude-intercept] ' + String.fromCodePoint(0x21BA) + ' ре-эмит снимка по ' + reason +
+    aiCmClaudeLog('[claude-intercept] ' + String.fromCodePoint(0x21BA) + ' ре-эмит снимка по ' + reason +
       ': ' + (lastEmitDetail.count || 0) + ' сообщений');
     try { window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.fullHistory, { detail: lastEmitDetail })); } catch (e) { /* ignore */ }
   }
@@ -1344,7 +1344,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       .then(function (resp) {
         if (!loggedActiveStatus) {
           loggedActiveStatus = true;
-          console.log('[claude-vf5] первый активный запрос: статус ' + (resp ? resp.status : 'none'));
+          aiCmClaudeLog('[claude-vf5] первый активный запрос: статус ' + (resp ? resp.status : 'none'));
         }
         if (!resp || !resp.ok) {
           // v31: не вечный latch — активный режим отключаем до планового retry
@@ -1354,7 +1354,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
           return null;
         }
         clearActiveRetry(); // v31: успех — сбрасываем backoff
-        console.log('[claude-vf5] ' + String.fromCodePoint(0x2713) + ' работает (' + reason + ')');
+        aiCmClaudeLog('[claude-vf5] ' + String.fromCodePoint(0x2713) + ' работает (' + reason + ')');
         return resp.json();
       })
       .then(function (data) {
@@ -1835,7 +1835,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     try { bootstrapSnapshot(); } catch (e) { debugLog('error', '[AI CM][Claude][error] bootstrap timer: ' + e.message); }
   }, 1500);
 
-  console.log('[claude-intercept] перехватчик Claude установлен (GET истории + SSE completion → vf5 + bootstrap, MAIN world, document_start)');
+  aiCmClaudeLog('[claude-intercept] перехватчик Claude установлен (GET истории + SSE completion → vf5 + bootstrap, MAIN world, document_start)');
 
   // =====================================================================================
   // BUG-09/фаза 4: artifact из tool-блоков Claude.
@@ -1991,3 +1991,11 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     return merged;
   }
 })();
+
+// Гейт MAIN-диагностики: под aiCmDebug/«Подробными логами»
+// делает печать aiCmPageLog (utils/debug.js приходит первым в js[]); в песочницах
+// тестов без него — прежний console.log. Своих catch нет: aiCmPageLog не бросает.
+function aiCmClaudeLog(...args: unknown[]): void {
+  if (typeof aiCmPageLog === 'function') aiCmPageLog(...args);
+  else console.log(...args);
+}

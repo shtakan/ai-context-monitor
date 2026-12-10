@@ -220,6 +220,7 @@ function decisionCtx(overrides) {
     getConvId: function () { return 'conv-h12'; },
     extractCursorWide: function () { return null; },
     debugLog: function (level, msg) { ctx.logs.push(String(msg)); },
+    aiCmPaginateLog: function (msg) { ctx.logs.push(String(msg)); },
     finishQuiet: function (success, reason) { ctx.fqCalls.push({ success: success, reason: reason }); },
     runCompletenessProbe: function (dbFirstHash, wideCur) { ctx.probeCalls.push({ dbFirstHash: dbFirstHash, wideCur: wideCur }); }
   };

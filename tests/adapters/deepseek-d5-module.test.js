@@ -85,7 +85,9 @@ const MOVED_BLOCKS = [
     sigs: ['  function resetForNewConversation() {'],
     // D.10-фикс: строка resetStreamState дополнена вызовом resetFiles() (сброс файлового
     // кэша между чатами) — хэш пересчитан, остальные строки блока байтово прежние.
-    sha: '24630b13f6f27be05631997152f044591808483d227cc63318ace7569f820b7a'
+    // 2026-12-10 console-hygiene: console.log → aiCmDsConvLog (гейт MAIN-диагностики) —
+    // хэш пересчитан ещё раз, остальные строки прежние.
+    sha: '02753fa3673b516d0819ad42f8fa1ee4821fa1f94e9a5e995b141c9f855ebf0d'
   },
   {
     name: 'checkConvChange', start: '  function checkConvChange() {',

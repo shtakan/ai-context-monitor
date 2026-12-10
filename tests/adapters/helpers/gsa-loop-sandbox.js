@@ -199,6 +199,11 @@ const makeApiRaw = new Function('ctx', SCOPE);
 // в песочнице кладём его в ctx (мутируем, чтобы тест видел свой же объект).
 function makeApi(ctx) {
   ctx.AI_CM_EVENTS = AI_CM_EVENTS;
+  // console-hygiene: срез перехватчика печатает через aiCmGsaLog (гейт MAIN).
+  // В песочнице utils/debug.js нет — по умолчанию шлём в ctx.console (журнал теста).
+  if (typeof ctx.aiCmGsaLog !== 'function') {
+    ctx.aiCmGsaLog = function (msg) { if (ctx.console && typeof ctx.console.log === 'function') ctx.console.log(msg); };
+  }
   return makeApiRaw(ctx);
 }
 
@@ -254,6 +259,9 @@ const makePassiveApiRaw = new Function('ctx', PASSIVE_SCOPE);
 
 function makePassiveApi(ctx) {
   ctx.AI_CM_EVENTS = AI_CM_EVENTS;
+  if (typeof ctx.aiCmGsaLog !== 'function') {
+    ctx.aiCmGsaLog = function (msg) { if (ctx.console && typeof ctx.console.log === 'function') ctx.console.log(msg); };
+  }
   return makePassiveApiRaw(ctx);
 }
 

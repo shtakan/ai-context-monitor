@@ -515,7 +515,7 @@
           reachedStart = false;
           debugLog('log', '[AI CM][completeness] oracle=incomplete reason=circular-mismatch' +
             ' firstHash=' + dbFirstHash + ' serverFirstHash=' + serverFirstHash + ' retries=' + retriesC73);
-          console.log('[AI CM][paginate] incomplete reason=circular-mismatch (added=' + added + ' всего=' + totalNow + ')');
+          aiCmPaginateLog('[AI CM][paginate] incomplete reason=circular-mismatch (added=' + added + ' всего=' + totalNow + ')');
           finishQuiet(false, 'circular-mismatch');
         } else {
           // H12 (A5b): scroll-top-proof удалён — циркулярный оракул; полнота только из серверно-авторитетных точек (ARCHITECTURE_STANDARDS.md)
@@ -895,3 +895,11 @@
   Fn.__bind = __bind;
   if (typeof window !== 'undefined') { window.AiCmGeminiPagination = Fn; }
 }());
+
+// Гейт MAIN-диагностики: под aiCmDebug/«Подробными логами»
+// делает печать aiCmPageLog (utils/debug.js приходит первым в js[]); в песочницах
+// тестов без него — прежний console.log. Своих catch нет: aiCmPageLog не бросает.
+function aiCmPaginateLog() {
+  if (typeof aiCmPageLog === 'function') aiCmPageLog.apply(null, arguments);
+  else console.log.apply(console, arguments);
+}

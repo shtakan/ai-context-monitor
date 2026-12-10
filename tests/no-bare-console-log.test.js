@@ -21,31 +21,16 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const SCAN_DIRS = ['core', 'adapters', 'options', 'print', 'utils'];
-const EXTRA_SCANNED_FILES = ['utils/debug.ts'];
+// Модуль-обёртка: владелец console.* сканируется явно (иначе в обходе каталога
+// он попал бы в скан дважды — отдельно и в составе utils/).
+const LOGGER_FILE = 'utils/debug.ts';
 const ALLOW_PATH = path.join(ROOT, 'tests', 'fixtures', 'console-log-allow.json');
 const ALLOW_SCHEMA = 'ai-cm/console-log-allow@1';
-const HINT = 'either migrate to debugLog(\'log\', …) or add to tests/fixtures/console-log-allow.json with reason';
+const HINT = 'either migrate to debugLog(\'log\', …)/aiCmPageLog(…) or add to tests/fixtures/console-log-allow.json with reason';
 
 function toRel(p) {
   return path.relative(ROOT, p).split(path.sep).join('/');
 }
-
-/** MAIN-мир: js[] из core/background.ts (источник истины регистрации). */
-function mainWorldFiles() {
-  const source = fs.readFileSync(path.join(ROOT, 'core', 'background.ts'), 'utf8');
-  const out = new Set();
-  const lists = source.matchAll(/js:\s*\[([\s\S]*?)\]/g);
-  for (const list of lists) {
-    for (const item of list[1].matchAll(/'([^']+\.js)'/g)) {
-      const rel = item[1];
-      const ts = rel.replace(/\.js$/, '.ts');
-      out.add(fs.existsSync(path.join(ROOT, ts)) ? ts : rel);
-    }
-  }
-  return out;
-}
-
-const MAIN_WORLD = mainWorldFiles();
 
 function listJsFiles(dir) {
   const out = [];
@@ -239,14 +224,12 @@ function scanTree() {
     const abs = path.join(ROOT, d);
     if (!fs.existsSync(abs)) continue;
     for (const f of listJsFiles(abs)) {
-      if (MAIN_WORLD.has(toRel(f))) continue;
+      if (toRel(f) === LOGGER_FILE) continue;
       found.push(...scanFile(f));
     }
   }
-  for (const rel of EXTRA_SCANNED_FILES) {
-    const abs = path.join(ROOT, rel);
-    if (fs.existsSync(abs)) found.push(...scanFile(abs));
-  }
+  const loggerAbs = path.join(ROOT, LOGGER_FILE);
+  if (fs.existsSync(loggerAbs)) found.push(...scanFile(loggerAbs));
   return found;
 }
 
@@ -333,14 +316,14 @@ describe('console-hygiene: страж bare console.log — allow-list', () => {
     expect(findBareConsoleLog(maskNonCode('foo_console[level];'))).toHaveLength(0);
   });
 
-  test('MAIN-мир исключён из скана по js[] из background.ts', () => {
-    expect(MAIN_WORLD.size).toBeGreaterThan(30);
-    expect(MAIN_WORLD.has('core/qwen-intercept.ts')).toBe(true);
-    expect(MAIN_WORLD.has('core/page-intercept.ts')).toBe(true);
+  test('MAIN-мир тоже сканируется: перехватчики входят в охват стража', () => {
+    const files = new Set(scanTree().map(h => h.file));
+    expect(files.has('core/qwen-intercept.ts')).toBe(true);
+    expect(files.has('core/deepseek-diag.js')).toBe(true);
   });
 
   test('реальный логгер (utils/debug.ts) сканируется и покрыт allow-list, а не пропущен', () => {
-    expect(EXTRA_SCANNED_FILES).toContain('utils/debug.ts');
+    expect(LOGGER_FILE).toBe('utils/debug.ts');
     const loggerHits = scanFile(path.join(ROOT, 'utils', 'debug.ts'));
     expect(loggerHits.length).toBeGreaterThan(0);
     const { declared } = expandAllow(loadAllow());

@@ -834,6 +834,7 @@ function snapshotFromRaw(raw) {
   const ctx = {
     AI_CM_EVENTS: AI_CM_EVENTS,
     console: { log: function () { }, warn: function () { }, error: function () { }, info: function () { }, debug: function () { } },
+    aiCmClaudeLog: function () { },
     traceLog: function () { },
     lastEmitDetail: null,
     lastEmitDetailConvId: '',

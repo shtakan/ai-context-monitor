@@ -273,7 +273,7 @@ describe('Step D.1: core/deepseek-diag.js — контракт модуля ди
       'function ingestHistory(jsonBody) {',
       'var SSE_FRAGMENT_TYPES = {',
       "if (typeof diagMark === 'function' && typeof diagOn === 'function' && diagOn()) {",
-      "console.log('[deepseek-intercept] перехватчик DeepSeek v12 установлен",
+      "aiCmDsCoreLog('[deepseek-intercept] перехватчик DeepSeek v12 установлен",
       'function diagMark(kind, data) { aiCmDeepseekDiag.diagMark(kind, data); }',
       'function diagOn() { return aiCmDeepseekDiag.diagOn(); }'
     ];

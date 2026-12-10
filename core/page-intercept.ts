@@ -387,7 +387,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     // лог изображений (однократно при первом обнаружении)
     if (!loggedAttach && attachTokens > 0) {
       loggedAttach = true;
-      console.log('[ai-cm] картинок в диалоге: ' + attachBreak.imgCount +
+      aiCmPageIntLog('[ai-cm] картинок в диалоге: ' + attachBreak.imgCount +
         ', добавлено токенов: ' + attachBreak.imgTokens +
         ' (по ' + IMAGE_DEFAULT_TOKENS + ' ток/изобр, high-detail оценка OpenAI 1024×1024)');
     }
@@ -398,7 +398,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     lastLoadedConvId = currentConvId;
     lastSnapshotCount = parsed.count || 0;
     lastSnapshotLastRole = parsed.lastRole || '';
-    console.log('[ai-cm-intercept] head="' + (parsed.firstUserHead || '') + '" stripped=' + (parsed.strippedMarkers || 0));
+    aiCmPageIntLog('[ai-cm-intercept] head="' + (parsed.firstUserHead || '') + '" stripped=' + (parsed.strippedMarkers || 0));
     // Диагностика: роли и длины последних 3 сообщений распарсенного JSON (до попадания в базу).
     // Показывает, есть ли ответ ассистента в самом JSON или бэкенд отдал устаревшую версию.
     var diagTail = [];
@@ -407,13 +407,13 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     for (var di = Math.max(0, diagRoles.length - 3); di < diagRoles.length; di++) {
       diagTail.push(diagRoles[di] + ':' + (diagPieces[di] ? diagPieces[di].length : 0));
     }
-    console.log('[ai-cm-intercept] diag: хвост снимка: ' + JSON.stringify(diagTail));
-    console.log('[ai-cm-intercept] 📥 полный снимок (' + when + '): ' + parsed.count +
+    aiCmPageIntLog('[ai-cm-intercept] diag: хвост снимка: ' + JSON.stringify(diagTail));
+    aiCmPageIntLog('[ai-cm-intercept] 📥 полный снимок (' + when + '): ' + parsed.count +
       ' сообщений' + (parsed.lastModelSlug ? ', model_slug=' + parsed.lastModelSlug : '') +
       (attachTokens > 0 ? ', картинок=' + attachBreak.imgCount + ' ≈' + attachBreak.imgTokens + ' ток' : '') +
       ' (без скролла)');
     // ChatGPT-токены: диагностика полноты ветки vs всего mapping + вхождения вложений в итог.
-    console.log('[ai-cm-intercept] ChatGPT-токены: сообщений в ветке=' + parsed.count +
+    aiCmPageIntLog('[ai-cm-intercept] ChatGPT-токены: сообщений в ветке=' + parsed.count +
       ', узлов во всём mapping=' + (parsed.nodeCount || 0) +
       ', картинок в оценке вложений=' + (attachBreak.imgCount || 0) +
       ', вложения≈=' + (attachTokens || 0) +
@@ -547,7 +547,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
       .then(function (resp) {
         if (!loggedActiveStatus) {
           loggedActiveStatus = true;
-          console.log('[virtual-f5] первый активный запрос: статус ' + resp.status + ' (пропуск=' + (hasAuth(lastHeaders) ? 'да' : 'нет') + ')');
+          aiCmPageIntLog('[virtual-f5] первый активный запрос: статус ' + resp.status + ' (пропуск=' + (hasAuth(lastHeaders) ? 'да' : 'нет') + ')');
         }
         if (!resp || !resp.ok) {
           var status = resp ? resp.status : 0;
@@ -578,7 +578,7 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
           return null;
         }
         activeHttpRetryCount = 0;
-        console.log('[virtual-f5] ✓ работает — realtime теперь по полному снимку без F5 (' + reason + ')');
+        aiCmPageIntLog('[virtual-f5] ✓ работает — realtime теперь по полному снимку без F5 (' + reason + ')');
         return resp.json();
       })
       .then(function (data) {
@@ -632,15 +632,15 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     if (!isRealConvId(convId)) return;
     // Пропуск: пассивный снимок для текущего convId уже получен
     if (lastLoadedConvId === convId) {
-      console.log('[ai-cm-intercept] fallback: пропуск (пассивный снимок уже получен)');
+      aiCmPageIntLog('[ai-cm-intercept] fallback: пропуск (пассивный снимок уже получен)');
       return;
     }
     // Пропуск: пассивный GET для текущего convId ещё в полёте
     if (passiveGetInFlight) {
-      console.log('[ai-cm-intercept] fallback: пропуск (пассивный GET ещё в полёте)');
+      aiCmPageIntLog('[ai-cm-intercept] fallback: пропуск (пассивный GET ещё в полёте)');
       return;
     }
-    console.log('[ai-cm-intercept] fallback: активный снимок');
+    aiCmPageIntLog('[ai-cm-intercept] fallback: активный снимок');
     var url = location.origin + '/backend-api/conversation/' + convId;
     var /** @type {RequestInit} */ init: RequestInit = { method: 'GET', credentials: 'include' };
     if (lastHeaders && hasAuth(lastHeaders)) {
@@ -767,5 +767,13 @@ import { AI_CM_EVENTS } from '../utils/events.ts';
     if (cid2) scheduleFallback(cid2, 2000);
   }
 
-  console.log('[ai-cm-intercept] перехватчик v14 (виртуальный F5 + пассивная ловля + детектор смены чата + фикс гонки GET + switch-refetch с constructedUrl + подавление чужих unhandled fetch + отложенный фолбэк снимка) установлен');
+  aiCmPageIntLog('[ai-cm-intercept] перехватчик v14 (виртуальный F5 + пассивная ловля + детектор смены чата + фикс гонки GET + switch-refetch с constructedUrl + подавление чужих unhandled fetch + отложенный фолбэк снимка) установлен');
 })();
+
+// Гейт MAIN-диагностики: под aiCmDebug/«Подробными логами»
+// делает печать aiCmPageLog (utils/debug.js приходит первым в js[]); в песочницах
+// тестов без него — прежний console.log. Своих catch нет: aiCmPageLog не бросает.
+function aiCmPageIntLog(...args: unknown[]): void {
+  if (typeof aiCmPageLog === 'function') aiCmPageLog(...args);
+  else console.log(...args);
+}
