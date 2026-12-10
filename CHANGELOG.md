@@ -1,5 +1,44 @@
 # Changelog
 
+## [2.4.7] - 2026-12-10
+
+Патч-релиз: производительность Gemini, тихий старт Service Worker и
+инфраструктура тестов. **Пользовательских изменений поведения нет** — экспорт,
+метрики, проводные события, ключи хранилища и разрешения манифеста не менялись.
+
+### Changed
+
+- **Gemini: узкий скан scroll-контейнера + кэш результата.** `findScrollContainer()`
+  сначала проверяет закэшированный scroller (под `chat-history`, видимый,
+  `scrollHeight > clientHeight + 50`) и только при промахе сканирует поддерево
+  `infinite-scroller.chat-history` вместо всех `*` под `main`. Fallback на полный
+  обход сохранён для песочниц без chat-history; generic best-fallback по-прежнему
+  не используется.
+- **Тихий старт Service Worker.** Startup-диагностика (`Service Worker запущен`,
+  `COLD_START`, регистрация восьми перехватчиков, `установлен`) переведена с
+  `console.log` на `debugLog`: по умолчанию консоль браузера чистая, под
+  `aiCmDebug` сообщения остаются на месте.
+
+### Tests
+
+- **A1–A5: direct-import coverage всех `adapters/*.ts`.** Adapter-классы
+  экспортируются под guard `typeof module !== 'undefined'` (в браузере не
+  срабатывает), что даёт unit-покрытие без изменения classic-скоупа бандла.
+  Общий coverage **86,10 % statements / 73,96 % branches**; per-file ratchet для
+  9 файлов. Итог: **340 suites / 5 109 passed / 7 skipped / 0 failed**.
+
+### Tooling
+
+- **CI-гард истории.** `.github/workflows/lint.yml` проверяет checkout с
+  `fetch-depth: 0` и падает, если `docs/videos/` снова достижим из любого ref —
+  merge старого клона/форка не вернёт удалённые блобы молча.
+- **CI-гейты:** Node 22, проверка разрешений манифеста, бюджет размера бандла,
+  weekly coverage report для `parser/` и `adapters/`, автоматическая
+  постановка audit-issue.
+- **Bump-инструментарий:** `tools/bump-version.mjs` обновляет версионные
+  литералы в README/BUILD-доках и тестах, CHANGELOG-скелет и обязательный
+  catch-repin; `npm run catch:repin` идемпотентен.
+
 ## [2.4.6] - 2026-12-06
 
 Патч-релиз: диагностика Qwen и упаковка. **Пользовательских изменений

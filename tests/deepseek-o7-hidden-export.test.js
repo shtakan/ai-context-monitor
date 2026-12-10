@@ -1348,18 +1348,18 @@ describe('O-7 R4: i18n и a11y тумблера «Включать reasoning и 
 /* =====================================================================================
  * R5: version-hygiene / changelog-format — версия и CHANGELOG не тронуты
  * ===================================================================================== */
-describe('O-7 R5: релиз v2.4.6 — версия во всех точках вывода, верх CHANGELOG — [2.4.6]', () => {
-  test('версия 2.4.6 во всех точках вывода (манифест/пакет/лок)', () => {
-    expect(manifest.version).toBe('2.4.6');
-    expect(pkg.version).toBe('2.4.6');
-    expect(lock.version).toBe('2.4.6');
-    expect(lock.packages[''].version).toBe('2.4.6');
+describe('O-7 R5: релиз v2.4.7 — версия во всех точках вывода, верх CHANGELOG — [2.4.7]', () => {
+  test('версия 2.4.7 во всех точках вывода (манифест/пакет/лок)', () => {
+    expect(manifest.version).toBe('2.4.7');
+    expect(pkg.version).toBe('2.4.7');
+    expect(lock.version).toBe('2.4.7');
+    expect(lock.packages[''].version).toBe('2.4.7');
   });
 
-  test('верхняя запись CHANGELOG — [2.4.6]; прежние секции не переписаны', () => {
+  test('верхняя запись CHANGELOG — [2.4.7]; прежние секции не переписаны', () => {
     const top = changelog.split(/\r?\n/).find(function (l) { return l.indexOf('## [') === 0; });
-    // Дата обновлена на день выпуска 2.4.6 (P1/P1b Qwen, полнота, Claude).
-    expect(top).toBe('## [2.4.6] - 2026-12-06');
+    // Дата обновлена на день выпуска 2.4.7 (Gemini scroll perf, тихий SW, coverage).
+    expect(top).toBe('## [2.4.7] - 2026-12-10');
     expect(changelog).not.toContain('aiCmIncludeHiddenInExport');
     expect(changelog).not.toContain('Включать reasoning и инъекции DeepSeek++ в экспорт');
   });
