@@ -1,9 +1,9 @@
-# Adapters coverage — direct-import слой (A1–A4)
+# Adapters coverage — direct-import слой (A1–A5)
 
 **Дата:** 2026-12-10. **Ветка:** `main`, база `2347311` (handoff-коммит после `cbec0d4`).
 **Задача A:** дать V8-coverage реальный сигнал по `adapters/*.ts`, не меняя runtime
-и classic-загрузку через `<script>`. Ниже — подзадачи A1–A4: инвентаризация,
-контракт экспорта, bootstrap, пилот Claude.
+и classic-загрузку через `<script>`. Ниже — подзадачи A1–A5: инвентаризация,
+контракт экспорта, bootstrap, пилот Claude и остальные адаптеры.
 
 ## A1. Инвентаризация адаптеров
 
@@ -85,22 +85,34 @@ if (typeof module !== 'undefined' && module.exports) {
 Факт: **100 % statements / 86,36 % branches / 100 % functions / 100 % lines**.
 Ratchet в `package.json`: `95 / 80 / 95 / 95` (запас 3–7 п.п.).
 
-## Гейты после A1–A4
+## A5. Остальные адаптеры
 
-- `npx jest tests/adapters tests/claude-adapter-unit.test.js` — **94 suites,
-  1372 passed, 7 skipped**; contract-тесты адаптеров зелёные.
-- Полный `npm test` — **332 suites / 4982 passed / 7 skipped**.
-- `npx jest --coverage` — общий coverage **25,15 %** (было 19,1 %), thresholds
-  проходят; `claude-adapter.ts` — **100 / 86,36 / 100 / 100**.
+Порядок и фактические метрики direct-import тестов (все — один коммит на адаптер):
+
+| Адаптер | Тестов | Stmts | Branch | Funcs | Lines | Ratchet (st/br/fn/ln) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `perplexity` | 9 | 100 | 84 | 100 | 100 | 95 / 79 / 95 / 95 |
+| `gemini` | 11 | 100 | 96,29 | 100 | 100 | 95 / 91 / 95 / 95 |
+| `chatgpt` | 19 | 98,60 | 73,61 | 100 | 98,60 | 95 / 69 / 95 / 95 |
+| `deepseek` | 19 | 99,02 | 72,34 | 100 | 99,02 | 95 / 68 / 95 / 95 |
+| `google-search` | 16 | 99,36 | 85,71 | 100 | 99,36 | 95 / 81 / 95 / 95 |
+| `aistudio` | 20 | 98,86 | 78,29 | 100 | 98,86 | 95 / 74 / 95 / 95 |
+| `qwen` | 32 | 98,86 | 72,83 | 97,50 | 98,86 | 95 / 68 / 93 / 95 |
+
+Покрыты: сетевые события модели, DOM-фикстуры каждого сайта, fallback-слои
+(legacy-разметка, structural text, role selectors), catch-ветки через
+управляемые `document`/`debugLog`, диагностические гейты (`aiCmDiagOn`,
+`aiCmPerf`, `sessionStorage.aiCmDebug`), container-drop и MCP/reasoning-панели
+Qwen. Contract-тесты по каждому адаптеру остаются зелёными.
+
+## Итоговые гейты
+
+- `npm test` — **339 suites / 5108 passed / 7 skipped**.
+- `npx jest --coverage` — общий coverage **86,10 % statements / 73,96 % branches /
+  93,19 % functions**; все per-file thresholds проходят.
 - `npx tsc --noEmit`, `npm run lint:strict`, `npm run lint:baseline` — чисто.
-- `npm run build:prod`: content 407 858 B; `check:size` — content
+- `npm run build:prod` — content 407 858 B; `check:size` — content
   407 858 / 412 000 (headroom 4 142), background 61 542 / 63 000,
   options 73 790 / 76 000.
 - `check:permissions` — 4 permissions / 10 host permissions, OK.
 - docs-hygiene — 31/31.
-
-## Дальше по плану
-
-Порядок A5: `perplexity` → `gemini` → `chatgpt` → `deepseek` →
-`google-search` → `aistudio` → `qwen`. Один коммит на адаптер, после каждого —
-per-file threshold с запасом 3–5 п.п. и зелёные contract-тесты.
