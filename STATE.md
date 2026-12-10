@@ -150,6 +150,11 @@
   adapter snapshot — только 1,04–1,08× и меняет семантику `countMessages`.
   Продуктовый код не менялся; audit:
   `docs/audits/2026-12-qwen-snapshot-spike.md`.
+- **2026-12-10 Clean core, Phase 5 (подготовка приёмки Qwen):**
+  `docs/acceptance/QWEN-PILOT-SMOKE.md` — P0–P10, evidence, stop-условия;
+  `tools/qwen-pilot-probe.js` (page) и `tools/qwen-pilot-sw-probe.js` (SW).
+  Ручной Chrome smoke ещё не выполнен; расширение на Gemini не начинать до
+  PASS.
 - **2026-12-10 console-hygiene (unreleased):** новый страж
   `tests/no-bare-console-log.test.js` + `tests/fixtures/console-log-allow.json`
   (51 запись: logger-definition, always-visible, gated-printer, diag-zone,

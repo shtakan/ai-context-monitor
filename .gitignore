@@ -68,6 +68,9 @@ tools/*
 !tools/gen-platform-registry.mjs
 # Clean core, фаза 4: R&D-замер Qwen snapshot (audit-документ).
 !tools/qwen-snapshot-spike.mjs
+# Clean core, фаза 5: page/SW probes Qwen pilot smoke (чек-лист).
+!tools/qwen-pilot-probe.js
+!tools/qwen-pilot-sw-probe.js
 # Отчёт прогона — артефакт CI/локальной проверки, не исходник.
 /dom-replay-report.json
 /adapter-profile-report.json

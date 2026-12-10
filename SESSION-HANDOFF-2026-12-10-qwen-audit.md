@@ -204,3 +204,12 @@ npm run test:coverage        # thresholds + coverage summary
   меняет exact-count семантику;
 - решение: оставить `aiCmAdapterPassGet/Text`; audit:
   `docs/audits/2026-12-qwen-snapshot-spike.md`.
+
+## 14. Clean core Phase 5 (подготовка приёмки)
+
+- `docs/acceptance/QWEN-PILOT-SMOKE.md` — P0–P10, evidence, stop-условия;
+- `tools/qwen-pilot-probe.js` — page probe: snapshot/watch/exportSnapshot;
+- `tools/qwen-pilot-sw-probe.js` — SW probe: registration v5, scripts order,
+  старые id, manifest 2.4.7;
+- ручной Chrome smoke ещё не выполнен; расширение на Gemini — только после
+  PASS.

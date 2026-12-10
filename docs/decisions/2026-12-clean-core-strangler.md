@@ -1,7 +1,8 @@
 # Clean core через strangler — план (2026-12-10)
 
 Статус: **Phase 4 (single extraction snapshot) завершена 2026-12-10,
-no-go**. Phase 5 — приёмка пилота. Инвентаризация и baseline:
+no-go; Phase 5 (приёмка пилота) подготовлена, ожидает ручного Chrome smoke**.
+Инвентаризация и baseline:
 [`2026-12-clean-core-phase0.md`](2026-12-clean-core-phase0.md).
 
 ## 1. Зачем
@@ -173,10 +174,17 @@ pass-cache уже даёт **1,99–2,24×** против legacy; дополни
 
 ### Phase 5 — приёмка пилота (0.5 дня)
 
+Статус: **чек-лист и probes подготовлены 2026-12-10; ручной Chrome smoke
+ожидает выполнения.**
+
 - Полные гейты + Qwen DOM replay + Chrome smoke (холодный чат, длинная
   история, вложения, пагинация, экспорт, SPA-смена чата).
 - Сверить тесты/покрытие/размер; записать ADR-результат.
 - Обновить `STATE.md`, handoff, `ARCHITECTURE_STANDARDS.md`.
+
+Подготовлено: `docs/acceptance/QWEN-PILOT-SMOKE.md`,
+`tools/qwen-pilot-probe.js`, `tools/qwen-pilot-sw-probe.js`.
+Проверка P0–P10, evidence в `acceptance/2026-12-10-qwen-pilot/`.
 
 **Гейт:** пилот принят или остановлен с цифрами.
 
