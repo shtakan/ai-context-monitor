@@ -55,6 +55,9 @@
   Strict для `adapters/` — сделано (`tsconfig.strict.json`, 0 ошибок). AMO
   2.4.6 public; CWS/Edge недоступны (`docs/DISTRIBUTION.md`). Аудит Qwen Code —
   `docs/audits/2026-12-09-qwen-code.md`.
+- **Handoff 2026-12-10:** следующая сессия — direct-import coverage для
+  `adapters/` и (только в паузе релизов) `git filter-repo`; план, подзадачи и
+  стоп-условия — `SESSION-HANDOFF-2026-12-10-adapters-coverage.md`.
 - **Production E2E 2026-12-06 PASS (два цикла):** 1.3.6 → 1.3.7 и
   1.2.6 → 1.2.7; затем 1.3.7 → 1.3.8 и 1.2.7 → 1.2.8: Ctrl+Alt+U/стартовая
   проверка → «Доступно обновление» → download → minisign verified →
