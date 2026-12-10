@@ -1,7 +1,7 @@
 # Clean core через strangler — план (2026-12-10)
 
-Статус: **Phase 3 (типизированный контракт) завершена 2026-12-10; Phase 4
-(single extraction snapshot) ожидает решения**. Инвентаризация и baseline:
+Статус: **Phase 4 (single extraction snapshot) завершена 2026-12-10,
+no-go**. Phase 5 — приёмка пилота. Инвентаризация и baseline:
 [`2026-12-clean-core-phase0.md`](2026-12-clean-core-phase0.md).
 
 ## 1. Зачем
@@ -147,6 +147,8 @@ background 61 799/63 000. Chrome smoke — на приёмке после Phase 
 
 ### Phase 4 — single extraction snapshot (2–3 дня, R&D)
 
+Статус: **no-go 2026-12-10**. Продуктовый код не менялся.
+
 - `ConversationSnapshot`: messages, counts, fullText, model, source, version.
 - Qwen-адаптер собирает snapshot один раз; `countMessages`/
   `getFullDialogText` читают его.
@@ -160,6 +162,14 @@ background 61 799/63 000. Chrome smoke — на приёмке после Phase 
 
 **Гейт:** Qwen goldens byte-equal; perf не хуже; `profile:adapters` фиксирует
 выигрыш; иначе откат.
+
+**Результат 2026-12-10:** no-go. `tools/qwen-snapshot-spike.mjs` сравнил
+legacy / существующий pass-cache / adapter snapshot на 50/200/500:
+pass-cache уже даёт **1,99–2,24×** против legacy; дополнительный snapshot —
+только **1,04–1,08×** и меняет семантику `countMessages` (exact вместо
+приближения сверху). Оставляем `aiCmAdapterPassGet/Text`; отчёт
+`docs/audits/2026-12-qwen-snapshot-spike.md`. Продуктовый код не менялся.
+
 
 ### Phase 5 — приёмка пилота (0.5 дня)
 

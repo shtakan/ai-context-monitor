@@ -194,3 +194,13 @@ npm run test:coverage        # thresholds + coverage summary
 - `tests/platform-registry.test.js`: drift + descriptor → registration;
   `qwen-provider-wiring` проверяет registry/runtime, а не литералы background;
 - Qwen goldens 4/4; общий прогон 344 suites / 5131 passed; arch 8/242/0.
+
+## 13. Clean core Phase 4 (Qwen snapshot spike)
+
+- **no-go**; продуктовый код не менялся;
+- `tools/qwen-snapshot-spike.mjs`: legacy vs pass-cache vs snapshot на
+  50/200/500 сообщениях;
+- pass-cache уже 1,99–2,24× против legacy; отдельный snapshot 1,04–1,08×,
+  меняет exact-count семантику;
+- решение: оставить `aiCmAdapterPassGet/Text`; audit:
+  `docs/audits/2026-12-qwen-snapshot-spike.md`.

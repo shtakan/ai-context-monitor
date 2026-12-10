@@ -33,6 +33,7 @@
     "profile:adapters": "node tools/adapter-profile.mjs",
     "gen:platforms": "node tools/gen-platform-registry.mjs",
     "gen:check": "node tools/gen-platform-registry.mjs --check",
+    "spike:qwen-snapshot": "node tools/qwen-snapshot-spike.mjs",
     "test:mutation": "node tools/mutation-check.js"
   },
   "devDependencies": {

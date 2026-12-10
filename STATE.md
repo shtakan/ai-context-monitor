@@ -144,6 +144,12 @@
   descriptor/runtime; Qwen goldens 4/4. Гейты: Jest **344/5131/7**, tsc 0,
   eslint 0/0, arch **8/242/0**, build:prod 53 `.js`,
   background 61 799/63 000, coverage 86,10 / 73,96 / 93,19.
+- **2026-12-10 Clean core, Phase 4 (Qwen snapshot spike):** **no-go**.
+  `tools/qwen-snapshot-spike.mjs` на 50/200/500: существующий
+  `aiCmAdapterPassGet/Text` уже даёт 1,99–2,24× против legacy; отдельный
+  adapter snapshot — только 1,04–1,08× и меняет семантику `countMessages`.
+  Продуктовый код не менялся; audit:
+  `docs/audits/2026-12-qwen-snapshot-spike.md`.
 - **2026-12-10 console-hygiene (unreleased):** новый страж
   `tests/no-bare-console-log.test.js` + `tests/fixtures/console-log-allow.json`
   (51 запись: logger-definition, always-visible, gated-printer, diag-zone,
