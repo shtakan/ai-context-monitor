@@ -93,8 +93,8 @@ describe('platform registry', () => {
     expect(aistudio.matches).toEqual(['https://aistudio.google.com/*']);
     expect(aistudio.scripts).toEqual([
       'utils/debug.js',
-      'core/aistudio-intercept.js',
-      'core/aistudio-files.js',
+      'core/aistudio/intercept.js',
+      'core/aistudio/files.js',
     ]);
     expect(aistudio.entry).toBeUndefined();
     expect(aistudio.unregisterIds).toEqual(['ai-cm-aistudio-intercept']);

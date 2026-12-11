@@ -33,7 +33,7 @@ class AistudioAdapter extends GeminiAdapter {
       debugLog('log', `[AistudioAdapter] isOnDialogPage: ${hasMessageNodes}`);
       if (hasMessageNodes) return true;
       // Виртуализированная лента: DOM может быть пуст, пока сеть уже отдала историю
-      // ($rpc UpdatePrompt/Create → core/aistudio-intercept.js). Без этой ветки
+      // ($rpc UpdatePrompt/Create → core/aistudio/intercept.js). Без этой ветки
       // processAndSend выходил по «не диалог» и бейдж молчал.
       const netCount = this._netMessages().length;
       if (netCount > 0) {
@@ -152,7 +152,7 @@ class AistudioAdapter extends GeminiAdapter {
    * переключилась на 'Gemini 3.8 Flash' — расхождение с самой студией читается как дефект.
    *
    * ОТКУДА ТЕПЕРЬ. Тело запроса GenerateContent всегда несёт model: models/<slug>, поэтому
-   * перехватчик (core/aistudio-intercept.js:modelFromBody) присылает его мостом
+   * перехватчик (core/aistudio/intercept.js:modelFromBody) присылает его мостом
    * ai-cm-model-slug, а core/content.js кладёт в window.__aiCmNetModelSlug (ISOLATED-мир
    * один, отдельного канала не нужно) и в кэш истории — значит после F5 фолбэка в константу
    * уже не будет.
@@ -177,7 +177,7 @@ class AistudioAdapter extends GeminiAdapter {
 
   /**
    * Сетевая история AI Studio: снимок, который MAIN-перехватчик
-   * (core/aistudio-intercept.js) положил в ISOLATED-мир через core/content.js
+   * (core/aistudio/intercept.js) положил в ISOLATED-мир через core/content.js
    * (window.__aiCmNetMsgs = { msgs: [{role, text}], count, ts, href }).
    *
    * Снимок принимается только для ТЕКУЩЕГО пути (SPA: AI Studio меняет /prompts/<id>

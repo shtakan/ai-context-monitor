@@ -1,7 +1,7 @@
 /**
  * tests/adapters/aistudio-network.test.js — сетевой перехват истории AI Studio.
  *
- * ЧТО ПРОВЕРЯЕМ. core/aistudio-intercept.js (MAIN-мир, aistudio.google.com) патчит
+ * ЧТО ПРОВЕРЯЕМ. core/aistudio/intercept.js (MAIN-мир, aistudio.google.com) патчит
  * fetch/XHR, читает тела `$rpc`-запросов и ответов и передаёт в ISOLATED разобранные
  * данные:
  *   • 'history' — ходы диалога: ответ UpdatePrompt/CreatePrompt (`data[13][0]`) и
@@ -36,7 +36,7 @@ const { readModuleSource } = require('../helpers/read-module-source');
 
 // Stage 15: исходник MAIN-перехватчика AI Studio переведён на TypeScript.
 // Песочницы исполняют его через new Function, поэтому читаем без типов.
-const INTERCEPTOR = path.join(REPO_ROOT, 'core', 'aistudio-intercept.ts');
+const INTERCEPTOR = path.join(REPO_ROOT, 'core', 'aistudio', 'intercept.ts');
 const SOURCE = readModuleSource(INTERCEPTOR);
 
 const AISTUDIO_LOC = {
@@ -98,7 +98,7 @@ function makeSandbox(options) {
   };
 
   // Диагностика (v2.0.31): перехватчик берёт канал B из utils/debug.ts, если он подключён
-  // (core/background.ts: js: ['utils/debug.js', 'core/aistudio-intercept.js']). В песочнице
+  // (core/background.ts: js: ['utils/debug.js', 'core/aistudio/intercept.js']). В песочнице
   // его нет — тесты либо подставляют свой aiCmDiagLine, либо проверяют прямой гейт
   // sessionStorage 'aiCmDebug' === '1'. Ключи добавляются ТОЛЬКО когда заданы: набор
   // аргументов функции-фабрики выводится из этого объекта.
@@ -353,7 +353,7 @@ function restUsageBody(prompt, candidate, total) {
 
 const REST_BODY = restUsageBody(486, 38, 634);
 
-describe('core/aistudio-intercept.js: классификация $rpc-запросов', () => {
+describe('core/aistudio/intercept.js: классификация $rpc-запросов', () => {
   const api = makeSandbox().api;
 
   test('GenerateContent узнаётся по имени метода и только внутри $rpc', () => {
@@ -399,7 +399,7 @@ describe('core/aistudio-intercept.js: классификация $rpc-запро
   });
 });
 
-describe('core/aistudio-intercept.js: снимок UpdatePrompt (data[13][0])', () => {
+describe('core/aistudio/intercept.js: снимок UpdatePrompt (data[13][0])', () => {
   const h = makeSandbox().api.__handlers;
 
   test('9 сообщений с 3 «мыслями» → 6 реплик, reasoning отфильтрован', () => {
@@ -447,7 +447,7 @@ describe('core/aistudio-intercept.js: снимок UpdatePrompt (data[13][0])', 
   });
 });
 
-describe('core/aistudio-intercept.js: тело запроса GenerateContent (data[1])', () => {
+describe('core/aistudio/intercept.js: тело запроса GenerateContent (data[1])', () => {
   const h = makeSandbox().api.__handlers;
 
   test('5 ходов → 5 реплик, reasoning пропущен, куски склеены без разделителя', () => {
@@ -487,7 +487,7 @@ describe('core/aistudio-intercept.js: тело запроса GenerateContent (d
   });
 });
 
-describe('core/aistudio-intercept.js: токены из ответа GenerateContent', () => {
+describe('core/aistudio/intercept.js: токены из ответа GenerateContent', () => {
   const h = makeSandbox().api.__handlers;
 
   test('финальный promptTokenCount = 486 (путь root[0][last][2][0])', () => {
@@ -549,7 +549,7 @@ describe('core/aistudio-intercept.js: токены из ответа GenerateCon
   });
 });
 
-describe('core/aistudio-intercept.js: мост MAIN → ISOLATED', () => {
+describe('core/aistudio/intercept.js: мост MAIN → ISOLATED', () => {
   test('снимок ответа: detail — строка JSON, есть обязательная строка лога', () => {
     const sb = makeSandbox();
     sb.api.__handlers.handleResponse(UPDATE_URL, HISTORY_BODY);
@@ -649,7 +649,7 @@ describe('core/aistudio-intercept.js: мост MAIN → ISOLATED', () => {
   });
 });
 
-describe('core/aistudio-intercept.js: патч fetch', () => {
+describe('core/aistudio/intercept.js: патч fetch', () => {
   test('$rpc UpdatePrompt: ответ страницы не тронут, история уходит в мост', async () => {
     const resp = makeResponse(HISTORY_BODY);
     const fetchStub = makeFetch(function () { return resp; });
@@ -726,7 +726,7 @@ describe('core/aistudio-intercept.js: патч fetch', () => {
   });
 });
 
-describe('core/aistudio-intercept.js: бинарные тела ответа (arraybuffer/blob)', () => {
+describe('core/aistudio/intercept.js: бинарные тела ответа (arraybuffer/blob)', () => {
   const h = makeSandbox().api.__handlers;
 
   test('decodeBinaryBody: ArrayBuffer и view → строка UTF-8, мусор → пусто', () => {
@@ -739,7 +739,7 @@ describe('core/aistudio-intercept.js: бинарные тела ответа (ar
   });
 });
 
-describe('core/aistudio-intercept.js: патч XMLHttpRequest', () => {
+describe('core/aistudio/intercept.js: патч XMLHttpRequest', () => {
   test('$rpc CreatePrompt: история из responseText уходит в мост', () => {
     const Xhr = makeXhrClass();
     const sb = makeSandbox({ XMLHttpRequest: Xhr });
@@ -891,7 +891,7 @@ const DRIVE_URL = MAKER_SUITE + 'ResolveDriveResource';
 const DRIVE_OTHER_SHAPE = JSON.stringify([null, null, null, null, null, null, null, null,
   null, null, null, null, null, [['история лежит не в data[13][0]', 'user']]]);
 
-describe('core/aistudio-intercept.js: диаг формы пустого разбора истории', () => {
+describe('core/aistudio/intercept.js: диаг формы пустого разбора истории', () => {
   test('ResolveDriveResource без сообщений → строка о форме ответа', () => {
     const lines = [];
     const api = makeSandbox({
@@ -970,7 +970,7 @@ describe('core/aistudio-intercept.js: диаг формы пустого раз�
  * снимок (reason/rootLen/root13/arrays), не печатая тело ответа.
  * ------------------------------------------------------------------ */
 
-describe('core/aistudio-intercept.js: терпимый парсер истории (v2.0.34)', () => {
+describe('core/aistudio/intercept.js: терпимый парсер истории (v2.0.34)', () => {
   test('история не на 13[0] → рекурсивный поиск отдаёт те же 6 реплик', () => {
     const root = JSON.parse(HISTORY_BODY);
     const msgs = root[13][0];
@@ -1025,7 +1025,7 @@ describe('core/aistudio-intercept.js: терпимый парсер истори
  * Модель чата: слаг из тела → мост ai-cm-model-slug (v2.0.32)
  * ------------------------------------------------------------------ */
 
-describe('core/aistudio-intercept.js: модель чата из тела запроса', () => {
+describe('core/aistudio/intercept.js: модель чата из тела запроса', () => {
   const h = makeSandbox().api.__handlers;
 
   test('поле ресурса «models/<slug>» главнее голого слага', () => {

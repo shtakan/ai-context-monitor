@@ -3,8 +3,8 @@
 /**
  * AI Studio: сквозная связка «перехватчик → модуль вложений → дренаж».
  *
- * Один vm-контекст, в котором сначала грузится core/aistudio-intercept.js,
- * затем core/aistudio-files.js — ровно тот порядок, что в core/background.ts
+ * Один vm-контекст, в котором сначала грузится core/aistudio/intercept.js,
+ * затем core/aistudio/files.js — ровно тот порядок, что в core/background.ts
  * (plan-aistudio-files.md §8). Так проверяется ленивый __bind: перехватчик
  * обязан привязать модуль при первом обращении, а не на загрузке.
  *
@@ -21,10 +21,10 @@ const vm = require('vm');
 const { TextDecoder } = require('util');
 
 const ROOT = path.join(__dirname, '..', '..');
-// Stage 15: core/aistudio-intercept.ts — TS-исходник, в vm уходит без типов.
-const INTERCEPT_SRC = readModuleSource(path.join(ROOT, 'core', 'aistudio-intercept.ts'));
-const FILES_SRC = readCore('core/aistudio-files.ts',
-  fs.readFileSync(path.join(ROOT, 'core', 'aistudio-files.ts'), 'utf8'));
+// Stage 15: core/aistudio/intercept.ts — TS-исходник, в vm уходит без типов.
+const INTERCEPT_SRC = readModuleSource(path.join(ROOT, 'core', 'aistudio', 'intercept.ts'));
+const FILES_SRC = readCore('core/aistudio/files.ts',
+  fs.readFileSync(path.join(ROOT, 'core', 'aistudio', 'files.ts'), 'utf8'));
 
 const CHAT = '1gHphBl1b-Km9KknOAD5t2fJ3mfec8T3g';
 const MAKER_SUITE = 'https://alkalimakersuite-pa.clients6.google.com/$rpc/google.internal.alkali.applications.makersuite.v1.MakerSuiteService/';
@@ -155,8 +155,8 @@ function makeStack() {
     swallowSoft
   };
   vm.createContext(sandbox);
-  vm.runInContext(INTERCEPT_SRC, sandbox, { filename: 'core/aistudio-intercept.js' });
-  vm.runInContext(FILES_SRC, sandbox, { filename: 'core/aistudio-files.js' });
+  vm.runInContext(INTERCEPT_SRC, sandbox, { filename: 'core/aistudio/intercept.js' });
+  vm.runInContext(FILES_SRC, sandbox, { filename: 'core/aistudio/files.js' });
 
   const api = windowObj.AiCmAistudioIntercept;
   const files = windowObj.AiCmAistudioFiles;
@@ -347,8 +347,8 @@ describe('AI Studio: статические пины проводки', () => {
     expect(as).toBeTruthy();
     expect(as.registrationId).toBe('ai-cm-aistudio-intercept-v2');
     expect(as.unregisterIds).toEqual(['ai-cm-aistudio-intercept']);
-    const iIntercept = as.scripts.indexOf('core/aistudio-intercept.js');
-    const iFiles = as.scripts.indexOf('core/aistudio-files.js');
+    const iIntercept = as.scripts.indexOf('core/aistudio/intercept.js');
+    const iFiles = as.scripts.indexOf('core/aistudio/files.js');
     expect(iIntercept).toBeGreaterThanOrEqual(0);
     expect(iFiles).toBeGreaterThan(iIntercept);
   });
@@ -364,7 +364,7 @@ describe('AI Studio: статические пины проводки', () => {
   });
 
   test('перехватчик спрашивает секции и прокидывает токен', () => {
-    const src = read('core/aistudio-intercept.ts');
+    const src = read('core/aistudio/intercept.ts');
     expect(src).toContain('annotateFileSections(msgs);');
     expect(src).toContain('api.afSectionsFor(m.files, cid)');
     expect(src).toContain('api.afSetToken(tok)');

@@ -17,7 +17,7 @@ const {
   resetAistudioDualRunForTests,
   roleSequenceHash,
   roleSequence
-} = require('../core/aistudio-dualrun.ts');
+} = require('../core/aistudio/dualrun.ts');
 
 const DIR = path.join(__dirname, 'fixtures', 'aistudio');
 

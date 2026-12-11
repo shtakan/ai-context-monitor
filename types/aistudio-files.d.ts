@@ -1,8 +1,8 @@
 /**
- * Типы classic MAIN-модуля AI Studio (core/aistudio-files.ts).
+ * Типы classic MAIN-модуля AI Studio (core/aistudio/files.ts).
  *
  * Файл ambient: интерфейсы глобальны и доступны модулю без import/export,
- * поэтому сам core/aistudio-files.ts остаётся скриптом (IIFE + UMD-хвост),
+ * поэтому сам core/aistudio/files.ts остаётся скриптом (IIFE + UMD-хвост),
  * а его type-stripped текст совпадает с прежним .js байт-в-байт.
  */
 

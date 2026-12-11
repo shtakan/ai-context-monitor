@@ -2485,7 +2485,7 @@ if (isExtensionValid()) {
 // ============================================================================================
 // AI Studio: сетевой канал истории и точного счётчика (v2.0.30)
 //
-// ЧТО ЗДЕСЬ. Приём двух событий из MAIN-мира (core/aistudio-intercept.js — он патчит
+// ЧТО ЗДЕСЬ. Приём двух событий из MAIN-мира (core/aistudio/intercept.js — он патчит
 // fetch/XHR на aistudio.google.com): 'history' — массив ходов диалога (ответ
 // UpdatePrompt/CreatePrompt, data[13][0]; тело запроса GenerateContent, data[1]) и
 // 'count' — точный размер контекста из usage ответа GenerateContent
@@ -2720,7 +2720,7 @@ function aiCmDeepseekStopActive(): boolean {
 // осознанно: любая новая строка выше сдвинула бы line-based catch/console
 // whitelists. esbuild/TS хойстят import сами; в песочницах строка снимается,
 // поэтому установка под typeof-гардом.
-import { installAistudioDualRun, aistudioDetailMessages, exportDedupeInfo, aiCmV2MessagesDefaultEnabled } from './aistudio-dualrun.ts';
+import { installAistudioDualRun, aistudioDetailMessages, exportDedupeInfo, aiCmV2MessagesDefaultEnabled } from './aistudio/dualrun.ts';
 import { installQwenDualRun } from './qwen/dualrun.ts';
 import { aiCmV2MetricsDualRun } from './metrics-dualrun.ts';
 import type { AiCmV2MetricsProbe } from './metrics-dualrun.ts';

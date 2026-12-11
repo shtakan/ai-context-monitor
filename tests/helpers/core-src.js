@@ -47,7 +47,7 @@ const STRIPPED = new Set([
   // P2-1: Qwen-runtime вынесен из core/content.ts в отдельный classic-модуль
   // (manifest: перед core/content.ts); песочницы читают stripped-текст.
   'core/content-qwen.ts',
-  'core/aistudio-intercept.ts',
+  'core/aistudio/intercept.ts',
   'core/gemini/gemini-payload.ts',
   'core/qwen/pagination.ts',
   'core/gemini/gemini-parse.ts',
@@ -60,7 +60,7 @@ const STRIPPED = new Set([
   'core/gemini/gemini-files.ts',
   // Stage 21: classic MAIN-модуль вложений AI Studio переведён на TypeScript
   // in-place; тесты исполняют его в vm и потому читают stripped-текст.
-  'core/aistudio-files.ts',
+  'core/aistudio/files.ts',
   // Stage 22a: ESM MAIN-перехватчик Claude; vm/eval-тесты читают stripped-текст.
   'core/claude-intercept.ts',
   // Stage 23a: ESM MAIN-перехватчик Qwen; vm/eval-тесты читают stripped-текст.

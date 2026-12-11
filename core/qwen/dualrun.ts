@@ -13,7 +13,7 @@ import {
   aiCmV2MessagesWarmFlag,
   roleSequence,
   roleSequenceHash
-} from '../aistudio-dualrun';
+} from '../aistudio/dualrun';
 import { debugLog, swallowSoft } from '../../utils/debug';
 
 export interface QwenDualRunResult {

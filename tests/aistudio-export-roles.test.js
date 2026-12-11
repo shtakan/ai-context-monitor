@@ -8,7 +8,7 @@
  * aiCmCollectExportSource) и чистый aistudioDetailMessages.
  */
 
-const { aistudioDetailMessages } = require('../core/aistudio-dualrun.ts');
+const { aistudioDetailMessages } = require('../core/aistudio/dualrun.ts');
 const CONTENT = require('./helpers/content-source.js').contentSource;
 
 function fnDecl(src, name) {

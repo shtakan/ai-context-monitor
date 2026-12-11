@@ -105,7 +105,7 @@
       "reason": "Логи экспорта (txt-roles, download trigger, download-blocked) — по контракту utils/debug.ts остаются видимыми всегда."
     },
     {
-      "file": "core/aistudio-intercept.ts",
+      "file": "core/aistudio/intercept.ts",
       "category": "gated-printer",
       "lines": [
         264,

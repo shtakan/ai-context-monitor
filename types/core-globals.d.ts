@@ -335,9 +335,9 @@ interface Window {
   AiCmGeminiPayload?: any;
   /** core/qwen/pagination.ts: курсорная пагинация Qwen (MAIN-мир). */
   AiCmQwenPagination?: any;
-  /** core/aistudio-intercept.ts: API MAIN-перехватчика AI Studio (_handlers/reset/stats). */
+  /** core/aistudio/intercept.ts: API MAIN-перехватчика AI Studio (_handlers/reset/stats). */
   AiCmAistudioIntercept?: any;
-  /** core/aistudio-files.ts: модуль вложений AI Studio (__bind/afSectionsFor/afSetToken). */
+  /** core/aistudio/files.ts: модуль вложений AI Studio (__bind/afSectionsFor/afSetToken). */
   AiCmAistudioFiles?: any;
 }
 

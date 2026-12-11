@@ -441,7 +441,7 @@ function aiCmExportFilesThenNetSync(convId: string | null, cb: (() => void) | nu
 }
 // ===== v2.0.35: AI Studio — ожидание очереди файлов ПЕРЕД записью файла =====
 // Живой дефект приёмки: автоэкспорт AI Studio срабатывал (base-complete) раньше, чем
-// MAIN-мир (core/aistudio-files.js) догружал текст вложений — ResolveDriveResource
+// MAIN-мир (core/aistudio/files.js) догружал текст вложений — ResolveDriveResource
 // отдаёт только Drive file id, — и в файл уходила заглушка вместо `[FILE: <имя>]`.
 // Очередь спрашиваем у модуля страницы напрямую: pending > 0 → откладываем файр на шаг
 // 500 мс и перепроверяем (суммарно не дольше 5000 мс), затем пишем файл по актуальному
@@ -455,7 +455,7 @@ var aiCmAistudioDrainDeadlines = Object.create(null);
 function aiCmAistudioFilesApi(): any {
   try {
     if (typeof window === 'undefined') return null;
-    // Очередь публикует MAIN-мир (core/aistudio-files.js), в types/ её нет
+    // Очередь публикует MAIN-мир (core/aistudio/files.js), в types/ её нет
     // (types/ — запрещённая зона правки), поэтому доступ к Window — через any-каст
     // (прецедент: core/background.ts:176). Псевдоним из тикета (AiCmAiStudioFiles,
     // с большой S) читается первым: имя могло быть закреплено в проде раньше.

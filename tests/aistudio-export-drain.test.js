@@ -2,7 +2,7 @@
  * v2.0.35 (приёмка Фазы 3, шаг 2): AI Studio — автоэкспорт ждёт очередь вложений.
  *
  * Живой дефект: автоэкспорт срабатывал (reason=base-complete) раньше, чем MAIN-мир
- * догружал текст вложений (core/aistudio-files.js: ResolveDriveResource отдаёт только
+ * догружал текст вложений (core/aistudio/files.js: ResolveDriveResource отдаёт только
  * Drive file id), и в файл уходила заглушка вместо `[FILE: <имя>]`. Очередь на странице
  * уже есть и публикуется как window.AiCmAistudioFiles.pending() (счётчик незавершённых
  * загрузок + отложенный ре-эмит снимка).
@@ -26,7 +26,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const CONTENT = require('./helpers/content-source.js').contentSource;
 const EXPORT_MANAGER_SRC = read('core/export-manager.ts');
-const AISTUDIO_FILES_SRC = read('core/aistudio-files.ts');
+const AISTUDIO_FILES_SRC = read('core/aistudio/files.ts');
 
 // Рез по балансу фигурных скобок (как в tests/autoexport-export-isolation-e1.test.js).
 function fnDecl(src, name) {

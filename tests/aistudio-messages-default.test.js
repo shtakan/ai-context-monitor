@@ -12,7 +12,7 @@ const { canonicalizeBatch } = require('../utils/messages/canonicalize.ts');
 const {
   aiCmV2MessagesDefaultEnabled,
   resetAistudioDualRunForTests
-} = require('../core/aistudio-dualrun.ts');
+} = require('../core/aistudio/dualrun.ts');
 
 function fnDecl(src, name) {
   const start = src.indexOf('function ' + name + '(');

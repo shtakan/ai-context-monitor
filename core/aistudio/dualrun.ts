@@ -1,5 +1,5 @@
 /**
- * core/aistudio-dualrun.ts — dual-run шва messages на AI Studio (2.2, фаза 1).
+ * core/aistudio/dualrun.ts — dual-run шва messages на AI Studio (2.2, фаза 1).
  *
  * Что делает: после штатного extractMessages() (старый путь, уже склеенные
  * assistant-сегменты) адаптер отдаёт сырой CaptureBatch (capture()), тот же
@@ -17,12 +17,12 @@
  *     old=6u/8a new=6u/6a oldHash=… newHash=… oldChars=… newChars=…
  */
 
-import type { CaptureBatch } from '../types/capture';
-import { canonicalizeBatch } from '../utils/messages/canonicalize';
-import { canonicalBody, fnv1a32 } from '../utils/canonical-body';
+import type { CaptureBatch } from '../../types/capture';
+import { canonicalizeBatch } from '../../utils/messages/canonicalize';
+import { canonicalBody, fnv1a32 } from '../../utils/canonical-body';
 // P2-3 (storage-keys): ключи флага v2 — из общего каталога.
-import { AI_CM_V2_KEY, AI_CM_V2_MESSAGES_KEY } from '../utils/storage-keys.ts';
-import { debugLog, swallowSoft } from '../utils/debug';
+import { AI_CM_V2_KEY, AI_CM_V2_MESSAGES_KEY } from '../../utils/storage-keys.ts';
+import { debugLog, swallowSoft } from '../../utils/debug';
 
 /** Старое сообщение адаптера: { role, content }. */
 export interface AiCmV2OldMessage {

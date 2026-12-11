@@ -35,7 +35,7 @@
       "reason": "A-class: registerContentScripts failure is critical; not migrated"
     },
     {
-      "file": "core/aistudio-intercept.ts",
+      "file": "core/aistudio/intercept.ts",
       "category": "triage-diagnostic",
       "lines": [
         582

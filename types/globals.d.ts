@@ -78,7 +78,7 @@ interface Window {
   /** utils/debug.ts — хелпер swallowSoft(error, tag): канал B, console.error не вызывает (Step E.2c-A) */
   __aiCmSwallowSoft?: import('./debug').DiagFn;
   /**
-   * core/content.js ← core/aistudio-intercept.js: слаг модели, названный в теле
+   * core/content.js ← core/aistudio/intercept.js: слаг модели, названный в теле
    * сетевого запроса AI Studio (models/gemini-…). Читается adapters/aistudio-adapter.js.
    */
   __aiCmNetModelSlug?: string;

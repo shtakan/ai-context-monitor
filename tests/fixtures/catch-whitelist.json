@@ -119,7 +119,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof AiCmExportBuilders !== 'undefined' && AiCmExportBuilders && t"
     },
     {
-      "file": "core/aistudio-files.ts",
+      "file": "core/aistudio/files.ts",
       "category": "guard-clause",
       "lines": [
         111

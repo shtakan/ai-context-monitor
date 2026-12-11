@@ -5,7 +5,7 @@
  * Чистый helper + общий сборщик; файлы без dedupe остаются байтово прежними.
  */
 
-const { exportDedupeInfo } = require('../core/aistudio-dualrun.ts');
+const { exportDedupeInfo } = require('../core/aistudio/dualrun.ts');
 const loadEsm = require('./helpers/load-esm.js');
 
 const Builders = loadEsm.loadEsmGlobal('utils/export-text-builders.ts', 'AiCmExportBuilders');

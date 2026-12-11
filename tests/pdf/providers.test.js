@@ -222,7 +222,7 @@ describe('pdf.js в провайдерах: Qwen', () => {
 
 describe('pdf.js в провайдерах: AI Studio', () => {
   test('Drive-PDF скачивается с Bearer-заголовком через pdf.js', async () => {
-    const windowObj = loadProvider('core/aistudio-files.ts');
+    const windowObj = loadProvider('core/aistudio/files.ts');
     const Fn = windowObj.AiCmAistudioFiles;
     windowObj.AiCmPdf = pdfStub();
 

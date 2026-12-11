@@ -1,5 +1,5 @@
 /**
- * core/aistudio-intercept.ts — сетевой перехватчик истории Google AI Studio.
+ * core/aistudio/intercept.ts — сетевой перехватчик истории Google AI Studio.
  *
  * МИР: MAIN (page world). Регистрируется из core/background.js через
  * chrome.scripting.registerContentScripts({ world: 'MAIN' }) для aistudio.google.com,
@@ -115,7 +115,7 @@
     ts?: number;
   }
 
-  /** Ленивая связка с core/aistudio-files.js. */
+  /** Ленивая связка с core/aistudio/files.js. */
   interface AistudioFilesApi {
     __bind?: (deps: {
       emitSnapshot: () => void;

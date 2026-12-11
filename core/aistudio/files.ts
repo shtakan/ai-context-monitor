@@ -6,7 +6,7 @@
  * только Drive file id — ни имени, ни mimeType, ни текста. Без этого модуля
  * ход-вложение исчезает из экспорта целиком (см. plan-aistudio-files.md §1-§2).
  *
- * КАК. Перехватчик (core/aistudio-intercept.js) отдаёт id файлов и спрашивает
+ * КАК. Перехватчик (core/aistudio/intercept.js) отдаёт id файлов и спрашивает
  * секции через afSectionsFor(); модуль догружает метаданные и тело файла
  * запросами Drive API v3 с OAuth-токеном страницы (GenerateAccessToken),
  * кладёт готовую секцию `[FILE: <имя>]` в кэш и просит перехватчик
@@ -18,7 +18,7 @@
  * с одним `Authorization: Bearer` — 200 (plan-aistudio-files.md §3.3).
  *
  * Контракт с ядром: __bind({ emitSnapshot, diagLine, currentChatId,
- * originalFetch }). Привязка ленивая — по плану core/aistudio-files.js
+ * originalFetch }). Привязка ленивая — по плану core/aistudio/files.js
  * грузится ПОСЛЕ перехватчика.
  * ================================================================== */
 (function () {

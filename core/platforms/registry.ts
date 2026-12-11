@@ -147,8 +147,8 @@ export const PLATFORM_REGISTRY: PlatformDescriptor[] = [
     ],
     "scripts": [
       "utils/debug.js",
-      "core/aistudio-intercept.js",
-      "core/aistudio-files.js"
+      "core/aistudio/intercept.js",
+      "core/aistudio/files.js"
     ],
     "runAt": "document_start",
     "world": "MAIN",
