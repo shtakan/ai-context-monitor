@@ -184,11 +184,27 @@ var GeminiTapeStore = {
         var existing = (entry && entry.turns) || [];
         var unionTurns = turns;
         var P = (typeof AiCmExportEmitPipeline !== 'undefined' && AiCmExportEmitPipeline) ? AiCmExportEmitPipeline : ((typeof window !== 'undefined' && window.AiCmExportEmitPipeline) ? window.AiCmExportEmitPipeline : null);
-        if (P && typeof P.unionTurnsById === 'function') {
-          var u = P.unionTurnsById(existing, turns);
-          if (u.length > turns.length) unionTurns = u;
-        } else if (existing.length > turns.length) {
+        var u = (P && typeof P.unionTurnsById === 'function')
+          ? P.unionTurnsById(existing, turns)
+          : null;
+        if (u && u.length > turns.length) unionTurns = u;
+        else if (existing.length > turns.length) {
           unionTurns = existing; // фолбэк: не уменьшать тейп
+        }
+        // D2: старые записи ленты не знали files[] — при апгрейде переносим
+        // структурные вложения из входящих ходов, чтобы restore мог пересобрать
+        // секции и не тащить их как свободный текст.
+        if (unionTurns !== turns) {
+          var incById = {};
+          for (var ti = 0; ti < turns.length; ti++) {
+            var it = turns[ti];
+            if (it && it.id != null) incById[it.id] = it;
+          }
+          for (var ui = 0; ui < unionTurns.length; ui++) {
+            var ut = unionTurns[ui];
+            var inn = ut ? incById[ut.id] : null;
+            if (inn && Array.isArray(inn.files) && !Array.isArray(ut.files)) ut.files = inn.files;
+          }
         }
         debugLog('log', '[AI CM][tape-save] convId=' + convId + ' action=written msgs=' + unionTurns.length +
           (unionTurns.length > turns.length ? ' (union с прежним тейпом ' + existing.length + ')' : ''));
@@ -1042,7 +1058,10 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
           text: mm.text || '',
           role: (mm.role === 'user') ? 'user' : 'assistant',
           r1: mm.r1 || null,
-          turnId: mm.turnId || null
+          turnId: mm.turnId || null,
+          // D2: структурные вложения хода. Секции в text — производные и не
+          // должны быть единственным источником (иначе restore плодит чужие [IMAGE:]).
+          files: Array.isArray(mm.files) ? mm.files : null
         });
       }
       // v66: диагностика записи ленты при baseComplete=1 (почему ленты может не быть на

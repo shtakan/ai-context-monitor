@@ -340,6 +340,22 @@
       return;
     }
 
+    // D2: до мерджа ставим восстановленные вложения в files-модуль по ключам своих
+    // ходов. Секции в тексте сняты sanitizeRestoredTurn; эмиссия внутри мерджа
+    // пересоберёт их из refs — без накопления и без чужих [IMAGE:]/[FILE:].
+    try {
+      var restoreFilesApi = (typeof window !== 'undefined') ? window.AiCmGeminiFiles : null;
+      if (restoreFilesApi && typeof restoreFilesApi.gfEnqueueTurnFiles === 'function') {
+        for (var rfi = 0; rfi < restoredTurns.length; rfi++) {
+          var rft = restoredTurns[rfi];
+          if (!rft || !rft.id || !Array.isArray(rft.files)) continue;
+          var rfe = D.turnsMap[rft.id];
+          if (rfe && rfe.pageMode !== 'restored') continue; // сеть авторитетна
+          restoreFilesApi.gfEnqueueTurnFiles(restoredConvId, String(rft.id), rft.files);
+        }
+      }
+    } catch (eRestoreFiles) { swallowSoft(eRestoreFiles, 'gemini:restore-files'); }
+
     // v77: high-water-mark защита на уровне source — живые ходы сети НЕ перезатираются
     // (mergeRestoredTurns дедуплицирует по id и дополняет недостающие, не удаляя базу).
     D.mergeRestoredTurns(restoredTurns);

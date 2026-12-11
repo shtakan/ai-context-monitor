@@ -257,7 +257,10 @@ describe('v2.7: владение вложениями на полном спис
     const src = fs.readFileSync(path.join(ROOT, 'core', 'gemini', 'gemini-ingest.js'), 'utf8');
     expect(src).toContain('assignPoolOwners');
     expect(src).toContain('rec.filePool');
-    expect(src).not.toContain('Array.isArray(rec.files)');
+    // D2: restored-ходы несут собственные files[] (per-turn refs из ленты) и идут
+    // мимо пуловой дельты; сетевые ходы по-прежнему раздаются через assignPoolOwners.
+    expect(src).toContain("rec.pageMode === 'restored'");
+    expect(src).toContain('Array.isArray(rec.files)');
   });
 });
 

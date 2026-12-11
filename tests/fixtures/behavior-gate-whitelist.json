@@ -64,16 +64,16 @@
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-attachment-architecture.test.js": {
-    "count": 12,
-    "reason": "vm-harness"
+    "count": 13,
+    "reason": "static-linter"
   },
   "tests/adapters/gemini-autoscroll-gate.test.js": {
     "count": 3,
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-files-module.test.js": {
-    "count": 11,
-    "reason": "vm-harness"
+    "count": 23,
+    "reason": "static-linter"
   },
   "tests/adapters/gemini-h13-inner-cursor.test.js": {
     "count": 3,

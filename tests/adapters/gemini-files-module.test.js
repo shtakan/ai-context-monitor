@@ -789,11 +789,13 @@ describe('v2.1: дедуп ходов/вложений и метрика без 
     expect(strip('просто текст')).toBe('просто текст');
     expect(strip('')).toBe('');
 
-    // эмиссия снимает прежние секции перед вклейкой новых (идемпотентность),
-    // restore сохраняет сохранённый текст: после SPA файловый модуль пуст и стрип
-    // терял бы вложение из базы/экспорта (D1).
+    // эмиссия снимает прежние секции перед вклейкой новых (идемпотентность).
+    // D2: restore снимает секции ТОЛЬКО когда лента несёт files[] и они будут
+    // пересобраны из refs; legacy-лента без files сохраняет текст (D1 safety).
     expect(fnSource(ing, 'emitBaseSnapshot')).toContain('mtext = stripAttachmentSections(mtext) + fileSections;');
-    expect(fnSource(ing, 'sanitizeRestoredTurn')).not.toContain('stripAttachmentSections(');
+    const restore = fnSource(ing, 'sanitizeRestoredTurn');
+    expect(restore).toContain('Array.isArray(rt.files)');
+    expect(restore).toContain('stripAttachmentSections(srcText)');
     expect(fnSource(ing, 'handleOuter')).toContain('stableTurnFallbackId(t, out)');
     expect(fnSource(ing, 'handleOuter')).not.toContain("('idx' + out.total++)");
   });
@@ -1028,5 +1030,28 @@ describe('v2.7: граница капа тела вложения (truncated)', 
     const out = await read({ body: streamOf('y'.repeat(199999)) });
     expect(out.text.length).toBe(199999);
     expect(out.truncated).toBe(false);
+  });
+});
+
+describe('D2: structural files across tape/restore', function () {
+  test('restore strips text sections only when files[] is present', function () {
+    const ing = read('core/gemini/gemini-ingest.js');
+    expect(ing).toContain('Array.isArray(rt.files)');
+    expect(ing).toContain('stripAttachmentSections(srcText)');
+    expect(ing).toContain('files: rawFiles');
+  });
+
+  test('emit carries per-turn files and archive re-enqueues restored refs', function () {
+    const ing = read('core/gemini/gemini-ingest.js');
+    expect(ing).toContain("files: (tm.role === 'user')");
+    expect(ing).toContain('orec.ownFiles =');
+    const arch = read('core/gemini/gemini-archive.js');
+    expect(arch).toContain('gfEnqueueTurnFiles(restoredConvId');
+  });
+
+  test('content tape saves files and upgrades legacy entries', function () {
+    const content = read('core/content.ts');
+    expect(content).toContain('files: Array.isArray(mm.files) ? mm.files : null');
+    expect(content).toContain('Array.isArray(inn.files) && !Array.isArray(ut.files)');
   });
 });

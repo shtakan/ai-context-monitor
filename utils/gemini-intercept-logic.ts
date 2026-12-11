@@ -278,6 +278,8 @@ export interface SanitizedMessage {
   text: string;
   /** Идентификатор сообщения (если был). */
   id?: string;
+  /** D2: структурные вложения хода (переживают санацию для ленты). */
+  files?: any[];
 }
 
 /** Состояние детектора готовности DOM. */
@@ -1653,6 +1655,7 @@ export function sanitizeFinalMessages(messages: any[] | null | undefined, helper
     }
     var rec: SanitizedMessage = { role: role, text: text };
     if (id !== null) rec.id = id;
+    if (role === 'user' && Array.isArray(m.files) && m.files.length) rec.files = m.files;
     out.push(rec);
     prev = rec;
   }

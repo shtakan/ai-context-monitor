@@ -1,0 +1,50 @@
+{
+  "step": "D2",
+  "title": "Gemini attachment sections no longer accumulate across reloads",
+  "date": "2026-12-11",
+  "before": {
+    "baseLenGrowthPerReload": 2877,
+    "imageSectionsGrowthPerReload": 8,
+    "observedBaseLen": [167860, 170737, 173614, 184404, 187281, 190158],
+    "observedPct": ["39.6%", "40.4%", "41.3%", "44.5%", "45.4%", "46.2%"],
+    "imageSectionsInTurns": 78,
+    "duplicateImageNames": 8,
+    "occurrencesPerName": 10,
+    "exportImages": 78
+  },
+  "rootCause": "Attachment sections were persisted as free text in the tape and restored into arbitrary restored turns; D1 kept them on restore, so each reload appended another block and the export carried foreign [IMAGE:] sections.",
+  "fix": {
+    "tapeSchema": "turn.files[] stored per message (own refs), legacy entries upgraded from incoming saves",
+    "restore": "text always stripped of [FILE:]/[IMAGE:] sections; refs re-enqueued into the files module per turn id",
+    "emit": "sections rebuilt from files refs (strip + append, idempotent); detail.messages carry files[]",
+    "sanitize": "sanitizeFinalMessages preserves files[] for user turns"
+  },
+  "after": {
+    "reloads": 3,
+    "baseLen": [162106, 162106, 162106],
+    "imageSectionsInTurnText": 0,
+    "pct": ["37.9%", "38.8%", "38.8%"],
+    "turns": 132,
+    "files": { "messages": 66, "pending": 0, "texts": 0 },
+    "sectionsFromRefsSample": { "userTurns": 60, "withSections": 13, "imageSections": 13 },
+    "export": {
+      "file": "ai-context-monitor-gemini-Gemini-3.6-Flash-2026-12-11-17-17.json",
+      "messages": 132,
+      "images": 13,
+      "uniqueImages": 13,
+      "duplicateNames": 0,
+      "tokens": 48488,
+      "pct": 37.9,
+      "partial": false
+    }
+  },
+  "checks": {
+    "baseLenStable": true,
+    "noSectionGrowth": true,
+    "sectionsDerivedFromRefs": true,
+    "exportNoDuplicateImages": true,
+    "badgeStable": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}
