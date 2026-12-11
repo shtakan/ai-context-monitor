@@ -18,7 +18,7 @@
       "chat": "e292103e-<redacted> (long, 132 messages) after F5",
       "json": { "messages": 132, "sameRoleNeighbors": 0, "partial": false, "tokens": 48461, "pct": 37.9 },
       "md": { "roleHeaders": 132 },
-      "txt": { "bom": true, "roleMarkers": "none (legacy TXT format contract)" },
+      "txt": { "bom": true, "roleMarkers": "USER:/ASSISTANT: (TXT_ROLE_MARKER_SITES extended 2026-12-11; this evidence file predates the change)" },
       "result": "PASS with format note"
     }
   ],

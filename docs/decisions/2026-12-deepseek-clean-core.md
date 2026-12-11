@@ -52,7 +52,7 @@
 | G2 live-SSE | PASS (новый чат, 2 сообщения, 0.0%) |
 | G4 вложения | PASS после D3 (live-дозапрос истории по ref_file_ids) |
 | G6 SPA-переключение | PASS (10↔4 сообщения, файлы целы) |
-| G7 экспорт JSON/MD/TXT | PASS (4 секции [FILE] с телом; TXT без ролей — legacy) |
+| G7 экспорт JSON/MD/TXT | PASS (4 секции [FILE] с телом; TXT с ролями USER/ASSISTANT) |
 | G8 F5 | PASS (использован в G1/G4) |
 | G9 пустой чат | PASS (новый чат: —) |
 

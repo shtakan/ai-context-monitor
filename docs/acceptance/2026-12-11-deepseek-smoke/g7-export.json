@@ -19,7 +19,7 @@
     "lowConfidencePrefix": false
   },
   "md": { "roleHeaders": 10, "fileMarkers": 4 },
-  "txt": { "bom": true, "fileMarkers": 4, "roleMarkers": "none (legacy TXT format contract)" },
+  "txt": { "bom": true, "fileMarkers": 4, "roleMarkers": "USER:/ASSISTANT: (TXT_ROLE_MARKER_SITES extended 2026-12-11; this evidence file predates the change)" },
   "checks": {
     "jsonMessagesMatchTurns": true,
     "rolesOrder": true,

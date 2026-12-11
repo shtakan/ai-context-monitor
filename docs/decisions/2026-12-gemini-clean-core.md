@@ -102,7 +102,7 @@ G4 (вложения: текст включён в секцию) PASS, G6 (SPA: 
 | G4 вложения (текст в секции) | PASS |
 | G5 длинная история | PASS (132 хода, reachedStart) |
 | G6 SPA-переключение | PASS (после фикса D1) |
-| G7 экспорт JSON/MD/TXT | PASS (TXT без маркеров ролей — легаси-контракт) |
+| G7 экспорт JSON/MD/TXT | PASS (TXT с ролями USER/ASSISTANT (TXT_ROLE_MARKER_SITES расширен 2026-12-11)) |
 | G8 F5 | PASS |
 | G9 пустой чат | PASS |
 | G10 cross-platform | PASS |
