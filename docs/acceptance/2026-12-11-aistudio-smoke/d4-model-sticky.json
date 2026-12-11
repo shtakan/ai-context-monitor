@@ -1,0 +1,40 @@
+{
+  "step": "D4",
+  "title": "AI Studio model attribution across SPA restore — fixed and verified",
+  "date": "2026-12-11",
+  "defect": "After SPA switch (chat -> new chat -> chat) the history snapshot could record the adapter fallback 'gemini-3.1-pro' while the UI ran Gemini 3.8 Flash",
+  "fix": {
+    "adapters/aistudio-adapter.ts": "detectModelSignal() (no fallback constant); _modelSlugFromDom reads the model button aria-label first and skips invisible nodes",
+    "core/content-aistudio.ts": "aiCmAistudioDomSlug uses detectModelSignal (cast, not in BaseAdapter contract)",
+    "core/content-model.ts": "per-chat cache aiCmModelByConv['aistudio|convId']; snapshot name cleared when neither signal nor cache exists"
+  },
+  "live": {
+    "scenario": [
+      "open PONG chat (History, search 'Pong')",
+      "F5",
+      "navigate to /prompts/new_chat",
+      "back to the same chat via History"
+    ],
+    "badge": "0.1% контекста использовано (stable at every step)",
+    "uiModel": "Gemini 3.8 Flash (gemini-3.8-flash)",
+    "storageAfter": {
+      "site": "aistudio",
+      "convId": "1Bnf9QEd",
+      "messages": 10,
+      "roles": { "user": 5, "assistant": 5 },
+      "tokens": 127,
+      "percent": 0.1,
+      "model": "Gemini 3.8 Flash"
+    },
+    "otherPlatformsUnchanged": true,
+    "aistudioHistoryRecords": 1
+  },
+  "checks": {
+    "modelStayedCorrect": true,
+    "noFallbackLeak": true,
+    "messagesPreserved": true,
+    "singleHistoryRecord": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

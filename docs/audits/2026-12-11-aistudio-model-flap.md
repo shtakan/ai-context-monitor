@@ -1,6 +1,6 @@
 # AI Studio: модель чата «прыгает» после SPA-восстановления
 
-Дата: 2026-12-11. Статус: **исправлен** (D4), live-перепроверка после reload расширения — за пользователем.
+Дата: 2026-12-11. Статус: **исправлен и проверен live** (D4).
 
 ## Симптом
 
@@ -75,4 +75,5 @@ Live-перепроверка: reload расширения → чат PONG → F
 
 - `docs/acceptance/2026-12-11-aistudio-smoke/g1-cold-f5.json`
 - `docs/acceptance/2026-12-11-aistudio-smoke/g7-export.json`
-- storage probe (17:06 и 17:12) — агрегаты в переписке, текст не сохранялся.
+- `docs/acceptance/2026-12-11-aistudio-smoke/d4-model-sticky.json` — live-перепроверка фикса
+- storage probe (17:06, 17:12, 18:25) — агрегаты, текст не сохранялся.
