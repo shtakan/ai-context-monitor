@@ -1,0 +1,61 @@
+{
+  "step": "7.1",
+  "title": "DeepSeek registry SSOT (scripts-only)",
+  "date": "2026-12-11",
+  "version": "2.4.7",
+  "activation": "unregistered ai-cm-deepseek-intercept-v12 via SW console, then reloaded the extension so the registry branch actually ran",
+  "changes": [
+    "core/platforms/registry.json: deepseek descriptor (id v12, 12 classic scripts, no bundle entry)",
+    "core/background.ts: hardcoded DeepSeek block removed; registry loop registers it",
+    "tests: DeepSeek registration pins moved to the registry descriptor (helper tests/helpers/deepseek-registration.js)",
+    "whitelists repinned"
+  ],
+  "probe": {
+    "schema": "ai-cm/deepseek-registry-probe@1",
+    "allPassed": true,
+    "checks": {
+      "singleRegistration": true,
+      "idV12": true,
+      "matchesDeepseek": true,
+      "scriptsExactOrder": true,
+      "worldMain": true,
+      "runAtDocumentStart": true,
+      "allFramesFalse": true,
+      "oldDeepseekIdsAbsent": true,
+      "qwenV5Intact": true,
+      "geminiV21Intact": true
+    },
+    "deepseek": {
+      "id": "ai-cm-deepseek-intercept-v12",
+      "scripts": 12,
+      "world": "MAIN",
+      "runAt": "document_start",
+      "allFrames": false
+    }
+  },
+  "pageCheck": {
+    "host": "chat.deepseek.com",
+    "widgetVisible": true,
+    "widgetPct": "0.2%",
+    "modules": [
+      "AiCmDeepseekDiag",
+      "AiCmDeepseekNetsync",
+      "AiCmDeepseekRefetch",
+      "AiCmDeepseekParse",
+      "AiCmDeepseekConv",
+      "AiCmDeepseekEmit",
+      "AiCmDeepseekNet",
+      "AiCmDeepseekIngest",
+      "AiCmDeepseekFiles",
+      "AiCmDeepseekSse"
+    ]
+  },
+  "gates": {
+    "jest": "344 suites / 5139 passed",
+    "tscStrict": "clean",
+    "build": "ok",
+    "genCheck": "OK (3 platforms)"
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

@@ -17,6 +17,11 @@
 
 ### 7.1 — SSOT + wiring
 
+**Статус: PASS 2026-12-11.** Evidence: `docs/acceptance/2026-12-11-deepseek-registry/p0-registry.json`.
+Регистрация прогнана через registry-ветку (сняли v12 → reload): id v12, 12 скриптов
+в точном порядке, старые v10/v11 сняты, Qwen/Gemini целы; DeepSeek-виджет на странице
+показывает 0.2%, все 10 модулей загружены.
+
 - Добавить `deepseek` в `core/platforms/registry.json` (scripts 12, id v12,
   unregisterIds v10/v11, без entry).
 - Удалить жёсткий блок из `core/background.ts`; регистрация — общим циклом.
