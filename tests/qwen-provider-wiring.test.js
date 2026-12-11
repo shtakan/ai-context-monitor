@@ -149,7 +149,7 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
   });
 
   test('R-пин: шесть существующих регистраций не тронуты', function () {
-    ['ai-cm-page-intercept', 'ai-cm-deepseek-intercept-v12',
+    ['ai-cm-page-intercept',
       'ai-cm-claude-intercept', 'ai-cm-perplexity-intercept',
       'ai-cm-google-search-intercept'].forEach(function (id) {
       expect(background).toContain("ids.indexOf('" + id + "') === -1");
@@ -233,7 +233,12 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
     // без модуля форвардер ingestHistory бьёт в null — снимок истории не принимается вовсе,
     // turnsMap и вердикт полноты не обновляются, то есть база (и бейдж, и экспорт) остаётся
     // пустой либо live-обрезанной.
-    expect(background).toContain("js: ['utils/debug.js', 'core/deepseek-diag.js', 'core/deepseek-netsync.js', 'core/deepseek-refetch.js', 'core/deepseek-parse.js', 'core/deepseek-conv.js', 'core/deepseek-emit.js', 'core/deepseek-net.js', 'core/deepseek-ingest.js', 'core/deepseek-files.js', 'core/deepseek-sse.js', 'core/deepseek-intercept.js']");
+    // 7.1: DeepSeek-регистрация переехала в core/platforms/registry.json (SSOT).
+    const deepseekPlatform = registry.platforms.find(function (p) { return p.id === 'deepseek'; });
+    expect(deepseekPlatform).toBeTruthy();
+    expect(deepseekPlatform.registrationId).toBe('ai-cm-deepseek-intercept-v12');
+    expect(deepseekPlatform.scripts).toHaveLength(12);
+    expect(deepseekPlatform.scripts[deepseekPlatform.scripts.length - 1]).toBe('core/deepseek-intercept.js')
     expect(background).toContain("js: ['utils/debug.js', 'core/claude-intercept.js']");
     // Ph2: utils/perplexity-parser.ts — ES-модуль, втягивается import'ом внутри перехватчика.
     expect(background).toContain("js: ['utils/debug.js', 'core/perplexity-intercept.js']");

@@ -504,7 +504,7 @@
     "reason": "legacy-pin"
   },
   "tests/qwen-provider-wiring.test.js": {
-    "count": 48,
+    "count": 47,
     "reason": "legacy-pin"
   },
   "tests/qwen-r4-files-only.test.js": {
@@ -566,5 +566,9 @@
   "tests/helpers/qwen-source.js": {
     "count": 1,
     "reason": "vm-harness"
+  },
+  "tests/helpers/deepseek-registration.js": {
+    "count": 1,
+    "reason": "static-linter"
   }
 }

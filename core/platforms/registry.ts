@@ -102,5 +102,35 @@ export const PLATFORM_REGISTRY: PlatformDescriptor[] = [
     "runAt": "document_start",
     "world": "MAIN",
     "allFrames": false
+  },
+  {
+    "id": "deepseek",
+    "label": "DeepSeek",
+    "adapter": "deepseek-adapter",
+    "matches": [
+      "https://chat.deepseek.com/*"
+    ],
+    "registrationId": "ai-cm-deepseek-intercept-v12",
+    "unregisterIds": [
+      "ai-cm-deepseek-intercept-v10",
+      "ai-cm-deepseek-intercept-v11"
+    ],
+    "scripts": [
+      "utils/debug.js",
+      "core/deepseek-diag.js",
+      "core/deepseek-netsync.js",
+      "core/deepseek-refetch.js",
+      "core/deepseek-parse.js",
+      "core/deepseek-conv.js",
+      "core/deepseek-emit.js",
+      "core/deepseek-net.js",
+      "core/deepseek-ingest.js",
+      "core/deepseek-files.js",
+      "core/deepseek-sse.js",
+      "core/deepseek-intercept.js"
+    ],
+    "runAt": "document_start",
+    "world": "MAIN",
+    "allFrames": false
   }
 ];

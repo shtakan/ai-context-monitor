@@ -491,11 +491,13 @@ describe('Step D.5: core/deepseek-conv.js — контракт модуля CONV
     // (-v12 + снятие -v10/-v11) — актуальные значения пинованы в deepseek-d8-module.test.js,
     // здесь проверяется, что модуль D.5 остался в js[] и ядро его читает.
     expect(KERNEL_SRC).toContain('aiCmDeepseekConv');
-    const bg = DS.readSource('core/background.ts');
-    expect(bg).toContain("js: ['utils/debug.js', 'core/deepseek-diag.js', 'core/deepseek-netsync.js', 'core/deepseek-refetch.js', 'core/deepseek-parse.js', 'core/deepseek-conv.js', 'core/deepseek-emit.js', 'core/deepseek-net.js', 'core/deepseek-ingest.js', 'core/deepseek-files.js', 'core/deepseek-sse.js', 'core/deepseek-intercept.js']");
-    expect(bg).toContain("ids.indexOf('ai-cm-deepseek-intercept-v12') === -1");
-    expect(bg).toContain("unregisterContentScripts({ ids: ['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11'] })");
-    expect(bg).toContain('перехватчик DeepSeek v12 зарегистрирован');
+    // 7.1: регистрация в core/platforms/registry.json (SSOT).
+    const DR = require('../helpers/deepseek-registration.js');
+    const ds = DR.descriptor();
+    expect(ds).toBeTruthy();
+    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v12');
+    expect(ds.scripts).toEqual(DR.SCRIPTS);
+    expect(ds.unregisterIds).toEqual(['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11']);
     // модуль: UTF-8 без BOM, LF, хвостовой \n; каркас
     const buf = require('fs').readFileSync(require('path').join(DS.ROOT, 'core/deepseek-conv.js'));
     expect(buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF).toBe(false);

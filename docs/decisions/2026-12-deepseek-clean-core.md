@@ -1,0 +1,41 @@
+# DeepSeek clean-core (Phase 7.1+)
+
+Статус: **7.1 в работе (2026-12-11)**.
+
+## Факты
+
+- Регистрация: id `ai-cm-deepseek-intercept-v12`, `world: MAIN`, `runAt: document_start`,
+  `allFrames: false`, matches `https://chat.deepseek.com/*`.
+- 12 classic-скриптов: debug → diag → netsync → refetch → parse → conv → emit → net →
+  ingest → files → sse → intercept. Ядро использует `with (D)`-bind, поэтому bundle-entry
+  запрещён — регистрируется как scripts-only платформа (как Gemini).
+- Объём: 11 `core/deepseek-*.js` (~375 КБ) + `adapters/deepseek-adapter.ts` (23.7 КБ);
+  `utils/deepseek-*` нет.
+- Прежние id в текущем коде: снимаются только v10 и v11.
+
+## Волны
+
+### 7.1 — SSOT + wiring
+
+- Добавить `deepseek` в `core/platforms/registry.json` (scripts 12, id v12,
+  unregisterIds v10/v11, без entry).
+- Удалить жёсткий блок из `core/background.ts`; регистрация — общим циклом.
+- Поведение не меняется: тот же id и js[].
+- Приёмка: SW probe показывает v12 с 12 скриптами; DeepSeek-виджет жив; Qwen/Gemini целы.
+
+### 7.2 — перенос кластера
+
+- `core/deepseek-*.js` → `core/deepseek/`, обновить scripts[].
+- Смена путей ⇒ бамп id v12 → v13, v12 в unregisterIds.
+- Архитектурный lint: убрать DeepSeek из flat-grandfathered.
+
+### 7.3 — smoke
+
+- Аналог Qwen/Gemini: холодная история, live-SSE, reasoning, вложения, SPA, экспорт,
+  F5, пустой чат, cross-platform.
+
+## Риски
+
+- `with (D)`-контракт: не бандлить.
+- Порядок scripts[] зафиксирован тестами (deepseek-order, qwen-provider-wiring).
+- Любая правка scripts[] = новый registrationId.

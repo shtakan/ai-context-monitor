@@ -765,10 +765,17 @@ describe('Step D.10: source-пины связки (ingest -> files -> kernel -> 
     expect(kernel).toContain('var aiCmDeepseekFiles = (typeof window !== \'undefined\' && window.AiCmDeepseekFiles) || null;');
   });
 
-  test('S3: background грузит файл между ingest и sse, id регистрации — -v12', () => {
-    const js = "js: ['utils/debug.js', 'core/deepseek-diag.js', 'core/deepseek-netsync.js', 'core/deepseek-refetch.js', 'core/deepseek-parse.js', 'core/deepseek-conv.js', 'core/deepseek-emit.js', 'core/deepseek-net.js', 'core/deepseek-ingest.js', 'core/deepseek-files.js', 'core/deepseek-sse.js', 'core/deepseek-intercept.js']";
-    expect(bg).toContain(js);
-    expect(bg).toContain("registerSafe('ai-cm-deepseek-intercept-v12'");
+  test('S3: registry грузит deepseek-files между ingest и sse, id -v12', () => {
+    const DR = require('../helpers/deepseek-registration.js');
+    const ds = DR.descriptor();
+    expect(ds).toBeTruthy();
+    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v12');
+    const iIngest = ds.scripts.indexOf('core/deepseek-ingest.js');
+    const iFiles = ds.scripts.indexOf('core/deepseek-files.js');
+    const iSse = ds.scripts.indexOf('core/deepseek-sse.js');
+    expect(iIngest).toBeGreaterThanOrEqual(0);
+    expect(iFiles).toBeGreaterThan(iIngest);
+    expect(iSse).toBeGreaterThan(iFiles);
   });
 
   test('S4: экспорт спрашивает очередь A-лайт до снятия файла (оба пути)', () => {

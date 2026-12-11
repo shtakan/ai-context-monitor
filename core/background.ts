@@ -254,59 +254,9 @@ async function ensureInterceptor() {
     // нет поля entry. Любая правка scripts[] требует нового registrationId: MV3 не
     // перечитывает js[] под уже зарегистрированным id.
 
-    // перехватчик DeepSeek (v2: новый id, чтобы Chrome гарантированно перезагрузил
-    // обновлённый код — MV3 registerContentScripts не перезаписывает содержимое при
-    // одинаковом id из прежней версии расширения, из-за чего на chat.deepseek.com
-    // перехватчик молчал и попап показывал «Откройте поддерживаемый сайт»).
-    // Step D.1: бамп -v2 → -v3 — добавлен core/deepseek-diag.js (кластер диагностики
-    // вынесен из ядра: СЕКЦИИ 13/13D/13B). Step D.2: бамп -v3 → -v4 — добавлен
-    // core/deepseek-netsync.js (кластер сетевого дозапроса: СЕКЦИЯ 9C, O-18 фаза 2).
-    // Step D.3: бамп -v4 → -v5 — добавлен core/deepseek-refetch.js (кластер
-    // REFETCH/URL-гигиены: СЕКЦИЯ 10 — гард перекрёста convId, СЕКЦИЯ 10B — хелперы
-    // MERGE-дозапроса). Step D.4: бамп -v5 → -v6 — добавлен core/deepseek-parse.js
-    // (кластер цепочки/текста хода: СЕКЦИЯ 5 — MODEL-хелпер, СЕКЦИЯ 6 — активная цепочка,
-    // СЕКЦИЯ 7 — сборка текста хода + hidden-пометки базы). Step D.5: бамп -v6 → -v7 —
-    // добавлен core/deepseek-conv.js (кластер CONV ID + детектор смены чата: СЕКЦИЯ 3 —
-    // getConvId, resetForNewConversation, checkConvChange и патчи history.pushState/
-    // replaceState/popstate). Step D.6: бамп -v7 → -v8 — добавлен core/deepseek-emit.js
-    // (кластер EMIT: СЕКЦИЯ 4 — buildDispatchSignature, emitBaseSnapshot, clipTurnText/
-    // turnsSnapshot и мост ai-cm-turns-snap-request). Step D.7: бамп -v8 → -v9 —
-    // добавлен core/deepseek-net.js (кластер NETWORK: СЕКЦИИ 11/12 — обёртка window.fetch
-    // и обёртки XMLHttpRequest.prototype.open/send/setRequestHeader + копилки
-    // lastAuthHeaders/lastHistoryUrl). Step D.8: бамп -v9 → -v10 — добавлен
-    // core/deepseek-ingest.js (кластер INGEST: СЕКЦИЯ 8 — приёмка авторитетного сетевого
-    // снимка history_messages, сборка turnsMap по ходам, детектор усечения цепочки с
-    // тихим дозапросом и режим экспортного дозапроса). Порядок в js[] для D.5-D.8 не
-    // критичен (у модулей нет нижестоящих зависимостей), но модули поставлены ПОСЛЕ
-    // parse/conv и ПЕРЕД ядром — как D.4; порядок зафиксирован пинами
-    // qwen-provider-wiring и deepseek-order. Для D.7 существенно, что связка модуля
-    // вызывается в КОНЦЕ IIFE ядра: обёртка fetch берёт originalFetch из ядра и не
-    // замыкается сама на себя.
-    // Без бампа id у уже установленного расширения Chrome остался бы прежний
-    // registration, js[] не перечитался бы, и ядро работало бы без модуля: связка
-    // заполнила бы форвардеры немыми заглушками — диагностика, сетевой дозапрос,
-    // URL-гигиена, разбор базы, детектор смены чата, EMIT, перехват сетевого слоя
-    // (fetch/XHR) и приёмка истории (turnsMap/полнота базы) выключились бы целиком
-    // до миграции. Step D.10: бамп -v11 → -v12 — добавлен core/deepseek-files.js (кластер FILES: FIFO-очередь вложений, дедуп convId|fileId, fetch через originalFetch, дебаунс-ре-эмит базы); без модуля текст вложения не догружается и файл в экспорте остаётся одной меткой.
-    // Прежний -v9 снимается ниже (тихий catch: чистая установка его не имеет).
-    if (ids.indexOf('ai-cm-deepseek-intercept-v12') === -1) {
-      try {
-        await chrome.scripting.unregisterContentScripts({ ids: ['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11'] });
-      } catch (eUnregDeepseek) { }
-      await registerSafe('ai-cm-deepseek-intercept-v12', {
-        id: 'ai-cm-deepseek-intercept-v12',
-        matches: ['https://chat.deepseek.com/*'],
-        js: ['utils/debug.js', 'core/deepseek-diag.js', 'core/deepseek-netsync.js', 'core/deepseek-refetch.js', 'core/deepseek-parse.js', 'core/deepseek-conv.js', 'core/deepseek-emit.js', 'core/deepseek-net.js', 'core/deepseek-ingest.js', 'core/deepseek-files.js', 'core/deepseek-sse.js', 'core/deepseek-intercept.js'],
-        runAt: 'document_start',
-        world: 'MAIN',
-        allFrames: false
-      });
-      // Версия в логе — БЕЗ «(vN)»-формы намеренно: пины Gemini
-      // (gemini-oracle/overlay/archive-module) глобально проверяют отсутствие в этом файле
-      // их ПРЕЖНЕГО лога (скобочная форма с номером -v10) — это их собственный сдвиг id
-      // -v10 → -v11, а не признак отката DeepSeek. Версия DeepSeek в логе сохранена.
-      debugLog('log', 'AI Context Monitor: перехватчик DeepSeek v12 зарегистрирован (мир сайта, document_start)');
-    }
+    // Перехватчик DeepSeek: регистрация в core/platforms/registry.json (clean core 7.1).
+    // id -v12, 12 classic-скриптов (with(D)-контракт), MAIN/document_start, matches
+    // chat.deepseek.com. Любая правка scripts[] требует нового registrationId.
 
     // перехватчик Claude
     if (ids.indexOf('ai-cm-claude-intercept') === -1) {
