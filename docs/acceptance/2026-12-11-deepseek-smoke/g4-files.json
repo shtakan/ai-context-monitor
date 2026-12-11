@@ -1,0 +1,30 @@
+{
+  "step": "G4",
+  "title": "Attachments (DeepSeek)",
+  "date": "2026-12-11",
+  "chatId": "8874c621-<redacted>",
+  "file": "pilot-note.txt (TXT 17B, 'alpha beta gamma')",
+  "modelAnswer": "alpha beta gamma",
+  "live": {
+    "fileQueueStats": { "pending": 0, "queued": 0, "texts": 0, "keys": [] },
+    "fileTextsByMsgKeys": 0,
+    "deepseekFilesConsoleEvents": 0,
+    "result": "FAIL"
+  },
+  "afterF5": {
+    "fileQueueStats": { "pending": 0, "queued": 0, "texts": 1, "keys": ["8874c621-<redacted>\\u00003"] },
+    "textLength": 15,
+    "result": "PASS"
+  },
+  "rootCauseHypothesis": "enqueueChainFiles runs only from history ingest; the live completion/SSE path never enqueues file refs, so the files module stays empty until a history reload.",
+  "related": "docs/audits/2026-12-11-deepseek-live-files.md",
+  "checks": {
+    "filesPendingZero": true,
+    "filesTextsPositiveLive": false,
+    "filesTextsPositiveAfterF5": true,
+    "answerUsesFile": true
+  },
+  "result": "FAIL",
+  "note": "Same class as Qwen P4 before the request-body fix.",
+  "capturedAt": "2026-12-11"
+}
