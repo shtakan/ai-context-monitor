@@ -7,17 +7,17 @@ const REG = path.join(ROOT, 'core', 'platforms', 'registry.json');
 
 const SCRIPTS = [
   'utils/debug.js',
-  'core/deepseek-diag.js',
-  'core/deepseek-netsync.js',
-  'core/deepseek-refetch.js',
-  'core/deepseek-parse.js',
-  'core/deepseek-conv.js',
-  'core/deepseek-emit.js',
-  'core/deepseek-net.js',
-  'core/deepseek-ingest.js',
-  'core/deepseek-files.js',
-  'core/deepseek-sse.js',
-  'core/deepseek-intercept.js',
+  'core/deepseek/deepseek-diag.js',
+  'core/deepseek/deepseek-netsync.js',
+  'core/deepseek/deepseek-refetch.js',
+  'core/deepseek/deepseek-parse.js',
+  'core/deepseek/deepseek-conv.js',
+  'core/deepseek/deepseek-emit.js',
+  'core/deepseek/deepseek-net.js',
+  'core/deepseek/deepseek-ingest.js',
+  'core/deepseek/deepseek-files.js',
+  'core/deepseek/deepseek-sse.js',
+  'core/deepseek/deepseek-intercept.js',
 ];
 
 function descriptor() {

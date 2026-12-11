@@ -10,7 +10,7 @@
  *                   DeepSeek++ — как есть (O-20 обойдена), hiddenReasoning идёт ОТДЕЛЬНЫМ
  *                   блоком [REASONING]…[ANSWER]… (includeHiddenExportBlocks).
  * БАЗА и метрики (tokens/pct/limit/модель/бейдж) считаются по базовому тексту и от
- * положения тумблера НЕ зависят: секции остаются в тексте хода (core/deepseek-intercept.js,
+ * положения тумблера НЕ зависят: секции остаются в тексте хода (core/deepseek/deepseek-intercept.js,
  * v8), hidden живёт отдельным полем захвата; урезание — ТОЛЬКО на выходе экспорта
  * (utils/export-emit-pipeline.ts:stripReasoningSections).
  *

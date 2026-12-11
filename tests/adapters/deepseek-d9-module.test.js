@@ -1,7 +1,7 @@
 /**
- * Step D.9: core/deepseek-sse.js — контракт модуля SSE (K6, СЕКЦИЯ 9 ядра).
+ * Step D.9: core/deepseek/deepseek-sse.js — контракт модуля SSE (K6, СЕКЦИЯ 9 ядра).
  *
- * K6 вынесен из core/deepseek-intercept.js БАЙТ-В-БАЙТ. Кластер НЕ непрерывен: у ядра
+ * K6 вынесен из core/deepseek/deepseek-intercept.js БАЙТ-В-БАЙТ. Кластер НЕ непрерывен: у ядра
  * остались K7 (finalizeRealtimeTurn, 760-890) и «остров» D.2 (надгробие + состояние netsync),
  * поэтому областей две — 358-1046 (R1) и 1066-1136 (R2), 760 строк, 42 411 B.
  *
@@ -194,11 +194,11 @@ const BODY_MARKERS = [
 const NEIGHBOURS = [
   'resolveNetworkModelSlug: __aiCmDeepseekResolveModelSlug,',
   '// ===== СЕКЦИЯ 14: ФИНАЛ =====',
-  '// ===== Step D.8: K5 (INGEST) вынесен в core/deepseek-ingest.js =====',
-  '// ===== Step D.7: K9 (NETWORK) вынесен в core/deepseek-net.js =====',
-  '// ===== Step D.9: K6 (SSE) вынесен в core/deepseek-sse.js =====',
-  '// ===== Step D.9: связка модуля SSE (core/deepseek-sse.js) =====',
-  '// ===== Step D.2: сетевой дозапрос истории вынесен в core/deepseek-netsync.js ====='
+  '// ===== Step D.8: K5 (INGEST) вынесен в core/deepseek/deepseek-ingest.js =====',
+  '// ===== Step D.7: K9 (NETWORK) вынесен в core/deepseek/deepseek-net.js =====',
+  '// ===== Step D.9: K6 (SSE) вынесен в core/deepseek/deepseek-sse.js =====',
+  '// ===== Step D.9: связка модуля SSE (core/deepseek/deepseek-sse.js) =====',
+  '// ===== Step D.2: сетевой дозапрос истории вынесен в core/deepseek/deepseek-netsync.js ====='
 ];
 
 function sha256(s) { return crypto.createHash('sha256').update(s, 'utf8').digest('hex'); }
@@ -274,7 +274,7 @@ function makeSandbox() {
 }
 
 function loadModule(box) {
-  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek-sse.js' });
+  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek/deepseek-sse.js' });
 }
 
 function reasons(box) {
@@ -430,7 +430,7 @@ function fakeResponse(chunks, onRead) {
 
 function flush() { return new Promise(function (r) { setTimeout(r, 0); }); }
 
-describe('Step D.9: core/deepseek-sse.js — контракт модуля SSE (K6)', () => {
+describe('Step D.9: core/deepseek/deepseek-sse.js — контракт модуля SSE (K6)', () => {
   test('S1: литерал __bind в ядре содержит ровно 26 имён (6 fn + 18 rw + 2 ro)', function () {
     expect(KINDS.size).toBe(CONTRACT.length);
     CONTRACT.forEach(function (pair) { expect(KINDS.get(pair[0])).toBe(pair[1]); });
@@ -583,7 +583,7 @@ describe('Step D.9: core/deepseek-sse.js — контракт модуля SSE (
     // надгробие D.9 на месте, прежние надгробия целы
     NEIGHBOURS.forEach(function (l) { expect(KERNEL_SRC).toContain(l); });
     // «остров» D.2 между областями K6 остался в ядре (K6 не непрерывен!)
-    expect(KERNEL_SRC).toContain('// ===== Step D.2: сетевой дозапрос истории вынесен в core/deepseek-netsync.js =====');
+    expect(KERNEL_SRC).toContain('// ===== Step D.2: сетевой дозапрос истории вынесен в core/deepseek/deepseek-netsync.js =====');
     expect(KERNEL_SRC).toContain('  var netSnapshotAt = 0;');
     expect(MODULE_SRC).not.toContain('var netSnapshotAt');
     // 26 module-owned/19 KEEP: состояния в модуле нет
@@ -713,12 +713,12 @@ describe('Step D.9: core/deepseek-sse.js — контракт модуля SSE (
 
   test('S5: проводка — js[] перед ядром, id -v12 + unregister -v10/-v11, размеры и K7 в ядре', function () {
     // порядок: модуль строго ПЕРЕД ядром (контракт __bind нужен на момент связки)
-    expect(DS.SOURCES.indexOf('core/deepseek-sse.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-intercept.js'));
-    expect(DS.SOURCES.indexOf('core/deepseek-ingest.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-sse.js'));
-    expect(DS.MODULES).toContain('core/deepseek-sse.js');
-    expect(DS.MODULES[DS.MODULES.length - 1]).toBe('core/deepseek-sse.js');
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-sse.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-intercept.js'));
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-ingest.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-sse.js'));
+    expect(DS.MODULES).toContain('core/deepseek/deepseek-sse.js');
+    expect(DS.MODULES[DS.MODULES.length - 1]).toBe('core/deepseek/deepseek-sse.js');
     expect(DS.MODULES.length).toBe(10);
     expect(KERNEL_SRC).toContain('aiCmDeepseekSse');
 
@@ -726,9 +726,9 @@ describe('Step D.9: core/deepseek-sse.js — контракт модуля SSE (
     const DR = require('../helpers/deepseek-registration.js');
     const ds = DR.descriptor();
     expect(ds).toBeTruthy();
-    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v12');
+    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v13');
     expect(ds.scripts).toEqual(DR.SCRIPTS);
-    expect(ds.unregisterIds).toEqual(['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11']);
+    expect(ds.unregisterIds).toEqual(['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11', 'ai-cm-deepseek-intercept-v12']);
     // P2-4: ZIP собирает tools/package-chrome.mjs из dist/; текстовый счётчик
     // MAIN-world в release.yml больше не дублируется — источник истины build.mjs/background.
     const yml = DS.readSource('.github/workflows/release.yml');
@@ -746,7 +746,7 @@ describe('Step D.9: core/deepseek-sse.js — контракт модуля SSE (
     expect(MODULE_SRC.trimEnd().split('\n').length).toBeGreaterThan(600);
 
     // модуль: UTF-8 без BOM, LF, хвостовой \n; каркас и гард повторной загрузки
-    const buf = fs.readFileSync(path.join(DS.ROOT, 'core/deepseek-sse.js'));
+    const buf = fs.readFileSync(path.join(DS.ROOT, 'core/deepseek/deepseek-sse.js'));
     expect(buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF).toBe(false);
     expect(MODULE_SRC.indexOf('\r')).toBe(-1);
     expect(MODULE_SRC.endsWith('\n')).toBe(true);

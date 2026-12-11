@@ -1,14 +1,14 @@
 // =============================================================================
-// core/deepseek-conv.js — Step D.5 (декомпозиция core/deepseek-intercept.js).
+// core/deepseek/deepseek-conv.js — Step D.5 (декомпозиция core/deepseek/deepseek-intercept.js).
 // K1: CONV ID + ДЕТЕКТОР СМЕНЫ ЧАТА (СЕКЦИЯ 3 ядра, строки 244-338 HEAD 6c899fd,
 // ~95 строк) — getConvId (парсер /a/chat/s/<id> и /a/chat/<id> из location.pathname),
 // resetForNewConversation (полный сброс состояния перехватчика на смену разговора),
 // checkConvChange (сравнение свежего convId с текущим) и патчи history.pushState /
 // history.replaceState / window.popstate, которые этот детектор взводят.
 //
-// Кластер вынесен по образцу шагов D.1 (core/deepseek-diag.js), D.2
-// (core/deepseek-netsync.js), D.3 (core/deepseek-refetch.js) и D.4
-// (core/deepseek-parse.js). Раньше все части жили в ОДНОМ IIFE, поэтому кластер
+// Кластер вынесен по образцу шагов D.1 (core/deepseek/deepseek-diag.js), D.2
+// (core/deepseek/deepseek-netsync.js), D.3 (core/deepseek/deepseek-refetch.js) и D.4
+// (core/deepseek/deepseek-parse.js). Раньше все части жили в ОДНОМ IIFE, поэтому кластер
 // обращался к состоянию ядра по именам. Теперь у модуля свой IIFE, и зависимости ядра
 // приходят через __bind(deps).
 //
@@ -59,9 +59,9 @@
 // снимка (K5) и emit-композиция (K3/K4), а lastDispatchSig/lastDispatchResult пишет сам
 // emit-гард O-22. Их переезд означал бы правку K3-K11 (запрещено рамками шага).
 // Порядок подключения (core/background.js, registerSafe 'ai-cm-deepseek-intercept-v7',
-// document_start, world MAIN): utils/debug.ts -> core/deepseek-diag.js ->
-// core/deepseek-netsync.js -> core/deepseek-refetch.js -> core/deepseek-parse.js ->
-// ЭТОТ ФАЙЛ -> core/deepseek-intercept.js. До связки на window.AiCmDeepseekConv лежит
+// document_start, world MAIN): utils/debug.ts -> core/deepseek/deepseek-diag.js ->
+// core/deepseek/deepseek-netsync.js -> core/deepseek/deepseek-refetch.js -> core/deepseek/deepseek-parse.js ->
+// ЭТОТ ФАЙЛ -> core/deepseek/deepseek-intercept.js. До связки на window.AiCmDeepseekConv лежит
 // только __bind; после связки ядро раздаёт 2 из 3 тел форвардерами по прежним именам
 // (getConvId, resetForNewConversation — function declaration, хойстятся: вызовы в
 // emit-композиции, guard-хуках K9/K11 и сбросе чата выше по файлу не тронуты).
@@ -72,7 +72,7 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmDeepseekConv) return;
 
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek/deepseek-intercept.js.
   var D = null;
   var Fn = {};
 

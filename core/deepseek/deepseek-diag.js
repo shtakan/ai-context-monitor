@@ -1,10 +1,10 @@
 // =============================================================================
-// core/deepseek-diag.js — Step D.1 (декомпозиция core/deepseek-intercept.js).
+// core/deepseek/deepseek-diag.js — Step D.1 (декомпозиция core/deepseek/deepseek-intercept.js).
 // ДИАГНОСТИКА DEEPSEEK: СЕКЦИИ 13/13D/13B ядра — диагностический дамп снапшота
 // (dumpHistorySnapshot, маркеры o22-dispatch/ingest-branch), вербатим-дамп usage по
 // ходам при загрузке истории (O-26) и измерение live vs network с кольцами сырья (O-18).
 //
-// Кластер вынесен из core/deepseek-intercept.js. Раньше обе части жили в ОДНОМ IIFE,
+// Кластер вынесен из core/deepseek/deepseek-intercept.js. Раньше обе части жили в ОДНОМ IIFE,
 // поэтому кластер обращался к состоянию ядра по именам. Теперь у модуля свой IIFE,
 // и состояние ядра приходит через __bind(deps).
 //
@@ -34,8 +34,8 @@
 // convId; переменная осталась в ядре — её читает и пишет resetForNewConversation).
 //
 // Порядок подключения (core/background.js, registerSafe 'ai-cm-deepseek-intercept-v4',
-// document_start, world MAIN): utils/debug.ts -> ЭТОТ ФАЙЛ -> core/deepseek-netsync.js
-// (Step D.2) -> core/deepseek-intercept.js.
+// document_start, world MAIN): utils/debug.ts -> ЭТОТ ФАЙЛ -> core/deepseek/deepseek-netsync.js
+// (Step D.2) -> core/deepseek/deepseek-intercept.js.
 // До связки на window.AiCmDeepseekDiag лежит только __bind; после связки Fn заполнен
 // значениями 26 диагностических функций, а ядро раздаёт их 16 форвардерами по прежним
 // именам. Экспорт: window.AiCmDeepseekDiag + module.exports.
@@ -44,7 +44,7 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmDeepseekDiag) return;
 
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek/deepseek-intercept.js.
   var D = null;
   var Fn = {};
 

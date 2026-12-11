@@ -104,7 +104,7 @@ const F1 = [
   "core/base-handler.ts",
   "core/claude-intercept.ts",
   "core/content.ts",
-  "core/deepseek-intercept.js",
+  "core/deepseek/deepseek-intercept.js",
   // --- артефакт, строки 26-50 ---
   "core/export-manager.ts",
   "core/gemini/gemini-hidden-scroll.js",
@@ -1162,7 +1162,7 @@ const F5 = '<original_task>' + '\n' + [
   "core/base-handler.ts",
   "core/claude-intercept.ts",
   "core/content.ts",
-  "core/deepseek-intercept.js",
+  "core/deepseek/deepseek-intercept.js",
   // --- артефакт, строки 1024-1048 ---
   "core/export-manager.ts",
   "core/gemini/gemini-hidden-scroll.js",
@@ -1367,7 +1367,7 @@ const F6 = '<original_task>' + '\n' + [
   "core/base-handler.ts",
   "core/claude-intercept.ts",
   "core/content.ts",
-  "core/deepseek-intercept.js",
+  "core/deepseek/deepseek-intercept.js",
   // --- артефакт, строки 1248-1272 ---
   "core/export-manager.ts",
   "core/gemini/gemini-hidden-scroll.js",

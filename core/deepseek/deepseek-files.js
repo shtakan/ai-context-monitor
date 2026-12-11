@@ -1,5 +1,5 @@
 /**
- * core/deepseek-files.js — Step D.10 (Вариант B + A-лайт): асинхронная догрузка ТЕКСТА
+ * core/deepseek/deepseek-files.js — Step D.10 (Вариант B + A-лайт): асинхронная догрузка ТЕКСТА
  * вложений DeepSeek в MAIN-мире.
  *
  * Зачем: фрагмент типа FILE в history_messages/completion несёт только МЕТАДАННЫЕ файла
@@ -59,7 +59,7 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmDeepseekFiles) return;
 
-  // Зависимости ядра. Заполняется ровно один раз через __bind(...) из core/deepseek-intercept.js.
+  // Зависимости ядра. Заполняется ровно один раз через __bind(...) из core/deepseek/deepseek-intercept.js.
   var D = null;
   var Fn = {};
 
@@ -122,7 +122,7 @@
   }
 
   // Полный сброс файлового состояния на смену разговора. Зовётся ядром через контракт
-  // __bind (resetFiles) из resetForNewConversation (core/deepseek-conv.js): текст и очередь
+  // __bind (resetFiles) из resetForNewConversation (core/deepseek/deepseek-conv.js): текст и очередь
   // вложений принадлежат ОДНОМУ чату и не переезжают в следующий. Заодно гасим отложенный
   // ре-эмит и ожидания экспорта — они относятся к прежнему разговору.
   function resetFiles() {

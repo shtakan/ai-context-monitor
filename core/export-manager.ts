@@ -61,7 +61,7 @@ var aiCmSanitizeSkipLogged: Record<string, number> = {};
 // loadExportHiddenSetting().
 var aiCmIncludeHiddenInExport: boolean = false;
 function aiCmSanitizeDebugOn(): boolean {
-  // Тот же флаг, что у диагностики DeepSeek (core/deepseek-intercept.js, SECTION 13).
+  // Тот же флаг, что у диагностики DeepSeek (core/deepseek/deepseek-intercept.js, SECTION 13).
   try { return sessionStorage.getItem('aiCmDebug') === '1'; } catch (e) { return false; }
 }
 // Одна строка на ПРИЧИНУ пропуска за страницу: санация вызывается на каждый снимок/запись

@@ -525,7 +525,7 @@
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var BdiagHot = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportB"
     },
     {
-      "file": "core/deepseek-conv.js",
+      "file": "core/deepseek/deepseek-conv.js",
       "category": "event-guard",
       "lines": [
         122,
@@ -534,7 +534,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
     },
     {
-      "file": "core/deepseek-conv.js",
+      "file": "core/deepseek/deepseek-conv.js",
       "category": "local-helper-guard",
       "lines": [
         139,
@@ -544,7 +544,7 @@
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
     },
     {
-      "file": "core/deepseek-diag.js",
+      "file": "core/deepseek/deepseek-diag.js",
       "category": "best-effort-guard",
       "lines": [
         66,
@@ -553,7 +553,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: arr.push(item); while (arr.length > max) arr.shift();"
     },
     {
-      "file": "core/deepseek-diag.js",
+      "file": "core/deepseek/deepseek-diag.js",
       "category": "debug-instrumentation",
       "lines": [
         320,
@@ -566,7 +566,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (!diagOn()) return; var key = String(id); var txt = (typeof text ==="
     },
     {
-      "file": "core/deepseek-diag.js",
+      "file": "core/deepseek/deepseek-diag.js",
       "category": "defensive-assignment",
       "lines": [
         331,
@@ -575,7 +575,7 @@
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: convPrefix = (currentConvId || '').slice(0, 8);"
     },
     {
-      "file": "core/deepseek-diag.js",
+      "file": "core/deepseek/deepseek-diag.js",
       "category": "dom-read-guard",
       "lines": [
         477
@@ -583,7 +583,7 @@
       "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: var widgetEl = document.querySelector('.ai-widget-text'); if (widgetEl)"
     },
     {
-      "file": "core/deepseek-diag.js",
+      "file": "core/deepseek/deepseek-diag.js",
       "category": "guard-clause",
       "lines": [
         281,
@@ -592,7 +592,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (lt === null || lt === undefined || nt === null || nt === undefined)"
     },
     {
-      "file": "core/deepseek-diag.js",
+      "file": "core/deepseek/deepseek-diag.js",
       "category": "host-api-guard",
       "lines": [
         336,
@@ -601,7 +601,7 @@
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: sessionStorage.setItem(visitedKey, '1');"
     },
     {
-      "file": "core/deepseek-diag.js",
+      "file": "core/deepseek/deepseek-diag.js",
       "category": "logging-guard",
       "lines": [
         452,
@@ -610,7 +610,7 @@
       "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: if (!isDebugEnabled()) return; var list = Array.isArray(chain) ? chain :"
     },
     {
-      "file": "core/deepseek-emit.js",
+      "file": "core/deepseek/deepseek-emit.js",
       "category": "debug-instrumentation",
       "lines": [
         132,
@@ -619,7 +619,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof diagMark === 'function' && typeof diagOn === 'function' && di"
     },
     {
-      "file": "core/deepseek-emit.js",
+      "file": "core/deepseek/deepseek-emit.js",
       "category": "event-guard",
       "lines": [
         259
@@ -627,7 +627,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-turns-snap-response', { deta"
     },
     {
-      "file": "core/deepseek-emit.js",
+      "file": "core/deepseek/deepseek-emit.js",
       "category": "local-helper-guard",
       "lines": [
         263
@@ -635,7 +635,7 @@
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: diagExportHook('turns-snap-request');"
     },
     {
-      "file": "core/deepseek-emit.js",
+      "file": "core/deepseek/deepseek-emit.js",
       "category": "logging-guard",
       "lines": [
         265
@@ -643,7 +643,7 @@
       "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: window.addEventListener('ai-cm-turns-snap-request', function () { try {"
     },
     {
-      "file": "core/deepseek-ingest.js",
+      "file": "core/deepseek/deepseek-ingest.js",
       "category": "debug-instrumentation",
       "lines": [
         197,
@@ -652,7 +652,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof diagMark === 'function' && typeof diagOn === 'function' && di"
     },
     {
-      "file": "core/deepseek-intercept.js",
+      "file": "core/deepseek/deepseek-intercept.js",
       "category": "debug-instrumentation",
       "lines": [
         212,
@@ -663,7 +663,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.__aiCmDeepseekResolveModelSlug = __aiCmDeepseekResolveModelSlug;"
     },
     {
-      "file": "core/deepseek-intercept.js",
+      "file": "core/deepseek/deepseek-intercept.js",
       "category": "event-guard",
       "lines": [
         305
@@ -671,7 +671,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('ai-cm-conversation-changed', function () { last"
     },
     {
-      "file": "core/deepseek-net.js",
+      "file": "core/deepseek/deepseek-net.js",
       "category": "debug-instrumentation",
       "lines": [
         196
@@ -679,7 +679,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (this.__aiCmDs && this.__aiCmDs.headers) { this.__aiCmDs.headers[name"
     },
     {
-      "file": "core/deepseek-netsync.js",
+      "file": "core/deepseek/deepseek-netsync.js",
       "category": "debug-instrumentation",
       "lines": [
         212
@@ -687,7 +687,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof diagMark === 'function' && typeof diagOn === 'function' && di"
     },
     {
-      "file": "core/deepseek-netsync.js",
+      "file": "core/deepseek/deepseek-netsync.js",
       "category": "event-guard",
       "lines": [
         290
@@ -695,7 +695,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('ai-cm-deepseek-net-sync', function (ev) { try {"
     },
     {
-      "file": "core/deepseek-netsync.js",
+      "file": "core/deepseek/deepseek-netsync.js",
       "category": "timing-guard",
       "lines": [
         234
@@ -703,7 +703,7 @@
       "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(timer);"
     },
     {
-      "file": "core/deepseek-refetch.js",
+      "file": "core/deepseek/deepseek-refetch.js",
       "category": "feature-detect",
       "lines": [
         99
@@ -711,7 +711,7 @@
       "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var src = (init && init.headers) || (input && input.headers ? input.head"
     },
     {
-      "file": "core/deepseek-refetch.js",
+      "file": "core/deepseek/deepseek-refetch.js",
       "category": "timing-guard",
       "lines": [
         179
@@ -719,7 +719,7 @@
       "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(historyRefetchTimer);"
     },
     {
-      "file": "core/deepseek-sse.js",
+      "file": "core/deepseek/deepseek-sse.js",
       "category": "best-effort-guard",
       "lines": [
         661
@@ -727,7 +727,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: reader.cancel();"
     },
     {
-      "file": "core/deepseek-sse.js",
+      "file": "core/deepseek/deepseek-sse.js",
       "category": "event-guard",
       "lines": [
         163,
@@ -737,7 +737,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: var snap = streamStateSnapshot(); snap.reason = reason || ''; window.dis"
     },
     {
-      "file": "core/deepseek-sse.js",
+      "file": "core/deepseek/deepseek-sse.js",
       "category": "feature-detect",
       "lines": [
         261
@@ -745,7 +745,7 @@
       "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var val = (typeof content === 'string') ? content : ''; sseUnknownCount+"
     },
     {
-      "file": "core/deepseek-sse.js",
+      "file": "core/deepseek/deepseek-sse.js",
       "category": "guard-clause",
       "lines": [
         244

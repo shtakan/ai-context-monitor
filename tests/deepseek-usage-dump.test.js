@@ -7,7 +7,7 @@
  * по ходам), а не «токены хода»; тогда походовое сравнение даёт квадратичный рост. Второе
  * наблюдение: msgs в svc-emit (13→8) не равен размеру сетевой базы turnsMap.
  *
- * Стенд: РЕАЛЬНЫЙ core/deepseek-intercept.js в jsdom (node-окружение + свой JSDOM, как в
+ * Стенд: РЕАЛЬНЫЙ core/deepseek/deepseek-intercept.js в jsdom (node-окружение + свой JSDOM, как в
  * tests/adapters/deepseek-o17-spa-chat.test.js), сервер — подменённый window.fetch, который
  * отдаёт фикстуру истории с ЯВНО накопительными usage-полями и «соседними» ключами
  * (prompt_tokens/completion_tokens/total_tokens/cache_read_tokens + НЕ-usage inserted_at).
@@ -27,7 +27,7 @@ const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..');
-// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek-diag.js, поэтому
+// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek/deepseek-diag.js, поэтому
 // стенд грузит КОНКАТЕНАЦИЮ модулей + ядра (как js[] одного registration в браузере).
 const INTERCEPT_SRC = require('./helpers/deepseek-intercept-source.js').deepseekSource;
 

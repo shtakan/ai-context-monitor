@@ -22,12 +22,12 @@ if (typeof global.TextDecoder === 'undefined') global.TextDecoder = util.TextDec
 
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-const INTERCEPT = require('../../core/deepseek-intercept.js');
+const INTERCEPT = require('../../core/deepseek/deepseek-intercept.js');
 const INTERCEPT_SRC = require('../helpers/deepseek-intercept-source.js').deepseekSource;
 
 const V4_FLASH = 'deepseek-v4.1-flash';
-const KERNEL_SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'core', 'deepseek-intercept.js'), 'utf8');
-const SSE_SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'core', 'deepseek-sse.js'), 'utf8');
+const KERNEL_SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'core', 'deepseek', 'deepseek-intercept.js'), 'utf8');
+const SSE_SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'core', 'deepseek', 'deepseek-sse.js'), 'utf8');
 
 describe('E3: резолвер — структурный матч активной конфигурации (P1/P2/P3 дефект, R1/R2/R3 регрессия)', () => {
   const resolve = INTERCEPT.resolveNetworkModelSlug;

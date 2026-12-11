@@ -6,7 +6,7 @@
  * deepseek-o15-* для ручного харнесса tools/_o7-reasoning-verify.js; здесь они встроены,
  * потому что tools/ в .gitignore).
  *
- * Гоняется РЕАЛЬНЫЙ core/deepseek-intercept.js в jsdom (окружение node + явный JSDOM)
+ * Гоняется РЕАЛЬНЫЙ core/deepseek/deepseek-intercept.js в jsdom (окружение node + явный JSDOM)
  * через подменённый window.fetch (история/SSE → ingest → emitBaseSnapshot →
  * ai-cm-full-history), как в deepseek-order.test.js.
  *
@@ -26,7 +26,7 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek-diag.js, поэтому
+// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek/deepseek-diag.js, поэтому
 // стенд грузит КОНКАТЕНАЦИЮ модулей + ядра (как js[] одного registration в браузере).
 const DS = require('../helpers/deepseek-intercept-source.js');
 const ADAPTER_DIR = path.join(__dirname, '..', '..', 'adapters');

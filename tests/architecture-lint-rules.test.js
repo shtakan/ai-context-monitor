@@ -149,7 +149,7 @@ describe('Фаза 4: architecture-lint — core-platform-subdir', function () {
   test('замороженный существующий плоский файл не ловится', function () {
     writeTree(tmp, {
       'core/content.ts': CLEAN_CONTENT,
-      'core/deepseek-parse.js': 'var legacy = 1;\n',
+      'core/deepseek/deepseek-parse.js': 'var legacy = 1;\n',
       'core/gemini/gemini-parse.ts': 'var legacyGemini = 1;\n'
     });
 

@@ -59,7 +59,7 @@ function aiCmI18nMessage(key: string, fallback: string, substitutions?: string |
 // ===========================================================================
 // O-35: РЕНДЕР REASONING В ЭКСПОРТЕ — контракт DeepSeek, вынесенный в сборщики.
 //   [REASONING]\n<рассуждение>\n\n[ANSWER]\n<ответ>
-// Тот же формат, что собирает сетевой перехватчик (core/deepseek-intercept.js:543,
+// Тот же формат, что собирает сетевой перехватчик (core/deepseek/deepseek-intercept.js:543,
 // composeTurnText) и что разворачивает сырой режим export-emit-pipeline
 // (includeHiddenExportBlocks). Зачем здесь: путь РУЧНОГО экспорта (попап/options →
 // эти сборщики) до сих пор брал reasoning только из уже склеенного текста; при

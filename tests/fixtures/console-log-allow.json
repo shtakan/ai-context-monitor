@@ -158,7 +158,7 @@
       "reason": "144 — fallback-принтер printDiag, вызывается только из gated-путей (aiCmDiagLine отсутствует в песочницах); 2402 — локальный фолбэк aiCmQwenPrintLog."
     },
     {
-      "file": "core/deepseek-diag.js",
+      "file": "core/deepseek/deepseek-diag.js",
       "category": "diag-zone",
       "lines": [
         311,
@@ -180,7 +180,7 @@
       "reason": "Диагностическая зона O-18/O-26: все вызовы под diagOn()/isDebugEnabled(); 892/907 — осознанные сообщения «флаг выключен» при ручном вызове debug-хука."
     },
     {
-      "file": "core/deepseek-emit.js",
+      "file": "core/deepseek/deepseek-emit.js",
       "category": "gated-printer",
       "lines": [
         184

@@ -295,14 +295,14 @@ describe('O-35 C: qwen-spa — событие смены разговора до
       'core/claude-intercept.ts': 'window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged))',
       'core/perplexity-intercept.ts': 'window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged))'
     };
-    ['core/page-intercept.ts', 'core/gemini/gemini-intercept.js', 'core/deepseek-intercept.js',
+    ['core/page-intercept.ts', 'core/gemini/gemini-intercept.js', 'core/deepseek/deepseek-intercept.js',
       'core/claude-intercept.ts', 'core/perplexity-intercept.ts'].forEach(function (rel) {
       // Phase 3: ядро читается через concat-хелпер, прочие перехватчики — с диска.
       // Step D.5: deepseek тоже декомпозирован (CONV ID + детектор смены чата уехали
-      // в core/deepseek-conv.js), поэтому его dispatch ищется в конкатенации модулей+ядра.
+      // в core/deepseek/deepseek-conv.js), поэтому его dispatch ищется в конкатенации модулей+ядра.
       const src = rel === 'core/gemini/gemini-intercept.js'
         ? require('./helpers/gemini-intercept-source.js').geminiSource
-        : (rel === 'core/deepseek-intercept.js'
+        : (rel === 'core/deepseek/deepseek-intercept.js'
           ? require('./helpers/deepseek-intercept-source.js').deepseekSource
           : readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')));
       expect(src).toContain(MARKER[rel] || "window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'))");

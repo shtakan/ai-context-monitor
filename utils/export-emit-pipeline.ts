@@ -2428,7 +2428,7 @@ export function sanitizeToolContinuationText(text: unknown) {
 //
 // Решение владельца (P1=a, P2=OFF): при выключенном тумблере aiCmIncludeHiddenInExport
 // (default) в файл попадают ТОЛЬКО вопросы и ответы. Сетевой путь DeepSeek собирает текст
-// хода секциями (core/deepseek-intercept.js, v8):
+// хода секциями (core/deepseek/deepseek-intercept.js, v8):
 //   [REASONING]\n<рассуждение>\n\n[ANSWER]\n<ответ>
 // В БАЗЕ (lastBaseTexts/turnsMap/baseText) секции остаются КАК ЕСТЬ — менять базу нельзя
 // (метрики, пороги, бейдж, пины O-15/O-17/O-18). Урезание — ТОЛЬКО на выходе экспорта

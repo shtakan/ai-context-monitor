@@ -201,7 +201,7 @@ describe('O-58 R1: DeepSeek-экспорт байтово прежний', () =>
   });
 
   test('R1: структурная пара принимает ровно ту форму, которую пишет composeTurnText', () => {
-    // Обе платформы собирают ход одинаково (core/qwen/intercept.js:419, core/deepseek-parse.js:173)
+    // Обе платформы собирают ход одинаково (core/qwen/intercept.js:419, core/deepseek/deepseek-parse.js:173)
     // — каноническая форма разбирается, а обрезанный/односторонний литерал — нет.
     expect(P.splitReasoningSections(CANONICAL)).toEqual({ reasoning: REASONING, answer: ANSWER });
     expect(P.splitReasoningSections('[REASONING]' + REASONING + '\n\n[ANSWER]\n' + ANSWER))

@@ -321,7 +321,7 @@ export const ModelConfig: ModelConfig = {
     },
     // v13 (2026-10-03): unified Intelligent Mode веб-версии DeepSeek. Имя модели в сети не
     // передаётся (model:"", model_type:"default", settings name:"Instant") — см.
-    // core/deepseek-intercept.js resolveNetworkModelSlug(). Бейдж обязан считать от РЕАЛЬНОГО
+    // core/deepseek/deepseek-intercept.js resolveNetworkModelSlug(). Бейдж обязан считать от РЕАЛЬНОГО
     // окна 1M, поэтому ключ помечен capExempt: общий порог EFFECTIVE_CAP_DEFAULT = 128000
     // к нему не применяется (для остальных ключей поведение неизменно).
     'deepseek-v4.1-flash': {

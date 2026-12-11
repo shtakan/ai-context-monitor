@@ -1,11 +1,11 @@
 /**
- * Step D.3 (декомпозиция core/deepseek-intercept.js): контракт модуля REFETCH/URL-гигиены.
+ * Step D.3 (декомпозиция core/deepseek/deepseek-intercept.js): контракт модуля REFETCH/URL-гигиены.
  *
  * Кластер K8 (СЕКЦИЯ 10 — гард перекрёста chat_session_id vs currentConvId:
  * convIdFromHistoryUrl / convIdFromCompletionBody / guardCheck; СЕКЦИЯ 10B — хелперы
  * MERGE-дозапроса: collectHeaders / stripCacheParams / historyRefetchUrl /
  * historyUrlForConv / refetchFullHistory / scheduleHistoryRefetch + таймер
- * historyRefetchTimer) уехал в core/deepseek-refetch.js. Модуль и ядро — РАЗНЫЕ IIFE
+ * historyRefetchTimer) уехал в core/deepseek/deepseek-refetch.js. Модуль и ядро — РАЗНЫЕ IIFE
  * одного registerContentScripts-пакета (js[]: utils/debug.ts -> deepseek-diag.js ->
  * deepseek-netsync.js -> deepseek-refetch.js -> deepseek-intercept.js), поэтому связь
  * идёт ровно через один контракт:
@@ -74,7 +74,7 @@ const FORWARDERS = ['convIdFromHistoryUrl', 'convIdFromCompletionBody', 'guardCh
   'collectHeaders', 'historyRefetchUrl', 'refetchFullHistory', 'scheduleHistoryRefetch'];
 
 // ---- блоки K8, перенесённые в модуль дословно (S3) ----------------------------------
-// Эталон — SHA-256 блока в core/deepseek-intercept.js на 2fb6ffe (HEAD момента D.3),
+// Эталон — SHA-256 блока в core/deepseek/deepseek-intercept.js на 2fb6ffe (HEAD момента D.3),
 // строки 1680-1796 (пустые строки-разделители между блоками в модуль не уезжают).
 // FIX-REFETCH-FETCH-BINDING: у блока refetchFullHistory пин обновлён под хотфикс
 // (`originalFetch.call(window, …`) — это ЕДИНСТВЕННОЕ расхождение с 2fb6ffe, см. запись
@@ -254,7 +254,7 @@ function makeSandbox() {
 }
 
 function loadModule(box) {
-  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek-refetch.js' });
+  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek/deepseek-refetch.js' });
 }
 
 // ---- probe-ядро: живое состояние + счётчики обращений к аксессорам -------------------
@@ -305,7 +305,7 @@ function makeProbe(over) {
 /** Дренаж микротасков: refetchFullHistory завершает ingest в .then(). */
 function flush() { return new Promise(function (resolve) { setTimeout(resolve, 0); }); }
 
-describe('Step D.3: core/deepseek-refetch.js — контракт модуля REFETCH/URL-гигиены', () => {
+describe('Step D.3: core/deepseek/deepseek-refetch.js — контракт модуля REFETCH/URL-гигиены', () => {
   test('S1: литерал __bind в ядре содержит ровно 8 имён (2 fn + 3 rw + 3 ro)', () => {
     // полное совпадение состава и видов — ни одного потерянного/лишнего имени
     expect(KINDS.size).toBe(CONTRACT.length);
@@ -360,7 +360,7 @@ describe('Step D.3: core/deepseek-refetch.js — контракт модуля R
     // K8-заголовков секций в ядре больше нет
     ['// ===== СЕКЦИЯ 10: ГАРД ПЕРЕКРЁСТА', '// ===== СЕКЦИЯ 10B: ХЕЛПЕРЫ ДЛЯ MERGE-ДОЗАПРОСА']
       .forEach(function (l) { expect(KERNEL_SRC).not.toContain(l); });
-    expect(KERNEL_SRC).toContain('// ===== Step D.3: K8 (REFETCH/URL-гигиена) вынесен в core/deepseek-refetch.js =====');
+    expect(KERNEL_SRC).toContain('// ===== Step D.3: K8 (REFETCH/URL-гигиена) вынесен в core/deepseek/deepseek-refetch.js =====');
     // состояние refetch-гигиены осталось в ядре (его пишут K5/K9/K11) и не продублировано
     KERNEL_KEPT.forEach(function (line) {
       expect(KERNEL_SRC).toContain(line);
@@ -380,7 +380,7 @@ describe('Step D.3: core/deepseek-refetch.js — контракт модуля R
       expect(MODULE_SRC).toContain('Fn.' + n + ' = ' + n + ';');
     });
     // вызовы в ядре не сдвинуты: fetch/XHR-перехватчики, ingestHistory, сброс чата.
-    // Step D.7: fetch-хук и XHR-копилка (K9) уехали в core/deepseek-net.js, поэтому три
+    // Step D.7: fetch-хук и XHR-копилка (K9) уехали в core/deepseek/deepseek-net.js, поэтому три
     // строки перехватчиков ищутся в конкатенации модулей+ядра (как у gemini/D.5),
     // остальные — по-прежнему в ядре.
     // Step D.8: тела K5 в ядре больше нет, поэтому вызов дозапроса
@@ -415,10 +415,10 @@ describe('Step D.3: core/deepseek-refetch.js — контракт модуля R
     // (JSON/Object/Array/URL/location/encodeURIComponent) и тела PURE-зоны модуля
     expect(MODULE_SRC.indexOf('var historyRefetchTimer = null;')).toBeLessThan(withAt);
     // состав js[]: модуль строго перед ядром, netsync — перед ним
-    expect(DS.SOURCES.indexOf('core/deepseek-refetch.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-intercept.js'));
-    expect(DS.SOURCES.indexOf('core/deepseek-netsync.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-refetch.js'));
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-refetch.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-intercept.js'));
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-netsync.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-refetch.js'));
     // размеры: K8 уехал целиком (ядро ушло ниже 2160 строк, модуль — за 180)
     expect(KERNEL_SRC.split('\n').length).toBeLessThan(2160);
     expect(MODULE_SRC.split('\n').length).toBeGreaterThan(180);

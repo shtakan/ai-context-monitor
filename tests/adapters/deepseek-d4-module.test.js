@@ -1,10 +1,10 @@
 /**
- * Step D.4 (декомпозиция core/deepseek-intercept.js): контракт модуля цепочки/текста хода.
+ * Step D.4 (декомпозиция core/deepseek/deepseek-intercept.js): контракт модуля цепочки/текста хода.
  *
  * Кластер K3+K4 (СЕКЦИЯ 5 — MODEL-хелпер getModelSlug; СЕКЦИЯ 6 — buildActiveChain
  * (walk по parent_id); СЕКЦИЯ 7 — collectTurnText / collectTurnReasoning / composeTurnText
  * плюс hidden-пометки базы DS_PP_VISIBLE_MARKER / hasInjectedUserPrompt) уехал в
- * core/deepseek-parse.js. Модуль и ядро — РАЗНЫЕ IIFE одного registerContentScripts-пакета
+ * core/deepseek/deepseek-parse.js. Модуль и ядро — РАЗНЫЕ IIFE одного registerContentScripts-пакета
  * (js[]: utils/debug.ts -> deepseek-diag.js -> deepseek-netsync.js -> deepseek-refetch.js ->
  * deepseek-parse.js -> deepseek-intercept.js), поэтому связь идёт ровно через один
  * контракт:
@@ -63,7 +63,7 @@ const EXPORTS = ['buildActiveChain', 'collectTurnText', 'collectTurnReasoning',
 const FORWARDERS = EXPORTS;
 
 // ---- блоки K3+K4, перенесённые в модуль дословно (S3) -------------------------------
-// Эталон — SHA-256 блока в core/deepseek-intercept.js на 4017f7a (HEAD момента D.4),
+// Эталон — SHA-256 блока в core/deepseek/deepseek-intercept.js на 4017f7a (HEAD момента D.4),
 // строки 524-622 (пустые строки-разделители между блоками в модуль не уезжают).
 // Хэши сняты с git-блоба и ЗАФИКСИРОВАНЫ здесь: сьют не читает git-историю (CI клонирует
 // shallow), поэтому байтовая идентичность против базы доказывается двумя независимыми
@@ -134,13 +134,13 @@ const BODY_MARKERS = [
 // вынести его вместе с K4 значило бы тронуть K5/K11 (запрещено рамками шага).
 const KERNEL_KEPT = [
   '  var REASONING_ENABLED = true;',
-  "  // REASONING_TAG/ANSWER_TAG переехали в core/deepseek-parse.js (Step D.4): их читает",
+  "  // REASONING_TAG/ANSWER_TAG переехали в core/deepseek/deepseek-parse.js (Step D.4): их читает",
   '  // только composeTurnText, тело которого живёт в модуле.'
 ];
 
 // ---- вызовы в ядре, которые обязаны остаться на месте (S3) --------------------------
 // Step D.8: шесть из семи строк — вызовы K3/K4 внутри тела K5 (СЕКЦИЯ 8), которое уехало
-// в core/deepseek-ingest.js БАЙТ-В-БАЙТ; поэтому они проверяются по конкатенации
+// в core/deepseek/deepseek-ingest.js БАЙТ-В-БАЙТ; поэтому они проверяются по конкатенации
 // модулей и ядра (INGEST_CALLS), а не по ядру. Резолв имён не изменился: ядро раздаёт
 // те же шесть форвардеров D.4 контрактом __bind модуля INGEST.
 const KERNEL_CALLS = [
@@ -157,7 +157,7 @@ const INGEST_CALLS = [
   'modelSlug: getModelSlug(ch.thinking_enabled === true, chatModelSignals),'
 ];
 
-// С шага D.6 hidden-пометка базы живёт в core/deepseek-emit.js: тело emitBaseSnapshot
+// С шага D.6 hidden-пометка базы живёт в core/deepseek/deepseek-emit.js: тело emitBaseSnapshot
 // уехало туда БАЙТ-В-БАЙТ (Step D.6), поэтому строка проверяется по конкатенации
 // модулей и ядра — резолв hasInjectedUserPrompt (форвардер D.4) не изменился.
 const MODULE_CALLS = [
@@ -238,7 +238,7 @@ function makeSandbox() {
 }
 
 function loadModule(box) {
-  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek-parse.js' });
+  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek/deepseek-parse.js' });
 }
 
 // ---- probe-ядро: живое состояние + счётчики обращений к аксессорам -------------------
@@ -266,7 +266,7 @@ function msg(id, parentId, role) {
   return { message_id: id, parent_id: parentId, role: role || 'ASSISTANT' };
 }
 
-describe('Step D.4: core/deepseek-parse.js — контракт модуля цепочки/текста хода', () => {
+describe('Step D.4: core/deepseek/deepseek-parse.js — контракт модуля цепочки/текста хода', () => {
   test('S1: литерал __bind в ядре содержит ровно 2 имени (0 fn + 0 rw + 2 ro)', () => {
     // полное совпадение состава и видов — ни одного потерянного/лишнего имени
     expect(KINDS.size).toBe(CONTRACT.length);
@@ -324,7 +324,7 @@ describe('Step D.4: core/deepseek-parse.js — контракт модуля ц�
       '// ===== СЕКЦИЯ 7: СБОР ТЕКСТА ХОДА'].forEach(function (l) {
       expect(KERNEL_SRC).not.toContain(l);
     });
-    expect(KERNEL_SRC).toContain('// ===== Step D.4: K3+K4 (MODEL-хелпер, цепочка, текст хода) вынесены в core/deepseek-parse.js =====');
+    expect(KERNEL_SRC).toContain('// ===== Step D.4: K3+K4 (MODEL-хелпер, цепочка, текст хода) вынесены в core/deepseek/deepseek-parse.js =====');
     // REASONING_ENABLED остался в ядре и не продублирован в модуле; теги уехали в модуль
     KERNEL_KEPT.forEach(function (line) {
       expect(KERNEL_SRC).toContain(line);
@@ -372,10 +372,10 @@ describe('Step D.4: core/deepseek-parse.js — контракт модуля ц�
       expect(at).toBeGreaterThan(withAt);
     });
     // состав js[]: модуль строго перед ядром, refetch — перед ним
-    expect(DS.SOURCES.indexOf('core/deepseek-parse.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-intercept.js'));
-    expect(DS.SOURCES.indexOf('core/deepseek-refetch.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-parse.js'));
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-parse.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-intercept.js'));
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-refetch.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-parse.js'));
     // размеры: K3+K4 уехали целиком (после D.5 ядро — 2106 строк, модуль — за 170)
     expect(KERNEL_SRC.split('\n').length).toBeLessThan(2120);
     expect(MODULE_SRC.split('\n').length).toBeGreaterThan(170);

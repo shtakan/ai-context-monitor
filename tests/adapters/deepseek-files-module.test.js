@@ -1,7 +1,7 @@
 /**
  * tests/adapters/deepseek-files-module.test.js — Step D.10 (Вариант B + A-лайт).
  *
- * Контракт core/deepseek-files.js: FIFO-очередь текста вложений (concurrency 2, дедуп
+ * Контракт core/deepseek/deepseek-files.js: FIFO-очередь текста вложений (concurrency 2, дедуп
  * `convId|fileId`), fetch тела через originalFetch на files.deepseeksvc.com (подпись в state,
  * без заголовков и кук, таймаут 10 с, кап 2 000 000 символов), карта `fileTextsByMsg`
  * (msgId -> СПИСОК файлов сообщения),
@@ -94,7 +94,7 @@ function makeHarness(over) {
     aiCmDiagLine: jest.fn()
   };
   const ctx = vm.createContext(sandbox);
-  vm.runInContext(MODULE_SRC, ctx, { filename: 'core/deepseek-files.js' });
+  vm.runInContext(MODULE_SRC, ctx, { filename: 'core/deepseek/deepseek-files.js' });
   const Fn = sandbox.window.AiCmDeepseekFiles;
 
   const deps = Object.assign({
@@ -156,7 +156,7 @@ function resp(body, status, ok) {
 function fileKey(h, msgId) { return (h.deps.currentConvId || '') + '\u0000' + msgId; }
 
 // ===== S1: контракт связки и гард повторной загрузки =================================
-describe('Step D.10: core/deepseek-files.js — контракт модуля FILES', () => {
+describe('Step D.10: core/deepseek/deepseek-files.js — контракт модуля FILES', () => {
   test('S1: до __bind экспортируется только __bind, после — девять функций и карта текстов', () => {
     const h = makeHarness({ bind: false });
     expect(Object.keys(h.Fn)).toEqual(['__bind']);
@@ -183,7 +183,7 @@ describe('Step D.10: core/deepseek-files.js — контракт модуля FI
     const first = h.windowObj.AiCmDeepseekFiles;
     const stateBefore = (h.listeners['ai-cm-deepseek-files-state-request'] || []).length;
     const drainBefore = (h.listeners['ai-cm-deepseek-files-drain'] || []).length;
-    vm.runInContext(MODULE_SRC, h.ctx, { filename: 'core/deepseek-files.js' });
+    vm.runInContext(MODULE_SRC, h.ctx, { filename: 'core/deepseek/deepseek-files.js' });
     expect(h.windowObj.AiCmDeepseekFiles).toBe(first);
     expect((h.listeners['ai-cm-deepseek-files-state-request'] || []).length).toBe(stateBefore);
     expect((h.listeners['ai-cm-deepseek-files-drain'] || []).length).toBe(drainBefore);
@@ -740,8 +740,8 @@ describe('Step D.10: A-лайт — состояние очереди и ожи�
 
 // ===== S6: source-пины связки =======================================================
 describe('Step D.10: source-пины связки (ingest -> files -> kernel -> export)', () => {
-  const ingest = DS.readSource('core/deepseek-ingest.js');
-  const kernel = DS.readSource('core/deepseek-intercept.js');
+  const ingest = DS.readSource('core/deepseek/deepseek-ingest.js');
+  const kernel = DS.readSource('core/deepseek/deepseek-intercept.js');
   const bg = DS.readSource('core/background.ts');
   const baseHandler = DS.readSource('core/base-handler.ts');
   const content = DS.readSource('core/content-manual-export.ts');
@@ -769,10 +769,10 @@ describe('Step D.10: source-пины связки (ingest -> files -> kernel -> 
     const DR = require('../helpers/deepseek-registration.js');
     const ds = DR.descriptor();
     expect(ds).toBeTruthy();
-    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v12');
-    const iIngest = ds.scripts.indexOf('core/deepseek-ingest.js');
-    const iFiles = ds.scripts.indexOf('core/deepseek-files.js');
-    const iSse = ds.scripts.indexOf('core/deepseek-sse.js');
+    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v13');
+    const iIngest = ds.scripts.indexOf('core/deepseek/deepseek-ingest.js');
+    const iFiles = ds.scripts.indexOf('core/deepseek/deepseek-files.js');
+    const iSse = ds.scripts.indexOf('core/deepseek/deepseek-sse.js');
     expect(iIngest).toBeGreaterThanOrEqual(0);
     expect(iFiles).toBeGreaterThan(iIngest);
     expect(iSse).toBeGreaterThan(iFiles);
@@ -789,7 +789,7 @@ describe('Step D.10: source-пины связки (ingest -> files -> kernel -> 
   });
 
   test('S5: новый файл — UTF-8/LF, без CRLF и без хвостовых пробелов-мусора', () => {
-    const raw = fs.readFileSync(path.join(ROOT, 'core', 'deepseek-files.js'), 'utf8');
+    const raw = fs.readFileSync(path.join(ROOT, 'core', 'deepseek', 'deepseek-files.js'), 'utf8');
     expect(raw.indexOf('\r')).toBe(-1);
     expect(raw.endsWith('\n')).toBe(true);
     expect(MODULE_SRC).toContain('var FILES_CONCURRENCY = 2;');

@@ -9,7 +9,7 @@
  * текущего чата запрашивается по сети, если снимок сети пуст или старше последнего
  * завершённого хода; таймаут 3 с; при неудаче/пустой сети — прежний live-путь.
  *
- * Стенд: РЕАЛЬНЫЙ core/deepseek-intercept.js (MAIN) + РЕАЛЬНЫЙ core/base-handler.ts
+ * Стенд: РЕАЛЬНЫЙ core/deepseek/deepseek-intercept.js (MAIN) + РЕАЛЬНЫЙ core/base-handler.ts
  * (ISOLATED-мост aiCmExportNetSyncThen) в одном jsdom-окне + РЕАЛЬНЫЙ doAutoExportDownload
  * из core/export-manager.ts в срез-песочнице (как tests/adapters/deepseek-o16-stream-export).
  *
@@ -36,7 +36,7 @@ const CONTENT = require('../helpers/content-source.js').contentSource;
 const MANUAL_SRC = require('../helpers/content-source.js').moduleSource('content-manual-export.ts');
 
 const ROOT = path.join(__dirname, '..', '..');
-// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek-diag.js, поэтому
+// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek/deepseek-diag.js, поэтому
 // стенд грузит КОНКАТЕНАЦИЮ модулей + ядра (как js[] одного registration в браузере).
 const INTERCEPT_SRC = require('../helpers/deepseek-intercept-source.js').deepseekSource;
 const BASE_HANDLER_SRC = read('core/base-handler.ts');

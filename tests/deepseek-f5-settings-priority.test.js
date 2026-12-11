@@ -7,7 +7,7 @@
  * а chat_session.model_type в истории остался "expert" от старой модели r1 —
  * ход получал slug deepseek-r1 и окно 128k вместо v4.1-flash и окна 1M.
  *
- * Гоняется РЕАЛЬНЫЙ core/deepseek-intercept.js в jsdom (модули + ядро через
+ * Гоняется РЕАЛЬНЫЙ core/deepseek/deepseek-intercept.js в jsdom (модули + ядро через
  * tests/helpers/deepseek-intercept-source.js) с подменённым window.fetch:
  *   - client/settings → ingestModelSettings → CustomEvent 'ai-cm-deepseek-model-settings';
  *   - history_messages → ingestHistory → ai-cm-full-history;

@@ -1,9 +1,9 @@
 /**
- * Step D.6 (декомпозиция core/deepseek-intercept.js): контракт модуля EMIT.
+ * Step D.6 (декомпозиция core/deepseek/deepseek-intercept.js): контракт модуля EMIT.
  *
  * Кластер K2 (СЕКЦИЯ 4 ядра — buildDispatchSignature, emitBaseSnapshot, clipTurnText,
  * turnsSnapshot и мост ai-cm-turns-snap-request → ai-cm-turns-snap-response) уехал
- * в core/deepseek-emit.js. Модуль и ядро — РАЗНЫЕ IIFE одного registerContentScripts-
+ * в core/deepseek/deepseek-emit.js. Модуль и ядро — РАЗНЫЕ IIFE одного registerContentScripts-
  * пакета (js[]: utils/debug.ts -> deepseek-diag.js -> deepseek-netsync.js ->
  * deepseek-refetch.js -> deepseek-parse.js -> deepseek-conv.js -> deepseek-emit.js ->
  * deepseek-intercept.js), поэтому связь идёт ровно через один контракт:
@@ -73,7 +73,7 @@ const FORWARDERS = ['emitBaseSnapshot'];
 const NOT_FORWARDED = ['buildDispatchSignature', 'clipTurnText', 'turnsSnapshot'];
 
 // ---- блоки K2, перенесённые в модуль дословно (S3) ----------------------------------
-// Эталон — SHA-256 блока в core/deepseek-intercept.js на d6a74c2 (HEAD момента D.6),
+// Эталон — SHA-256 блока в core/deepseek/deepseek-intercept.js на d6a74c2 (HEAD момента D.6),
 // строки 307-489. Хэши сняты с блока и ЗАФИКСИРОВАНЫ здесь: сьют не читает git-историю
 // (CI клонирует shallow), поэтому байтовая идентичность против базы доказывается двумя
 // независимыми способами — этими пинами (текущий модуль) и tools/verify-deepseek-emit.js
@@ -141,7 +141,7 @@ const BODY_MARKERS = [
 
 // ---- вызовы в ядре, которые обязаны остаться на месте (S2/S3) -----------------------
 // Step D.8: два первых сайта вызова (ре-эмит полноты 0→1 и приёмка снимка) жили внутри
-// тела K5 (СЕКЦИЯ 8) и уехали в core/deepseek-ingest.js БАЙТ-В-БАЙТ — они проверяются по
+// тела K5 (СЕКЦИЯ 8) и уехали в core/deepseek/deepseek-ingest.js БАЙТ-В-БАЙТ — они проверяются по
 // конкатенации (INGEST_CALLS). Резолв не изменился: ядро раздаёт тот же форвардер
 // emitBaseSnapshot контрактом __bind модуля INGEST.
 const KERNEL_CALLS = [
@@ -229,7 +229,7 @@ function makeSandbox(startPath) {
 }
 
 function loadModule(box) {
-  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek-emit.js' });
+  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek/deepseek-emit.js' });
 }
 
 /** Полный набор зависимостей ядра: живые rw/ro + fn-счётчики (S2/S4). */
@@ -280,7 +280,7 @@ function twoTurns() {
   };
 }
 
-describe('Step D.6: core/deepseek-emit.js — контракт модуля EMIT', () => {
+describe('Step D.6: core/deepseek/deepseek-emit.js — контракт модуля EMIT', () => {
   test('S1: литерал __bind в ядре содержит ровно 16 имён (7 fn + 4 rw + 5 ro)', function () {
     expect(KINDS.size).toBe(CONTRACT.length);
     CONTRACT.forEach(function (pair) { expect(KINDS.get(pair[0])).toBe(pair[1]); });
@@ -413,7 +413,7 @@ describe('Step D.6: core/deepseek-emit.js — контракт модуля EMIT
       expect(KERNEL_SRC).not.toContain(l);
     });
     // надгробие на месте, заголовка СЕКЦИИ 4 в ядре больше нет
-    expect(KERNEL_SRC).toContain('// ===== Step D.6: K2 (EMIT) вынесен в core/deepseek-emit.js =====');
+    expect(KERNEL_SRC).toContain('// ===== Step D.6: K2 (EMIT) вынесен в core/deepseek/deepseek-emit.js =====');
     expect(KERNEL_SRC).not.toContain('// ===== СЕКЦИЯ 4: EMIT');
     // состояние и O-22-слушатель ОСТАЛИСЬ в ядре (их ведут/пишут K5/K6/K9/K11 и слушатель)
     KERNEL_KEPT.forEach(function (line) {
@@ -486,7 +486,7 @@ describe('Step D.6: core/deepseek-emit.js — контракт модуля EMIT
     const hashBefore = probe.st.__hashCalls;
     Fn.buildDispatchSignature('convEmit', 100, 'default');
     expect(probe.st.__hashCalls).toBeGreaterThan(hashBefore);
-    expect(MODULE_SRC).not.toContain('2166136261');   // FNV-база живёт в core/deepseek-diag.js
+    expect(MODULE_SRC).not.toContain('2166136261');   // FNV-база живёт в core/deepseek/deepseek-diag.js
 
     // ---- clipTurnText ----
     expect(Fn.clipTurnText({ text: 'a\n\nb   c' })).toBe('a b c');
@@ -535,13 +535,13 @@ describe('Step D.6: core/deepseek-emit.js — контракт модуля EMIT
 
   test('S5: проводка — js[] после conv и перед ядром, id -v12 + unregister -v10/-v11, helper', function () {
     // модуль строго перед ядром и строго после conv
-    expect(DS.SOURCES.indexOf('core/deepseek-emit.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-intercept.js'));
-    expect(DS.SOURCES.indexOf('core/deepseek-conv.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-emit.js'));
-    expect(DS.MODULES).toContain('core/deepseek-emit.js');
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-emit.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-intercept.js'));
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-conv.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-emit.js'));
+    expect(DS.MODULES).toContain('core/deepseek/deepseek-emit.js');
     // регистрация ядра: js[] с модулем. Steps D.7-D.9 сдвинули регистрацию дальше
-    // (-v12 + снятие -v10/-v11, добавлены core/deepseek-net.js … deepseek-sse.js) —
+    // (-v12 + снятие -v10/-v11, добавлены core/deepseek/deepseek-net.js … deepseek-sse.js) —
     // актуальные значения пинованы в deepseek-d8-module.test.js; здесь проверяется,
     // что модуль D.6 остался в js[] и ядро его читает.
     expect(KERNEL_SRC).toContain('aiCmDeepseekEmit');
@@ -549,11 +549,11 @@ describe('Step D.6: core/deepseek-emit.js — контракт модуля EMIT
     const DR = require('../helpers/deepseek-registration.js');
     const ds = DR.descriptor();
     expect(ds).toBeTruthy();
-    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v12');
+    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v13');
     expect(ds.scripts).toEqual(DR.SCRIPTS);
-    expect(ds.unregisterIds).toEqual(['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11']);
+    expect(ds.unregisterIds).toEqual(['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11', 'ai-cm-deepseek-intercept-v12']);
     // модуль: UTF-8 без BOM, LF, хвостовой \n; каркас
-    const buf = require('fs').readFileSync(require('path').join(DS.ROOT, 'core/deepseek-emit.js'));
+    const buf = require('fs').readFileSync(require('path').join(DS.ROOT, 'core/deepseek/deepseek-emit.js'));
     expect(buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF).toBe(false);
     expect(MODULE_SRC.indexOf('\r')).toBe(-1);
     expect(MODULE_SRC.endsWith('\n')).toBe(true);

@@ -239,7 +239,7 @@ describe('pdf.js в провайдерах: AI Studio', () => {
 
 describe('pdf.js в провайдерах: DeepSeek', () => {
   test('fetchFileContent с PDF-ref идёт в pdf.js, а не в res.text()', async () => {
-    const windowObj = loadProvider('core/deepseek-files.js');
+    const windowObj = loadProvider('core/deepseek/deepseek-files.js');
     const Fn = windowObj.AiCmDeepseekFiles;
     windowObj.AiCmPdf = pdfStub();
     const fetchMock = jest.fn();
@@ -259,7 +259,7 @@ describe('pdf.js в провайдерах: DeepSeek', () => {
   });
 
   test('без MAIN-хелпера DeepSeek не читает PDF как текст: reason=pdf-unavailable', async () => {
-    const windowObj = loadProvider('core/deepseek-files.js');
+    const windowObj = loadProvider('core/deepseek/deepseek-files.js');
     const Fn = windowObj.AiCmDeepseekFiles;
     const textSpy = jest.fn(() => Promise.resolve('%PDF-1.4 мусор как utf-8'));
     const fetchMock = jest.fn(async () => ({
@@ -286,7 +286,7 @@ describe('pdf.js в провайдерах: DeepSeek', () => {
   });
 
   test('без ref (старый двухаргументный вызов) поведение прежнее', async () => {
-    const windowObj = loadProvider('core/deepseek-files.js');
+    const windowObj = loadProvider('core/deepseek/deepseek-files.js');
     const Fn = windowObj.AiCmDeepseekFiles;
     windowObj.AiCmPdf = pdfStub();
     const fetchMock = jest.fn(async () => pdfRes({ body: '{"x":1}' }));

@@ -196,38 +196,38 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
     expect(geminiPlatform.registrationId).toBe('ai-cm-gemini-intercept-v21');
     expect(geminiPlatform.scripts).toHaveLength(22);
     expect(geminiPlatform.scripts[geminiPlatform.scripts.length - 1]).toBe('core/gemini/gemini-intercept.js');
-    // Step D.1 (декомпозиция DeepSeek): в js[] ДОБАВЛЕН core/deepseek-diag.js (перед
+    // Step D.1 (декомпозиция DeepSeek): в js[] ДОБАВЛЕН core/deepseek/deepseek-diag.js (перед
     // ядром) и id сменён -v2 → -v3: без бампа id у уже установленного расширения Chrome
     // остался бы прежний registration, js[] не перечитался бы, и ядро жило бы без модуля —
     // связка заполнила бы diag-форвардеры немыми заглушками (диагностика выключена).
-    // Step D.2: тем же приёмом добавлен core/deepseek-netsync.js (кластер сетевого
+    // Step D.2: тем же приёмом добавлен core/deepseek/deepseek-netsync.js (кластер сетевого
     // дозапроса, СЕКЦИЯ 9C) и id сменён -v3 → -v4 ровно по той же причине.
-    // Step D.3: добавлен core/deepseek-refetch.js (кластер REFETCH/URL-гигиены:
+    // Step D.3: добавлен core/deepseek/deepseek-refetch.js (кластер REFETCH/URL-гигиены:
     // СЕКЦИЯ 10 — гард перекрёста convId, СЕКЦИЯ 10B — хелперы MERGE-дозапроса) и id
     // сменён -v4 → -v5: без модуля форвардеры ядра (guardCheck/collectHeaders/convId*/
     // historyRefetchUrl/refetchFullHistory/scheduleHistoryRefetch) бьют в null.
-    // Step D.4: добавлен core/deepseek-parse.js (кластер цепочки/текста хода: СЕКЦИЯ 5 —
+    // Step D.4: добавлен core/deepseek/deepseek-parse.js (кластер цепочки/текста хода: СЕКЦИЯ 5 —
     // MODEL-хелпер getModelSlug, СЕКЦИЯ 6 — buildActiveChain, СЕКЦИЯ 7 — collectTurnText/
     // collectTurnReasoning/composeTurnText + hidden-пометки базы) и id сменён -v5 → -v6:
     // без модуля форвардеры ядра (buildActiveChain/collectTurn*/composeTurnText/
     // hasInjectedUserPrompt/getModelSlug) бьют в null — разбор базы и композиция ходов
     // выключены целиком.
-    // Step D.5: добавлен core/deepseek-conv.js (кластер CONV ID + детектора смены чата:
+    // Step D.5: добавлен core/deepseek/deepseek-conv.js (кластер CONV ID + детектора смены чата:
     // СЕКЦИЯ 3 — getConvId, resetForNewConversation, checkConvChange и патчи
     // history.pushState/replaceState/popstate) и id сменён -v6 → -v7: без модуля форвардеры
     // ядра (getConvId/resetForNewConversation) бьют в null, а патчи истории не ставятся —
     // детектор смены чата не срабатывает вовсе (состояние не сбрасывается на новый разговор).
-    // Step D.6: добавлен core/deepseek-emit.js (кластер EMIT: СЕКЦИЯ 4 — buildDispatchSignature,
+    // Step D.6: добавлен core/deepseek/deepseek-emit.js (кластер EMIT: СЕКЦИЯ 4 — buildDispatchSignature,
     // emitBaseSnapshot, clipTurnText/turnsSnapshot и мост ai-cm-turns-snap-request) и id сменён
     // -v7 → -v8: без модуля форвардер emitBaseSnapshot бьёт в null — публикация снимка базы
     // (событие ai-cm-full-history) и мост turnsMap выключаются целиком, то есть бейдж,
     // автоэкспорт и ручной экспорт DeepSeek не получают базу вовсе.
-    // Step D.7: добавлен core/deepseek-net.js (кластер NETWORK: СЕКЦИИ 11/12 — обёртка
+    // Step D.7: добавлен core/deepseek/deepseek-net.js (кластер NETWORK: СЕКЦИИ 11/12 — обёртка
     // window.fetch и обёртки XMLHttpRequest.prototype.open/send/setRequestHeader + копилки
     // lastAuthHeaders/lastHistoryUrl) и id сменён -v8 → -v9: без модуля обёртки сети не
     // ставятся вовсе (форвардеров у D.7 нет) — перехват fetch/XHR DeepSeek выключается
     // целиком, то есть ни истории, ни стрима, ни настроек модели перехватчик не видит.
-    // Step D.8: добавлен core/deepseek-ingest.js (кластер INGEST: СЕКЦИЯ 8 — ingestHistory:
+    // Step D.8: добавлен core/deepseek/deepseek-ingest.js (кластер INGEST: СЕКЦИЯ 8 — ingestHistory:
     // приёмка авторитетного снимка history_messages, сборка turnsMap по ходам, детектор
     // усечения цепочки с тихим дозапросом, режимы MERGE/export-sync) и id сменён -v9 → -v10:
     // без модуля форвардер ingestHistory бьёт в null — снимок истории не принимается вовсе,
@@ -236,9 +236,9 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
     // 7.1: DeepSeek-регистрация переехала в core/platforms/registry.json (SSOT).
     const deepseekPlatform = registry.platforms.find(function (p) { return p.id === 'deepseek'; });
     expect(deepseekPlatform).toBeTruthy();
-    expect(deepseekPlatform.registrationId).toBe('ai-cm-deepseek-intercept-v12');
+    expect(deepseekPlatform.registrationId).toBe('ai-cm-deepseek-intercept-v13');
     expect(deepseekPlatform.scripts).toHaveLength(12);
-    expect(deepseekPlatform.scripts[deepseekPlatform.scripts.length - 1]).toBe('core/deepseek-intercept.js')
+    expect(deepseekPlatform.scripts[deepseekPlatform.scripts.length - 1]).toBe('core/deepseek/deepseek-intercept.js')
     expect(background).toContain("js: ['utils/debug.js', 'core/claude-intercept.js']");
     // Ph2: utils/perplexity-parser.ts — ES-модуль, втягивается import'ом внутри перехватчика.
     expect(background).toContain("js: ['utils/debug.js', 'core/perplexity-intercept.js']");

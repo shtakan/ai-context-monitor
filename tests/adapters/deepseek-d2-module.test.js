@@ -1,9 +1,9 @@
 /**
- * Step D.2 (декомпозиция core/deepseek-intercept.js): контракт модуля сетевого дозапроса.
+ * Step D.2 (декомпозиция core/deepseek/deepseek-intercept.js): контракт модуля сетевого дозапроса.
  *
  * Кластер СЕКЦИИ 9C (O-18, фаза 2: liveTurnRecord / netSyncNeeded / exportComposeTurns /
  * applyExportNetSnapshot / exportNetSync + мост 'ai-cm-deepseek-net-sync') уехал в
- * core/deepseek-netsync.js. Модуль и ядро — РАЗНЫЕ IIFE одного registerContentScripts-
+ * core/deepseek/deepseek-netsync.js. Модуль и ядро — РАЗНЫЕ IIFE одного registerContentScripts-
  * пакета (js[]: utils/debug.ts -> deepseek-diag.js -> deepseek-netsync.js ->
  * deepseek-intercept.js), поэтому связь идёт ровно через один контракт:
  *
@@ -87,7 +87,7 @@ const EXPORTS = ['liveTurnRecord', 'netSyncNeeded', 'exportComposeTurns',
 const FORWARDERS = ['liveTurnRecord', 'netSyncNeeded'];
 
 // ---- блоки K7, перенесённые в модуль дословно (S3) ----------------------------------
-// Эталон — SHA-256 блока в core/deepseek-intercept.js на 1e306c0 (HEAD момента D.2),
+// Эталон — SHA-256 блока в core/deepseek/deepseek-intercept.js на 1e306c0 (HEAD момента D.2),
 // строки 1590-1800. Хэши сняты с git-блоба и ЗАФИКСИРОВАНЫ здесь: сьют не читает
 // git-историю (CI клонирует shallow), поэтому байтовая идентичность против базы
 // доказывается двумя независимыми способами — этими пинами (текущий модуль) и
@@ -253,7 +253,7 @@ function makeSandbox() {
 }
 
 function loadModule(box) {
-  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek-netsync.js' });
+  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek/deepseek-netsync.js' });
 }
 
 // ---- probe-ядро: живое состояние + счётчики обращений к аксессорам -------------------
@@ -323,7 +323,7 @@ const KINDS = kernelBindKinds();
 /** Дренаж микротасков: exportNetSync завершает приёмку сетевого снимка в .then(). */
 function flush() { return new Promise(function (resolve) { setTimeout(resolve, 0); }); }
 
-describe('Step D.2: core/deepseek-netsync.js — контракт модуля сетевого дозапроса', () => {
+describe('Step D.2: core/deepseek/deepseek-netsync.js — контракт модуля сетевого дозапроса', () => {
   test('S1: литерал __bind в ядре содержит ровно 26 имён (8 fn + 9 rw + 9 ro)', () => {
     // полное совпадение состава и видов — ни одного потерянного/лишнего имени
     expect(KINDS.size).toBe(CONTRACT.length);
@@ -390,10 +390,10 @@ describe('Step D.2: core/deepseek-netsync.js — контракт модуля �
     // префиксов D. в телах модуля нет (with (D), ES3 Annex B)
     expect(MODULE_SRC).not.toMatch(/\bD\.[A-Za-z_$]/);
     // состав js[]: модуль строго перед ядром, диагностика — перед ним
-    expect(DS.SOURCES.indexOf('core/deepseek-netsync.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-intercept.js'));
-    expect(DS.SOURCES.indexOf('core/deepseek-diag.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-netsync.js'));
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-netsync.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-intercept.js'));
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-diag.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-netsync.js'));
     // размеры: K7 уехал целиком (ядро ушло ниже 2250 строк, модуль — за 250)
     expect(KERNEL_SRC.split('\n').length).toBeLessThan(2250);
     expect(MODULE_SRC.split('\n').length).toBeGreaterThan(250);

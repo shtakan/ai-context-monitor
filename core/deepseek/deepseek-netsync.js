@@ -1,13 +1,13 @@
 // =============================================================================
-// core/deepseek-netsync.js — Step D.2 (декомпозиция core/deepseek-intercept.js).
+// core/deepseek/deepseek-netsync.js — Step D.2 (декомпозиция core/deepseek/deepseek-intercept.js).
 // СЕТЕВОЙ ДОЗАПРОС ИСТОРИИ В МОМЕНТ ЭКСПОРТА: СЕКЦИЯ 9C ядра (O-18, фаза 2) —
 // live-кэш ходов (liveTurnRecord), решение о дозапросе (netSyncNeeded), per-turn
 // выбор live/сеть при композиции файла (exportComposeTurns), приёмка сетевого
 // снимка в режиме экспорта (applyExportNetSnapshot), сам дозапрос с жёстким
 // таймаутом (exportNetSync) и мост window 'ai-cm-deepseek-net-sync'.
 //
-// Кластер вынесен из core/deepseek-intercept.js по образцу шага D.1
-// (core/deepseek-diag.js). Раньше обе части жили в ОДНОМ IIFE, поэтому кластер
+// Кластер вынесен из core/deepseek/deepseek-intercept.js по образцу шага D.1
+// (core/deepseek/deepseek-diag.js). Раньше обе части жили в ОДНОМ IIFE, поэтому кластер
 // обращался к состоянию ядра по именам. Теперь у модуля свой IIFE, и состояние
 // ядра приходит через __bind(deps).
 //
@@ -23,7 +23,7 @@
 // (ES3 Annex B) — урок D.1: горячий цикл FNV-хеша в with деградирует ~в 40 раз
 // (200×200 КБ: 81 мс вне with против 3309 мс в with; живой стенд o18-frag-resync
 // 1.3 с → 5.1 с при возврате таких тел в with). В K7 перебайтовых циклов нет:
-// хэширование живёт в PURE-зоне core/deepseek-diag.js (diagVerdict зовётся отсюда
+// хэширование живёт в PURE-зоне core/deepseek/deepseek-diag.js (diagVerdict зовётся отсюда
 // через форвардер ядра), а циклы K7 идут ПО ХОДАМ (единицы на экспорт), не по
 // байтам. Поэтому все 5 тел — BIND, а PURE держит только константы модуля.
 // Байтовая идентичность тел сохранена в обеих зонах.
@@ -40,8 +40,8 @@
 // и порядок ходов в файле перестал бы расти.
 //
 // Порядок подключения (core/background.js, registerSafe 'ai-cm-deepseek-intercept-v4',
-// document_start, world MAIN): utils/debug.ts -> core/deepseek-diag.js -> ЭТОТ ФАЙЛ ->
-// core/deepseek-intercept.js. До связки на window.AiCmDeepseekNetsync лежит только
+// document_start, world MAIN): utils/debug.ts -> core/deepseek/deepseek-diag.js -> ЭТОТ ФАЙЛ ->
+// core/deepseek/deepseek-intercept.js. До связки на window.AiCmDeepseekNetsync лежит только
 // __bind; после связки Fn заполнен 5 функциями, а ядро раздаёт 2 из них
 // форвардерами по прежним именам (liveTurnRecord, netSyncNeeded — function
 // declaration, хойстятся). Экспорт: window.AiCmDeepseekNetsync + module.exports.
@@ -50,7 +50,7 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmDeepseekNetsync) return;
 
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek/deepseek-intercept.js.
   var D = null;
   var Fn = {};
 

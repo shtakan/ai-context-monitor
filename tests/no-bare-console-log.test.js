@@ -319,7 +319,7 @@ describe('console-hygiene: страж bare console.log — allow-list', () => {
   test('MAIN-мир тоже сканируется: перехватчики входят в охват стража', () => {
     const files = new Set(scanTree().map(h => h.file));
     expect(files.has('core/qwen/intercept.ts')).toBe(true);
-    expect(files.has('core/deepseek-diag.js')).toBe(true);
+    expect(files.has('core/deepseek/deepseek-diag.js')).toBe(true);
   });
 
   test('реальный логгер (utils/debug.ts) сканируется и покрыт allow-list, а не пропущен', () => {

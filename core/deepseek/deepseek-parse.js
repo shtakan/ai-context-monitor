@@ -1,13 +1,13 @@
 // =============================================================================
-// core/deepseek-parse.js — Step D.4 (декомпозиция core/deepseek-intercept.js).
+// core/deepseek/deepseek-parse.js — Step D.4 (декомпозиция core/deepseek/deepseek-intercept.js).
 // K3+K4: ЦЕПОЧКА + ТЕКСТ ХОДА + MODEL-ХЕЛПЕР — СЕКЦИЯ 5 (getModelSlug: slug модели хода
 // по сетевым сигналам K0 с фолбэком по thinking_enabled), СЕКЦИЯ 6 (buildActiveChain:
 // walk по parent_id, ловушка №1), СЕКЦИЯ 7 (collectTurnText / collectTurnReasoning /
 // composeTurnText: сборка текста хода по type фрагментов, а не по их порядку) и
 // hidden-пометки базы (DS_PP_VISIBLE_MARKER + hasInjectedUserPrompt, v13/O-7).
 //
-// Кластер вынесен по образцу шагов D.1 (core/deepseek-diag.js), D.2
-// (core/deepseek-netsync.js) и D.3 (core/deepseek-refetch.js). Раньше все части жили в
+// Кластер вынесен по образцу шагов D.1 (core/deepseek/deepseek-diag.js), D.2
+// (core/deepseek/deepseek-netsync.js) и D.3 (core/deepseek/deepseek-refetch.js). Раньше все части жили в
 // ОДНОМ IIFE, поэтому кластер обращался к состоянию ядра по именам. Теперь у модуля свой
 // IIFE, и зависимости ядра приходят через __bind(deps).
 //
@@ -46,9 +46,9 @@
 // модуля нет: писать ему нечего.
 //
 // Порядок подключения (core/background.js, registerSafe 'ai-cm-deepseek-intercept-v6',
-// document_start, world MAIN): utils/debug.js -> core/deepseek-diag.js ->
-// core/deepseek-netsync.js -> core/deepseek-refetch.js -> ЭТОТ ФАЙЛ ->
-// core/deepseek-intercept.js. До связки на window.AiCmDeepseekParse лежит только __bind;
+// document_start, world MAIN): utils/debug.js -> core/deepseek/deepseek-diag.js ->
+// core/deepseek/deepseek-netsync.js -> core/deepseek/deepseek-refetch.js -> ЭТОТ ФАЙЛ ->
+// core/deepseek/deepseek-intercept.js. До связки на window.AiCmDeepseekParse лежит только __bind;
 // после связки ядро раздаёт ВСЕ 6 тел форвардерами по прежним именам (buildActiveChain,
 // collectTurnText, collectTurnReasoning, composeTurnText, hasInjectedUserPrompt,
 // getModelSlug — function declaration, хойстятся: вызовы в ingestHistory, композиции ходов
@@ -59,7 +59,7 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmDeepseekParse) return;
 
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek/deepseek-intercept.js.
   var D = null;
   var Fn = {};
 

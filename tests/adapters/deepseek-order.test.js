@@ -2,7 +2,7 @@
  * Тесты ПОРЯДКА и полноты активной цепочки DeepSeek (v7).
  *
  * В отличие от остальных deepseek-тестов (чистый хелпер parse-deepseek), эти тесты
- * грузят РЕАЛЬНЫЙ core/deepseek-intercept.js в jsdom и гоняют его через подменённый
+ * грузят РЕАЛЬНЫЙ core/deepseek/deepseek-intercept.js в jsdom и гоняют его через подменённый
  * window.fetch (история → wrapped fetch → ingestHistory → emitBaseSnapshot →
  * событие ai-cm-full-history). Это единственный способ проверить buildActiveChain
  * и emitBaseSnapshot «как в проде».
@@ -20,10 +20,10 @@
 const fs = require('fs');
 const path = require('path');
 
-// Step D.1/D.2/D.3/D.4: ядро декомпозировано — диагностика уехала в core/deepseek-diag.js,
-// сетевой дозапрос (СЕКЦИЯ 9C) — в core/deepseek-netsync.js, REFETCH/URL-гигиена
-// (СЕКЦИИ 10/10B) — в core/deepseek-refetch.js, цепочка/текст хода (СЕКЦИИ 5/6/7) —
-// в core/deepseek-parse.js, поэтому стенд грузит
+// Step D.1/D.2/D.3/D.4: ядро декомпозировано — диагностика уехала в core/deepseek/deepseek-diag.js,
+// сетевой дозапрос (СЕКЦИЯ 9C) — в core/deepseek/deepseek-netsync.js, REFETCH/URL-гигиена
+// (СЕКЦИИ 10/10B) — в core/deepseek/deepseek-refetch.js, цепочка/текст хода (СЕКЦИИ 5/6/7) —
+// в core/deepseek/deepseek-parse.js, поэтому стенд грузит
 // КОНКАТЕНАЦИЮ модулей + ядра (как js[] одного registration в браузере).
 const DS = require('../helpers/deepseek-intercept-source.js');
 const INTERCEPT_PATH = path.join(DS.ROOT, DS.INTERCEPT_JS);
@@ -138,12 +138,12 @@ beforeAll(() => {
   window.eval(DS.moduleSource('deepseek-conv.js'));
   window.eval(DS.moduleSource('deepseek-emit.js'));
   // Step D.7: NETWORK-кластер (СЕКЦИИ 11/12 — обёртки window.fetch и XMLHttpRequest)
-  // уехал в core/deepseek-net.js. Он ОБЯЗАН грузиться перед ядром: без модуля ядро
+  // уехал в core/deepseek/deepseek-net.js. Он ОБЯЗАН грузиться перед ядром: без модуля ядро
   // не ставит обёртки вовсе (форвардеров у D.7 нет), и подменённый window.fetch
   // остался бы необёрнутым — стенд не увидел бы ни одного ingest-события.
   window.eval(DS.moduleSource('deepseek-net.js'));
   // Step D.8: INGEST-кластер (СЕКЦИЯ 8 — ingestHistory: приёмка снимка history_messages,
-  // сборка turnsMap, детектор усечения) уехал в core/deepseek-ingest.js. Он ОБЯЗАН
+  // сборка turnsMap, детектор усечения) уехал в core/deepseek/deepseek-ingest.js. Он ОБЯЗАН
   // грузиться перед ядром: тело кластера живёт в модуле, а ядро лишь раздаёт его
   // форвардером — без модуля обёрнутый fetch доходил бы до ingestHistory, и стенд не
   // увидел бы ни одного события ai-cm-full-history.
@@ -152,7 +152,7 @@ beforeAll(() => {
   // без модуля форвардеры enqueueChainFiles/applyPendingFileTexts молчат, и текст
   // вложения не доезжает до базы.
   window.eval(DS.moduleSource('deepseek-files.js'));
-  // Step D.9: SSE-кластер (СЕКЦИЯ 9 — парсер потока) уехал в core/deepseek-sse.js. Модуль
+  // Step D.9: SSE-кластер (СЕКЦИЯ 9 — парсер потока) уехал в core/deepseek/deepseek-sse.js. Модуль
   // ОБЯЗАН грузиться перед ядром: без него форвардеры parseSSE/consumeSseResponse молчат и
   // стенд не увидел бы ни одного live-хода.
   window.eval(DS.moduleSource('deepseek-sse.js'));

@@ -9,19 +9,19 @@
   'use strict';
   var EXPECTED = [
     'utils/debug.js',
-    'core/deepseek-diag.js',
-    'core/deepseek-netsync.js',
-    'core/deepseek-refetch.js',
-    'core/deepseek-parse.js',
-    'core/deepseek-conv.js',
-    'core/deepseek-emit.js',
-    'core/deepseek-net.js',
-    'core/deepseek-ingest.js',
-    'core/deepseek-files.js',
-    'core/deepseek-sse.js',
-    'core/deepseek-intercept.js'
+    'core/deepseek/deepseek-diag.js',
+    'core/deepseek/deepseek-netsync.js',
+    'core/deepseek/deepseek-refetch.js',
+    'core/deepseek/deepseek-parse.js',
+    'core/deepseek/deepseek-conv.js',
+    'core/deepseek/deepseek-emit.js',
+    'core/deepseek/deepseek-net.js',
+    'core/deepseek/deepseek-ingest.js',
+    'core/deepseek/deepseek-files.js',
+    'core/deepseek/deepseek-sse.js',
+    'core/deepseek/deepseek-intercept.js'
   ];
-  var OLD = ['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11'];
+  var OLD = ['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11', 'ai-cm-deepseek-intercept-v12'];
 
   var manifest = chrome.runtime.getManifest();
   var list = await chrome.scripting.getRegisteredContentScripts();
@@ -30,7 +30,7 @@
 
   var checks = {
     singleRegistration: ds.length === 1,
-    idV12: !!d && d.id === 'ai-cm-deepseek-intercept-v12',
+    idV13: !!d && d.id === 'ai-cm-deepseek-intercept-v13',
     matchesDeepseek: !!d && (d.matches || []).indexOf('https://chat.deepseek.com/*') !== -1,
     scriptsExactOrder: !!d && JSON.stringify(d.js) === JSON.stringify(EXPECTED),
     worldMain: !!d && d.world === 'MAIN',

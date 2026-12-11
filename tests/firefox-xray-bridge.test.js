@@ -90,8 +90,8 @@ const BRIDGES = [
 
 /** Пять MAIN-миров: где лежит хелпер и как он встроен в потребителя. */
 const MAIN_WORLDS = [
-  { file: 'core/deepseek-netsync.js', call: 'var d = aiCmBridgeDetail(ev) || {};', count: 1, event: 'ai-cm-deepseek-net-sync' },
-  { file: 'core/deepseek-files.js', call: 'filesDrainHandle(aiCmBridgeDetail(ev));', count: 1, event: 'ai-cm-deepseek-files-drain' },
+  { file: 'core/deepseek/deepseek-netsync.js', call: 'var d = aiCmBridgeDetail(ev) || {};', count: 1, event: 'ai-cm-deepseek-net-sync' },
+  { file: 'core/deepseek/deepseek-files.js', call: 'filesDrainHandle(aiCmBridgeDetail(ev));', count: 1, event: 'ai-cm-deepseek-files-drain' },
   { file: 'core/gemini/gemini-archive.js', call: 'var detail = aiCmBridgeDetail(ev);', count: 3, event: 'ai-cm-archive-restore' },
   { file: 'core/gemini/gemini-hidden-scroll.js', call: 'var dFired = aiCmBridgeDetail(ev);', count: 1, event: 'ai-cm-auto-export-fired' },
   { file: 'core/gemini/gemini-loader-scroll.js', call: 'var dFired = aiCmBridgeDetail(ev);', count: 1, event: 'ai-cm-auto-export-fired' }
@@ -211,7 +211,7 @@ describe('v2.0.29 Xray: X4 — потребители переведены на 
 });
 
 describe('v2.0.29 Xray: X5 — рантайм-контракт разбора', () => {
-  const parse = helperOf('core/deepseek-netsync.js');
+  const parse = helperOf('core/deepseek/deepseek-netsync.js');
 
   test('строка JSON → объект', () => {
     expect(parse({ detail: '{"convId":"c-1","timeoutMs":5000}' })).toEqual({ convId: 'c-1', timeoutMs: 5000 });
@@ -260,8 +260,8 @@ describe('v2.0.29 Xray: X5 — рантайм-контракт разбора', 
 
 describe('v2.0.29 Xray: X6 — сквозной контракт «отправитель→провод→получатель»', () => {
   const parsers = {
-    'core/deepseek-netsync.js': helperOf('core/deepseek-netsync.js'),
-    'core/deepseek-files.js': helperOf('core/deepseek-files.js'),
+    'core/deepseek/deepseek-netsync.js': helperOf('core/deepseek/deepseek-netsync.js'),
+    'core/deepseek/deepseek-files.js': helperOf('core/deepseek/deepseek-files.js'),
     'core/gemini/gemini-archive.js': helperOf('core/gemini/gemini-archive.js'),
     'core/gemini/gemini-hidden-scroll.js': helperOf('core/gemini/gemini-hidden-scroll.js'),
     'core/gemini/gemini-loader-scroll.js': helperOf('core/gemini/gemini-loader-scroll.js')

@@ -1,5 +1,5 @@
 // =============================================================================
-// core/deepseek-net.js — Step D.7 (декомпозиция core/deepseek-intercept.js).
+// core/deepseek/deepseek-net.js — Step D.7 (декомпозиция core/deepseek/deepseek-intercept.js).
 // K9: NETWORK (СЕКЦИИ 11-12 ядра, строки 1411-1628 HEAD 9aca03a, 218 строк) —
 // сетевой слой сайта: обёртка window.fetch (СЕКЦИЯ 11: v5-тихий catch против ложного
 // unhandled rejection, копилка auth-заголовков lastAuthHeaders, история + MERGE-дозапрос,
@@ -7,9 +7,9 @@
 // обёртки XMLHttpRequest.prototype.open/send/setRequestHeader (СЕКЦИЯ 12: зеркало
 // fetch плюс setRequestHeader-копилка заголовков авторизации).
 //
-// Кластер вынесен по образцу шагов D.1 (core/deepseek-diag.js), D.2
-// (core/deepseek-netsync.js), D.3 (core/deepseek-refetch.js), D.4
-// (core/deepseek-parse.js), D.5 (core/deepseek-conv.js) и D.6 (core/deepseek-emit.js).
+// Кластер вынесен по образцу шагов D.1 (core/deepseek/deepseek-diag.js), D.2
+// (core/deepseek/deepseek-netsync.js), D.3 (core/deepseek/deepseek-refetch.js), D.4
+// (core/deepseek/deepseek-parse.js), D.5 (core/deepseek/deepseek-conv.js) и D.6 (core/deepseek/deepseek-emit.js).
 // Раньше все части жили в ОДНОМ IIFE, поэтому кластер обращался к состоянию ядра по
 // именам. Теперь у модуля свой IIFE, и зависимости ядра приходят через __bind(deps).
 //
@@ -55,10 +55,10 @@
 // parseSSE/consumeSseResponse/ingestModelSettings — K6 (СЕКЦИЯ 9).
 //
 // Порядок подключения (core/background.js, registerSafe 'ai-cm-deepseek-intercept-v9',
-// document_start, world MAIN): utils/debug.ts -> core/deepseek-diag.js ->
-// core/deepseek-netsync.js -> core/deepseek-refetch.js -> core/deepseek-parse.js ->
-// core/deepseek-conv.js -> core/deepseek-emit.js -> ЭТОТ ФАЙЛ ->
-// core/deepseek-intercept.js. До связки на window.AiCmDeepseekNet лежит только __bind.
+// document_start, world MAIN): utils/debug.ts -> core/deepseek/deepseek-diag.js ->
+// core/deepseek/deepseek-netsync.js -> core/deepseek/deepseek-refetch.js -> core/deepseek/deepseek-parse.js ->
+// core/deepseek/deepseek-conv.js -> core/deepseek/deepseek-emit.js -> ЭТОТ ФАЙЛ ->
+// core/deepseek/deepseek-intercept.js. До связки на window.AiCmDeepseekNet лежит только __bind.
 // Fn наружу не отдаёт ни одного тела: прежние имена кластера — window.fetch и
 // OriginalXHR.prototype.open/send/setRequestHeader — читает САЙТ, а не ядро, поэтому
 // форвардеров у D.7 нет вовсе (в отличие от D.1-D.6).
@@ -67,7 +67,7 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmDeepseekNet) return;
 
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek/deepseek-intercept.js.
   var D = null;
   var Fn = {};
 

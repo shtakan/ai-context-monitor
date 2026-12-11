@@ -70,15 +70,16 @@ describe('platform registry', () => {
     const report = runCheck();
     const deepseek = report.descriptors.find((p) => p.id === 'deepseek');
     expect(deepseek).toBeTruthy();
-    expect(deepseek.registrationId).toBe('ai-cm-deepseek-intercept-v12');
+    expect(deepseek.registrationId).toBe('ai-cm-deepseek-intercept-v13');
     expect(deepseek.matches).toEqual(['https://chat.deepseek.com/*']);
     expect(deepseek.scripts).toHaveLength(12);
     expect(deepseek.scripts[0]).toBe('utils/debug.js');
-    expect(deepseek.scripts[deepseek.scripts.length - 1]).toBe('core/deepseek-intercept.js');
+    expect(deepseek.scripts[deepseek.scripts.length - 1]).toBe('core/deepseek/deepseek-intercept.js');
     expect(deepseek.entry).toBeUndefined();
     expect(deepseek.unregisterIds).toEqual([
       'ai-cm-deepseek-intercept-v10',
       'ai-cm-deepseek-intercept-v11',
+      'ai-cm-deepseek-intercept-v12',
     ]);
     expect(deepseek.world).toBe('MAIN');
     expect(deepseek.runAt).toBe('document_start');

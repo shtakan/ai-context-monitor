@@ -10,7 +10,7 @@
  *   17:41:04/17:42:20 deferred-timeout(60s) → as-is + [LOW CONFIDENCE]_ (файл неполный)
  *   после F5 тот же чат → «история ПОЛНАЯ по сети» и полный файл (эталон).
  *
- * Причины (обе — в core/deepseek-intercept.js, обе ветки работают через ingestHistory):
+ * Причины (обе — в core/deepseek/deepseek-intercept.js, обе ветки работают через ingestHistory):
  *   1) полнота выносилась ТОЛЬКО по обходу цепочки (buildActiveChain → reachedRoot) и
  *      требовала НЕПУСТОЙ цепочки. В ветке тихого дозапроса после SPA-смены чата
  *      (scheduleHistoryRefetch → refetchFullHistory) единственный ответ — АВТОРИТЕТНО
@@ -21,7 +21,7 @@
  *      собранные live-ходы, и следующая публикация базы была КОРОЧЕ (в живом логе запись
  *      истории msgs=1..2 при 4 ходах в чате) — авто- и ручной экспорт получали обрезок.
  *
- * Стенд: РЕАЛЬНЫЙ core/deepseek-intercept.js в jsdom (node-окружение + свой JSDOM, как в
+ * Стенд: РЕАЛЬНЫЙ core/deepseek/deepseek-intercept.js в jsdom (node-окружение + свой JSDOM, как в
  * tests/adapters/deepseek-o16-stream-export.test.js), сервер — подменённый window.fetch,
  * таймер дозапроса — управляемый (jest fake timers, подсаженные в окно стенда).
  * Инварианты: live-база == база после перезагрузки (состав ходов + БАЙТЫ тела файла),
@@ -41,7 +41,7 @@ const P = require('../helpers/load-esm.js').loadEsmModule('utils/export-emit-pip
 const buildReferenceText = require('../helpers/load-esm.js').loadEsm('utils/buildReferenceText.ts');
 
 const ROOT = path.join(__dirname, '..', '..');
-// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek-diag.js, поэтому
+// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek/deepseek-diag.js, поэтому
 // стенд грузит КОНКАТЕНАЦИЮ модулей + ядра (как js[] одного registration в браузере).
 const INTERCEPT_SRC = require('../helpers/deepseek-intercept-source.js').deepseekSource;
 

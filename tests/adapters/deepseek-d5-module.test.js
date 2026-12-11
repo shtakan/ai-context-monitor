@@ -1,9 +1,9 @@
 /**
- * Step D.5 (декомпозиция core/deepseek-intercept.js): контракт модуля CONV ID.
+ * Step D.5 (декомпозиция core/deepseek/deepseek-intercept.js): контракт модуля CONV ID.
  *
  * Кластер K1 (СЕКЦИЯ 3 ядра — CONV ID + детектор смены чата: getConvId, сброс состояния
  * resetForNewConversation, checkConvChange и патчи history.pushState/replaceState/popstate)
- * уехал в core/deepseek-conv.js. Модуль и ядро — РАЗНЫЕ IIFE одного registerContentScripts-
+ * уехал в core/deepseek/deepseek-conv.js. Модуль и ядро — РАЗНЫЕ IIFE одного registerContentScripts-
  * пакета (js[]: utils/debug.ts -> deepseek-diag.js -> deepseek-netsync.js ->
  * deepseek-refetch.js -> deepseek-parse.js -> deepseek-conv.js -> deepseek-intercept.js),
  * поэтому связь идёт ровно через один контракт:
@@ -13,7 +13,7 @@
  *             ядра, хойстится: значение доступно на момент связки);
  *             resetStreamState — K6 (SSE: тела ещё в ядре);
  *             scheduleHistoryRefetch — форвардер модуля D.3;
- *             resetFiles — форвардер D.10 (core/deepseek-files.js): сброс очереди/кэша
+ *             resetFiles — форвардер D.10 (core/deepseek/deepseek-files.js): сброс очереди/кэша
  *             текстов вложений на смену чата (фикс утечки между чатами).
  *     rw (19): состояние сброса, которое тело ПЕРЕЗАПИСЫВАЕТ: без сеттера запись в
  *             sloppy-режиме молча терялась бы (currentConvId, lastDiagConvId, turnsMap,
@@ -69,7 +69,7 @@ const FORWARDERS = ['getConvId', 'resetForNewConversation'];
 const NOT_FORWARDED = ['checkConvChange'];
 
 // ---- блоки K1, перенесённые в модуль дословно (S3) ----------------------------------
-// Эталон — SHA-256 блока в core/deepseek-intercept.js на 6c899fd (HEAD момента D.5),
+// Эталон — SHA-256 блока в core/deepseek/deepseek-intercept.js на 6c899fd (HEAD момента D.5),
 // строки 244-338. Хэши сняты с git-блоба и ЗАФИКСИРОВАНЫ здесь: сьют не читает
 // git-историю (CI клонирует shallow), поэтому байтовая идентичность против базы
 // доказывается двумя независимыми способами — этими пинами (текущий модуль) и
@@ -125,8 +125,8 @@ const BODY_MARKERS = [
 // Где искать строку: true — строго в ядре; false — тело уехало в модуль, строка
 // проверяется по конкатенации модулей и ядра (байты те же: тело уехало байт-в-байт,
 // а зависимость резолвится через bind ядра). Перецепы D.6/D.9:
-//   • detail.convId — тело emitBaseSnapshot живёт в core/deepseek-emit.js (D.6);
-//   • var sameConv — тело consumeSseResponse живёт в core/deepseek-sse.js (D.9).
+//   • detail.convId — тело emitBaseSnapshot живёт в core/deepseek/deepseek-emit.js (D.6);
+//   • var sameConv — тело consumeSseResponse живёт в core/deepseek/deepseek-sse.js (D.9).
 const KERNEL_CALLS = [
   { line: "var currentConvId = aiCmDeepseekConv ? aiCmDeepseekConv.getConvId() : '';", inKernel: true },
   { line: "convId: (typeof getConvId === 'function') ? (getConvId() || currentConvId || '') : (currentConvId || '')", inKernel: false },
@@ -224,7 +224,7 @@ function makeSandbox(startPath) {
 }
 
 function loadModule(box) {
-  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek-conv.js' });
+  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek/deepseek-conv.js' });
 }
 
 /** Полный набор зависимостей ядра: живые rw/ro + fn-счётчики (S2/S4). */
@@ -272,7 +272,7 @@ function makeProbe(over) {
   return { D: D, st: st, writes: writes, calls: calls };
 }
 
-describe('Step D.5: core/deepseek-conv.js — контракт модуля CONV ID + детектора смены чата', () => {
+describe('Step D.5: core/deepseek/deepseek-conv.js — контракт модуля CONV ID + детектора смены чата', () => {
   test('S1: литерал __bind в ядре содержит ровно 24 имени (4 fn + 19 rw + 1 ro)', function () {
     expect(KINDS.size).toBe(CONTRACT.length);
     CONTRACT.forEach(function (pair) { expect(KINDS.get(pair[0])).toBe(pair[1]); });
@@ -340,7 +340,7 @@ describe('Step D.5: core/deepseek-conv.js — контракт модуля CONV
       expect(KERNEL_SRC).not.toContain(l);
     });
     // надгробие на месте, заголовка СЕКЦИИ 3 в ядре больше нет
-    expect(KERNEL_SRC).toContain('// ===== Step D.5: K1 (CONV ID + ДЕТЕКТОР СМЕНЫ ЧАТА) вынесен в core/deepseek-conv.js =====');
+    expect(KERNEL_SRC).toContain('// ===== Step D.5: K1 (CONV ID + ДЕТЕКТОР СМЕНЫ ЧАТА) вынесен в core/deepseek/deepseek-conv.js =====');
     expect(KERNEL_SRC).not.toContain('// ===== СЕКЦИЯ 3: CONV ID');
     // объявления и O-22-слушатель ОСТАЛИСЬ в ядре (их читают K3-K11)
     KERNEL_KEPT.forEach(function (line) {
@@ -482,11 +482,11 @@ describe('Step D.5: core/deepseek-conv.js — контракт модуля CONV
 
   test('S5: проводка — js[] после parse и перед ядром, id -v12 + unregister -v10/-v11, helper', function () {
     // модуль строго перед ядром и строго после parse
-    expect(DS.SOURCES.indexOf('core/deepseek-conv.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-intercept.js'));
-    expect(DS.SOURCES.indexOf('core/deepseek-parse.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-conv.js'));
-    expect(DS.MODULES).toContain('core/deepseek-conv.js');
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-conv.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-intercept.js'));
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-parse.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-conv.js'));
+    expect(DS.MODULES).toContain('core/deepseek/deepseek-conv.js');
     // регистрация ядра: js[] с модулем. Steps D.6-D.9 сдвинули регистрацию дальше
     // (-v12 + снятие -v10/-v11) — актуальные значения пинованы в deepseek-d8-module.test.js,
     // здесь проверяется, что модуль D.5 остался в js[] и ядро его читает.
@@ -495,11 +495,11 @@ describe('Step D.5: core/deepseek-conv.js — контракт модуля CONV
     const DR = require('../helpers/deepseek-registration.js');
     const ds = DR.descriptor();
     expect(ds).toBeTruthy();
-    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v12');
+    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v13');
     expect(ds.scripts).toEqual(DR.SCRIPTS);
-    expect(ds.unregisterIds).toEqual(['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11']);
+    expect(ds.unregisterIds).toEqual(['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11', 'ai-cm-deepseek-intercept-v12']);
     // модуль: UTF-8 без BOM, LF, хвостовой \n; каркас
-    const buf = require('fs').readFileSync(require('path').join(DS.ROOT, 'core/deepseek-conv.js'));
+    const buf = require('fs').readFileSync(require('path').join(DS.ROOT, 'core/deepseek/deepseek-conv.js'));
     expect(buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF).toBe(false);
     expect(MODULE_SRC.indexOf('\r')).toBe(-1);
     expect(MODULE_SRC.endsWith('\n')).toBe(true);

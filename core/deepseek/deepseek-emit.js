@@ -1,5 +1,5 @@
 // =============================================================================
-// core/deepseek-emit.js — Step D.6 (декомпозиция core/deepseek-intercept.js).
+// core/deepseek/deepseek-emit.js — Step D.6 (декомпозиция core/deepseek/deepseek-intercept.js).
 // K2: EMIT (СЕКЦИЯ 4 ядра, строки 307-489 HEAD d6a74c2, 183 строки) —
 // buildDispatchSignature (O-22, ФИКС F4: payload-точная сигнатура снимка),
 // emitBaseSnapshot (единая точка публикации события ai-cm-full-history: 3 сайта
@@ -8,9 +8,9 @@
 // и мост ai-cm-turns-snap-request → ai-cm-turns-snap-response (ответ DeepSeek на
 // запрос экспортёра, которого у сервиса раньше не было).
 //
-// Кластер вынесен по образцу шагов D.1 (core/deepseek-diag.js), D.2
-// (core/deepseek-netsync.js), D.3 (core/deepseek-refetch.js), D.4
-// (core/deepseek-parse.js) и D.5 (core/deepseek-conv.js). Раньше все части жили
+// Кластер вынесен по образцу шагов D.1 (core/deepseek/deepseek-diag.js), D.2
+// (core/deepseek/deepseek-netsync.js), D.3 (core/deepseek/deepseek-refetch.js), D.4
+// (core/deepseek/deepseek-parse.js) и D.5 (core/deepseek/deepseek-conv.js). Раньше все части жили
 // в ОДНОМ IIFE, поэтому кластер обращался к состоянию ядра по именам. Теперь у
 // модуля свой IIFE, и зависимости ядра приходят через __bind(deps).
 //
@@ -27,7 +27,7 @@
 //   • ЦЕНА with ЗДЕСЬ НЕ ГОРЯЧАЯ. Урок D.1 (81 мс вне with против 3309 мс в with на
 //     200×200 КБ) касается ПЕРЕБАЙТОВЫХ циклов с резолвом имени на символ. В K2
 //     перебайтовый цикл ровно один — FNV-1a в diagHash6 — и он лежит в PURE-зоне
-//     своего модуля (core/deepseek-diag.js, шаг D.1): buildDispatchSignature зовёт
+//     своего модуля (core/deepseek/deepseek-diag.js, шаг D.1): buildDispatchSignature зовёт
 //     diagHash6 ОДИН раз на текст хода, то есть динамический резолв имени приходится
 //     на ВЫЗОВ функции, а не на символ текста. Собственные циклы K2 — по ходам
 //     (Object.keys(turnsMap)) и по фрагментам строки, без перебайтового резолва.
@@ -57,9 +57,9 @@
 // declaration ядра хойстятся, поэтому значения доступны на момент связки.
 //
 // Порядок подключения (core/background.js, registerSafe 'ai-cm-deepseek-intercept-v8',
-// document_start, world MAIN): utils/debug.ts -> core/deepseek-diag.js ->
-// core/deepseek-netsync.js -> core/deepseek-refetch.js -> core/deepseek-parse.js ->
-// core/deepseek-conv.js -> ЭТОТ ФАЙЛ -> core/deepseek-intercept.js. До связки на
+// document_start, world MAIN): utils/debug.ts -> core/deepseek/deepseek-diag.js ->
+// core/deepseek/deepseek-netsync.js -> core/deepseek/deepseek-refetch.js -> core/deepseek/deepseek-parse.js ->
+// core/deepseek/deepseek-conv.js -> ЭТОТ ФАЙЛ -> core/deepseek/deepseek-intercept.js. До связки на
 // window.AiCmDeepseekEmit лежит только __bind; после связки ядро раздаёт 1 из 4 тел
 // форвардером по прежнему имени (emitBaseSnapshot — function declaration, хойстится:
 // 3 сайта вызова выше по файлу и fn-передача в контракт D.2 не тронуты).
@@ -70,7 +70,7 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmDeepseekEmit) return;
 
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek/deepseek-intercept.js.
   var D = null;
   var Fn = {};
 

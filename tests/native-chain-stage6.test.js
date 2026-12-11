@@ -20,7 +20,7 @@ const MGR_SRC = readCore('core/export-manager.ts');
 const PAGE_SRC = stripTypesKeepComments(fs.readFileSync(path.join(__dirname, '..', 'core', 'page-intercept.ts'), 'utf8'), 'core/page-intercept.ts');
 const CHATGPT_PARSER = loadEsmModule('utils/chatgpt-conversation-parser.ts');
 const DEEPSEEK_SCOPE = { window: {} };
-new Function('window', 'self', 'console', loadAsClassic('core/deepseek-parse.js'))(
+new Function('window', 'self', 'console', loadAsClassic('core/deepseek/deepseek-parse.js'))(
   DEEPSEEK_SCOPE.window, DEEPSEEK_SCOPE.window, console
 );
 const DEEPSEEK_PARSE = DEEPSEEK_SCOPE.window.AiCmDeepseekParse;

@@ -1,7 +1,7 @@
 /**
- * Step D.1 (декомпозиция core/deepseek-intercept.js): контракт модуля диагностики.
+ * Step D.1 (декомпозиция core/deepseek/deepseek-intercept.js): контракт модуля диагностики.
  *
- * Кластер СЕКЦИЙ 13/13D/13B уехал в core/deepseek-diag.js. Модуль и ядро — РАЗНЫЕ IIFE
+ * Кластер СЕКЦИЙ 13/13D/13B уехал в core/deepseek/deepseek-diag.js. Модуль и ядро — РАЗНЫЕ IIFE
  * одного registerContentScripts-пакета (js[]: utils/debug.ts -> deepseek-diag.js ->
  * deepseek-intercept.js), поэтому связь идёт ровно через один контракт:
  *
@@ -103,7 +103,7 @@ function makeSandbox(debug) {
 }
 
 function loadModule(box) {
-  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek-diag.js' });
+  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek/deepseek-diag.js' });
 }
 
 // ---- probe-ядро: живое состояние + счётчики обращений к аксессорам -------------------
@@ -143,7 +143,7 @@ function makeProbe(over) {
   return { D: D, st: st, reads: reads };
 }
 
-describe('Step D.1: core/deepseek-diag.js — контракт модуля диагностики', () => {
+describe('Step D.1: core/deepseek/deepseek-diag.js — контракт модуля диагностики', () => {
   test('S1: литерал __bind в ядре содержит ровно 30 имён (4 fn + 3 rw + 23 ro)', () => {
     const start = KERNEL_SRC.indexOf('aiCmDeepseekDiag.__bind({');
     expect(start).toBeGreaterThan(-1);
@@ -267,7 +267,7 @@ describe('Step D.1: core/deepseek-diag.js — контракт модуля ди
     inModule.forEach(function (l) { expect(MODULE_SRC).toContain(l); });
     // вызовы и функциональные секции остались в ядре — их пины не тронуты.
     // Step D.8: `diagMark('ingest-enter', {` уехал вместе с телом K5 в
-    // core/deepseek-ingest.js, поэтому строка ищется в конкатенации модулей+ядра
+    // core/deepseek/deepseek-ingest.js, поэтому строка ищется в конкатенации модулей+ядра
     // (как строки K9 в сьюте D.3); остальные пины — по-прежнему в ядре.
     const inKernel = [
       'function ingestHistory(jsonBody) {',
@@ -279,7 +279,7 @@ describe('Step D.1: core/deepseek-diag.js — контракт модуля ди
     ];
     inKernel.forEach(function (l) { expect(KERNEL_SRC).toContain(l); });
     expect(DS.deepseekSource).toContain("diagMark('ingest-enter', {");
-    // Step D.9: тело K6 (finishSseStream и весь SSE-кластер) уехало в core/deepseek-sse.js
+    // Step D.9: тело K6 (finishSseStream и весь SSE-кластер) уехало в core/deepseek/deepseek-sse.js
     expect(DS.deepseekSource).toContain('function finishSseStream() {');
     // K10-тел в ядре больше нет (иначе пины-дубли), а тела модуля — без префиксов D.
     expect(KERNEL_SRC).not.toContain('// ===== СЕКЦИЯ 13: ДИАГНОСТИЧЕСКИЙ ДАМП');
@@ -291,13 +291,13 @@ describe('Step D.1: core/deepseek-diag.js — контракт модуля ди
     expect(KERNEL_SRC.split('\n').length).toBeLessThan(2400);
     expect(MODULE_SRC.split('\n').length).toBeGreaterThan(900);
     // порядок в js[]: модули строго перед ядром (пин дублируется wiring-сьютом;
-    // Step D.2 добавил в карту core/deepseek-netsync.js, Step D.3 — core/deepseek-refetch.js,
-    // Step D.4 — core/deepseek-parse.js, Step D.5 — core/deepseek-conv.js,
-    // Step D.6 — core/deepseek-emit.js, Step D.7 — core/deepseek-net.js,
-    // Step D.8 — core/deepseek-ingest.js; порядок = порядок js[])
-    expect(DS.MODULES).toEqual(['core/deepseek-diag.js', 'core/deepseek-netsync.js', 'core/deepseek-refetch.js', 'core/deepseek-parse.js', 'core/deepseek-conv.js', 'core/deepseek-emit.js', 'core/deepseek-net.js', 'core/deepseek-ingest.js', 'core/deepseek-files.js', 'core/deepseek-sse.js']);
-    expect(DS.SOURCES.indexOf('core/deepseek-diag.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-intercept.js'));
+    // Step D.2 добавил в карту core/deepseek/deepseek-netsync.js, Step D.3 — core/deepseek/deepseek-refetch.js,
+    // Step D.4 — core/deepseek/deepseek-parse.js, Step D.5 — core/deepseek/deepseek-conv.js,
+    // Step D.6 — core/deepseek/deepseek-emit.js, Step D.7 — core/deepseek/deepseek-net.js,
+    // Step D.8 — core/deepseek/deepseek-ingest.js; порядок = порядок js[])
+    expect(DS.MODULES).toEqual(['core/deepseek/deepseek-diag.js', 'core/deepseek/deepseek-netsync.js', 'core/deepseek/deepseek-refetch.js', 'core/deepseek/deepseek-parse.js', 'core/deepseek/deepseek-conv.js', 'core/deepseek/deepseek-emit.js', 'core/deepseek/deepseek-net.js', 'core/deepseek/deepseek-ingest.js', 'core/deepseek/deepseek-files.js', 'core/deepseek/deepseek-sse.js']);
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-diag.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-intercept.js'));
   });
 
   test('S5: зоны PURE/BIND — горячие тела вне with (D), тела с состоянием ядра внутри', () => {

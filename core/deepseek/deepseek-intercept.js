@@ -1,4 +1,4 @@
-// core/deepseek-intercept.js (v11 = v10 + полнота базы и turnsMap в SPA-созданном чате: O-17)
+// core/deepseek/deepseek-intercept.js (v11 = v10 + полнота базы и turnsMap в SPA-созданном чате: O-17)
 // Перехватчик DeepSeek в МИРЕ САЙТА (world: "MAIN"), document_start. Регистрация — background.js.
 // В этом шаге меняются ТОЛЬКО этот файл и adapters/deepseek-adapter.js (v9: DOM-ветка
 // live-режима — роли ходов и панель reasoning). content.js / page-intercept.js /
@@ -228,7 +228,7 @@ if (typeof window !== 'undefined') {
   // v8 (O-7): reasoning-фрагменты THINK разбираются отдельно от ответа.
   //   REASONING_ENABLED=false возвращает поведение v7 (THINK не попадает в текст).
   var REASONING_ENABLED = true;
-  // REASONING_TAG/ANSWER_TAG переехали в core/deepseek-parse.js (Step D.4): их читает
+  // REASONING_TAG/ANSWER_TAG переехали в core/deepseek/deepseek-parse.js (Step D.4): их читает
   // только composeTurnText, тело которого живёт в модуле.
   var MODEL_WINDOW_DEFAULT = 131072;  // совпадает с model-config deepseek-v3/r1
 
@@ -241,12 +241,12 @@ if (typeof window !== 'undefined') {
   var loggedHistory = false;
   var loggedRealtime = false;
 
-  // ===== Step D.5: K1 (CONV ID + ДЕТЕКТОР СМЕНЫ ЧАТА) вынесен в core/deepseek-conv.js =====
+  // ===== Step D.5: K1 (CONV ID + ДЕТЕКТОР СМЕНЫ ЧАТА) вынесен в core/deepseek/deepseek-conv.js =====
   // Здесь были getConvId (парсер convId из location.pathname), resetForNewConversation
   // (полный сброс состояния на смену разговора), checkConvChange и патчи
   // history.pushState / history.replaceState / window.popstate, которые взводят детектор.
   // Тела живут в модуле (PURE-зона и BIND-зона внутри `with (D)` — см. шапку
-  // core/deepseek-conv.js) и обращаются к состоянию ядра через контракт __bind; связка —
+  // core/deepseek/deepseek-conv.js) и обращаются к состоянию ядра через контракт __bind; связка —
   // в конце этого IIFE, форвардеры (getConvId, resetForNewConversation) хойстятся.
   // Модуль подключён в core/background.js строго перед этим файлом (js[] одного
   // registration, id -v7) и ИСПОЛНЯЕТСЯ раньше ядра: патчи pushState/replaceState ставятся
@@ -272,13 +272,13 @@ if (typeof window !== 'undefined') {
   // ВАЖНО (Step D.5): lastBaseServerTokens/lastBaseChatMode/lastDispatchSig/lastDispatchResult
   // жили в СЕКЦИИ 3 среди объявлений вынесенного кластера. Объявления перенесены СЮДА, в ядро:
   // их читают emit-гард O-22 (последние два — ещё и слушатель смены разговора ниже) и
-  // emitBaseSnapshot (с D.6 живёт в core/deepseek-emit.js, читает их rw-парой). Если
+  // emitBaseSnapshot (с D.6 живёт в core/deepseek/deepseek-emit.js, читает их rw-парой). Если
   // оставить их в модуле, ядро читало бы НЕЯВНЫЕ глобалы —
   // в браузере (window) это работало бы, но в стендах с изолированным vm/jsdom-скоупом дало бы
   // ReferenceError (поймано сьютом D.5 на lastDispatchSig).
   var lastAuthHeaders = {};
   var lastLoadedConvId = '';
-  // historyRefetchTimer (таймер дозапроса) переехал в core/deepseek-refetch.js (Step D.3)
+  // historyRefetchTimer (таймер дозапроса) переехал в core/deepseek/deepseek-refetch.js (Step D.3)
   var lastHistoryUrl = '';          // v6: URL последнего history-запроса для дозапроса при усечении
   var historyRefetchDone = false;   // v6: флаг «один дозапрос за загрузку чата»
   // v7: честная полнота базы — проставляется из reachedRoot после ingest (realtime-эмит
@@ -305,7 +305,7 @@ if (typeof window !== 'undefined') {
   } catch (eO22rs) { /* ignore */ }
   // E3 (2026-10-11): модуль D.9 сообщил о ПЕРВОМ захвате активной конфигурации (пусто → значение) — ядро пересчитывает slug ходов и публикует снимок заново.
   window.addEventListener('ai-cm-deepseek-settings-captured', __aiCmDeepseekReemitAfterSettings);
-  // ===== Step D.6: K2 (EMIT) вынесен в core/deepseek-emit.js =====
+  // ===== Step D.6: K2 (EMIT) вынесен в core/deepseek/deepseek-emit.js =====
   // Здесь были СЕКЦИЯ 4 целиком: buildDispatchSignature (payload-точная сигнатура
   // снимка, O-22/ФИКС F4), emitBaseSnapshot (единая точка публикации события
   // ai-cm-full-history + гард повторного диспатча; 3 сайта вызова остались в ядре —
@@ -313,7 +313,7 @@ if (typeof window !== 'undefined') {
   // clipTurnText и turnsSnapshot (сводка turnsMap для дампов экспорта, v11/O-17)
   // и мост ai-cm-turns-snap-request → ai-cm-turns-snap-response.
   // Тела живут в модуле (PURE-зона и BIND-зона внутри `with (D)` — см. шапку
-  // core/deepseek-emit.js) и обращаются к состоянию ядра через контракт __bind:
+  // core/deepseek/deepseek-emit.js) и обращаются к состоянию ядра через контракт __bind:
   // 7 fn + 4 rw + 5 ro = 16 имён; связка — в конце этого IIFE, форвардер
   // emitBaseSnapshot (function declaration — хойстится) в блоке связки D.6.
   // Объявления lastBaseServerTokens/lastBaseChatMode/lastDispatchSig/lastDispatchResult
@@ -324,26 +324,26 @@ if (typeof window !== 'undefined') {
   // (js[] одного registration, id -v8): к связке в конце этого IIFE
   // window.AiCmDeepseekEmit уже есть.
 
-  // ===== Step D.4: K3+K4 (MODEL-хелпер, цепочка, текст хода) вынесены в core/deepseek-parse.js =====
+  // ===== Step D.4: K3+K4 (MODEL-хелпер, цепочка, текст хода) вынесены в core/deepseek/deepseek-parse.js =====
   // Здесь были СЕКЦИЯ 5 (getModelSlug — slug модели хода: сетевые сигналы K0, затем
   // фолбэк по thinking_enabled), СЕКЦИЯ 6 (buildActiveChain — walk по parent_id, ловушка
   // №1), СЕКЦИЯ 7 (collectTurnText/collectTurnReasoning/composeTurnText — сборка текста
   // хода по type фрагментов) и hidden-пометки базы (DS_PP_VISIBLE_MARKER +
   // hasInjectedUserPrompt, v13/O-7). Тела живут в модуле (PURE-зона и BIND-зона внутри
-  // `with (D)` — см. шапку core/deepseek-parse.js) и читают ядро через контракт __bind;
+  // `with (D)` — см. шапку core/deepseek/deepseek-parse.js) и читают ядро через контракт __bind;
   // связка — в конце этого IIFE. Модуль подключён в core/background.js строго перед этим
   // файлом (js[] одного registration, id -v6): на момент связки window.AiCmDeepseekParse
   // уже есть. Константы REASONING_TAG/ANSWER_TAG уехали вместе с composeTurnText (СЕКЦИЯ 1
   // выше), REASONING_ENABLED ОСТАЛСЯ: его читают K5/K7 и контракт диагностики D.1.
   // Форвардеры ядра (хойстятся, вызовы выше по файлу не тронуты) — в конце этого IIFE.
 
-  // ===== Step D.8: K5 (INGEST) вынесен в core/deepseek-ingest.js =====
+  // ===== Step D.8: K5 (INGEST) вынесен в core/deepseek/deepseek-ingest.js =====
   // Здесь были СЕКЦИЯ 8 целиком: ingestHistory — приёмка авторитетного сетевого снимка
   // history_messages (v6-детектор усечения цепочки с однократным тихим дозапросом,
   // v11/O-17 авторитетно пустая база и MERGE-ветка пустого кеша, v12/O-18 режим
   // экспортного дозапроса, сборка turnsMap по ходам, снимок сети и вердикт полноты) —
   // 275 строк (340-614). Тело живёт в модуле (PURE-зона заголовка и BIND-зона внутри
-  // `with (D)` — см. шапку core/deepseek-ingest.js) и читает состояние ядра через
+  // `with (D)` — см. шапку core/deepseek/deepseek-ingest.js) и читает состояние ядра через
   // контракт __bind: 17 fn + 10 rw + 8 ro = 35 имён; связка — в конце этого IIFE,
   // форвардер ingestHistory (function declaration — хойстится) раздаёт тело по прежнему
   // имени. Прямых вызовов K5 в ядре не осталось вовсе: значением форвардера пользуются
@@ -355,7 +355,7 @@ if (typeof window !== 'undefined') {
   var ingestMode = '';
   var exportSyncTruncated = false;   // v12 (O-18): снимок экспортного дозапроса оказался усечён
 
-  // ===== Step D.9: K6 (SSE) вынесен в core/deepseek-sse.js =====
+  // ===== Step D.9: K6 (SSE) вынесен в core/deepseek/deepseek-sse.js =====
   // Здесь была СЕКЦИЯ 9 целиком (ДВЕ области: 358-1046 и 1066-1136 HEAD 6e65e73;
   // parseSSE/consumeSseResponse стояли НИЖЕ надгробия D.2 — их сдвинула вставка состояния
   // netsync, 1048-1064): сигналы модели v13, снимок/диспатч состояния живого потока O-16,
@@ -364,7 +364,7 @@ if (typeof window !== 'undefined') {
   // инкрементально), finishSseStream, parseSSE/consumeSseResponse и мост
   // ai-cm-deepseek-stream-probe/-flush — 760 строк.
   // Тела живут в модуле (PURE-зона заголовка/module-owned состояния и BIND-зона внутри
-  // `with (D)` — см. шапку core/deepseek-sse.js) и читают состояние ядра через контракт
+  // `with (D)` — см. шапку core/deepseek/deepseek-sse.js) и читают состояние ядра через контракт
   // __bind: 6 fn + 18 rw + 2 ro = 26 имён; связка — в конце этого IIFE, форвардеры (9 штук,
   // function declaration — хойстятся) раздают тела по прежним именам.
   // Объявления 19 var состояния ОСТАЛИСЬ в ядре (ниже, а также SSE_FRAGMENT_TYPES/
@@ -549,10 +549,10 @@ if (typeof window !== 'undefined') {
     dispatchStreamState('finalize');
   }
 
-  // ===== Step D.2: сетевой дозапрос истории вынесен в core/deepseek-netsync.js =====
+  // ===== Step D.2: сетевой дозапрос истории вынесен в core/deepseek/deepseek-netsync.js =====
   // Здесь была СЕКЦИЯ 9C (O-18, фаза 2): liveTurnRecord, netSyncNeeded, exportComposeTurns,
   // applyExportNetSnapshot, exportNetSync и мост window 'ai-cm-deepseek-net-sync'. Тела
-  // живут в модуле (BIND-зона внутри `with (D)`, см. шапку core/deepseek-netsync.js) и
+  // живут в модуле (BIND-зона внутри `with (D)`, см. шапку core/deepseek/deepseek-netsync.js) и
   // обращаются к состоянию ядра через контракт __bind; связка — в конце этого IIFE.
   // Модуль подключён в core/background.js строго перед этим файлом (js[] одного
   // registration, id -v4): на момент связки window.AiCmDeepseekNetsync уже есть.
@@ -567,12 +567,12 @@ if (typeof window !== 'undefined') {
   var lastTurnDoneAt = 0;      // время последнего завершённого хода (финализация потока)
   var netSyncStats = { calls: 0, fetched: 0, ok: 0, fresh: 0, empty: 0, failed: 0, timeout: 0, oneSide: 0 };
 
-  // ===== Step D.3: K8 (REFETCH/URL-гигиена) вынесен в core/deepseek-refetch.js =====
+  // ===== Step D.3: K8 (REFETCH/URL-гигиена) вынесен в core/deepseek/deepseek-refetch.js =====
   // Здесь были СЕКЦИЯ 10 (гард перекрёста chat_session_id vs currentConvId:
   // convIdFromHistoryUrl, convIdFromCompletionBody, guardCheck) и СЕКЦИЯ 10B (хелперы
   // MERGE-дозапроса: collectHeaders, stripCacheParams, historyRefetchUrl,
   // historyUrlForConv, refetchFullHistory, scheduleHistoryRefetch). Тела живут в модуле
-  // (PURE-зона и BIND-зона внутри `with (D)` — см. шапку core/deepseek-refetch.js) и
+  // (PURE-зона и BIND-зона внутри `with (D)` — см. шапку core/deepseek/deepseek-refetch.js) и
   // обращаются к состоянию ядра через контракт __bind; связка — в конце этого IIFE.
   // Модуль подключён в core/background.js строго перед этим файлом (js[] одного
   // registration, id -v5): на момент связки window.AiCmDeepseekRefetch уже есть.
@@ -582,12 +582,12 @@ if (typeof window !== 'undefined') {
   // контракта и видит ТЕ ЖЕ переменные, а не копии. historyRefetchTimer переехал в модуль.
   // Форвардеры ядра (хойстятся, вызовы выше по файлу не тронуты) — в конце этого IIFE.
 
-  // ===== Step D.7: K9 (NETWORK) вынесен в core/deepseek-net.js =====
+  // ===== Step D.7: K9 (NETWORK) вынесен в core/deepseek/deepseek-net.js =====
   // Здесь были СЕКЦИЯ 11 (перехват fetch: v5-тихий catch, копилка auth-заголовков,
   // история + MERGE-дозапрос, разбор тела completion, настройки модели) и СЕКЦИЯ 12
   // (перехват XHR: зеркало fetch + setRequestHeader-копилка) — 218 строк.
   // Тела живут в модуле (PURE-зона и BIND-зона внутри `with (D)` — см. шапку
-  // core/deepseek-net.js) и обращаются к состоянию ядра через контракт __bind:
+  // core/deepseek/deepseek-net.js) и обращаются к состоянию ядра через контракт __bind:
   // 11 fn + 6 rw + 5 ro = 22 имени; связка — в конце этого IIFE. Форвардеров нет:
   // модуль не отдаёт ядру ни одного тела — он публикует себя САЙТУ (window.fetch и
   // OriginalXHR.prototype.open/send/setRequestHeader), а ядро лишь снабжает его
@@ -621,12 +621,12 @@ if (typeof window !== 'undefined') {
       });
     };
   } catch (e) { /* ignore */ } var __aiCmIngestCtx = false; var __aiCmIngestHistoryFwd = ingestHistory; ingestHistory = function (jsonBody) { var __aiCmIngestPrev = __aiCmIngestCtx; __aiCmIngestCtx = true; try { return __aiCmIngestHistoryFwd(jsonBody); } finally { __aiCmIngestCtx = __aiCmIngestPrev; } }; if (typeof window !== 'undefined') window.addEventListener('ai-cm-deepseek-model-settings', function (ev) { var d = ev && ev.detail; if (d && d.isDefault === true && d.enabled === true) { sseConfigModelType = d.modelType; sseConfigIsDefault = true; sseConfigEnabled = true; } else { sseConfigModelType = null; sseConfigIsDefault = null; sseConfigEnabled = null; } }); // eslint-disable-line no-func-assign
-  // ===== Step D.1: кластер диагностики вынесен в core/deepseek-diag.js =====
+  // ===== Step D.1: кластер диагностики вынесен в core/deepseek/deepseek-diag.js =====
   // Здесь были СЕКЦИИ 13/13D/13B: диагностический дамп снапшота (isDebugEnabled /
   // getNavigationType / determineState / dumpHistorySnapshot с маркерами o22-dispatch),
   // вербатим-дамп usage по ходам при загрузке истории (O-26) и измерение live vs network
   // с кольцами сырья (O-18: diagSseRing/diagHistRing/diagMarks/diagLiveTurns/diagNetTurns).
-  // Тела живут в модуле (PURE-зона и with (D)-зона — см. шапку core/deepseek-diag.js).
+  // Тела живут в модуле (PURE-зона и with (D)-зона — см. шапку core/deepseek/deepseek-diag.js).
   // Модуль подключён в core/background.js ПЕРЕД этим файлом (js[] одного registration,
   // id -v3), на момент связки window.AiCmDeepseekDiag уже есть; no-op заглушек здесь нет
   // намеренно — registration атомарный, а песочницы тестов получают конкатенацию через
@@ -703,7 +703,7 @@ if (typeof window !== 'undefined') {
   function diagExportHook(trigger) { aiCmDeepseekDiag.diagExportHook(trigger); }
   function diagResetForConv(reason, prevConv) { aiCmDeepseekDiag.diagResetForConv(reason, prevConv); }
 
-  // ===== Step D.2: связка модуля сетевого дозапроса (core/deepseek-netsync.js) =====
+  // ===== Step D.2: связка модуля сетевого дозапроса (core/deepseek/deepseek-netsync.js) =====
   // Контракт: 8 fn (форвардеры диагностики D.1 и функции ядра — значением), 9 rw
   // (состояние дозапроса + orderCounter/ingestMode/exportSyncTruncated — тела их
   // перезаписывают) и 9 ro. Живое состояние отдаётся аксессорами, поэтому модуль и
@@ -766,7 +766,7 @@ if (typeof window !== 'undefined') {
   function liveTurnRecord(id, role, text, answer, reasoning, modelSlug) { return aiCmDeepseekNetsync.liveTurnRecord(id, role, text, answer, reasoning, modelSlug); }
   function netSyncNeeded() { return aiCmDeepseekNetsync.netSyncNeeded(); }
 
-  // ===== Step D.3: связка модуля REFETCH/URL-гигиены (core/deepseek-refetch.js) =====
+  // ===== Step D.3: связка модуля REFETCH/URL-гигиены (core/deepseek/deepseek-refetch.js) =====
   // Контракт: 2 fn (функции ядра, которые зовут тела модуля — значением), 3 rw
   // (состояние refetch-гигиены: его пишут и ядро, и модуль — get+set обязателен) и
   // 3 ro. Живое состояние отдаётся аксессорами, поэтому модуль и ядро работают с
@@ -807,7 +807,7 @@ if (typeof window !== 'undefined') {
   function refetchFullHistory(originalUrl, authHeaders, convId) { return aiCmDeepseekRefetch.refetchFullHistory(originalUrl, authHeaders, convId); }
   function scheduleHistoryRefetch() { return aiCmDeepseekRefetch.scheduleHistoryRefetch(); }
 
-  // ===== Step D.4: связка модуля цепочки/текста хода (core/deepseek-parse.js) =====
+  // ===== Step D.4: связка модуля цепочки/текста хода (core/deepseek/deepseek-parse.js) =====
   // Контракт: 2 ro-геттера — имена ядра, которые читают тела модуля
   // (REASONING_ENABLED — гейт v8 (O-7) в composeTurnText; __aiCmDeepseekResolveModelSlug —
   // K0, чистый резолвер slug по сетевым сигналам, объявлен ВНЕ этого IIFE). fn-передач и
@@ -837,9 +837,9 @@ if (typeof window !== 'undefined') {
   function hasInjectedUserPrompt(text) { return aiCmDeepseekParse.hasInjectedUserPrompt(text); }
   function getModelSlug(thinkingEnabled, signals) { if (__aiCmIngestCtx === true && sseConfigIsDefault === true && sseConfigEnabled === true) signals = { modelPresent: signals && signals.modelPresent, model: signals && signals.model, modelType: sseConfigModelType, isDefault: sseConfigIsDefault, conversationMode: signals && signals.conversationMode, configName: sseConfigName }; return aiCmDeepseekParse.getModelSlug(thinkingEnabled, signals); }
 
-  // ===== Step D.5: связка модуля CONV ID (core/deepseek-conv.js) =====
+  // ===== Step D.5: связка модуля CONV ID (core/deepseek/deepseek-conv.js) =====
   // Контракт: 4 fn (diagResetForConv, resetStreamState, scheduleHistoryRefetch, resetFiles —
-  // сброс файлового кэша вложений живёт в core/deepseek-files.js и вызывается на смену чата) +
+  // сброс файлового кэша вложений живёт в core/deepseek/deepseek-files.js и вызывается на смену чата) +
   // 19 rw (состояние, которое тело сброса ПЕРЕЗАПИСЫВАЕТ: без сеттера запись в sloppy-
   // режиме молча терялась бы, и сброс на смену чата перестал бы работать) + 1 ro
   // (histCompletion: тело мутирует ПОЛЯ объекта, а не переприсваивает имя — мутация
@@ -905,7 +905,7 @@ if (typeof window !== 'undefined') {
   function getConvId() { return (aiCmDeepseekConv && aiCmDeepseekConv.getConvId()) || ''; }
   function resetForNewConversation() { if (aiCmDeepseekConv) return aiCmDeepseekConv.resetForNewConversation(); }
 
-  // ===== Step D.6: связка модуля EMIT (core/deepseek-emit.js) =====
+  // ===== Step D.6: связка модуля EMIT (core/deepseek/deepseek-emit.js) =====
   // Контракт: 7 fn (функции ядра, которые зовут тела модуля — передаются значением:
   // форвардеры D.1 diagHash6/diagMark/diagOn/diagExportHook/isDebugEnabled, форвардер
   // D.5 getConvId и форвардер D.4 hasInjectedUserPrompt; все — function declaration,
@@ -952,7 +952,7 @@ if (typeof window !== 'undefined') {
   // через tests/helpers/deepseek-intercept-source.js.
   function emitBaseSnapshot(serverTokens, chatMode) { return aiCmDeepseekEmit.emitBaseSnapshot(serverTokens, chatMode); }
 
-  // ===== Step D.7: связка модуля NETWORK (core/deepseek-net.js) =====
+  // ===== Step D.7: связка модуля NETWORK (core/deepseek/deepseek-net.js) =====
   // Контракт: 11 fn (функции ядра, которые зовут тела модуля — передаются значением:
   // форвардеры D.1 diagOn/diagHistRecord, форвардеры D.3 collectHeaders/
   // convIdFromHistoryUrl/convIdFromCompletionBody/guardCheck/refetchFullHistory и тела
@@ -1002,7 +1002,7 @@ if (typeof window !== 'undefined') {
     });
   }
 
-  // ===== Step D.8: связка модуля INGEST (core/deepseek-ingest.js) =====
+  // ===== Step D.8: связка модуля INGEST (core/deepseek/deepseek-ingest.js) =====
   // Контракт: 18 fn (функции ядра, которые зовёт тело модуля — передаются значением:
   // форвардеры D.1 diagOn/diagMark/diagHistRecord/diagSnapshotNetTurns/isDebugEnabled/
   // determineState/dumpHistorySnapshot/dumpTurnUsageAtHistoryLoad, форвардер D.3
@@ -1096,7 +1096,7 @@ if (typeof window !== 'undefined') {
   // месте в цепочке (без него файловый модуль заводил хвостовую заглушку и текст уезжал в конец).
   function filesMessageHasRefs(msg) { if (aiCmDeepseekFiles) return aiCmDeepseekFiles.filesMessageHasRefs(msg); return false; }
 
-  // ===== Step D.9: связка модуля SSE (core/deepseek-sse.js) =====
+  // ===== Step D.9: связка модуля SSE (core/deepseek/deepseek-sse.js) =====
   // Контракт: 6 fn (функции ядра, которые зовут тела модуля — передаются значением:
   // форвардеры D.1 diagOn/diagMark/diagFragState/diagChunkRecord, форвардер D.5 getConvId
   // и тело K7 finalizeRealtimeTurn — оно ОСТАЛОСЬ в ядре, пишет turnsMap и зовёт
@@ -1176,7 +1176,7 @@ if (typeof window !== 'undefined') {
   function parseSSE(text) { if (aiCmDeepseekSse) return aiCmDeepseekSse.parseSSE(text); }
   function consumeSseResponse(resp, convId) { if (aiCmDeepseekSse) return aiCmDeepseekSse.consumeSseResponse(resp, convId); }
 
-  // ===== Step D.10: связка модуля FILES (core/deepseek-files.js) =====
+  // ===== Step D.10: связка модуля FILES (core/deepseek/deepseek-files.js) =====
   // Контракт: 3 fn (форвардеры D.4 composeTurnText/getModelSlug — пересборка текста хода, и
   // форвардер D.6 emitBaseSnapshot — ре-эмит базы после прихода текста), 2 rw (turnsMap/
   // orderCounter: тело заводит ход-заглушку для сообщения из одних вложений и перезаписывает
@@ -1184,7 +1184,7 @@ if (typeof window !== 'undefined') {
   // довод, что у D.8) и 4 ro (currentConvId — ключ дедупа convId|fileId, originalFetch —
   // НАТИВНЫЙ fetch, снятый ядром до хука D.7, lastBaseServerTokens/lastBaseChatMode —
   // аргументы ре-эмита без пересчёта токенов). Заголовки чата телу файла НЕ нужны:
-  // файловый хост авторизует подпись в URL (core/deepseek-files.js, resolveFileUrl).
+  // файловый хост авторизует подпись в URL (core/deepseek/deepseek-files.js, resolveFileUrl).
   // Итого 9 имён. Живое состояние отдаётся аксессорами, поэтому модуль и ядро работают с
   // ОДНИМИ И ТЕМИ ЖЕ переменными IIFE, а не с копиями значений.
   var aiCmDeepseekFiles = (typeof window !== 'undefined' && window.AiCmDeepseekFiles) || null;

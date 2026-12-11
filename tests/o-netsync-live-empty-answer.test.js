@@ -13,7 +13,7 @@
  * текст хода НЕ затирается; случай учитывается собственным вердиктом LIVE-ANSWER-EMPTY
  * (diagVerdict при этом не зовётся — вердикт относится к паре полей answer, а не к текстам).
  *
- * Стенд: РЕАЛЬНЫЙ core/deepseek-netsync.js в vm-песочнице, probe-ядро повторяет имена
+ * Стенд: РЕАЛЬНЫЙ core/deepseek/deepseek-netsync.js в vm-песочнице, probe-ядро повторяет имена
  * контракта __bind, которые читает exportComposeTurns (turnsMap/liveTurns/liveTurnOrder/
  * orderCounter/netSyncStats + diagVerdict). Тела модуля — BIND-зона (`with (D)`), поэтому
  * песочница даёт все глобусы, которые они зовут.
@@ -60,7 +60,7 @@ function makeSandbox() {
  */
 function compose(turnsMap, liveTurns) {
   const box = makeSandbox();
-  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek-netsync.js' });
+  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek/deepseek-netsync.js' });
   const Fn = box.sandbox.AiCmDeepseekNetsync;
   expect(typeof Fn.__bind).toBe('function');
 

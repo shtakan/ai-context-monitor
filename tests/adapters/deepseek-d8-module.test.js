@@ -1,10 +1,10 @@
 /**
- * Step D.8 (декомпозиция core/deepseek-intercept.js): контракт модуля INGEST.
+ * Step D.8 (декомпозиция core/deepseek/deepseek-intercept.js): контракт модуля INGEST.
  *
  * Кластер K5 (СЕКЦИЯ 8 ядра — ingestHistory: приёмка авторитетного сетевого снимка
  * history_messages, сборка turnsMap ПОХОДОВО, детектор усечения цепочки с однократным
  * тихим дозапросом, авторитетно пустая база v11/O-17, MERGE-ветка пустого кеша и режим
- * экспортного дозапроса v12/O-18) уехал в core/deepseek-ingest.js. Модуль и ядро —
+ * экспортного дозапроса v12/O-18) уехал в core/deepseek/deepseek-ingest.js. Модуль и ядро —
  * РАЗНЫЕ IIFE одного registerContentScripts-пакета (js[]: utils/debug.ts ->
  * deepseek-diag.js -> deepseek-netsync.js -> deepseek-refetch.js -> deepseek-parse.js ->
  * deepseek-conv.js -> deepseek-emit.js -> deepseek-net.js -> deepseek-ingest.js ->
@@ -13,11 +13,11 @@
  *   ядро -> модуль: window.AiCmDeepseekIngest.__bind(deps)
  *     fn (15): diagOn/diagMark/diagHistRecord/diagSnapshotNetTurns/isDebugEnabled/
  *              determineState/dumpHistorySnapshot/dumpTurnUsageAtHistoryLoad — форвардеры
- *              D.1 (core/deepseek-diag.js); refetchFullHistory — форвардер D.3
- *              (core/deepseek-refetch.js); buildActiveChain/collectTurnText/
+ *              D.1 (core/deepseek/deepseek-diag.js); refetchFullHistory — форвардер D.3
+ *              (core/deepseek/deepseek-refetch.js); buildActiveChain/collectTurnText/
  *              collectTurnReasoning/composeTurnText/getModelSlug — форвардеры D.4
- *              (core/deepseek-parse.js); emitBaseSnapshot — форвардер D.6
- *              (core/deepseek-emit.js). Все — function declaration ядра, хойстятся.
+ *              (core/deepseek/deepseek-parse.js); emitBaseSnapshot — форвардер D.6
+ *              (core/deepseek/deepseek-emit.js). Все — function declaration ядра, хойстятся.
  *     rw (10): состояние кластера, которое тело ПЕРЕЗАПИСЫВАЕТ — turnsMap (turnsMap = {}),
  *              orderCounter (orderCounter = 0 и orderCounter++), histCompletion (поля
  *              объекта), netSnapshotAt (Date.now()), netTurnIds ({}), loggedHistory (true),
@@ -95,7 +95,7 @@ const FN_IMPL = {
 const EXPORTS = ['ingestHistory'];
 
 // ---- блоки K5, перенесённые в модуль дословно (S3) ----------------------------------
-// Эталон — SHA-256 блока в core/deepseek-intercept.js на 2623b3a (HEAD момента D.8),
+// Эталон — SHA-256 блока в core/deepseek/deepseek-intercept.js на 2623b3a (HEAD момента D.8),
 // строки 340-614. Хэши сняты с блока и ЗАФИКСИРОВАНЫ здесь: сьют не читает git-историю
 // (CI клонирует shallow), поэтому байтовая идентичность против базы доказывается двумя
 // независимыми способами — этими пинами (текущий модуль) и tools/verify-deepseek-ingest.js
@@ -234,7 +234,7 @@ function makeSandbox() {
 }
 
 function loadModule(box) {
-  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek-ingest.js' });
+  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek/deepseek-ingest.js' });
 }
 
 /** Фейковый ядр: живые rw/ro-аксессоры + счётчики fn-вызовов (S2/S4). */
@@ -419,7 +419,7 @@ function truncatedBody() {
   return historyBody(msgs, { current_message_id: 'a2', model_type: 'default', is_empty: false });
 }
 
-describe('Step D.8: core/deepseek-ingest.js — контракт модуля INGEST', () => {
+describe('Step D.8: core/deepseek/deepseek-ingest.js — контракт модуля INGEST', () => {
   test('S1: литерал __bind в ядре содержит ровно 36 имён (18 fn + 10 rw + 8 ro)', function () {
     expect(KINDS.size).toBe(CONTRACT.length);
     CONTRACT.forEach(function (pair) { expect(KINDS.get(pair[0])).toBe(pair[1]); });
@@ -568,11 +568,11 @@ describe('Step D.8: core/deepseek-ingest.js — контракт модуля IN
       expect(KERNEL_SRC).not.toContain(l);
     });
     // надгробие на месте, заголовка СЕКЦИИ 8 в ядре больше нет
-    expect(KERNEL_SRC).toContain('// ===== Step D.8: K5 (INGEST) вынесен в core/deepseek-ingest.js =====');
+    expect(KERNEL_SRC).toContain('// ===== Step D.8: K5 (INGEST) вынесен в core/deepseek/deepseek-ingest.js =====');
     expect(KERNEL_SRC).not.toContain('// ===== СЕКЦИЯ 8: ПАРСИНГ history_messages =====');
     // K5 вырезан из ядра непрерывно: соседи (K2-надгробие D.6 и СЕКЦИЯ 9) не тронуты
-    expect(KERNEL_SRC).toContain('// ===== Step D.6: K2 (EMIT) вынесен в core/deepseek-emit.js =====');
-    // Step D.9: заголовок СЕКЦИИ 9 уехал в core/deepseek-sse.js вместе с телами K6
+    expect(KERNEL_SRC).toContain('// ===== Step D.6: K2 (EMIT) вынесен в core/deepseek/deepseek-emit.js =====');
+    // Step D.9: заголовок СЕКЦИИ 9 уехал в core/deepseek/deepseek-sse.js вместе с телами K6
     // (байт-в-байт), в ядре осталось надгробие — пин перецеплен на конкатенацию.
     expect(KERNEL_SRC).not.toContain('// ===== СЕКЦИЯ 9: ПАРСЕР SSE');
     expect(DS.moduleSource('deepseek-sse.js')).toContain('// ===== СЕКЦИЯ 9: ПАРСЕР SSE');
@@ -792,27 +792,27 @@ describe('Step D.8: core/deepseek-ingest.js — контракт модуля IN
 
   test('S5: проводка — js[] после net и перед ядром, id -v12 + unregister -v10/-v11, helper', function () {
     // модуль строго перед ядром и строго после net
-    expect(DS.SOURCES.indexOf('core/deepseek-ingest.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-intercept.js'));
-    expect(DS.SOURCES.indexOf('core/deepseek-net.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-ingest.js'));
-    expect(DS.MODULES).toContain('core/deepseek-ingest.js');
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-ingest.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-intercept.js'));
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-net.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-ingest.js'));
+    expect(DS.MODULES).toContain('core/deepseek/deepseek-ingest.js');
     // регистрация ядра: id -v11, снятие -v10, js[] с модулем, лог (v11)
     expect(KERNEL_SRC).toContain('aiCmDeepseekIngest');
     // 7.1: регистрация в core/platforms/registry.json (SSOT).
     const DR = require('../helpers/deepseek-registration.js');
     const ds = DR.descriptor();
     expect(ds).toBeTruthy();
-    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v12');
+    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v13');
     expect(ds.scripts).toEqual(DR.SCRIPTS);
-    expect(ds.unregisterIds).toEqual(['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11']);
+    expect(ds.unregisterIds).toEqual(['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11', 'ai-cm-deepseek-intercept-v12']);
     // P2-4: ZIP собирает tools/package-chrome.mjs из dist/; текстовый счётчик
     // MAIN-world в release.yml больше не дублируется — источник истины build.mjs/background.
     const yml = DS.readSource('.github/workflows/release.yml');
     expect(yml).toContain('node tools/package-chrome.mjs');
     expect(yml).not.toContain('40 MAIN-world');
     // модуль: UTF-8 без BOM, LF, хвостовой \n; каркас
-    const buf = fs.readFileSync(path.join(DS.ROOT, 'core/deepseek-ingest.js'));
+    const buf = fs.readFileSync(path.join(DS.ROOT, 'core/deepseek/deepseek-ingest.js'));
     expect(buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF).toBe(false);
     expect(MODULE_SRC.indexOf('\r')).toBe(-1);
     expect(MODULE_SRC.endsWith('\n')).toBe(true);

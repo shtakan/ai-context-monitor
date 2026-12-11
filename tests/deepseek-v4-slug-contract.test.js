@@ -12,7 +12,7 @@
  * (thinking_enabled → r1/v3) давала устаревший slug и лимит 15 625/65 536/128 000 вместо
  * 1 000 000. Детекция обязана вернуть 'deepseek-v4.1-flash', а виджет — считать от 1M.
  *
- * Резолвер — чистая функция __aiCmDeepseekResolveModelSlug из core/deepseek-intercept.js
+ * Резолвер — чистая функция __aiCmDeepseekResolveModelSlug из core/deepseek/deepseek-intercept.js
  * (экспортирована через module.exports для тестов, в браузере не влияет).
  */
 

@@ -1,5 +1,5 @@
 // =============================================================================
-// core/deepseek-sse.js — Step D.9 (декомпозиция core/deepseek-intercept.js).
+// core/deepseek/deepseek-sse.js — Step D.9 (декомпозиция core/deepseek/deepseek-intercept.js).
 // K6: SSE (СЕКЦИЯ 9 ядра, ДВЕ области 358-1046 + 1066-1136 HEAD 6e65e73, 760 строк) —
 // сигналы модели потока v13 (sseModelSignals/ingestModelSettings), снимок и диспатч
 // состояния живого потока (O-16: beginSseStream/endSseStream/resetStreamState/
@@ -13,7 +13,7 @@
 // (parseSSE для XHR/фолбэка и consumeSseResponse для инкрементального чтения тела) и
 // синхронный мост probe/flush для экспортёра (O-16).
 //
-// Кластер вынесен по образцу шагов D.1 (core/deepseek-diag.js) … D.8 (core/deepseek-ingest.js).
+// Кластер вынесен по образцу шагов D.1 (core/deepseek/deepseek-diag.js) … D.8 (core/deepseek/deepseek-ingest.js).
 // Раньше все части жили в ОДНОМ IIFE, поэтому кластер обращался к состоянию ядра по именам.
 // Теперь у модуля свой IIFE, и зависимости ядра приходят через __bind(deps).
 //
@@ -28,7 +28,7 @@
 //     bind-имена — её замыкание не включает with-окружение, созданное в __bind.
 //   • ЦЕНА with ЗДЕСЬ НЕ ПЕРЕБАЙТОВАЯ: собственные циклы K6 идут ПО ЧАНКАМ/СТРОКАМ
 //     (processChunkCore — на чанк, parseSSELines — на строку потока), а перебайтовая работа
-//     (FNV-хеш, кольца сырья) живёт в PURE-зоне core/deepseek-diag.js и зовётся
+//     (FNV-хеш, кольца сырья) живёт в PURE-зоне core/deepseek/deepseek-diag.js и зовётся
 //     форвардерами diagMark/diagChunkRecord/diagFragState — динамический резолв приходится
 //     на ВЫЗОВ, а не на байт тела ответа. Цикл восстановления streamResync крутит
 //     ЛОКАЛЬНЫЕ bf/e.v и зовёт streamSetContent/streamAppendContent без свободных имён.
@@ -45,7 +45,7 @@
 // терялась бы: буфер фрагментов не наполнялся бы, копилка сброса не чистилась бы, а
 // USER-ход live-потока терялся бы на старте следующего потока.
 //   sseConfigName ОСТАЁТСЯ в ядре: её читает ro-геттер ingest-связки D.8
-//   (core/deepseek-intercept.js, `get sseConfigName() { return sseConfigName; }`), поэтому
+//   (core/deepseek/deepseek-intercept.js, `get sseConfigName() { return sseConfigName; }`), поэтому
 //   обещание аппендикса v48 «с D.9 переменная уезжает с телом K6» НЕ выполняется —
 //   вынос потребовал бы правки контракта D.8.
 //
@@ -58,10 +58,10 @@
 // parseSSE/consumeSseResponse/ingestModelSettings (fn-передачи в D.7).
 //
 // Порядок подключения (core/background.js, registerSafe 'ai-cm-deepseek-intercept-v11',
-// document_start, world MAIN): utils/debug.ts -> core/deepseek-diag.js ->
-// core/deepseek-netsync.js -> core/deepseek-refetch.js -> core/deepseek-parse.js ->
-// core/deepseek-conv.js -> core/deepseek-emit.js -> core/deepseek-net.js ->
-// core/deepseek-ingest.js -> ЭТОТ ФАЙЛ -> core/deepseek-intercept.js.
+// document_start, world MAIN): utils/debug.ts -> core/deepseek/deepseek-diag.js ->
+// core/deepseek/deepseek-netsync.js -> core/deepseek/deepseek-refetch.js -> core/deepseek/deepseek-parse.js ->
+// core/deepseek/deepseek-conv.js -> core/deepseek/deepseek-emit.js -> core/deepseek/deepseek-net.js ->
+// core/deepseek/deepseek-ingest.js -> ЭТОТ ФАЙЛ -> core/deepseek/deepseek-intercept.js.
 // До связки на window.AiCmDeepseekSse лежит только __bind; после связки Fn заполнен ровно
 // девятью телами (форвардеры ядра), остальные 17 тел наружу не выдаются.
 // Мост probe/flush регистрируется в __bind (как и патчи D.5/D.7 — в одном синхронном
@@ -71,7 +71,7 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmDeepseekSse) return;
 
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek/deepseek-intercept.js.
   var D = null;
   var Fn = {};
 

@@ -7,7 +7,7 @@
  * textLen=29255» против усечённого файла), потому что экспорт срабатывал в середине
  * SSE-стрима по ПОЛУ-собранной memory-базе (lastBaseTexts последнего EMIT).
  *
- * Стенд: РЕАЛЬНЫЙ core/deepseek-intercept.js в jsdom с УПРАВЛЯЕМЫМ телом ответа
+ * Стенд: РЕАЛЬНЫЙ core/deepseek/deepseek-intercept.js в jsdom с УПРАВЛЯЕМЫМ телом ответа
  * (ReadableStream: чанки подаются вручную) + РЕАЛЬНЫЕ maybeAutoExport/doAutoExportDownload
  * из core/export-manager.ts в песочнице `with(ctx)` (как tests/autoexport-settings-m13),
  * где ctx.window === jsdom-window: CustomEvent-мост probe/flush говорит с живым
@@ -38,7 +38,7 @@ const CONTENT = require('../helpers/content-source.js').contentSource;
 const MANUAL_SRC = require('../helpers/content-source.js').moduleSource('content-manual-export.ts');
 
 const ROOT = path.join(__dirname, '..', '..');
-// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek-diag.js, поэтому
+// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek/deepseek-diag.js, поэтому
 // стенд грузит КОНКАТЕНАЦИЮ модулей + ядра (как js[] одного registration в браузере).
 const INTERCEPT_SRC = require('../helpers/deepseek-intercept-source.js').deepseekSource;
 const EXPORT_MGR_SRC = read('core/export-manager.ts');

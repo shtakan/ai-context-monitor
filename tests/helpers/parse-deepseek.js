@@ -1,6 +1,6 @@
 /**
  * Изолированный хелпер парсера ответа DeepSeek API.
- * Выделен из core/deepseek-intercept.js, не зависит от DOM/браузерного API.
+ * Выделен из core/deepseek/deepseek-intercept.js, не зависит от DOM/браузерного API.
  * @param {object} batchJson - распарсенный JSON ответа chat_completion
  * @returns {{ messages: Array<{role:string, content:string, model:string}>, model: string, tokens: number }}
  */

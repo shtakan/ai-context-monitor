@@ -29,7 +29,7 @@
  * ЭТАЛОНЫ (GOLDEN_*): payload'ы одиночных путей сняты с РАБОЧЕЙ КОПИИ ДО ФИКСА
  * (HEAD 27df84a) на этом же стенде — пин «байты до/после идентичны».
  *
- * Стенд: РЕАЛЬНЫЙ core/deepseek-intercept.js в jsdom (как deepseek-o18-frag-resync),
+ * Стенд: РЕАЛЬНЫЙ core/deepseek/deepseek-intercept.js в jsdom (как deepseek-o18-frag-resync),
  * управляемые history_messages и SSE-тело.
  */
 
@@ -38,7 +38,7 @@ const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..', '..');
-// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek-diag.js, поэтому
+// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek/deepseek-diag.js, поэтому
 // стенд грузит КОНКАТЕНАЦИЮ модулей + ядра (как js[] одного registration в браузере).
 const INTERCEPT_SRC = require('../helpers/deepseek-intercept-source.js').deepseekSource;
 
@@ -343,7 +343,7 @@ describe('O-22 (F4): source-пины единой точки и сохранно
 
   test('маркеры измерения-2 и точки диспатча всех сайтов на месте', () => {
     // Единая точка не расщеплена: счётчик по конкатенации модулей и ядра = 8 —
-    // 1 объявление тела (Step D.6: тело уехало в core/deepseek-emit.js) + 2 в форвардере
+    // 1 объявление тела (Step D.6: тело уехало в core/deepseek/deepseek-emit.js) + 2 в форвардере
     // ядра (объявление + собственно вызов модуля) + 3 сайта вызова в ядре (S560/S692/S1172)
     // + 1 вызов из модуля D.2 (netsync, сайт S1467 — fn-передача emitBaseSnapshot)
     // + 1 вызов из модуля D.10 (files: ре-эмит базы после догрузки текста вложения).

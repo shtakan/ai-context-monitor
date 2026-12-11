@@ -12,7 +12,7 @@
  * читает только RESPONSE — файл экспорта оборвался на «…DEFAULT_SU» (live=5942 против
  * полного ответа на странице).
  *
- * Стенд: РЕАЛЬНЫЙ core/deepseek-intercept.js в jsdom, управляемое SSE-тело (чанки подаются
+ * Стенд: РЕАЛЬНЫЙ core/deepseek/deepseek-intercept.js в jsdom, управляемое SSE-тело (чанки подаются
  * вручную), флаг sessionStorage.aiCmDebug='1' для дампов колец.
  *
  * Проверки:
@@ -31,7 +31,7 @@ const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..', '..');
-// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek-diag.js, поэтому
+// Step D.1: ядро декомпозировано — диагностика уехала в core/deepseek/deepseek-diag.js, поэтому
 // стенд грузит КОНКАТЕНАЦИЮ модулей + ядра (как js[] одного registration в браузере).
 const INTERCEPT_SRC = require('../helpers/deepseek-intercept-source.js').deepseekSource;
 // Фикстура: сырьё прогона 19-12 (tools/fixtures, gitignored) либо синтезированный эквивалент

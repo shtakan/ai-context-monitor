@@ -206,7 +206,7 @@ function aiCmExportNetSyncSite(): boolean {
   } catch (eSite) { return false; }
 }
 // R2 (Qwen): площадки, у которых в MAIN-мире есть ОЧЕРЕДЬ текста вложений. DeepSeek — свой
-// модуль (Step D.10, core/deepseek-files.js), Qwen — core/qwen/files.ts (R2). Протокол
+// модуль (Step D.10, core/deepseek/deepseek-files.js), Qwen — core/qwen/files.ts (R2). Протокол
 // ожидания общий: имена событий ai-cm-deepseek-files-* исторические, поэтому различается
 // только сайт — экспорт получает шанс дождаться текста вложения до композиции файла.
 function aiCmFilesDrainSite(): boolean {
@@ -242,7 +242,7 @@ function aiCmExportNetSyncThen(convId: string | null, cb: ((info: AiCmNetSyncInf
     // v2.0.29 (Xray/Firefox): detail — СТРОКОЙ JSON. Объект из ISOLATED-компартмента MAIN-мир
     // в Firefox видит только через Xray-обёртку, и чтение его полей падает
     // «Permission denied to access property» → мост терял событие. Строка границу миров
-    // пересекает примитивом; MAIN разбирает её aiCmBridgeDetail (core/deepseek-netsync.js).
+    // пересекает примитивом; MAIN разбирает её aiCmBridgeDetail (core/deepseek/deepseek-netsync.js).
     window.dispatchEvent(new CustomEvent('ai-cm-deepseek-net-sync', {
       detail: JSON.stringify({ requestId: reqId, convId: convId, timeoutMs: cap })
     }));
@@ -338,7 +338,7 @@ function scheduleStaleCheck(): void {
 }
 
 // ================= Step D.10 (Вариант B + A-лайт): очередь вложений DeepSeek =================
-// Текст вложения догружается асинхронно в MAIN-мире (core/deepseek-files.js). Здесь — только
+// Текст вложения догружается асинхронно в MAIN-мире (core/deepseek/deepseek-files.js). Здесь — только
 // ожидание опустошения очереди ПЕРЕД композицией файла: очередь пуста (или модуля нет) —
 // экспорт идёт НЕМЕДЛЕННО прежним путём; не пуста — ждём до 2000 мс, затем пишем файл и
 // фиксируем в логе reason=file-queue-timeout. Ожидание лишь даёт догрузке шанс доехать до
@@ -416,7 +416,7 @@ function aiCmExportFilesDrainThen(convId: string | null, cb: ((info: AiCmFilesDr
       finish({ ok: false, drained: false, reason: 'file-queue-timeout', pending: aiCmFilesQueuePending(), waitedMs: Date.now() - startedAt });
     }, cap + 250);
     // v2.0.29 (Xray/Firefox): detail — СТРОКОЙ JSON (тот же Xray-барьер, что у net-sync выше);
-    // MAIN разбирает её aiCmBridgeDetail (core/deepseek-files.js).
+    // MAIN разбирает её aiCmBridgeDetail (core/deepseek/deepseek-files.js).
     window.dispatchEvent(new CustomEvent('ai-cm-deepseek-files-drain', {
       detail: JSON.stringify({ requestId: reqId, timeoutMs: cap })
     }));

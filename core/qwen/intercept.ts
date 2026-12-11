@@ -1813,7 +1813,7 @@ import { AI_CM_EVENTS } from '../../utils/events.ts';
     pq = null;
   }
 
-  // ===== Перехват fetch (обёртка по образцу core/deepseek-intercept.js:1861-1945) =====
+  // ===== Перехват fetch (обёртка по образцу core/deepseek/deepseek-intercept.js:1861-1945) =====
   if (typeof originalFetch === 'function') {
     window.fetch = function (input, init) {
       var url = urlOf(input); try { if (typeof rememberFetchHeaders === 'function') rememberFetchHeaders(url, input, init); } catch (eRh) { swallow(eRh, 'qwen:auth-headers'); }

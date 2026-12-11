@@ -1,17 +1,17 @@
 /**
- * Step D.7 (декомпозиция core/deepseek-intercept.js): контракт модуля NETWORK.
+ * Step D.7 (декомпозиция core/deepseek/deepseek-intercept.js): контракт модуля NETWORK.
  *
  * Кластер K9 (СЕКЦИИ 11/12 ядра — обёртка window.fetch и обёртки
  * XMLHttpRequest.prototype.open/send/setRequestHeader + копилки авторизации и истории)
- * уехал в core/deepseek-net.js. Модуль и ядро — РАЗНЫЕ IIFE одного registerContentScripts-
+ * уехал в core/deepseek/deepseek-net.js. Модуль и ядро — РАЗНЫЕ IIFE одного registerContentScripts-
  * пакета (js[]: utils/debug.ts -> deepseek-diag.js -> deepseek-netsync.js ->
  * deepseek-refetch.js -> deepseek-parse.js -> deepseek-conv.js -> deepseek-emit.js ->
  * deepseek-net.js -> deepseek-intercept.js), поэтому связь идёт ровно через один контракт:
  *
  *   ядро -> модуль: window.AiCmDeepseekNet.__bind(deps)
  *     fn (11): collectHeaders/convIdFromHistoryUrl/convIdFromCompletionBody/guardCheck/
- *              refetchFullHistory — форвардеры D.3 (core/deepseek-refetch.js);
- *              diagOn/diagHistRecord — форвардеры D.1 (core/deepseek-diag.js);
+ *              refetchFullHistory — форвардеры D.3 (core/deepseek/deepseek-refetch.js);
+ *              diagOn/diagHistRecord — форвардеры D.1 (core/deepseek/deepseek-diag.js);
  *              ingestHistory — тело K5 (СЕКЦИЯ 8); parseSSE/consumeSseResponse/
  *              ingestModelSettings — тела K6/K10 (СЕКЦИИ 9/9D).
  *     rw (6):  копилки и параметры потока, которые тела K9 ПЕРЕЗАПИСЫВАЮТ:
@@ -71,7 +71,7 @@ const RO_NAMES = ['originalFetch', 'OriginalXHR', 'originalXHROpen', 'originalXH
 const EXPORTS = [];
 
 // ---- блоки K9, перенесённые в модуль дословно (S3) ----------------------------------
-// Эталон — SHA-256 блока в core/deepseek-intercept.js на 9aca03a (HEAD момента D.7),
+// Эталон — SHA-256 блока в core/deepseek/deepseek-intercept.js на 9aca03a (HEAD момента D.7),
 // строки 1411-1628. Хэши сняты с блока и ЗАФИКСИРОВАНЫ здесь: сьют не читает git-историю
 // (CI клонирует shallow), поэтому байтовая идентичность против базы доказывается двумя
 // независимыми способами — этими пинами (текущий модуль) и tools/verify-deepseek-net.js
@@ -228,7 +228,7 @@ function makeSandbox() {
 }
 
 function loadModule(box) {
-  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek-net.js' });
+  vm.runInContext(MODULE_SRC, box.sandbox, { filename: 'core/deepseek/deepseek-net.js' });
 }
 
 /** Ответ сервера истории в формате DeepSeek (полная цепочка / пустая MERGE-база). */
@@ -336,7 +336,7 @@ function flush(times) {
   return p;
 }
 
-describe('Step D.7: core/deepseek-net.js — контракт модуля NETWORK', () => {
+describe('Step D.7: core/deepseek/deepseek-net.js — контракт модуля NETWORK', () => {
   test('S1: литерал __bind в ядре содержит ровно 22 имени (11 fn + 6 rw + 5 ro)', function () {
     expect(KINDS.size).toBe(CONTRACT.length);
     CONTRACT.forEach(function (pair) { expect(KINDS.get(pair[0])).toBe(pair[1]); });
@@ -446,11 +446,11 @@ describe('Step D.7: core/deepseek-net.js — контракт модуля NETWO
       expect(KERNEL_SRC).not.toContain(l);
     });
     // надгробие на месте, заголовков секций 11/12 в ядре больше нет
-    expect(KERNEL_SRC).toContain('// ===== Step D.7: K9 (NETWORK) вынесен в core/deepseek-net.js =====');
+    expect(KERNEL_SRC).toContain('// ===== Step D.7: K9 (NETWORK) вынесен в core/deepseek/deepseek-net.js =====');
     expect(KERNEL_SRC).not.toContain('// ===== СЕКЦИЯ 11: ПЕРЕХВАТ FETCH');
     expect(KERNEL_SRC).not.toContain('// ===== СЕКЦИЯ 12: ПЕРЕХВАТ XHR');
     // К9 вырезан из ядра непрерывно: соседи (K8-надгробие D.3 и СЕКЦИЯ 14) не тронуты
-    expect(KERNEL_SRC).toContain('// ===== Step D.3: K8 (REFETCH/URL-гигиена) вынесен в core/deepseek-refetch.js =====');
+    expect(KERNEL_SRC).toContain('// ===== Step D.3: K8 (REFETCH/URL-гигиена) вынесен в core/deepseek/deepseek-refetch.js =====');
     expect(KERNEL_SRC).toContain('// ===== СЕКЦИЯ 14: ФИНАЛ =====');
     // объявления-оригиналы и состояние копилок ОСТАЛИСЬ в ядре
     KERNEL_KEPT.forEach(function (line) {
@@ -603,27 +603,27 @@ describe('Step D.7: core/deepseek-net.js — контракт модуля NETWO
 
   test('S5: проводка — js[] после emit и перед ядром, id -v12 + unregister -v10/-v11, helper', function () {
     // модуль строго перед ядром и строго после emit
-    expect(DS.SOURCES.indexOf('core/deepseek-net.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-intercept.js'));
-    expect(DS.SOURCES.indexOf('core/deepseek-emit.js'))
-      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek-net.js'));
-    expect(DS.MODULES).toContain('core/deepseek-net.js');
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-net.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-intercept.js'));
+    expect(DS.SOURCES.indexOf('core/deepseek/deepseek-emit.js'))
+      .toBeLessThan(DS.SOURCES.indexOf('core/deepseek/deepseek-net.js'));
+    expect(DS.MODULES).toContain('core/deepseek/deepseek-net.js');
     // регистрация ядра: id -v11, снятие -v10, js[] с модулем, лог (v11)
     expect(KERNEL_SRC).toContain('aiCmDeepseekNet');
     // 7.1: регистрация в core/platforms/registry.json (SSOT).
     const DR = require('../helpers/deepseek-registration.js');
     const ds = DR.descriptor();
     expect(ds).toBeTruthy();
-    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v12');
+    expect(ds.registrationId).toBe('ai-cm-deepseek-intercept-v13');
     expect(ds.scripts).toEqual(DR.SCRIPTS);
-    expect(ds.unregisterIds).toEqual(['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11']);
+    expect(ds.unregisterIds).toEqual(['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11', 'ai-cm-deepseek-intercept-v12']);
     // P2-4: ZIP собирает tools/package-chrome.mjs из dist/; текстовый счётчик
     // MAIN-world в release.yml больше не дублируется — источник истины build.mjs/background.
     const yml = DS.readSource('.github/workflows/release.yml');
     expect(yml).toContain('node tools/package-chrome.mjs');
     expect(yml).not.toContain('40 MAIN-world');
     // модуль: UTF-8 без BOM, LF, хвостовой \n; каркас
-    const buf = require('fs').readFileSync(require('path').join(DS.ROOT, 'core/deepseek-net.js'));
+    const buf = require('fs').readFileSync(require('path').join(DS.ROOT, 'core/deepseek/deepseek-net.js'));
     expect(buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF).toBe(false);
     expect(MODULE_SRC.indexOf('\r')).toBe(-1);
     expect(MODULE_SRC.endsWith('\n')).toBe(true);
