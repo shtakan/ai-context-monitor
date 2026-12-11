@@ -279,7 +279,7 @@ describe('O-7/Qwen R3: DeepSeek не задет — OFF/ON прежние (D-O41
     expect(msgs[1].reasoning).toBeUndefined();
     expect(msgs[1].hiddenReasoning).toBeUndefined();
     const txt = txtOf(msgs, 'deepseek');
-    expect(txt).toBe('вопрос\n\n' + ANSWER);
+    expect(txt).toBe('USER:\nвопрос\n\nASSISTANT:\n' + ANSWER);
     expect(countOccurrences(txt, '[REASONING]')).toBe(0);
   });
 
@@ -291,7 +291,7 @@ describe('O-7/Qwen R3: DeepSeek не задет — OFF/ON прежние (D-O41
     expect(msgs[1].reasoning).toBeUndefined();
     expect(msgs[1].hiddenReasoning).toBeUndefined();         // служебное поле снято OFF-путём
     const txt = txtOf(msgs, 'deepseek');
-    expect(txt).toBe('вопрос\n\n' + ANSWER);
+    expect(txt).toBe('USER:\nвопрос\n\nASSISTANT:\n' + ANSWER);
     expect(countOccurrences(txt, '[REASONING]')).toBe(0);
     expect(txt).not.toContain(REASONING);
   });
@@ -301,7 +301,7 @@ describe('O-7/Qwen R3: DeepSeek не задет — OFF/ON прежние (D-O41
     expect(msgs[1].hiddenReasoning).toBeUndefined();          // служебное поле уже в тексте
     expect(msgs[1].text).toBe(SECTIONED);
     const txt = txtOf(msgs, 'deepseek');
-    expect(txt).toBe('вопрос\n\n' + SECTIONED);
+    expect(txt).toBe('USER:\nвопрос\n\nASSISTANT:\n' + SECTIONED);
     expect(countOccurrences(txt, '[REASONING]')).toBe(1);
     expect(countOccurrences(txt, '[ANSWER]')).toBe(1);
   });
@@ -329,7 +329,10 @@ describe('O-7/Qwen R4: ChatGPT/Gemini/Claude/Perplexity/GSA — OFF и ON бай
       const txtOff = txtOf(off, site);
       const txtOn = txtOf(on, site);
       expect(txtOn).toBe(txtOff);
-      expect(txtOff).toBe('вопрос ' + site + '\n\nответ ' + site);
+      const rolesMarked = (site === 'gemini' || site === 'deepseek');
+      expect(txtOff).toBe(rolesMarked
+        ? ('USER:\nвопрос ' + site + '\n\nASSISTANT:\nответ ' + site)
+        : ('вопрос ' + site + '\n\nответ ' + site));
       expect(countOccurrences(txtOff, '[REASONING]')).toBe(0);
 
       const mdOff = normStamp(mdOf(off, site, site));

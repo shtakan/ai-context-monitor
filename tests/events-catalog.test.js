@@ -76,6 +76,7 @@ describe('P2-3: AI_CM_EVENTS — проводной контракт', function 
       deepseekNetSync: 'ai-cm-deepseek-net-sync',
       deepseekNetSyncDone: 'ai-cm-deepseek-net-sync-done',
       deepseekSettingsCaptured: 'ai-cm-deepseek-settings-captured',
+      deepseekSseFinished: 'ai-cm-deepseek-sse-finished',
       deepseekStreamFlush: 'ai-cm-deepseek-stream-flush',
       deepseekStreamProbe: 'ai-cm-deepseek-stream-probe',
       deepseekStreamProbeResponse: 'ai-cm-deepseek-stream-probe-response',

@@ -59,6 +59,10 @@ export const AI_CM_EVENTS = {
   /** Состояние лоадера. */
   loaderState: 'ai-cm-loader-state',
 
+  // ---- DeepSeek ----
+  /** Конец SSE-стрима DeepSeek; net-слой дозапрашивает историю при live-вложениях (D3). */
+  deepseekSseFinished: 'ai-cm-deepseek-sse-finished',
+
   // ---- Qwen ----
   /** Восстановленный provider input Qwen (F5/SPA). */
   qwenProviderUsage: 'ai-cm-qwen-provider-usage',

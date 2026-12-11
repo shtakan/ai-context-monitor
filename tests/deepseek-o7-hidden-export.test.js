@@ -509,7 +509,7 @@ describe('O-7 D1: тумблер ON — reasoning и инъекции DeepSeek++
   test('txt: буквальные байты сырого режима (преамбула, тул-схема, маркеры, reasoning)', () => {
     const txt = Builders.buildTxtFromHistory(historyFrom(ds, emitNetworkOn(ds)));
     expect(typeof txt).toBe('string');
-    expect(txt).toBe(INJECTED_USER_TEXT + '\n\n' + NETWORK_ASSISTANT_TEXT);   // текст КАК ЕСТЬ
+    expect(txt).toBe('USER:\n' + INJECTED_USER_TEXT + '\n\nASSISTANT:\n' + NETWORK_ASSISTANT_TEXT);   // текст КАК ЕСТЬ, роли размечены
     expect(txt).toContain(MEMORY_PREAMBLE);
     expect(txt).toContain('Tool call format reminder:');
     expect(txt).toContain(START);
@@ -618,7 +618,7 @@ describe('O-7 D2: тумблер OFF — только вопросы и отве
   test('OFF: буквальный байтовый пин txt (DeepSeek без reasoning, сетевой путь) — вопрос и ответ', () => {
     const txt = Builders.buildTxtFromHistory(historyFrom(PLATFORMS_OFF[2], emitNetworkOff(PLATFORMS_OFF[2])));
     // видимый вопрос пользователя + ответ хода: секций reasoning и инъекций нет
-    expect(txt).toBe(VISIBLE_USER_TEXT + '\n\n' + ANSWER_TEXT);
+    expect(txt).toBe('USER:\n' + VISIBLE_USER_TEXT + '\n\nASSISTANT:\n' + ANSWER_TEXT);
     ['[REASONING]', '[ANSWER]', REASONING_TEXT, 'deepseek-pp', 'Existing memories:',
       'Tool call format reminder:'].forEach(function (needle) {
       expect([needle, txt.indexOf(needle)]).toEqual([needle, -1]);
@@ -796,7 +796,7 @@ describe('O-7 S3/S4/S5: OFF-путь убирает [TOOL_RESULTS] и XML-выз
     expect(txt).toContain('Continue answering based on the tool results above.');
     expect(txt).toContain('<browser_type>');
     expect(txt).toContain('<browser_evaluate_script>');
-    expect(txt).toBe(ARTIFACT_TOOL_RESULTS_USER + '\n\n' + ARTIFACT_ASSISTANT_RAW);
+    expect(txt).toBe('USER:\n' + ARTIFACT_TOOL_RESULTS_USER + '\n\nASSISTANT:\n' + ARTIFACT_ASSISTANT_RAW);
   });
 
   test('S3: user-ход из одних тул-результатов (+ необязательный хвост) распознаётся, смешанный — нет', () => {
@@ -1128,10 +1128,10 @@ describe('O-7 capture: hidden-пометки в базе', () => {
     const e = makeEmitter({ baseSeen: false, adapter: bootDeepSeekAdapter() });
     e.offline();
     const offTxt = Builders.buildTxtFromHistory(historyFrom(PLATFORMS[2], e.run([])));
-    expect(offTxt).toBe(DOM_ANSWER_TEXT);
+    expect(offTxt).toBe('ASSISTANT:\n' + DOM_ANSWER_TEXT);
     e.online();
     const onTxt = Builders.buildTxtFromHistory(historyFrom(PLATFORMS[2], e.run([])));
-    expect(onTxt).toBe('[REASONING]\nпроверю цены.\n\n[ANSWER]\n' + DOM_ANSWER_TEXT);
+    expect(onTxt).toBe('ASSISTANT:\n[REASONING]\nпроверю цены.\n\n[ANSWER]\n' + DOM_ANSWER_TEXT);
   });
 
   test('normalizeExportMessages несёт hiddenReasoning рядом с текстом (в text не входит)', () => {

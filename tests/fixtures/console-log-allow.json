@@ -98,9 +98,9 @@
       "file": "utils/export-text-builders.ts",
       "category": "always-visible",
       "lines": [
-        298,
-        815,
-        893
+        306,
+        823,
+        901
       ],
       "reason": "Логи экспорта (txt-roles, download trigger, download-blocked) — по контракту utils/debug.ts остаются видимыми всегда."
     },

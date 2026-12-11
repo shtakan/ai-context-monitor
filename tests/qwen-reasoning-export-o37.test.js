@@ -247,10 +247,11 @@ describe('O-37 C-R: DeepSeek и пять прочих платформ не за
 
   test('сборщики: поле захвата у шести платформ секций не создаёт (R1)', () => {
     ['chatgpt', 'gemini', 'deepseek', 'claude', 'perplexity', 'google_search'].forEach(function (site) {
+      const rolesMarked = (site === 'gemini' || site === 'deepseek');
       const txt = Builders.buildTxtFromHistory({
         site: site, messages: [{ role: 'assistant', text: ANSWER, hiddenReasoning: REASONING }]
       });
-      expect(txt).toBe(ANSWER);
+      expect(txt).toBe(rolesMarked ? ('ASSISTANT:\n' + ANSWER) : ANSWER);
       expect(txt).not.toContain('[REASONING]');
       const md = Builders.buildMdFromHistory({ site: site, messages: [{ role: 'assistant', text: ANSWER, hiddenReasoning: REASONING }] }, 'X');
       expect(md).not.toContain('[REASONING]');

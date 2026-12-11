@@ -271,7 +271,7 @@ describe('O-39 D2: не-Gemini ветка дедупа — mp.reasoning сохр
       { role: 'assistant', text: ANSWER }
     ]);
     expect(Object.prototype.hasOwnProperty.call(res.messages[1], 'reasoning')).toBe(false);
-    expect(w.txt(res.messages, 'deepseek')).toBe(QUESTION + '\n\n' + ANSWER);
+    expect(w.txt(res.messages, 'deepseek')).toBe('USER:\n' + QUESTION + '\n\nASSISTANT:\n' + ANSWER);
   });
 
   test('D2/разделение ответственности: рендер НЕ гейтит платформу — инвариант держит путь записи', () => {
@@ -363,7 +363,7 @@ describe('O-39 R1/R2: прочие платформы — ключ reasoning н�
     expect(Object.prototype.hasOwnProperty.call(msgs[1], 'reasoning')).toBe(false);
     expect(msgs[1].reasoning).toBeUndefined();
     expect(w.history(inp.texts, inp.detail).length).toBe(2);
-    expect(w.txt(msgs, 'deepseek')).toBe(QUESTION + '\n\n' + ANSWER);
+    expect(w.txt(msgs, 'deepseek')).toBe('USER:\n' + QUESTION + '\n\nASSISTANT:\n' + ANSWER);
   });
 
   test('R2 шесть прочих платформ: ни поля, ни секции (сеть и DOM-фолбэк)', () => {
@@ -576,7 +576,7 @@ describe('O-39 D6: стадия формирования базы (content.js) �
     msgs.forEach(function (m) {
       expect(Object.prototype.hasOwnProperty.call(m, 'reasoning')).toBe(false);
     });
-    expect(w.txt(msgs, 'deepseek')).toBe(QUESTION + '\n\n' + ANSWER);
+    expect(w.txt(msgs, 'deepseek')).toBe('USER:\n' + QUESTION + '\n\nASSISTANT:\n' + ANSWER);
   });
 });
 

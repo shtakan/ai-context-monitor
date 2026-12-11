@@ -109,7 +109,7 @@ describe('options.ts — txt-экспорт (эталон) в попапе', () 
       reader.onload = () => resolve(reader.result);
       reader.readAsText(blob);
     });
-    expect(text).toBe('вопрос\n\nответ\nс новой строки');
+    expect(text).toBe('USER:\nвопрос\n\nASSISTANT:\nответ\nс новой строки');
   });
 
   test('кнопка disabled, когда истории для активной вкладки нет', () => {

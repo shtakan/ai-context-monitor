@@ -33,6 +33,13 @@ const P = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipe
 const Builders = require('./helpers/load-esm.js').loadEsmGlobal('utils/export-text-builders.ts', 'AiCmExportBuilders');
 const buildReferenceText = require('./helpers/load-esm.js').loadEsm('utils/buildReferenceText.ts');
 
+// TXT с маркерами ролей (Gemini/DeepSeek теперь в TXT_ROLE_MARKER_SITES).
+function txtWithRoles(list) {
+  return list.map(function (m) {
+    return (m.role === 'user' ? 'USER:' : 'ASSISTANT:') + '\n' + buildReferenceText([m]);
+  }).join('\n\n');
+}
+
 const ROOT = path.join(__dirname, '..');
 const MGR_SRC = read('core/export-manager.ts');
 
@@ -65,9 +72,9 @@ describe('Two-Tier D4: txt Gemini — метка первой строкой, т
     expect(txt.split('\n')[0]).toBe(LIVE);
   });
 
-  test('D4b: под меткой — ровно одна пустая строка и прежний «эталон»', function () {
+  test('D4b: под меткой — пустая строка и эталон с маркерами ролей', function () {
     const txt = Builders.buildTxtFromHistory({ site: 'gemini', sourceTier: LIVE, messages: MESSAGES });
-    expect(txt).toBe(LIVE + '\n\n' + buildReferenceText(MESSAGES));
+    expect(txt).toBe(LIVE + '\n\n' + txtWithRoles(MESSAGES));
   });
 
   test('D4c: пустая история — файла нет (метка не «оживляет» пустой файл)', function () {
@@ -94,10 +101,10 @@ describe('Two-Tier D5: txt не-Gemini — гейт по site, метка не �
   });
 });
 
-describe('Two-Tier D6: txt Gemini без метки (undefined) — байты прежние', function () {
-  test('D6a: метки нет, файл равен «эталону»', function () {
+describe('Two-Tier D6: txt Gemini без tier-метки — роли размечены', function () {
+  test('D6a: tier-метки нет, роли USER/ASSISTANT на месте', function () {
     const txt = Builders.buildTxtFromHistory({ site: 'gemini', messages: MESSAGES });
-    expect(txt).toBe(buildReferenceText(MESSAGES));
+    expect(txt).toBe(txtWithRoles(MESSAGES));
   });
 
   test('D6b: ни один литерал метки не появился', function () {

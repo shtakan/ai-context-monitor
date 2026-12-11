@@ -367,7 +367,7 @@ describe('D-O41 Q3/Q4: DeepSeek — force-exclude; Gemini и прочие — а
     expect(msgs[1].text).toBe(ANSWER);                                  // stripReasoningSections OFF-пути
     expect(msgs[1].reasoning).toBeUndefined();
     const txt = txtOf(msgs, 'deepseek');
-    expect(txt).toBe(QUESTION + '\n\n' + ANSWER);
+    expect(txt).toBe('USER:\n' + QUESTION + '\n\nASSISTANT:\n' + ANSWER);
     expect(countOccurrences(txt, '[REASONING]')).toBe(0);
     expect(txt).not.toContain(REASONING);
     // ON-путь того же источника (include) — секции на месте
@@ -419,7 +419,7 @@ describe('D-O41 D2: OFF без reasoning в источнике — секций 
     expect(msgs[0].hiddenReasoning).toBeUndefined();
     expect(msgs[0].reasoning).toBeUndefined();
     const txt = txtOf(msgs, 'deepseek');
-    expect(txt).toBe(ANSWER);
+    expect(txt).toBe('ASSISTANT:\n' + ANSWER);
     expect(countOccurrences(txt, '[REASONING]')).toBe(0);
     expect(countOccurrences(txt, REASONING)).toBe(0);
   });
@@ -554,7 +554,7 @@ describe('D-O41 R3: Gemini/AI Studio байтово прежний при ON и 
     const off = makeEmitter({ site: 'gemini' }).run(GEMINI, false);
     const on = makeEmitter({ site: 'gemini' }).run(GEMINI, true);
     expect(P.hasReasoningInSource(GEMINI)).toBe(false);
-    expect(txtOf(off, 'gemini')).toBe('Вопрос Gemini\n\nОтвет Gemini');
+    expect(txtOf(off, 'gemini')).toBe('USER:\nВопрос Gemini\n\nASSISTANT:\nОтвет Gemini');
     expect(txtOf(on, 'gemini')).toBe(txtOf(off, 'gemini'));
     expect(countOccurrences(txtOf(off, 'gemini'), '[REASONING]')).toBe(0);
   });

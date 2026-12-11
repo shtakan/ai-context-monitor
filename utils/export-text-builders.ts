@@ -160,7 +160,7 @@ export function markersMessageTextWithReasoning(msg: ExportMessage | null | unde
 // [REASONING]/[ANSWER] ниже), поэтому _locales не трогаются.
 // ===========================================================================
 /** @type {string[]} сайты с txt-маркерами роли */
-var TXT_ROLE_MARKER_SITES = ['qwen'];
+var TXT_ROLE_MARKER_SITES = ['qwen', 'gemini', 'deepseek'];
 /**
  * Роли-маркеры включает РОВНО тот сайт, чей живой источник — DOM-адаптер (qwen).
  * @param {ExportHistory} history история экспорта
@@ -170,6 +170,14 @@ export function isTxtRoleMarkerHistory(history: ExportHistory | null | undefined
   try {
     var site = String((history && history.site) || '').toLowerCase();
     return TXT_ROLE_MARKER_SITES.indexOf(site) !== -1;
+  } catch (e) { return false; }
+}
+/** MD-стиль Qwen Studio ('### USER') остаётся только у qwen: добавление сайтов в
+ *  TXT-список не должно менять MD-контракт Gemini/DeepSeek. */
+export function isMdRoleMarkerHistory(history: ExportHistory | null | undefined): boolean {
+  try {
+    var site = String((history && history.site) || '').toLowerCase();
+    return site === 'qwen';
   } catch (e) { return false; }
 }
 /**
@@ -419,7 +427,7 @@ export function buildTxtFromHistory(history: ExportHistory): string {
   // hiddenReasoning, а базой текста служит messageTextForMarkers (.text, иначе .content) —
   // ровно то, что рендерит renderReferenceTextWithRoleMarkers.
   var forTxt = kept.map(function (m) {
-    var text = marked ? markersMessageTextWithReasoning(m, true) : messageTextWithReasoning(m);
+    var text = marked ? markersMessageTextWithReasoning(m, String(site).toLowerCase() === 'qwen') : messageTextWithReasoning(m);
     if (!m || typeof m !== 'object' || text === m.text) return m;
     var copy = {} as ExportMessage;
     for (var k in m) {
@@ -574,7 +582,7 @@ export function buildMdFromHistory(history: ExportHistory, platform?: string): s
   // экспорта Qwen Studio) и та же контейнер-чистка, что у txt: узлы-контейнеры всего чата
   // в md давали ту же «стену» (живой артефакт 21:03). Прочие платформы: прежние
   // локализованные заголовки и прежний массив сообщений 1:1 (R1) — ни одного нового байта.
-  var mdMarked = isTxtRoleMarkerHistory(h);
+  var mdMarked = isMdRoleMarkerHistory(h);
   /** @type {Array} сообщения истории для md */
   var messages = Array.isArray(h.messages) ? h.messages : [];
   if (mdMarked) messages = dropContainerMessages(messages);
