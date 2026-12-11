@@ -1,0 +1,19 @@
+{
+  "step": "G9",
+  "title": "New / empty chat (Gemini)",
+  "date": "2026-12-11",
+  "state": {
+    "url": "/app",
+    "convId": "",
+    "turns": 0,
+    "widget": "—",
+    "editor": "ql-editor, aria-label 'Введите запрос для Gemini'"
+  },
+  "checks": {
+    "turnsZero": true,
+    "widgetInitial": true,
+    "composerReady": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

@@ -81,3 +81,21 @@ G4 (вложения: текст включён в секцию) PASS, G6 (SPA: 
 
 Проверка: `baseLen 604`, `baseComplete=true`, `lowConf=false`, маркеры в базе,
 экспорт без `partial`.
+
+Итог smoke:
+
+| Шаг | Результат |
+| --- | --- |
+| G0 регистрация v20 (6.1) | PASS |
+| G1 холодная история (132 хода) | PASS |
+| G2 live-SSE | PASS |
+| G3 reasoning | N/A — Gemini в этом сценарии не отдаёт reasoning-блок в payload |
+| G4 вложения (текст в секции) | PASS |
+| G5 длинная история | PASS (132 хода, reachedStart) |
+| G6 SPA-переключение | PASS (после фикса D1) |
+| G7 экспорт JSON/MD/TXT | PASS (TXT без маркеров ролей — легаси-контракт) |
+| G8 F5 | PASS |
+| G9 пустой чат | PASS |
+| G10 cross-platform | PASS |
+
+Evidence: `docs/acceptance/2026-12-11-gemini-smoke/`.

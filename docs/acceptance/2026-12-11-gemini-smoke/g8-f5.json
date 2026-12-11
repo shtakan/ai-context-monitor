@@ -1,0 +1,34 @@
+{
+  "step": "G8",
+  "title": "F5 restore (Gemini)",
+  "date": "2026-12-11",
+  "scenarios": [
+    {
+      "chat": "e292103e-<redacted> (132 turns)",
+      "before": { "turns": 132, "baseCount": 132, "pct": "37.9%" },
+      "afterF5": {
+        "turns": 132,
+        "baseCount": 132,
+        "ordered": 132,
+        "uniqueTurns": 132,
+        "pct": "37.9%",
+        "reachedStart": true,
+        "loaderDone": true,
+        "lowConfidence": false
+      }
+    },
+    {
+      "chat": "74bb0ed9-<redacted> (4 turns + file)",
+      "afterF5": { "baseLen": 604, "baseComplete": true, "filesTexts": 1, "fileMarkerInExport": 1 }
+    }
+  ],
+  "checks": {
+    "turnsNotReduced": true,
+    "noDuplicates": true,
+    "pctRestored": true,
+    "fileSectionRestored": true,
+    "completenessRestored": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

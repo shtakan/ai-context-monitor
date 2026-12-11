@@ -1,0 +1,25 @@
+{
+  "step": "G10",
+  "title": "Cross-platform sanity (Gemini smoke)",
+  "date": "2026-12-11",
+  "method": "SW probe allRegistrationIds from wave 6.1 + Qwen evidence",
+  "registrations": [
+    "ai-cm-pdf-bytes-v1",
+    "ai-cm-page-intercept",
+    "ai-cm-deepseek-intercept-v12",
+    "ai-cm-claude-intercept",
+    "ai-cm-perplexity-intercept",
+    "ai-cm-google-search-intercept",
+    "ai-cm-qwen-intercept-v5",
+    "ai-cm-gemini-intercept-v20",
+    "ai-cm-aistudio-intercept-v2"
+  ],
+  "checks": {
+    "geminiV20Present": true,
+    "qwenV5Intact": true,
+    "otherPlatformsIntact": true,
+    "versionUnchanged": "2.4.7"
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}
