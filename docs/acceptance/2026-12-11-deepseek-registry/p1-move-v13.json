@@ -1,0 +1,51 @@
+{
+  "step": "7.2",
+  "title": "DeepSeek cluster moved into core/deepseek/",
+  "date": "2026-12-11",
+  "commit": "148a437",
+  "changes": [
+    "11 files moved: core/deepseek-*.js -> core/deepseek/deepseek-*.js",
+    "registry scripts[] -> core/deepseek/deepseek-*.js",
+    "registrationId v12 -> v13; v12 added to unregisterIds (v10/v11 kept)",
+    "architecture-lint: DeepSeek flats removed from PLATFORM_FLAT_GRANDFATHERED",
+    "path references rewritten in product/tests/tools (66 files)",
+    "test helper readSource resolves bare names into core/deepseek/"
+  ],
+  "probe": {
+    "schema": "ai-cm/deepseek-registry-probe@1",
+    "allPassed": true,
+    "checks": {
+      "singleRegistration": true,
+      "idV13": true,
+      "matchesDeepseek": true,
+      "scriptsExactOrder": true,
+      "worldMain": true,
+      "runAtDocumentStart": true,
+      "allFramesFalse": true,
+      "oldDeepseekIdsAbsent": true,
+      "qwenV5Intact": true,
+      "geminiV21Intact": true
+    },
+    "deepseek": {
+      "id": "ai-cm-deepseek-intercept-v13",
+      "scripts": 12,
+      "world": "MAIN",
+      "runAt": "document_start",
+      "allFrames": false
+    }
+  },
+  "pageCheck": {
+    "host": "chat.deepseek.com",
+    "widgetPct": "0.2%",
+    "model": "DeepSeek V4.1 Flash",
+    "source": "live (сеть/DOM)"
+  },
+  "gates": {
+    "jest": "344 suites / 5139 passed",
+    "architectureLint": "0 violations",
+    "build": "ok",
+    "genCheck": "OK (3 platforms)"
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

@@ -30,6 +30,14 @@
 
 ### 7.2 — перенос кластера
 
+**Статус: PASS 2026-12-11** (commit `148a437`). Evidence:
+`docs/acceptance/2026-12-11-deepseek-registry/p1-move-v13.json`.
+
+- 11 файлов в `core/deepseek/`, scripts[] обновлены, id `v12 → v13`, v12 в unregisterIds;
+- lint: DeepSeek убран из flat-grandfathered, 0 нарушений;
+- probe: v13, 12 скриптов, старые id сняты, Qwen/Gemini целы;
+- страница DeepSeek: виджет 0.2%, live.
+
 - `core/deepseek-*.js` → `core/deepseek/`, обновить scripts[].
 - Смена путей ⇒ бамп id v12 → v13, v12 в unregisterIds.
 - Архитектурный lint: убрать DeepSeek из flat-grandfathered.
