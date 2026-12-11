@@ -642,28 +642,15 @@ describe('Phase 3 шаг 13.3: D-пины — API, размещение связ
 });
 
 describe('Phase 3 шаг 13.3: S-пины проводки модуля', () => {
-  test('S1: регистрация в core/background.ts — id -v20, модуль между archive и ядром, -v18 снят', () => {
-    const bg = readFile('core/background.ts');
-    expect(bg).toContain("'ai-cm-gemini-intercept-v20'");
-    expect(bg).toContain("'core/gemini-oracle.js'");
-    // js[] собран ровно в этом порядке: … files → overlay → archive → oracle → ядро
-    expect(bg).toContain("'core/gemini-sse.js', 'core/pagination/pagination.js', 'core/gemini-loader-scroll.js', 'core/gemini-files.js', 'core/gemini-payload.js', 'core/gemini-ingest.js', 'core/gemini-overlay.js', 'core/gemini-archive.js', 'core/gemini-oracle.js', 'core/gemini-diag-dump.js', 'core/gemini-spa-lifecycle.js', 'core/gemini-active-refresh.js', 'core/gemini-state.js', 'core/gemini-intercept.js'");
-    // модуль обязан грузиться РАНЬШЕ ядра: ядро связывает его при своей загрузке
-    expect(bg.indexOf("'core/gemini-archive.js'")).toBeLessThan(bg.indexOf("'core/gemini-oracle.js'"));
-    expect(bg.indexOf("'core/gemini-oracle.js'")).toBeLessThan(bg.indexOf("'core/gemini-intercept.js'"));
-    // MV3 не перечитывает js[] под существующим id — прежний id обязан быть снят
-    expect(bg).toContain("'ai-cm-gemini-intercept-v11'");
-    expect(bg).toContain("'ai-cm-gemini-intercept-v10'");
-    expect(bg).toContain("'ai-cm-gemini-intercept-v9'");
-    // лог регистрации бампнут вместе с id и стоит рядом со своей регистрацией
-    expect(bg).toContain('(v20) зарегистрирован');
-    expect(bg).not.toContain('(v11) зарегистрирован');
-    expect(bg.indexOf("await registerSafe('ai-cm-gemini-intercept-v20'"))
-      .toBeLessThan(bg.indexOf('(v20) зарегистрирован'));
-    // P2-4: ZIP собирает tools/package-chrome.mjs из dist/; текстовый счётчик
-    // MAIN-world в release.yml больше не дублируется — источник истины build.mjs/background.
-    const yml = readFile('.github/workflows/release.yml');
-    expect(yml).toContain('node tools/package-chrome.mjs');
+  test('S1: registry SSOT - id -v20, module order, old ids unregistered', () => {
+    const reg = require(path.join(__dirname, '..', '..', 'core', 'platforms', 'registry.json'));
+    const g = reg.platforms.find((p) => p.id === 'gemini');
+    expect(g).toBeTruthy();
+    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v20');
+    expect(g.scripts).toContain('core/gemini-oracle.js');
+    expect(g.scripts.indexOf('core/gemini-archive.js')).toBeLessThan(g.scripts.indexOf('core/gemini-oracle.js'));
+    expect(g.scripts.indexOf('core/gemini-oracle.js')).toBeLessThan(g.scripts.indexOf('core/gemini-intercept.js'));
+    expect(g.unregisterIds).toContain('ai-cm-gemini-intercept-v11');
   });
 
   test('S2: bind-контракт полон — 32 имени (10 fn + 10 rw + 12 ro), ни одной потерянной привязки', () => {

@@ -895,10 +895,15 @@ describe('R2: протокол ожидания и сброс', function () {
 });
 
 describe('R2: связка с перехватчиком/background', function () {
-  test('background регистрирует gemini-files перед ingest, версия v20', function () {
-    const bg = read('core/background.ts');
-    expect(bg).toContain("'core/gemini-files.js', 'core/gemini-payload.js', 'core/gemini-ingest.js'");
-    expect(bg).toContain("'ai-cm-gemini-intercept-v20'");
+  test('S1: registry SSOT - id -v20, module order, old ids unregistered', () => {
+    const reg = require(path.join(__dirname, '..', '..', 'core', 'platforms', 'registry.json'));
+    const g = reg.platforms.find((p) => p.id === 'gemini');
+    expect(g).toBeTruthy();
+    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v20');
+    expect(g.scripts).toContain('core/gemini-files.js');
+    expect(g.scripts.indexOf('core/gemini-files.js')).toBeLessThan(g.scripts.indexOf('core/gemini-ingest.js'));
+    expect(g.scripts.indexOf('core/gemini-files.js')).toBeLessThan(g.scripts.indexOf('core/gemini-intercept.js'));
+    expect(g.unregisterIds).toContain('ai-cm-gemini-intercept-v19');
   });
 
   test('дренаж очереди разрешён для gemini', function () {

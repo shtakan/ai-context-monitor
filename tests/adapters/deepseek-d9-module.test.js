@@ -730,7 +730,9 @@ describe('Step D.9: core/deepseek-sse.js — контракт модуля SSE (
     expect(bg).toContain("unregisterContentScripts({ ids: ['ai-cm-deepseek-intercept-v10', 'ai-cm-deepseek-intercept-v11'] })");
     // id -v12 встречается ровно 4 раза (шапка + guard + registerSafe + id),
     // -v11 — в шапке-ссылке и в unregister, -v10 — только в unregister
-    expect((bg.match(/ai-cm-deepseek-intercept-v12/g) || [])).toHaveLength(4);
+    // 3 упоминания: guard, unregister-list и registerSafe. Четвёртое (комментарий
+    // Gemini-блока про прецедент DeepSeek) уехало в registry при clean core 6.1.
+    expect((bg.match(/ai-cm-deepseek-intercept-v12/g) || [])).toHaveLength(3);
     expect((bg.match(/ai-cm-deepseek-intercept-v11/g) || [])).toHaveLength(1);
     expect((bg.match(/ai-cm-deepseek-intercept-v10/g) || [])).toHaveLength(1);
     // лог DeepSeek без «(vN)»-формы: скобочную форму глобально запрещают Gemini-пины

@@ -60,7 +60,7 @@
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-archive-module.test.js": {
-    "count": 45,
+    "count": 32,
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-attachment-architecture.test.js": {
@@ -72,7 +72,7 @@
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-files-module.test.js": {
-    "count": 14,
+    "count": 11,
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-h13-inner-cursor.test.js": {
@@ -80,7 +80,7 @@
     "reason": "legacy-pin"
   },
   "tests/adapters/gemini-ingest-module.test.js": {
-    "count": 36,
+    "count": 26,
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-loader-fired-after-await.test.js": {
@@ -100,7 +100,7 @@
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-oracle-module.test.js": {
-    "count": 40,
+    "count": 28,
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-overlay-gate.test.js": {
@@ -108,7 +108,7 @@
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-overlay-module.test.js": {
-    "count": 35,
+    "count": 23,
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-overlay-ui-timeout.test.js": {
@@ -116,7 +116,7 @@
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-pagination-module.test.js": {
-    "count": 18,
+    "count": 10,
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-scroll-stall-fix.test.js": {
@@ -504,7 +504,7 @@
     "reason": "legacy-pin"
   },
   "tests/qwen-provider-wiring.test.js": {
-    "count": 49,
+    "count": 48,
     "reason": "legacy-pin"
   },
   "tests/qwen-r4-files-only.test.js": {

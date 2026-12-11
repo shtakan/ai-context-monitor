@@ -247,117 +247,12 @@ async function ensureInterceptor() {
       debugLog('log', 'AI Context Monitor: перехватчик ChatGPT зарегистрирован (мир сайта, document_start)');
     }
 
-    // перехватчик Gemini (v2.0, этап 3/3: id сменён на -v2 по решению B; сам кластер
-    // скрытого скролла вынесен на этапе 2/3 в core/gemini-hidden-scroll.js — модуль
-    // обязан идти ПЕРЕД core/gemini-intercept.js).
-    // Phase 3 step 1 (диагностика): кластер DIAG_TOKENS + логи холодного старта вынесены в
-    // core/gemini-diag.js, он идёт ПЕРЕД ядром (после hidden-scroll). Ядро умеет жить без
-    // него (мягкая деградация + лог), поэтому у профилей с уже установленным id -v2
-    // диагностика просто выключится до миграции id — функциональные пути не задеты.
-    // Phase 3 step 5 (rpc): опознание RPC + метаданные запроса (buildActive*/rememberSiteMeta/
-    // captureHeadersFromInit и родственные) вынесены в core/gemini-rpc.js, он идёт ПЕРЕД ядром
-    // (после diag). Ядро тоже умеет жить без него (мягкая деградация + безопасные заглушки).
-    // Почему id сменён, а не переиспользован: MV3 registerContentScripts НЕ перечитывает
-    // js[] под уже существующим id, унаследованным от прежней версии расширения —
-    // без смены id core/gemini-hidden-scroll.js не доехал бы до обновившихся
-    // пользователей (прецедент — DeepSeek, id 'ai-cm-deepseek-intercept-v12' ниже).
-    // Шаг 5 использует ровно тот же приём: id -v3, а прежние -v2 и legacy снимаются ниже.
-    // Шаг 6 (кластер парсеров кадра, core/gemini-parse.js) id НЕ меняет: файл добавлен в js[]
-    // уже зарегистрированного -v3. Для профиля, где -v3 зарегистрирован РАНЬШЕ (например,
-    // после шага 5), Chrome список js[] не перечитает → модуль не подключится, и ядро
-    // деградирует мягко: parseBatchExecute отдаёт пустой список ходов (парсинг выключен
-    // целиком, не только salvage). Лечится перезагрузкой расширения или бампом id.
-    // Phase 3 step 7: бамп -v3 → -v4 ровно по этой причине — core/gemini-parse.js шага 6 не
-    // доезжал до профилей, где -v3 зарегистрирован раньше (Chrome не перечитывает js[]), и
-    // парсинг кадров молча деградировал до заглушки. Новый id гарантирует доставку модуля;
-    // -v3 снимается ниже вместе с -v2 и legacy, чтобы старый пучок (без parse) не жил
-    // параллельно с новым.
-    // Phase 3 step 9: бамп -v4 → -v5 по той же причине — core/gemini-sse.js (SSE-кластер:
-    // перехват fetch/XHR) не доехал бы до профилей, где -v4 зарегистрирован раньше. Здесь
-    // цена ошибки выше, чем у parse: без модуля ядро ставит no-op вместо installNetworkHooks,
-    // то есть перехват сети Gemini выключается ЦЕЛИКОМ (пассивные снимки в ingest не попадают).
-    // Phase 3 step 10: бамп -v5 → -v6 по той же причине — core/pagination/pagination.js
-    // (кластер пагинации и контроля полноты) не доехал бы до профилей, где -v5
-    // зарегистрирован раньше. Без модуля ядро ставит no-op на paginateLoop/finishQuiet/
-    // runCompletenessProbe, поэтому тихая пагинация и независимый probe выключены:
-    // база доезжает активными путями (vf5/лоадер), но полнота больше НЕ доказывается.
-    // Phase 3 step 11: бамп -v6 → -v7 по той же причине — core/gemini-loader-scroll.js
-    // (кластер лоадера полной истории и его автозапуска) не доехал бы до профилей, где -v6
-    // зарегистрирован раньше. Цена ошибки здесь самая высокая из всех шагов: без модуля
-    // ядро ставит no-op на автозапуск лоадера, и скрытый доскролл до начала истории
-    // выключается ЦЕЛИКОМ (ручной запуск из консоли тоже), то есть на длинных чатах база
-    // молча остаётся неполной.
-    // Phase 3 step 12: бамп -v7 → -v8 по той же причине — добавлен core/gemini-ingest.js
-    // (ingest-кластер вынесен из ядра: приём снимков базы, выход снимка, разбор кадра).
-    // Без бампа id у уже установленного расширения Chrome останется прежний registration,
-    // js[] не перечитается, и ядро будет работать без кластера: база молча останется неполной.
-    // Phase 3 step 13.1: бамп -v8 → -v9 по той же причине — добавлен core/gemini-overlay.js
-    // (кластер оверлея вынесен из ядра: палитра под in-app тему сервиса, наблюдатель темы,
-    // постановка и seq-гвардированное снятие оверлея, страховка видимости). Без бампа id у уже
-    // установленного расширения Chrome останется прежний registration, js[] не перечитается,
-    // и ядро будет работать без кластера: оверлей загрузки истории выключается целиком,
-    // а форвардеры aiCmSetScrollOverlay/forceRestoreVisibility возвращают undefined.
-    // Phase 3 step 13.2: бамп -v9 → -v10 по той же причине — добавлен core/gemini-archive.js
-    // (кластер архива вынесен из ядра: приём ходов архива и ленты кэша, оракул archive-complete,
-    // пол архива и сводка объединённой базы для экспорта). Без бампа id у уже установленного
-    // расширения Chrome останется прежний registration, js[] не перечитается, и ядро будет
-    // работать без кластера: архивный ярус выключается целиком, а форвардеры возвращают
-    // null/true/baseSize() — гейты полноты молча теряют T1-архив.
-    // Phase 3 step 13.3: бамп -v10 → -v11 по той же причине — добавлен core/gemini-oracle.js
-    // (оракул полноты вынесен из ядра: floor-confirmed и его debounce, loader-stable-stop с
-    // вложенным stableCheck74, отпечатки краёв базы и мост снимка ходов). Без бампа id у уже
-    // установленного расширения Chrome останется прежний registration, js[] не перечитается,
-    // и ядро будет работать без кластера: floor-confirmed и loader-stable-stop не взводятся,
-    // снапшот ходов пуст, а форвардеры возвращают undefined — полнота молча не подтверждается.
-    // Phase 3 (payload, шаг 1): бамп -v12 → -v13 по той же причине — добавлен
-    // core/gemini-payload.js (структурные предикаты и хелперы payload: фильтры мусора,
-    // сбор вложений и текста хода, карта структуры, скелет непарсящейся страницы).
-    // Модуль грузится ПЕРЕД core/gemini-ingest.js, который получает его функции связкой.
-    // Без модуля ingest собирал бы пустой текст хода и пустой список вложений — база
-    // уезжала бы в экспорт без содержимого, поэтому id обязан смениться.
-    // Phase 3 (SPA-жизненный цикл, шаг 3): бамп -v14 → -v15 — добавлен
-    // core/gemini-spa-lifecycle.js (детектор смены чата checkConvChange: сброс состояния,
-    // инвалидация done-флага, автозапуск лоадера и фолбэк бейджа, плюс патчи
-    // history.pushState/replaceState, popstate и document-scroll). Модуль грузится ПЕРЕД
-    // ядром, ядро связывает его в прежнем месте установки патчей. Без модуля SPA-переход
-    // не сбрасывает состояние и не перезапускает лоадер — база двух чатов смешалась бы.
-    // Phase 3 (активный vf5-дозапрос + emit-обёртка, шаг 4): бамп -v15 → -v16 — добавлен
-    // core/gemini-active-refresh.js (activeRefresh: активный POST на /app/<conv> последними
-    // at/url/headers и стыковка ответа с ingest через aiCmIngestFwd(fromVirtualF5); плюс
-    // sanitizeMessagesForEmit — дедуп массива на выходе эмита). Модуль грузится ПЕРЕД
-    // ядром, ядро связывает его на месте прежнего объявления. Без модуля дозапрос отложен
-    // навсегда (пассив+DOM усечён до видимого окна), а эмит уходит без дедупа.
-    // Phase 3 (ядро состояния, шаг 5): бамп -v16 → -v17 — добавлен core/gemini-state.js
-    // (101 объявление состояния, вынесенное из ядра: сетевые оригиналы, turns-база, пагинация,
-    // оракул, лоадер, архив, оверлей, активность, эпоха чата). Модуль грузится ПЕРЕД ядром, ядро
-    // читает и пишет это состояние через единый объект window.AiCmGeminiState (`with`), без
-    // теневых копий. Без модуля перехватчик не устанавливается — поэтому id обязан смениться.
-    // Phase 3 (единая точка связки, шаг 14): бамп -v17 → -v18 — все 15 связок
-    // «ядро → вынесенный модуль» собраны в одну секцию ядра перед installNetworkHooks();
-    // состав js[] и порядок модулей не изменились, но MV3 не перечитывает js[] под прежним
-    // id, поэтому id обязан смениться, а -v17 снимается в unregister ниже.
-    // Phase 2.2 (сетевой снимок нового чата): бамп -v19 → -v20 — core/gemini-rpc.js
-    // запоминает шаблон активного hNvQHb с ЛЮБОГО batchexecute (в новом чате history-RPC
-    // ещё нет), а ensureActiveMeta добирает at/bl/f.sid из window.WIZ_global_data. Без
-    // бампа id установленное расширение оставило бы старый js[] и виртуальный F5 так и
-    // откладывался бы на новом чате.
-    if (ids.indexOf('ai-cm-gemini-intercept-v20') === -1) {
-      // Снимаем регистрации прежних id: они остались в профиле после обновления и
-      // несли бы старый js[] (без hidden-scroll/diag/rpc/parse/sse) параллельно с новым пучком.
-      // Прежних id может не быть (чистая установка) — поэтому тихий catch без диагностики.
-      try {
-        await chrome.scripting.unregisterContentScripts({ ids: ['ai-cm-gemini-intercept', 'ai-cm-gemini-intercept-v2', 'ai-cm-gemini-intercept-v3', 'ai-cm-gemini-intercept-v4', 'ai-cm-gemini-intercept-v5', 'ai-cm-gemini-intercept-v6', 'ai-cm-gemini-intercept-v7', 'ai-cm-gemini-intercept-v8', 'ai-cm-gemini-intercept-v9', 'ai-cm-gemini-intercept-v10', 'ai-cm-gemini-intercept-v11', 'ai-cm-gemini-intercept-v12', 'ai-cm-gemini-intercept-v13', 'ai-cm-gemini-intercept-v14', 'ai-cm-gemini-intercept-v15', 'ai-cm-gemini-intercept-v16', 'ai-cm-gemini-intercept-v17', 'ai-cm-gemini-intercept-v18', 'ai-cm-gemini-intercept-v19'] });
-      } catch (eUnregGemini) { }
-      await registerSafe('ai-cm-gemini-intercept-v20', {
-        id: 'ai-cm-gemini-intercept-v20',
-        matches: ['https://gemini.google.com/*', 'https://aistudio.google.com/*'],
-        js: ['utils/debug.js', 'utils/messages/turns.js', 'utils/gemini-batchexecute-parser.js', 'utils/gemini-intercept-logic.js', 'core/gemini-hidden-scroll.js', 'core/gemini-diag.js', 'core/gemini-rpc.js', 'core/gemini-parse.js', 'core/gemini-sse.js', 'core/pagination/pagination.js', 'core/gemini-loader-scroll.js', 'core/gemini-files.js', 'core/gemini-payload.js', 'core/gemini-ingest.js', 'core/gemini-overlay.js', 'core/gemini-archive.js', 'core/gemini-oracle.js', 'core/gemini-diag-dump.js', 'core/gemini-spa-lifecycle.js', 'core/gemini-active-refresh.js', 'core/gemini-state.js', 'core/gemini-intercept.js'],
-        runAt: 'document_start',
-        world: 'MAIN',
-        allFrames: false
-      });
-      debugLog('log', 'AI Context Monitor: перехватчик Gemini (v20) зарегистрирован (мир сайта, document_start)');
-    }
+    // Перехватчик Gemini: регистрация переехала в core/platforms/registry.json
+    // (clean core 6.1). id -v20, 22 classic-скрипта, MAIN/document_start, matches:
+    // gemini.google.com + aistudio.google.com. Контракт classic-скриптов (with в
+    // core/gemini-intercept.js) запрещает bundle-entry, поэтому у записи registry
+    // нет поля entry. Любая правка scripts[] требует нового registrationId: MV3 не
+    // перечитывает js[] под уже зарегистрированным id.
 
     // перехватчик DeepSeek (v2: новый id, чтобы Chrome гарантированно перезагрузил
     // обновлённый код — MV3 registerContentScripts не перезаписывает содержимое при

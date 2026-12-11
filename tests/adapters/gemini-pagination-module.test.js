@@ -172,17 +172,14 @@ describe('Phase 3 шаг 10: D-пины маршрутов записи базы
 });
 
 describe('Phase 3 шаг 10: S-пины проводки модуля', () => {
-  test('S1: регистрация в core/background.ts — id -v20, модуль перед ядром, -v18 в unregister', () => {
-    const bg = readFile('core/background.ts');
-    expect(bg).toContain("'ai-cm-gemini-intercept-v6'");
-    expect(bg).toContain("'ai-cm-gemini-intercept-v20'");
-    expect(bg).toContain("'core/pagination/pagination.js'");
-    expect(bg).toContain("'core/gemini-sse.js', 'core/pagination/pagination.js', 'core/gemini-loader-scroll.js', 'core/gemini-files.js', 'core/gemini-payload.js', 'core/gemini-ingest.js', 'core/gemini-overlay.js', 'core/gemini-archive.js', 'core/gemini-oracle.js', 'core/gemini-diag-dump.js', 'core/gemini-spa-lifecycle.js', 'core/gemini-active-refresh.js', 'core/gemini-state.js', 'core/gemini-intercept.js'");
-    // модуль обязан грузиться РАНЬШЕ ядра: ядро связывает его при загрузке
-    expect(bg.indexOf("'core/pagination/pagination.js'")).toBeLessThan(bg.indexOf("'core/gemini-intercept.js'"));
-    // MV3 не перечитывает js[] под существующим id — прежний id обязан быть снят
-    expect(bg).toContain("'ai-cm-gemini-intercept-v5'");
-    expect(bg).toContain("'ai-cm-gemini-intercept-v10'");
+  test('S1: registry SSOT - id -v20, module order, old ids unregistered', () => {
+    const reg = require(path.join(__dirname, '..', '..', 'core', 'platforms', 'registry.json'));
+    const g = reg.platforms.find((p) => p.id === 'gemini');
+    expect(g).toBeTruthy();
+    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v20');
+    expect(g.scripts).toContain('core/pagination/pagination.js');
+    expect(g.scripts.indexOf('core/pagination/pagination.js')).toBeLessThan(g.scripts.indexOf('core/gemini-intercept.js'));
+    expect(g.unregisterIds).toContain('ai-cm-gemini-intercept-v10');
   });
 
   test('S2: bind-контракт полон — ни одна зависимость кластера не потеряна', () => {

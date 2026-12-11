@@ -203,7 +203,9 @@ const MAIN_INTERCEPTS = [
 // дублируются здесь. Qwen — первый пилот; следующие платформы появляются
 // автоматически вместе с записью в core/platforms/registry.json.
 for (const platform of platformRegistry()) {
-  if (!platform.entry) fail(`${PLATFORM_REGISTRY_REL}: ${platform.id}: entry is missing`);
+  // Платформы без entry регистрируются только classic-скриптами (Gemini: with-контракт,
+  // bundle-entry запрещён); их scripts[] всё равно попадают в runtime-файлы ниже.
+  if (!platform.entry) continue;
   if (!MAIN_INTERCEPTS.includes(platform.entry)) MAIN_INTERCEPTS.push(platform.entry);
 }
 

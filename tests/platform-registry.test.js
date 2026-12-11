@@ -48,6 +48,24 @@ describe('platform registry', () => {
     expect(qwen.entry).toBe('core/qwen/intercept.ts');
   });
 
+  test('Gemini-descriptor: classic cluster without entry, 22 scripts, id v20', () => {
+    const report = runCheck();
+    const gemini = report.descriptors.find((p) => p.id === 'gemini');
+    expect(gemini).toBeTruthy();
+    expect(gemini.registrationId).toBe('ai-cm-gemini-intercept-v20');
+    expect(gemini.matches).toEqual([
+      'https://gemini.google.com/*',
+      'https://aistudio.google.com/*',
+    ]);
+    expect(gemini.scripts).toHaveLength(22);
+    expect(gemini.scripts[0]).toBe('utils/debug.js');
+    expect(gemini.scripts[gemini.scripts.length - 1]).toBe('core/gemini-intercept.js');
+    expect(gemini.entry).toBeUndefined();
+    expect(gemini.unregisterIds).toContain('ai-cm-gemini-intercept-v19');
+    expect(gemini.world).toBe('MAIN');
+    expect(gemini.runAt).toBe('document_start');
+  });
+
   test('runtime-слой: descriptor → registration без ручного литерала', () => {
     const report = runCheck();
     const runtime = platformRuntimes(report.descriptors)[0];

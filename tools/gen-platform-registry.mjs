@@ -88,8 +88,10 @@ function loadRegistry() {
     for (const script of p.scripts) {
       if (!scriptSourcePath(script)) fail(`${JSON_REL}: ${p.id}: script source not found for ${script}`);
     }
-    if (typeof p.entry !== 'string' || !/\.(?:ts|js)$/.test(p.entry)) fail(`${JSON_REL}: ${p.id}: invalid entry`);
-    if (!fs.existsSync(abs(p.entry))) fail(`${JSON_REL}: ${p.id}: entry not found: ${p.entry}`);
+    if (p.entry !== undefined) {
+      if (typeof p.entry !== 'string' || !/\.(?:ts|js)$/.test(p.entry)) fail(`${JSON_REL}: ${p.id}: invalid entry`);
+      if (!fs.existsSync(abs(p.entry))) fail(`${JSON_REL}: ${p.id}: entry not found: ${p.entry}`);
+    }
     if (!RUN_AT.has(p.runAt)) fail(`${JSON_REL}: ${p.id}: invalid runAt: ${p.runAt}`);
     if (!WORLD.has(p.world)) fail(`${JSON_REL}: ${p.id}: invalid world: ${p.world}`);
     if (typeof p.allFrames !== 'boolean') fail(`${JSON_REL}: ${p.id}: allFrames must be boolean`);
@@ -114,7 +116,7 @@ function render(data) {
     '  registrationId: string;',
     '  unregisterIds: string[];',
     '  scripts: string[];',
-    '  entry: string;',
+    '  entry?: string;',
     '  runAt: \'document_start\' | \'document_end\' | \'document_idle\';',
     '  world: \'ISOLATED\' | \'MAIN\';',
     '  allFrames: boolean;',
