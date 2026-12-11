@@ -134,10 +134,10 @@ describe('Phase 3 шаг 10: D-пины маршрутов записи базы
     // в core/gemini-archive.js, поэтому в ядре 3 = 2 вызова + 1 форвардер.
     // Phase 3 step 13.3: оба оставшихся ядерных вызова (floor-confirmed и
     // loader-stable-stop) уехали в core/gemini-oracle.js, поэтому в ядре 1 = 0 вызовов
-    // + 1 форвардер, а в конкатенации по-прежнему 9 = 1 (ядро) + 2 (пагинация)
-    // + 3 (ingest: декларация + 2 вызова) + 1 (archive) + 2 (oracle).
+    // + 1 форвардер, а в конкатенации 10 = 1 (ядро) + 2 (пагинация)
+    // + 3 (ingest: декларация + 2 вызова) + 2 (archive: D1 tape-complete re-emit) + 2 (oracle).
     expect(CORE.match(/emitBaseSnapshot\(\)/g)).toHaveLength(1);
-    expect(CONC.match(/emitBaseSnapshot\(\)/g)).toHaveLength(9);
+    expect(CONC.match(/emitBaseSnapshot\(\)/g)).toHaveLength(10);
   });
 
   test('D5: контроль полноты разрывает deadlock — сброс loaderDoneMap, снятие полноты, ≤3 ретрая', () => {

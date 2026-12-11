@@ -1442,10 +1442,14 @@
   }
 
       // ---- sanitizeRestoredTurn: очистка восстановленного хода ----
+  // D1 (Gemini SPA): сохранённую секцию [FILE:]/[IMAGE:] НЕ вырезаем. Лента уже
+  // содержит канонический текст хода; после SPA файловый модуль пуст, и стрип
+  // терял вложение из базы/экспорта до F5. Идемпотентность обеспечивает
+  // emitBaseSnapshot: при живых секциях он снимает старые и вклеивает новые.
   function sanitizeRestoredTurn(rt) {
     var arr = [{
       role: (rt && rt.role === 'user') ? 'user' : 'assistant',
-      text: stripAttachmentSections((rt && rt.text != null) ? String(rt.text) : ''),
+      text: (rt && rt.text != null) ? String(rt.text) : '',
       id: (rt && rt.id != null) ? String(rt.id) : null
     }];
     var clean = sanitizeMessagesForEmit(arr);

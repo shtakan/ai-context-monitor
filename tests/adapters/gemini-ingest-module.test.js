@@ -228,8 +228,9 @@ describe('Phase 3 шаг 12: R-D пины кластера ingest (core/gemini-i
     // self-heal) на шаге 13.3 уехали в core/gemini-oracle.js — там они и считаются ниже.
     expect(CORE.match(/emitBaseSnapshot\(\)/g)).toHaveLength(1);
     expect(CORE.match(/try \{ emitBaseSnapshot\(\); \}/g) || []).toHaveLength(0);
-    // архив: 1 вызов (пере-эмит после вливания ходов архива)
-    expect(ARCH.match(/emitBaseSnapshot\(\)/g)).toHaveLength(1);
+    // архив: 2 вызова — пере-эмит после вливания ходов архива и D1-пере-эмит
+    // после восстановления ленты (tape-complete), иначе SPA-возврат остаётся partial.
+    expect(ARCH.match(/emitBaseSnapshot\(\)/g)).toHaveLength(2);
     // оракул: 2 вызова (floor-confirmed и loader-stable-stop), оба под try
     const ORACLE = readFile('core/gemini-oracle.js');
     expect(ORACLE.match(/emitBaseSnapshot\(\)/g)).toHaveLength(2);
@@ -245,8 +246,8 @@ describe('Phase 3 шаг 12: R-D пины кластера ingest (core/gemini-i
     // Step E.2c-B2b-3a (swallowSoft): тот же catch переведён на канал B —
     // `swallowSoft(e, 'gemini:mergeRestoredTurns-emit')`.
     expect(fnSource(MOD, 'mergeRestoredTurns')).toContain('try { emitBaseSnapshot(); } catch (e) { swallowSoft(e, \'gemini:mergeRestoredTurns-emit\'); }');
-    // арифметика конкатенации: 1 (ядро-форвардер) + 2 (пагинация) + 3 (ingest) + 1 (архив) + 2 (оракул) = 9
-    expect(CONC.match(/emitBaseSnapshot\(\)/g)).toHaveLength(9);
+    // арифметика конкатенации: 1 (ядро-форвардер) + 2 (пагинация) + 3 (ingest) + 2 (архив, D1) + 2 (оракул) = 10
+    expect(CONC.match(/emitBaseSnapshot\(\)/g)).toHaveLength(10);
   });
 
   test('R-D №5: ingest строго после loader-scroll и перед ядром в helper-конкатенации', () => {

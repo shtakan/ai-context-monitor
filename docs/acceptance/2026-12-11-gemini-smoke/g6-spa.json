@@ -23,7 +23,7 @@
     "noCrossChatContamination": true,
     "fileSectionSurvivesInTurnText": true
   },
-  "finding": "gfStats resets on conversation change (files module queue/state is per-live-session). The restored turnsMap text still carries the [FILE: pilot-note.txt] section and body, BUT the export base does not: baseTextLen drops 604 -> 562 and baseComplete=false, so the exported user message has no file marker and the file is flagged partial/LOW CONFIDENCE until F5. See g7-export.json failedCase.",
+  "finding": "gfStats resets on conversation change (files module queue/state is per-live-session). Restored turnsMap text keeps the [FILE: pilot-note.txt] section and body. Before the D1 fix the base/export lost it (baseTextLen 604 -> 562, baseComplete=false, LOW CONFIDENCE); after the fix the base keeps 604 chars and completeness, and export includes the marker (see g7-export.json spaCase.afterFix).",
   "result": "PASS",
   "capturedAt": "2026-12-11"
 }

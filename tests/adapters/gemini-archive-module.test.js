@@ -619,3 +619,14 @@ describe('Phase 3 шаг 13.2: S-пины проводки модуля', () => 
       .toBeGreaterThan(lineOf(CORE, 'aiCmGeminiActiveRefresh.__bind('));
   });
 });
+
+
+describe('D1: tape restore restores completeness', function () {
+  test('restored tape sets historyFullByQuiet + reachedStart', function () {
+    const src = readFile('core/gemini-archive.js');
+    expect(src).toContain('reason=tape-complete');
+    expect(src).toContain('D.historyFullByQuiet = true;');
+    expect(src).toContain('if (restoredTurns.length > 0 && D.historyFullByQuiet !== true)');
+    expect(src).toContain('D.emitBaseSnapshot()');
+  });
+});

@@ -347,6 +347,19 @@
     D.refreshMinOrderTracking('restored'); // v73: tape-добавления старших ходов инвалидируют scroll-proof
     D.noteBaseCountChange(); // v74
     D.tapeWasUsedInThisColdStart = true; // v62: лента кэша принята в ЭТОМ холодном старте — confirmed-by-scroll разрешён
+    // D1 (SPA/restore): лента пишется ТОЛЬКО при baseComplete (content.ts v33), значит
+    // восстановленная лента уже доказывает полноту базы. Без этого флага возврат в чат
+    // через сайдбар давал partial/LOW CONFIDENCE даже при целых ходах и секциях файлов.
+    if (restoredTurns.length > 0 && D.historyFullByQuiet !== true) {
+      D.historyFullByQuiet = true;
+      D.reachedStart = true;
+      debugLog('log', '[AI CM][completeness] oracle=complete reason=tape-complete convId=' + (current || '(none)'));
+      // Флаг поставлен ПОСЛЕ последней эмиссии — пересобираем базу, иначе экспорт
+      // до следующего сетевого события останется partial/LOW CONFIDENCE.
+      try {
+        if (typeof D.emitBaseSnapshot === 'function') D.emitBaseSnapshot();
+      } catch (eTapeEmit) { swallowSoft(eTapeEmit, 'gemini:tape-complete-emit'); }
+    }
     // v61diag: усиленный tape-restore лог (лента принята и влита)
     (function () {
       var fe = D.aiCmDiagTurnEdge(restoredTurns, 'first');

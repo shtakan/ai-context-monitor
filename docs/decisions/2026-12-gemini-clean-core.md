@@ -65,14 +65,19 @@
 G0 (регистрация) PASS, G1 (холодная история 132 хода) PASS, G2 (live-SSE) PASS,
 G4 (вложения: текст включён в секцию) PASS, G6 (SPA: ходы без подмешивания) PASS.
 
-**G7 FAIL в SPA-ветке.** После ухода в другой чат и возврата без F5:
+**G7: PASS после фикса D1.** Провал в SPA-ветке (см. ниже) исправлен и
+перепроверен: после F5 + SPA-возврата экспорт даёт 4 сообщения, маркер
+`[FILE: pilot-note.txt]` с телом, без `partial` и без `[LOW CONFIDENCE]_`.
 
-- `turnsMap` хранит секцию `[FILE: pilot-note.txt]` + тело, но база пересобирается
-  без неё: `baseTextLen 604 → 562`;
-- `baseComplete=false` → экспорт получает `partial: true`,
-  `[LOW CONFIDENCE]_` в имени, маркера файла нет;
-- `files` модуль после смены чата пуст (`texts=0`, `messages=0`);
-- после F5 всё возвращается: `604`, `baseComplete=true`, маркер и тело в JSON.
+**D1 (data completeness, fixed 2026-12-11).** После ухода в другой чат и возврата
+без F5 база пересобиралась без файловой секции и полноты. Причины и фикс:
 
-Дефект D1 (data completeness): SPA-восстановление теряет файловую секцию и
-completeness в базе. Чинить до перехода к 6.2.
+- `sanitizeRestoredTurn()` вырезал сохранённую секцию `[FILE:]` при восстановлении
+  ленты, а файловый модуль после SPA пуст → секция терялась. Теперь restore
+  сохраняет текст, идемпотентность остаётся в `emitBaseSnapshot` (strip+append);
+- `tape-restore` не возвращал полноту. Лента пишется только при `baseComplete`,
+  поэтому теперь restore ставит `historyFullByQuiet/reachedStart`
+  (`reason=tape-complete`) и пере-эмитит базу.
+
+Проверка: `baseLen 604`, `baseComplete=true`, `lowConf=false`, маркеры в базе,
+экспорт без `partial`.

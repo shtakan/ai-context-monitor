@@ -789,9 +789,11 @@ describe('v2.1: дедуп ходов/вложений и метрика без 
     expect(strip('просто текст')).toBe('просто текст');
     expect(strip('')).toBe('');
 
-    // эмиссия и восстановление используют один и тот же стрип
+    // эмиссия снимает прежние секции перед вклейкой новых (идемпотентность),
+    // restore сохраняет сохранённый текст: после SPA файловый модуль пуст и стрип
+    // терял бы вложение из базы/экспорта (D1).
     expect(fnSource(ing, 'emitBaseSnapshot')).toContain('mtext = stripAttachmentSections(mtext) + fileSections;');
-    expect(fnSource(ing, 'sanitizeRestoredTurn')).toContain('stripAttachmentSections(');
+    expect(fnSource(ing, 'sanitizeRestoredTurn')).not.toContain('stripAttachmentSections(');
     expect(fnSource(ing, 'handleOuter')).toContain('stableTurnFallbackId(t, out)');
     expect(fnSource(ing, 'handleOuter')).not.toContain("('idx' + out.total++)");
   });

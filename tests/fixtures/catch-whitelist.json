@@ -838,7 +838,7 @@
       "file": "core/gemini-archive.js",
       "category": "debug-instrumentation",
       "lines": [
-        490
+        503
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-cache-refresh', function (ev) { if (!D) {"
     },
@@ -997,7 +997,7 @@
         198,
         966,
         1392,
-        1496
+        1500
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmEnsureColdWindow();"
     },

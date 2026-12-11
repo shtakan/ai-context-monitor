@@ -60,7 +60,7 @@
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-archive-module.test.js": {
-    "count": 32,
+    "count": 33,
     "reason": "vm-harness"
   },
   "tests/adapters/gemini-attachment-architecture.test.js": {
