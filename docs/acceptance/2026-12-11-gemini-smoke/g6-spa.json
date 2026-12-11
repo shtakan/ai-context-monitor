@@ -1,0 +1,29 @@
+{
+  "step": "G6",
+  "title": "SPA chat switch (Gemini)",
+  "date": "2026-12-11",
+  "chats": {
+    "A": "74bb0ed9-<redacted> (synthetic, 4 turns, file)",
+    "B": "34cb79cb-<redacted> (2 turns)"
+  },
+  "events": 2,
+  "afterSwitchToB": { "convId": "34cb79cb", "turns": 2 },
+  "afterSwitchBackToA": {
+    "convId": "74bb0ed9",
+    "turns": 4,
+    "baseCount": 4,
+    "pct": "0.1%",
+    "fileMarkersInTurns": 2,
+    "fileBodyInTurns": 1,
+    "filesModuleStats": { "pending": 0, "texts": 0, "messages": 0 }
+  },
+  "checks": {
+    "conversationChangedTwice": true,
+    "turnsRestoredPerChat": true,
+    "noCrossChatContamination": true,
+    "fileSectionSurvivesInTurnText": true
+  },
+  "finding": "gfStats resets on conversation change (files module queue/state is per-live-session). The restored turnsMap text still carries the [FILE: pilot-note.txt] section and body, BUT the export base does not: baseTextLen drops 604 -> 562 and baseComplete=false, so the exported user message has no file marker and the file is flagged partial/LOW CONFIDENCE until F5. See g7-export.json failedCase.",
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

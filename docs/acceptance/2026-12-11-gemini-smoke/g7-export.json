@@ -1,0 +1,77 @@
+{
+  "step": "G7",
+  "title": "Export JSON / MD / TXT (Gemini)",
+  "date": "2026-12-11",
+  "passes": [
+    {
+      "chat": "74bb0ed9-<redacted> (synthetic, 4 messages incl. file) after F5",
+      "file": "ai-context-monitor-gemini-Gemini-2026-12-11-14-42.json",
+      "messages": 4,
+      "partial": false,
+      "lowConfidencePrefix": false,
+      "fileMarker": 1,
+      "fileBody": true,
+      "section": "[FILE: pilot-note.txt]\\nalpha beta gamma\\n",
+      "tokens": 186,
+      "pct": 0.1,
+      "result": "PASS"
+    },
+    {
+      "chat": "e292103e-<redacted> (long, 132 messages) after F5",
+      "files": {
+        "json": 282551,
+        "md": 275127,
+        "txt": 267326
+      },
+      "json": {
+        "messages": 132,
+        "sameRoleNeighbors": 0,
+        "partial": false,
+        "lowConfidencePrefix": false,
+        "tokens": 48461,
+        "pct": 37.9,
+        "sourceTier": "[BEST-EFFORT: LIVE CAPTURE]",
+        "fileMarkers": 0
+      },
+      "md": { "roleHeaders": 132, "fileMarkers": 0 },
+      "txt": { "bom": true, "roleMarkers": "none (Gemini is not in TXT_ROLE_MARKER_SITES - legacy format contract)" },
+      "result": "PASS with format note"
+    }
+  ],
+  "failedCase": {
+    "chat": "74bb0ed9 (after SPA switch away and back, no F5)",
+    "files": [
+      "[LOW CONFIDENCE]_...14-35.json",
+      "[LOW CONFIDENCE]_...14-36.json"
+    ],
+    "observed": {
+      "partial": true,
+      "partialReason": "incomplete",
+      "lowConfidencePrefix": true,
+      "fileMarker": 0,
+      "baseTextLen": 562,
+      "baseComplete": false,
+      "filesModule": { "texts": 0, "messages": 0 }
+    },
+    "expected": {
+      "fileMarker": 1,
+      "baseTextLen": 604,
+      "baseComplete": true
+    },
+    "result": "FAIL"
+  },
+  "rootCause": "SPA restore path keeps the file section in turnsMap text but rebuilds the base without it (562 vs 604 chars), resets the files module, and leaves baseComplete=false. Export is built from the base, so the attachment section and full-completeness are lost until F5.",
+  "checks": {
+    "jsonMessagesMatchTurns": true,
+    "rolesOrder": true,
+    "modelAndTokens": true,
+    "fileSectionOnceAfterF5": true,
+    "mdReadable": true,
+    "txtBom": true,
+    "fileNameConvention": true,
+    "spaExportRegression": false
+  },
+  "result": "FAIL",
+  "note": "Export works when the base is complete; one reproducible SPA defect blocks the smoke.",
+  "capturedAt": "2026-12-11"
+}

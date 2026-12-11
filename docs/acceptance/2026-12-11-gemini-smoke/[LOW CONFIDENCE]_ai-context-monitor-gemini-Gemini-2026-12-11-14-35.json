@@ -1,0 +1,37 @@
+{
+  "platform": "gemini",
+  "model": "Gemini (Авто)",
+  "exportedAt": "2026-12-11T09:35:01.749Z",
+  "tokens": 176,
+  "limit": 128000,
+  "percent": 0.1,
+  "modelWindow": 1048576,
+  "displayLimit": 128000,
+  "accountLimit": null,
+  "limitWarnings": [
+    "plan-unknown",
+    "account-limit-unknown"
+  ],
+  "src": "net",
+  "sourceTier": "[BEST-EFFORT: LIVE CAPTURE]",
+  "partial": true,
+  "partialReason": "incomplete",
+  "messages": [
+    {
+      "role": "user",
+      "text": "Тестовый ход Gemini smoke: перечисли два цвета."
+    },
+    {
+      "role": "assistant",
+      "text": "Красный и синий.\n\n<ElicitationsGroup message=\"Если хочешь продолжить проверку или развить тему:\">\n  <Elicitation label=\"Сформировать тестовый промпт для ИИ-кодера\" query=\"Сформируй тестовый промпт для ИИ-кодера на основе двух цветов.\"/>\n  <Elicitation label=\"Запустить пошаговую проверку работы\" query=\"Запусти пошаговую проверку работы с ожиданием подтверждения после каждого шага.\"/>\n</ElicitationsGroup>"
+    },
+    {
+      "role": "user",
+      "text": "1. Что в файле pilot-note.txt? Ответь одной строкой"
+    },
+    {
+      "role": "assistant",
+      "text": "В файле `pilot-note.txt` содержится `alpha beta gamma`."
+    }
+  ]
+}

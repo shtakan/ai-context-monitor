@@ -1,0 +1,29 @@
+{
+  "step": "G2",
+  "title": "Live SSE (Gemini, new synthetic chat)",
+  "date": "2026-12-11",
+  "action": "new chat via sidebar, sent: 'Тестовый ход Gemini smoke: перечисли два цвета.'",
+  "state": {
+    "convId": "74bb0ed9-<redacted>",
+    "turns": 2,
+    "baseCount": 2,
+    "pct": "0.1%",
+    "url": "/app/74bb0ed9..."
+  },
+  "consoleEvidence": [
+    "[AI CM][diag] gsa-metric-src site=gemini msgs=2 tokens=137 baseComplete=1",
+    "[AI CM][trace] badge-update pct=0.1% tokens=137 model=Gemini (Авто)",
+    "[AI CM][tape-save] convId=<id> action=written msgs=2",
+    "[AI CM][Gemini][loader] skip reason=data-complete"
+  ],
+  "checks": {
+    "newConvIdCreated": true,
+    "turnsIncremented": true,
+    "baseCountMatches": true,
+    "widgetPctReal": true,
+    "noSseErrors": true,
+    "dedupSkip": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

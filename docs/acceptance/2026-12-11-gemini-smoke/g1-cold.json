@@ -1,0 +1,44 @@
+{
+  "step": "G1",
+  "title": "Cold history (Gemini)",
+  "date": "2026-12-11",
+  "chatId": "e292103e-<redacted>",
+  "model": "Gemini (web)",
+  "before": {
+    "turns": 132,
+    "baseCount": 132,
+    "pct": "37.9%"
+  },
+  "afterF5": {
+    "turns": 132,
+    "baseCount": 132,
+    "ordered": 132,
+    "uniqueOrdered": 132,
+    "uniqueTurns": 132,
+    "pct": "37.9%",
+    "reachedStart": true,
+    "quietActive": false,
+    "quietPaginated": false,
+    "loaderRunning": false,
+    "loaderDone": true,
+    "lowConfidence": false,
+    "files": {
+      "messagesWithRefs": 66,
+      "pending": 0,
+      "texts": 0,
+      "note": "attachments in this chat are images/non-text; texts=0 is expected"
+    }
+  },
+  "checks": {
+    "turnsRestored": true,
+    "baseCountMatches": true,
+    "uniqueTurns": true,
+    "pctRestored": true,
+    "reachedStart": true,
+    "noLowConfidence": true,
+    "filesPendingZero": true
+  },
+  "result": "PASS",
+  "note": "Aggregates only; message text not recorded.",
+  "capturedAt": "2026-12-11"
+}

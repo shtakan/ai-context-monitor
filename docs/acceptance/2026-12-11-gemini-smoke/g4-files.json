@@ -1,0 +1,30 @@
+{
+  "step": "G4",
+  "title": "Attachments (Gemini)",
+  "date": "2026-12-11",
+  "chatId": "74bb0ed9-<redacted>",
+  "file": "pilot-note.txt (17 bytes, 'alpha beta gamma')",
+  "state": {
+    "turns": 4,
+    "pct": "0.1%",
+    "files": { "pending": 0, "texts": 1, "messages": 2 },
+    "markerCount": 1,
+    "section": "[FILE: pilot-note.txt]\\nalpha beta gamma\\n",
+    "sectionIncludesBody": true
+  },
+  "consoleEvidence": [
+    "[AI CM][diag] gemini-files-enqueue chat=<id> files=1 queued=1 pending=1",
+    "[AI CM][diag] gemini-files-fetch-done file=pilot-note.txt chars=17 truncated=false turns=1 applied=1",
+    "[gemini-base-diag] count=4 textLen=604 baseComplete=true filesPending=0"
+  ],
+  "checks": {
+    "filesPendingZero": true,
+    "filesTextsPositive": true,
+    "bodyIncluded": true,
+    "singleMarker": true,
+    "baseCompleteAfter": true
+  },
+  "result": "PASS",
+  "note": "Unlike Qwen, Gemini keeps the attachment body in the file section.",
+  "capturedAt": "2026-12-11"
+}
