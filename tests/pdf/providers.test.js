@@ -90,7 +90,7 @@ function pdfRes(spec) {
 
 describe('pdf.js в провайдерах: Gemini', () => {
   test('PDF ≤10 МиБ: Range-проба даёт размер, текст приходит из pdf.js', async () => {
-    const windowObj = loadProvider('core/gemini-files.ts', true);
+    const windowObj = loadProvider('core/gemini/gemini-files.ts', true);
     const Fn = windowObj.AiCmGeminiFiles;
     windowObj.AiCmPdf = pdfStub();
     const fetchMock = jest.fn(async () => pdfRes({
@@ -121,7 +121,7 @@ describe('pdf.js в провайдерах: Gemini', () => {
   });
 
   test('без MAIN-хелпера остаётся прежняя заглушка pdf-no-text', async () => {
-    const windowObj = loadProvider('core/gemini-files.ts', true);
+    const windowObj = loadProvider('core/gemini/gemini-files.ts', true);
     const Fn = windowObj.AiCmGeminiFiles;
     const fetchMock = jest.fn(async () => pdfRes({
       status: 206,

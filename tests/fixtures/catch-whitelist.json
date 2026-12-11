@@ -835,7 +835,7 @@
       "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: console.log('[AI CM][sanitize] skip reason=' + r);"
     },
     {
-      "file": "core/gemini-archive.js",
+      "file": "core/gemini/gemini-archive.js",
       "category": "debug-instrumentation",
       "lines": [
         503
@@ -843,7 +843,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-cache-refresh', function (ev) { if (!D) {"
     },
     {
-      "file": "core/gemini-diag-dump.ts",
+      "file": "core/gemini/gemini-diag-dump.ts",
       "category": "debug-instrumentation",
       "lines": [
         85,
@@ -852,7 +852,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var turnDump = []; var mapKeys = Object.keys(D.turnsMap); for (var di ="
     },
     {
-      "file": "core/gemini-diag.js",
+      "file": "core/gemini/gemini-diag.js",
       "category": "debug-instrumentation",
       "lines": [
         97
@@ -860,7 +860,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof txt !== 'string' || !txt) return; var scanLen = txt.length <"
     },
     {
-      "file": "core/gemini-diag.js",
+      "file": "core/gemini/gemini-diag.js",
       "category": "timing-guard",
       "lines": [
         106
@@ -868,7 +868,7 @@
       "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(coldStartEndTimer);"
     },
     {
-      "file": "core/gemini-files.ts",
+      "file": "core/gemini/gemini-files.ts",
       "category": "best-effort-guard",
       "lines": [
         228
@@ -876,7 +876,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var arr = turn[2][0][4][0][4]; if (!Array.isArray(arr)) return out; for"
     },
     {
-      "file": "core/gemini-files.ts",
+      "file": "core/gemini/gemini-files.ts",
       "category": "guard-clause",
       "lines": [
         124,
@@ -888,7 +888,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (ctrl) ctrl.abort();"
     },
     {
-      "file": "core/gemini-files.ts",
+      "file": "core/gemini/gemini-files.ts",
       "category": "parse-guard",
       "lines": [
         789
@@ -896,7 +896,7 @@
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: if (typeof TextDecoder === 'function') return new TextDecoder('utf-8').d"
     },
     {
-      "file": "core/gemini-hidden-scroll.js",
+      "file": "core/gemini/gemini-hidden-scroll.js",
       "category": "best-effort-guard",
       "lines": [
         194
@@ -904,7 +904,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: sc.setTop(sc.height());"
     },
     {
-      "file": "core/gemini-hidden-scroll.js",
+      "file": "core/gemini/gemini-hidden-scroll.js",
       "category": "debug-instrumentation",
       "lines": [
         273
@@ -912,7 +912,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var cid75 = D.getConvId(); if (cid75 && D.cacheRestoredMap.has(cid75) &&"
     },
     {
-      "file": "core/gemini-hidden-scroll.js",
+      "file": "core/gemini/gemini-hidden-scroll.js",
       "category": "defensive-assignment",
       "lines": [
         43,
@@ -921,7 +921,7 @@
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: hay = el.tagName + ' ' + el.className + ' ' + el.id;"
     },
     {
-      "file": "core/gemini-hidden-scroll.js",
+      "file": "core/gemini/gemini-hidden-scroll.js",
       "category": "event-guard",
       "lines": [
         187,
@@ -931,7 +931,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: target.dispatchEvent(new Event('scroll', { bubbles: true }));"
     },
     {
-      "file": "core/gemini-hidden-scroll.js",
+      "file": "core/gemini/gemini-hidden-scroll.js",
       "category": "noop-guard",
       "lines": [
         97
@@ -939,7 +939,7 @@
       "reason": "noop-guard: единственный no-op — штатный выход из цикла/функции без восстановления; пример: st = getComputedStyle(el).overflowY;"
     },
     {
-      "file": "core/gemini-hidden-scroll.js",
+      "file": "core/gemini/gemini-hidden-scroll.js",
       "category": "overlay-guard",
       "lines": [
         312,
@@ -948,7 +948,7 @@
       "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: sc.el.style.scrollBehavior = prevSmooth;"
     },
     {
-      "file": "core/gemini-ingest.js",
+      "file": "core/gemini/gemini-ingest.js",
       "category": "best-effort-guard",
       "lines": [
         398
@@ -956,7 +956,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var previewTxt = ''; for (var pv = 0; pv < segs.length; pv++) { if (segs"
     },
     {
-      "file": "core/gemini-ingest.js",
+      "file": "core/gemini/gemini-ingest.js",
       "category": "debug-instrumentation",
       "lines": [
         288,
@@ -966,7 +966,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var restDiag = arr0.slice(3); for (var rdi = 0; rdi < restDiag.length; r"
     },
     {
-      "file": "core/gemini-ingest.js",
+      "file": "core/gemini/gemini-ingest.js",
       "category": "dom-read-guard",
       "lines": [
         468
@@ -974,7 +974,7 @@
       "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: if (tgt && tgt.closest && tgt.closest('#ai-context-widget')) continue;"
     },
     {
-      "file": "core/gemini-ingest.js",
+      "file": "core/gemini/gemini-ingest.js",
       "category": "event-guard",
       "lines": [
         496
@@ -982,7 +982,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-dom-emit-request'));"
     },
     {
-      "file": "core/gemini-ingest.js",
+      "file": "core/gemini/gemini-ingest.js",
       "category": "guard-clause",
       "lines": [
         83,
@@ -991,7 +991,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (Array.isArray(t) && Array.isArray(t[1]) && typeof t[1][0] === 'numbe"
     },
     {
-      "file": "core/gemini-ingest.js",
+      "file": "core/gemini/gemini-ingest.js",
       "category": "local-helper-guard",
       "lines": [
         198,
@@ -1002,7 +1002,7 @@
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmEnsureColdWindow();"
     },
     {
-      "file": "core/gemini-intercept.js",
+      "file": "core/gemini/gemini-intercept.js",
       "category": "debug-instrumentation",
       "lines": [
         157,
@@ -1011,7 +1011,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: debugLog('log', '[gemini-files] ' + String(tag || '') + ' ' + JSON.strin"
     },
     {
-      "file": "core/gemini-intercept.js",
+      "file": "core/gemini/gemini-intercept.js",
       "category": "event-guard",
       "lines": [
         66,
@@ -1020,7 +1020,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
     },
     {
-      "file": "core/gemini-intercept.js",
+      "file": "core/gemini/gemini-intercept.js",
       "category": "guard-clause",
       "lines": [
         193,
@@ -1029,7 +1029,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiBatchexecuteParser &&"
     },
     {
-      "file": "core/gemini-intercept.js",
+      "file": "core/gemini/gemini-intercept.js",
       "category": "local-helper-guard",
       "lines": [
         1167
@@ -1037,7 +1037,7 @@
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: setTimeout(function () { maybeStartLoader(); }, 1000);"
     },
     {
-      "file": "core/gemini-loader-scroll.js",
+      "file": "core/gemini/gemini-loader-scroll.js",
       "category": "best-effort-guard",
       "lines": [
         166
@@ -1045,7 +1045,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var sn = (sc && sc.height() > 0) ? sc : D.findScrollContainer(); if (sn"
     },
     {
-      "file": "core/gemini-loader-scroll.js",
+      "file": "core/gemini/gemini-loader-scroll.js",
       "category": "cleanup-guard",
       "lines": [
         869,
@@ -1054,7 +1054,7 @@
       "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete D.oracleIncompleteSeen[convId];"
     },
     {
-      "file": "core/gemini-loader-scroll.js",
+      "file": "core/gemini/gemini-loader-scroll.js",
       "category": "debug-instrumentation",
       "lines": [
         428,
@@ -1067,7 +1067,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.__aiCmGeminiLoadFullHistory = loadFullHistoryInvisibly;"
     },
     {
-      "file": "core/gemini-loader-scroll.js",
+      "file": "core/gemini/gemini-loader-scroll.js",
       "category": "defensive-assignment",
       "lines": [
         976
@@ -1075,7 +1075,7 @@
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: D.oracleRerunUsedMap[convId] = true;"
     },
     {
-      "file": "core/gemini-loader-scroll.js",
+      "file": "core/gemini/gemini-loader-scroll.js",
       "category": "event-guard",
       "lines": [
         152,
@@ -1086,7 +1086,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: el75.dispatchEvent(new Event('scroll'));"
     },
     {
-      "file": "core/gemini-loader-scroll.js",
+      "file": "core/gemini/gemini-loader-scroll.js",
       "category": "overlay-guard",
       "lines": [
         114,
@@ -1096,7 +1096,7 @@
       "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: el75.scrollTop = 0;"
     },
     {
-      "file": "core/gemini-oracle.js",
+      "file": "core/gemini/gemini-oracle.js",
       "category": "cleanup-guard",
       "lines": [
         120,
@@ -1106,7 +1106,7 @@
       "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete oracleIncompleteSeen[convId];"
     },
     {
-      "file": "core/gemini-oracle.js",
+      "file": "core/gemini/gemini-oracle.js",
       "category": "debug-instrumentation",
       "lines": [
         357,
@@ -1116,7 +1116,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (!window.__aiCmGeminiTurnsSnapshot) { window.__aiCmGeminiTurnsSnapsho"
     },
     {
-      "file": "core/gemini-overlay.js",
+      "file": "core/gemini/gemini-overlay.js",
       "category": "best-effort-guard",
       "lines": [
         78
@@ -1124,7 +1124,7 @@
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cls = ((document.documentElement && document.documentElement.classNa"
     },
     {
-      "file": "core/gemini-overlay.js",
+      "file": "core/gemini/gemini-overlay.js",
       "category": "debug-instrumentation",
       "lines": [
         190
@@ -1132,7 +1132,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (on) { if (!D.aiCmScrollOverlay && typeof document !== 'undefined' &&"
     },
     {
-      "file": "core/gemini-overlay.js",
+      "file": "core/gemini/gemini-overlay.js",
       "category": "dom-read-guard",
       "lines": [
         83,
@@ -1142,7 +1142,7 @@
       "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: hostElW = document.querySelector('.theme-host');"
     },
     {
-      "file": "core/gemini-overlay.js",
+      "file": "core/gemini/gemini-overlay.js",
       "category": "event-guard",
       "lines": [
         153,
@@ -1152,7 +1152,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('pagehide', function () { forceRestoreVisibility"
     },
     {
-      "file": "core/gemini-overlay.js",
+      "file": "core/gemini/gemini-overlay.js",
       "category": "overlay-guard",
       "lines": [
         96,
@@ -1161,7 +1161,7 @@
       "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: var probes = [document.body, document.documentElement]; for (var pi = 0;"
     },
     {
-      "file": "core/gemini-rpc.ts",
+      "file": "core/gemini/gemini-rpc.ts",
       "category": "debug-instrumentation",
       "lines": [
         203
@@ -1169,7 +1169,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof bodyStr !== 'string' || !bodyStr) return; var params = new UR"
     },
     {
-      "file": "core/gemini-rpc.ts",
+      "file": "core/gemini/gemini-rpc.ts",
       "category": "guard-clause",
       "lines": [
         93,
@@ -1179,7 +1179,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiInterceptLogic && wind"
     },
     {
-      "file": "core/gemini-rpc.ts",
+      "file": "core/gemini/gemini-rpc.ts",
       "category": "parse-guard",
       "lines": [
         57,
@@ -1189,7 +1189,7 @@
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: u = decodeURIComponent(url);"
     },
     {
-      "file": "core/gemini-spa-lifecycle.js",
+      "file": "core/gemini/gemini-spa-lifecycle.js",
       "category": "cleanup-guard",
       "lines": [
         75
@@ -1197,7 +1197,7 @@
       "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete loaderDoneMap[oldId];"
     },
     {
-      "file": "core/gemini-spa-lifecycle.js",
+      "file": "core/gemini/gemini-spa-lifecycle.js",
       "category": "event-guard",
       "lines": [
         119
@@ -1205,7 +1205,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: var origPush = history.pushState; if (origPush) { history.pushState = fu"
     },
     {
-      "file": "core/gemini-spa-lifecycle.js",
+      "file": "core/gemini/gemini-spa-lifecycle.js",
       "category": "local-helper-guard",
       "lines": [
         98,
@@ -1215,7 +1215,7 @@
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
     },
     {
-      "file": "core/gemini-sse.js",
+      "file": "core/gemini/gemini-sse.js",
       "category": "debug-instrumentation",
       "lines": [
         163,
@@ -1228,7 +1228,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (this.__aiCm) this.__aiCm.headers[k] = v;"
     },
     {
-      "file": "core/gemini-sse.js",
+      "file": "core/gemini/gemini-sse.js",
       "category": "defensive-assignment",
       "lines": [
         56,
@@ -1238,7 +1238,7 @@
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: ct = resp.headers.get('content-type') || '';"
     },
     {
-      "file": "core/gemini-sse.js",
+      "file": "core/gemini/gemini-sse.js",
       "category": "guard-clause",
       "lines": [
         71,

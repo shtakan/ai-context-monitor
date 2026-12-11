@@ -260,8 +260,8 @@ describe('P-sync: голые ветки /app/ в archive-import и gemini-interc
     expect(src).not.toContain(LEGACY);
   });
 
-  test('P-sync-2: core/gemini-intercept.js несёт каноничную форму, голой нет', () => {
-    const src = fs.readFileSync(path.join(__dirname, '..', 'core', 'gemini-intercept.js'), 'utf8');
+  test('P-sync-2: core/gemini/gemini-intercept.js несёт каноничную форму, голой нет', () => {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'core', 'gemini', 'gemini-intercept.js'), 'utf8');
     expect(src).toContain(CANON);
     expect(src).not.toContain(LEGACY);
   });

@@ -44,7 +44,7 @@ const Builders = require('./helpers/load-esm.js').loadEsmGlobal('utils/export-te
 
 const ROOT = path.join(__dirname, '..');
 const MGR_SRC = read('core/export-manager.ts');
-const LOADER_REL = 'core/gemini-loader-scroll.js';
+const LOADER_REL = 'core/gemini/gemini-loader-scroll.js';
 const LOADER_SRC = fs.readFileSync(path.join(ROOT, LOADER_REL), 'utf8');
 
 const CID = 'e292103e4b521dae'; // живой convId Gemini из fixture H21 (тот же, что в gemini-autoexport-threshold.test.js)
@@ -53,7 +53,7 @@ const CID = 'e292103e4b521dae'; // живой convId Gemini из fixture H21 (т
  * РЕАЛЬНЫЙ core/export-manager.ts целиком в песочнице состояния контент-скрипта.
  * window — фейковый (перехватываем addEventListener/dispatchEvent и downloadBlob),
  * пайплайн и сборщики — настоящие. Состояние — ровно то, что в проде живёт в
- * core/state.ts и core/gemini-intercept.js (имена и формы совпадают).
+ * core/state.ts и core/gemini/gemini-intercept.js (имена и формы совпадают).
  */
 function loadManager(over) {
   const o = over || {};
@@ -300,7 +300,7 @@ describe('Инвариант автоэкспорта: fired ⟹ pendingCursor=0
 // следствие: раз файл записан по полной базе, крутить скролл дальше бессмысленно. Загрузчик
 // живёт в MAIN-мире и ISOLATED-латч aiCmAutoExportFiredOnce не видит, поэтому fired приходит
 // window-событием ai-cm-auto-export-fired (E2E ниже) и лежит в модульной карте aiCmFiredByConv.
-// Здесь пинятся ОБА потребителя этой карты на РЕАЛЬНОМ коде core/gemini-loader-scroll.js
+// Здесь пинятся ОБА потребителя этой карты на РЕАЛЬНОМ коде core/gemini/gemini-loader-scroll.js
 // (конвенция runTopPoint: исполняется вырезанное тело, а не копия логики):
 //   D2 — loop-head выход reason='export-done', проверка ПЕРВОЙ после wall-clock;
 //   D3 — collapse-guard не планирует 8с-перезапуск при fired.

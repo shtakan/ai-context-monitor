@@ -48,16 +48,16 @@ const STRIPPED = new Set([
   // (manifest: перед core/content.ts); песочницы читают stripped-текст.
   'core/content-qwen.ts',
   'core/aistudio-intercept.ts',
-  'core/gemini-payload.ts',
+  'core/gemini/gemini-payload.ts',
   'core/qwen/pagination.ts',
-  'core/gemini-parse.ts',
-  'core/gemini-rpc.ts',
+  'core/gemini/gemini-parse.ts',
+  'core/gemini/gemini-rpc.ts',
   'core/perplexity-intercept.ts',
   'core/page-intercept.ts',
   // Stage 20: classic MAIN-модули вложений переведены на TypeScript in-place;
   // тесты исполняют их в vm/new Function и потому читают stripped-текст.
   'core/qwen/files.ts',
-  'core/gemini-files.ts',
+  'core/gemini/gemini-files.ts',
   // Stage 21: classic MAIN-модуль вложений AI Studio переведён на TypeScript
   // in-place; тесты исполняют его в vm и потому читают stripped-текст.
   'core/aistudio-files.ts',

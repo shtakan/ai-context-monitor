@@ -289,7 +289,7 @@ describe('T1-fix#3: объединённая база MAIN — поведени�
   const UNION_MSGS = unionMessages();
 
   function env(turnsMap, arch) {
-    // Phase 3 step 13.2: тела кластера уехали в core/gemini-archive.js и берут имена ядра
+    // Phase 3 step 13.2: тела кластера уехали в core/gemini/gemini-archive.js и берут имена ядра
     // через объект связи D (в браузере его заполняет __bind из ядра). Здесь D — тот же ctx:
     // в песочнице `with (ctx)` имена ядра и так видны свободно, поэтому self-ref воспроизводит
     // контракт, не подменяя логику. Вызовы ВНУТРИ кластера (aiCmLiveTurnCount,
@@ -656,7 +656,7 @@ describe('T1-fix#4: порядок объединённой базы (архив
   const LOGIC_SRC4 = fs.readFileSync(path.join(ROOT, 'utils', 'gemini-intercept-logic.ts'), 'utf8');
 
   function env4(map) {
-    // Phase 3 step 13.2: то же, что в env выше — тела уехали в core/gemini-archive.js,
+    // Phase 3 step 13.2: то же, что в env выше — тела уехали в core/gemini/gemini-archive.js,
     // поэтому песочница отдаёт объект связи D (self-ref на ctx).
     var ctx = {
       turnsMap: map,

@@ -1,5 +1,5 @@
 // =============================================================================
-// core/gemini-active-refresh.js — Phase 3, шаг 4 (декомпозиция core/gemini-intercept.js).
+// core/gemini/gemini-active-refresh.js — Phase 3, шаг 4 (декомпозиция core/gemini/gemini-intercept.js).
 // K: АКТИВНЫЙ vf5-ДОЗАПРОС (activeRefresh) + EMIT-ОБЁРТКА (sanitizeMessagesForEmit).
 // До выноса — строки 1375-1418 и 1427-1439 ядра (HEAD f82ac45); перенесены байт-в-байт.
 //
@@ -18,15 +18,15 @@
 //
 // ПОЧЕМУ ВЫНЕСЕНО. Шаг 4 плана — кластер активного дозапроса и emit-обёрток. Его
 // «отправка снапшотов» уехала раньше: тело emitBaseSnapshot целиком живёт в
-// core/gemini-ingest.js (шаг 12), а buildDetail в Gemini-ядре не существовал вовсе —
+// core/gemini/gemini-ingest.js (шаг 12), а buildDetail в Gemini-ядре не существовал вовсе —
 // он есть только в core/google-search-intercept.js (GSA). Здесь остаётся то, что
 // действительно принадлежит кластеру: сам дозапрос и дедуп выходящего массива.
 // Форвардеры aiCmIngestFwd/aiCmEmitBaseSnapshotFwd/aiCmHandleOuterFwd НЕ переезжают: их
 // значения раздают __bind-блоки rpc/parse/sse/pagination, стоящие ВЫШЕ места связки.
 //
 // БАЙТ-ИДЕНТИЧНОСТЬ. Тела перенесены БАЙТ-В-БАЙТ (с прежними отступами) и без префикса
-// D.: они объявлены ВНУТРИ `with (D) { … }` BIND-зоны — как в core/gemini-oracle.js,
-// core/gemini-ingest.js и core/gemini-spa-lifecycle.js. Функция, объявленная ВНЕ with, не
+// D.: они объявлены ВНУТРИ `with (D) { … }` BIND-зоны — как в core/gemini/gemini-oracle.js,
+// core/gemini/gemini-ingest.js и core/gemini/gemini-spa-lifecycle.js. Функция, объявленная ВНЕ with, не
 // видит bind-имена (её замыкание создано без with-окружения) и падает на первом свободном
 // имени (activeDisabled, getConvId). Сьюты режут конкатенацию и исполняют тела в
 // песочнице `with (ctx)` без ключа D — префикс D. сломал бы резолв.
@@ -38,8 +38,8 @@
 // originalFetch — значение: нативный fetch, снятый ДО подмены window.fetch модулем SSE.
 //
 // ПОРЯДОК ПОДКЛЮЧЕНИЯ (core/background.js, registerSafe 'ai-cm-gemini-intercept-v16',
-// document_start, world MAIN): … core/gemini-diag-dump.js -> core/gemini-spa-lifecycle.js
-// -> ЭТОТ ФАЙЛ -> core/gemini-intercept.js. Связка стоит ровно на месте прежнего
+// document_start, world MAIN): … core/gemini/gemini-diag-dump.js -> core/gemini/gemini-spa-lifecycle.js
+// -> ЭТОТ ФАЙЛ -> core/gemini/gemini-intercept.js. Связка стоит ровно на месте прежнего
 // объявления activeRefresh (ядро зовёт __bind там же), поэтому момент, с которого вызовы
 // пагинации/ingest/архива/SPA-фолбэка начинают работать, не изменился. Без модуля
 // форвардеры возвращают undefined (дозапрос отложен) и messages как есть (эмит без
@@ -49,7 +49,7 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmGeminiActiveRefresh) return;
 
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini/gemini-intercept.js.
   var D = null;
   var Fn = {};
 

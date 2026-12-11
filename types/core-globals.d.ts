@@ -323,15 +323,15 @@ interface Window {
   AiCmBaseHandler?: any;
   AiCmHybridTail?: any;
   AiCmExportManager?: any;
-  /** core/gemini-diag-dump.ts: UMD-зеркало дампа диагностики (MAIN-мир). */
+  /** core/gemini/gemini-diag-dump.ts: UMD-зеркало дампа диагностики (MAIN-мир). */
   AiCmGeminiDiagDump?: any;
-  /** core/gemini-parse.ts: парсеры кадров batchexecute (MAIN-мир). */
+  /** core/gemini/gemini-parse.ts: парсеры кадров batchexecute (MAIN-мир). */
   AiCmGeminiParse?: any;
-  /** core/gemini-rpc.ts: RPC-слой Gemini (MAIN-мир). */
+  /** core/gemini/gemini-rpc.ts: RPC-слой Gemini (MAIN-мир). */
   AiCmGeminiRpc?: any;
   /** WIZ_global_data страницы Gemini: at/bl/f.sid (MAIN-мир). */
   WIZ_global_data?: any;
-  /** core/gemini-payload.ts: слой предикатов/сбора payload Gemini (MAIN-мир). */
+  /** core/gemini/gemini-payload.ts: слой предикатов/сбора payload Gemini (MAIN-мир). */
   AiCmGeminiPayload?: any;
   /** core/qwen/pagination.ts: курсорная пагинация Qwen (MAIN-мир). */
   AiCmQwenPagination?: any;

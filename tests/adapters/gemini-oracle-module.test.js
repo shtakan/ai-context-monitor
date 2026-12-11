@@ -1,7 +1,7 @@
 /**
- * Phase 3 шаг 13.3 — пины кластера оракула полноты (core/gemini-oracle.js).
+ * Phase 3 шаг 13.3 — пины кластера оракула полноты (core/gemini/gemini-oracle.js).
  *
- * Контекст. Оракул полноты вынесен из core/gemini-intercept.js в core/gemini-oracle.js
+ * Контекст. Оракул полноты вынесен из core/gemini/gemini-intercept.js в core/gemini/gemini-oracle.js
  * БЕЗ изменения логики: пять функций и один слушатель перенесены байт-в-байт, ссылки на
  * имена ядра остались ГОЛЫМИ (объявления лежат внутри `with (D) { … }`, объект связи
  * заполняет __bind из ядра), а в начало слушателя добавлен гард `if (!D)`. Пины здесь
@@ -55,10 +55,10 @@ const ROOT = path.join(__dirname, '..', '..');
 const readFile = (rel) => readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const SRC = require(path.join(ROOT, 'tests/helpers/gemini-intercept-source.js'));
 const CONC = SRC.geminiSource;
-const CORE = readFile('core/gemini-intercept.js');
+const CORE = readFile('core/gemini/gemini-intercept.js');
 /** Phase 3, шаг 5: объявления состояния ядра — здесь, ядро читает их через with. */
-const STATE = readFile('core/gemini-state.js');
-const MOD = readFile('core/gemini-oracle.js');
+const STATE = readFile('core/gemini/gemini-state.js');
+const MOD = readFile('core/gemini/gemini-oracle.js');
 const CONTRACT = require(path.join(ROOT, 'tools/oracle-bind-contract.js'));
 
 /** Функции, которые модуль отдаёт наружу (порядок — как в Fn-экспорте). */
@@ -170,7 +170,7 @@ function loadModule() {
     clearTimeout: function () { timers.cleared++; },
     debugLog: function (level, msg) { logs.push([level, msg]); }
   });
-  vm.runInContext(MOD, ctx, { filename: 'core/gemini-oracle.js' });
+  vm.runInContext(MOD, ctx, { filename: 'core/gemini/gemini-oracle.js' });
   return { pageWindow, ctx, api: pageWindow.AiCmGeminiOracle, timers, logs };
 }
 
@@ -255,8 +255,8 @@ function liveState() {
 }
 
 describe('Phase 3 шаг 13.3: A-пины — состояние оракула живёт в ядре состояния (шаг 5)', () => {
-  test('A1: переменные состояния объявлены в core/gemini-state.js байт-в-байт и НЕ перенесены в модуль', () => {
-    // Phase 3, шаг 5: объявления живут в core/gemini-state.js байт-в-байт…
+  test('A1: переменные состояния объявлены в core/gemini/gemini-state.js байт-в-байт и НЕ перенесены в модуль', () => {
+    // Phase 3, шаг 5: объявления живут в core/gemini/gemini-state.js байт-в-байт…
     CORE_STATE.forEach((lit) => expect(STATE).toContain(lit));
     // …и в ядре их больше нет: иначе появилась бы ВТОРАЯ переменная состояния
     CORE_STATE.forEach((lit) => expect(CORE).not.toContain(lit));
@@ -290,7 +290,7 @@ describe('Phase 3 шаг 13.3: A-пины — состояние оракула 
     fn.forEach((n) => expect(block).toContain(n + ': ' + n + ','));
     // связка идёт ПОСЛЕ объявления состояния: геттеры замкнуты на инициализированные
     // переменные, а не на undefined-на-момент-hoisting
-    // оба имени теперь в core/gemini-state.js, и модуль состояния грузится ДО ядра:
+    // оба имени теперь в core/gemini/gemini-state.js, и модуль состояния грузится ДО ядра:
     // в конкатенации объявления идут выше связки, геттеры замкнуты на живые значения
     expect(CONC.indexOf('aiCmGeminiOracle.__bind(')).toBeGreaterThan(CONC.indexOf(CORE_STATE[0]));
     expect(CONC.indexOf('var floorConfirmDebounceTimer = null;'))
@@ -353,7 +353,7 @@ describe('Phase 3 шаг 13.3: A-пины — состояние оракула 
     expect(live.baseExportInfo).toBe(1);
     // снимок идемпотентен: повторная загрузка модуля не перетирает хэндл консоли
     const handle = sandbox.pageWindow.__aiCmGeminiTurnsSnapshot;
-    vm.runInContext(MOD, sandbox.ctx, { filename: 'core/gemini-oracle.js (повторно)' });
+    vm.runInContext(MOD, sandbox.ctx, { filename: 'core/gemini/gemini-oracle.js (повторно)' });
     expect(sandbox.pageWindow.__aiCmGeminiTurnsSnapshot).toBe(handle);
   });
 });
@@ -384,12 +384,12 @@ describe('Phase 3 шаг 13.3: B-пины — форвардеры ядра (hoi
     // var-объявления модуля в ядре нет: только guard-константа
     expect(CORE_CODE).toContain('var aiCmGeminiOracle = (typeof window !== \'undefined\' && window.AiCmGeminiOracle) || null;');
     // Форвардеры объявлены ВЫШЕ места связки. Первый вызов notifyLoaderState (checkConvChange)
-    // уехал вместе с SPA-кластером в core/gemini-spa-lifecycle.js (Phase 3, шаг 3), поэтому
+    // уехал вместе с SPA-кластером в core/gemini/gemini-spa-lifecycle.js (Phase 3, шаг 3), поэтому
     // пин держит и объявление-форвардер в ядре, и живой вызов-тело в модуле.
     expect(lineOf(CORE, 'function notifyLoaderState(convId, running)'))
       .toBeLessThan(lineOf(CORE, 'aiCmGeminiSpaLifecycle.__bind('));
     // и сам вызов жив: в ядре его больше нет — тело уехало байт-в-байт в
-    // core/gemini-spa-lifecycle.js и видит форвардер через with (D).
+    // core/gemini/gemini-spa-lifecycle.js и видит форвардер через with (D).
     expect(lineOf(CORE, 'notifyLoaderState(oldId, false);')).toBe(0);
   });
 
@@ -591,7 +591,7 @@ describe('Phase 3 шаг 13.3: D-пины — API, размещение связ
     expect(Object.keys(api).sort()).toEqual(['__bind'].concat(EXPORTED).sort());
     expect(first.pageWindow.listeners).toEqual([LISTENER]);
     const handler = first.pageWindow.handlers[LISTENER];
-    vm.runInContext(MOD, first.ctx, { filename: 'core/gemini-oracle.js (повторно)' });
+    vm.runInContext(MOD, first.ctx, { filename: 'core/gemini/gemini-oracle.js (повторно)' });
     expect(first.pageWindow.AiCmGeminiOracle).toBe(api);
     expect(first.pageWindow.handlers[LISTENER]).toBe(handler);
     expect(first.pageWindow.listeners).toHaveLength(1); // re-entry guard сработал
@@ -621,7 +621,7 @@ describe('Phase 3 шаг 13.3: D-пины — API, размещение связ
     expect(hooks).toBeGreaterThan(oracleBind);
     // ниже поздних алиасов (> 782) и ниже точки выхода vf5 (1446) — иначе в модуль уехал бы null
     expect(oracleBind).toBeGreaterThan(782);
-    // Phase 3 (шаг 4): точка выхода vf5 уехала в core/gemini-active-refresh.js вместе с
+    // Phase 3 (шаг 4): точка выхода vf5 уехала в core/gemini/gemini-active-refresh.js вместе с
     // activeRefresh — в ядре её нет, поэтому пин держит порядок связок: связка кластера
     // активного дозапроса обязана стоять ВЫШЕ связки оракула (иначе оракул получил бы null).
     expect(lineOf(CORE, 'aiCmGeminiActiveRefresh.__bind(')).toBeGreaterThan(0);
@@ -632,7 +632,7 @@ describe('Phase 3 шаг 13.3: D-пины — API, размещение связ
   });
 
   test('D6: без модуля ядро деградирует мягко — внятный лог, а не падение', () => {
-    const at = CORE.indexOf("debugLog('log', '[gemini-intercept] core/gemini-oracle.js не подключён");
+    const at = CORE.indexOf("debugLog('log', '[gemini-intercept] core/gemini/gemini-oracle.js не подключён");
     expect(at).toBeGreaterThan(-1);
     const elseBranch = CORE.slice(at, CORE.indexOf('\n  }', at));
     expect(elseBranch).toContain('оракул полноты недоступен');
@@ -646,10 +646,10 @@ describe('Phase 3 шаг 13.3: S-пины проводки модуля', () => 
     const reg = require(path.join(__dirname, '..', '..', 'core', 'platforms', 'registry.json'));
     const g = reg.platforms.find((p) => p.id === 'gemini');
     expect(g).toBeTruthy();
-    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v20');
-    expect(g.scripts).toContain('core/gemini-oracle.js');
-    expect(g.scripts.indexOf('core/gemini-archive.js')).toBeLessThan(g.scripts.indexOf('core/gemini-oracle.js'));
-    expect(g.scripts.indexOf('core/gemini-oracle.js')).toBeLessThan(g.scripts.indexOf('core/gemini-intercept.js'));
+    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v21');
+    expect(g.scripts).toContain('core/gemini/gemini-oracle.js');
+    expect(g.scripts.indexOf('core/gemini/gemini-archive.js')).toBeLessThan(g.scripts.indexOf('core/gemini/gemini-oracle.js'));
+    expect(g.scripts.indexOf('core/gemini/gemini-oracle.js')).toBeLessThan(g.scripts.indexOf('core/gemini/gemini-intercept.js'));
     expect(g.unregisterIds).toContain('ai-cm-gemini-intercept-v11');
   });
 
@@ -699,11 +699,11 @@ describe('Phase 3 шаг 13.3: S-пины проводки модуля', () => 
   });
 
   test('S3: порядок в helper-конкатенации повторяет порядок js[], контракт трекается в git', () => {
-    expect(SRC.MODULES).toContain('core/gemini-oracle.js');
-    expect(SRC.MODULES.indexOf('core/gemini-oracle.js'))
-      .toBeGreaterThan(SRC.MODULES.indexOf('core/gemini-archive.js'));
-    expect(SRC.SOURCES.indexOf('core/gemini-oracle.js'))
-      .toBeLessThan(SRC.SOURCES.indexOf('core/gemini-intercept.js'));
+    expect(SRC.MODULES).toContain('core/gemini/gemini-oracle.js');
+    expect(SRC.MODULES.indexOf('core/gemini/gemini-oracle.js'))
+      .toBeGreaterThan(SRC.MODULES.indexOf('core/gemini/gemini-archive.js'));
+    expect(SRC.SOURCES.indexOf('core/gemini/gemini-oracle.js'))
+      .toBeLessThan(SRC.SOURCES.indexOf('core/gemini/gemini-intercept.js'));
     expect(CONC.indexOf(MOD)).toBeLessThan(CONC.indexOf(CORE));
     // контракт обязан трекаться в git: tools/* под .gitignore, нужна негация
     expect(readFile('.gitignore')).toContain('!tools/oracle-bind-contract.js');

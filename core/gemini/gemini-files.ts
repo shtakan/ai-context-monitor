@@ -1,5 +1,5 @@
 /**
- * core/gemini-files.ts — экспорт вложений Gemini с ТЕКСТОМ (MAIN-мир).
+ * core/gemini/gemini-files.ts — экспорт вложений Gemini с ТЕКСТОМ (MAIN-мир).
  *
  * Gemini отдаёт вложения не как inlineData/base64, а списком узлов в
  * turn[2][0][4][0][4]. У документов (pdf/docx) есть download-URL
@@ -33,7 +33,7 @@
  * чтобы повторно приложенная выгрузка не раздувала следующую), 2 000 000 на
  * чат, таймаут запроса 15 с.
  *
- * Контракт связки: только __bind(deps) из core/gemini-intercept.js.
+ * Контракт связки: только __bind(deps) из core/gemini/gemini-intercept.js.
  *   emitSnapshot — форвардер emitBaseSnapshot;
  *   getConvId     — текущий разговор;
  *   originalFetch — нативный fetch;

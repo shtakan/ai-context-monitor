@@ -2,7 +2,7 @@
  * overlay-gate (v86) — пины гейта «данные уже в базе» и окна удержания оверлея 3с.
  *
  * ПРЕДМЕТ. При автоскролле к началу истории Gemini поднимался непрозрачный
- * полноэкранный оверлей `#ai-cm-scroll-overlay` (core/gemini-hidden-scroll.js,
+ * полноэкранный оверлей `#ai-cm-scroll-overlay` (core/gemini/gemini-hidden-scroll.js,
  * блок `if (sc.mode === 'el' && sc.el)` в `autoScrollCollect()`). Оверлей в конвейере
  * данных НЕ участвует: сбор идёт через triggerUp/settleBottom, а сам оверлей — только
  * декорация «Загрузка истории…» поверх чата. Отсюда две правки:
@@ -44,7 +44,7 @@
  *
  * ЛИНЕЙНАЯ НЕЙТРАЛЬНОСТЬ НАМЕРЕННО НАРУШЕНА. `tests/catch-hygiene.test.js` пинит НОМЕРА
  * строк молчаливых catch из `tests/fixtures/catch-whitelist.json`; вставки в
- * core/gemini-hidden-scroll.js сдвинули номера, записи whitelist для файла пересчитаны.
+ * core/gemini/gemini-hidden-scroll.js сдвинули номера, записи whitelist для файла пересчитаны.
  * Ни один catch не добавлен и не удалён — изменились только номера.
  */
 
@@ -58,7 +58,7 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..');
 const readFile = (rel) => readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
-const HIDDEN_REL = 'core/gemini-hidden-scroll.js';
+const HIDDEN_REL = 'core/gemini/gemini-hidden-scroll.js';
 const HIDDEN = readFile(HIDDEN_REL);
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
 
@@ -83,7 +83,7 @@ const RAISE = "D.aiCmSetScrollOverlay(true, 'autoscroll');";
 const RAISE_IDX = lineIdx(RAISE);
 
 /**
- * Загрузка core/gemini-hidden-scroll.js в vm-контекст как content script: IIFE,
+ * Загрузка core/gemini/gemini-hidden-scroll.js в vm-контекст как content script: IIFE,
  * зависимости через __bind, debugLog — глобальная функция utils/debug.ts.
  * Часы подменены (модуль читает время только через Date.now()), D.sleep двигает
  * фейковые часы, поэтому прогон autoScrollCollect не ждёт реального времени.
@@ -357,7 +357,7 @@ describe('v86: D4 поведение — окно 3с и снятие по да�
 // =====================================================================================
 describe('v86: R1 соседние контракты целы', () => {
   test('R1: 5-секундный UI-таймаут лоадера на месте (gemini-overlay-ui-timeout)', () => {
-    const loader = readFile('core/gemini-loader-scroll.js');
+    const loader = readFile('core/gemini/gemini-loader-scroll.js');
     expect(countOf(loader, "D.aiCmSetScrollOverlay(false, 'ui-timeout')")).toBe(1);
     // v87.1: предел снижен 30с→5с (живая приёмка 2026-10-20: оверлей висел 34с)
     expect(loader).toContain('Date.now() - runStartAt > 5000');

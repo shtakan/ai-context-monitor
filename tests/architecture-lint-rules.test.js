@@ -150,7 +150,7 @@ describe('Фаза 4: architecture-lint — core-platform-subdir', function () {
     writeTree(tmp, {
       'core/content.ts': CLEAN_CONTENT,
       'core/deepseek-parse.js': 'var legacy = 1;\n',
-      'core/gemini-parse.ts': 'var legacyGemini = 1;\n'
+      'core/gemini/gemini-parse.ts': 'var legacyGemini = 1;\n'
     });
 
     const out = lintJson(tmp);

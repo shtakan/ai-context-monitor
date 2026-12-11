@@ -20,7 +20,7 @@
  *  (2b) контроль: штатный saveFloor count=120 > сохранённого → пол обновляется до 120;
  *  (2c) существующие тесты пола/холодного открытия не изменены и зелёные (полный npm test)
  *       + байтовая неизменность прочих путей collapse-guard/чистого конца.
- * Тело извлекается из core/gemini-intercept.js и исполняется в песочнице с `with`
+ * Тело извлекается из core/gemini/gemini-intercept.js и исполняется в песочнице с `with`
  * (конвенция gemini-collapse-guard / floor-confirmed) — гоняем исходный код,
  * а не копию логики.
  */
@@ -99,7 +99,7 @@ function baseCtx(overrides) {
     __floorCg: FLOOR_COUNT,
     _storage: storage
   };
-  // v2.0 (Phase 3 step 11): стейтмент вырезан из core/gemini-loader-scroll.js —
+  // v2.0 (Phase 3 step 11): стейтмент вырезан из core/gemini/gemini-loader-scroll.js —
   // зависимости модуля читаются как D.<имя>.
   ctx.D = ctx;
   return Object.assign(ctx, overrides || {});

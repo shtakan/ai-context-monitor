@@ -9,12 +9,12 @@
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'gemini-ingest.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'gemini', 'gemini-ingest.js'), 'utf8');
 const { mergeTurnSegments } = require('../utils/messages/turns.ts');
 
 function fn(name) {
   const start = SRC.indexOf('function ' + name + '(');
-  if (start < 0) throw new Error('BIG-04: в core/gemini-ingest.js нет function ' + name + '(');
+  if (start < 0) throw new Error('BIG-04: в core/gemini/gemini-ingest.js нет function ' + name + '(');
   let depth = 0;
   for (let i = SRC.indexOf('{', start); i < SRC.length; i++) {
     if (SRC[i] === '{') depth++;

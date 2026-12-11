@@ -108,7 +108,7 @@ function aiCmProcessTapeRestore(): void {
             aiCmRestoredDispatched[convId] = true;
             try {
             // v2.0.29 (Xray/Firefox): detail — СТРОКОЙ JSON (см. ai-cm-archive-restore выше);
-            // MAIN разбирает её aiCmBridgeDetail (core/gemini-archive.js).
+            // MAIN разбирает её aiCmBridgeDetail (core/gemini/gemini-archive.js).
             window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.restoredHistory, {
               detail: JSON.stringify({
                 convId: convId,
@@ -137,7 +137,7 @@ function aiCmProcessTapeRestore(): void {
               if (getCurrentConvId() !== convId) return;
               try {
                 // v2.0.29 (Xray/Firefox): detail — СТРОКОЙ JSON; MAIN разбирает её
-                // aiCmBridgeDetail (core/gemini-archive.js).
+                // aiCmBridgeDetail (core/gemini/gemini-archive.js).
                 window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.cacheRefresh, { detail: JSON.stringify({ convId: convId }) }));
               } catch (e2) { /* best-effort */ }
             }, 2000);

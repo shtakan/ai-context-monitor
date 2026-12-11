@@ -107,8 +107,8 @@ const F1 = [
   "core/deepseek-intercept.js",
   // --- артефакт, строки 26-50 ---
   "core/export-manager.ts",
-  "core/gemini-hidden-scroll.js",
-  "core/gemini-intercept.js",
+  "core/gemini/gemini-hidden-scroll.js",
+  "core/gemini/gemini-intercept.js",
   "core/google-search-intercept.js",
   "core/hybrid-tail.ts",
   "core/page-intercept.js",
@@ -1165,8 +1165,8 @@ const F5 = '<original_task>' + '\n' + [
   "core/deepseek-intercept.js",
   // --- артефакт, строки 1024-1048 ---
   "core/export-manager.ts",
-  "core/gemini-hidden-scroll.js",
-  "core/gemini-intercept.js",
+  "core/gemini/gemini-hidden-scroll.js",
+  "core/gemini/gemini-intercept.js",
   "core/google-search-intercept.js",
   "core/hybrid-tail.ts",
   "core/page-intercept.js",
@@ -1370,8 +1370,8 @@ const F6 = '<original_task>' + '\n' + [
   "core/deepseek-intercept.js",
   // --- артефакт, строки 1248-1272 ---
   "core/export-manager.ts",
-  "core/gemini-hidden-scroll.js",
-  "core/gemini-intercept.js",
+  "core/gemini/gemini-hidden-scroll.js",
+  "core/gemini/gemini-intercept.js",
   "core/google-search-intercept.js",
   "core/hybrid-tail.ts",
   "core/page-intercept.js",

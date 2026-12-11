@@ -1,6 +1,6 @@
 // Контракт связки gemini-ingest.js <-> gemini-intercept.js (Phase 3 Step 12).
 //
-// ЧТО ЭТО. Список имён ядра, которые перенесённый в core/gemini-ingest.js
+// ЧТО ЭТО. Список имён ядра, которые перенесённый в core/gemini/gemini-ingest.js
 // ingest-кластер читает и/или пишет. Блок `aiCmGeminiIngest.__bind({...})` в
 // ядре строится ИМЕННО из этого массива, а tools/verify-ingest-module.js
 // сверяет блок с массивом в обе стороны. Один источник правды: добавил имя в

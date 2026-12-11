@@ -11,7 +11,7 @@
  * `rebuildExistingIds`/`rebuildIncomingIds` заполнялись только на vf5-ветке и оставались пустыми,
  * а пустой вход `isSubsetIds` → false → «снапшот не подмножество» → разрушительный reset.
  *
- * Фикс O-51b (core/gemini-intercept.js:ingest + utils/gemini-intercept-logic.ts):
+ * Фикс O-51b (core/gemini/gemini-intercept.js:ingest + utils/gemini-intercept-logic.ts):
  *   1) ЕДИНАЯ точка извлечения id (`collectTurnIds`): ОДНИ И ТЕ ЖЕ массивы идут и в трейс
  *      `[gemini-ingest-trace] … ids=[…]`, и в `shouldFullRebuild({existingIds, incomingIds})`;
  *      трейс дополнительно печатает `baseIds=` и `idEvidence=` (видно, было ли свидетельство);
@@ -33,7 +33,7 @@
  *   R2 легитимные сбросы работают: снапшот с НОВЫМИ id → `full-rebuild-vf5-no-cursor`;
  *      disjoint cross-conv (нулевое пересечение) → `action=disjoint-reset` + `convEpoch++`.
  *
- * Тесты исполняют РЕАЛЬНЫЙ код core/gemini-intercept.js (извлечённый блок решателя
+ * Тесты исполняют РЕАЛЬНЫЙ код core/gemini/gemini-intercept.js (извлечённый блок решателя
  * `disjointGuardSrc … refreshMinOrderTracking`) и РЕАЛЬНЫЙ модуль utils/gemini-intercept-logic.ts
  * — не копии логики. НЕ ТРОГАЕТСЯ: tolerant-salvage O-48, единая точка сбора O-49, символьный
  * срез O-50, санация O-20/O-40/O-42, D-O41, badge-метрика O-47, CHANGELOG/версия.
@@ -64,7 +64,7 @@ function fnDecl(src, name) {
   throw new Error('unbalanced declaration: ' + name);
 }
 
-// ---- извлечение РЕАЛЬНОГО решателя + merge из core/gemini-intercept.js ----
+// ---- извлечение РЕАЛЬНОГО решателя + merge из core/gemini/gemini-intercept.js ----
 // Границы: disjoint-guard → O-51b id-свидетельство → shouldFullRebuild → fail-closed guard →
 // tape-protect → reset → merge-decision diag IIFE → merge по id → refreshMinOrderTracking.
 function extractDecideAndMerge() {

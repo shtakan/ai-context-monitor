@@ -1,6 +1,6 @@
-// Контракт связки core/gemini-archive.js <-> core/gemini-intercept.js (Phase 3 Step 13.2).
+// Контракт связки core/gemini/gemini-archive.js <-> core/gemini/gemini-intercept.js (Phase 3 Step 13.2).
 //
-// ЧТО ЭТО. Список имён ядра, которые перенесённый в core/gemini-archive.js кластер
+// ЧТО ЭТО. Список имён ядра, которые перенесённый в core/gemini/gemini-archive.js кластер
 // архива (первый ярус полноты) читает и/или пишет. Блок `aiCmGeminiArchive.__bind({...})`
 // в ядре строится ИМЕННО из этого массива, а tools/apply-archive-extraction.js сверяет
 // блок с массивом в обе стороны. Один источник правды: добавил имя в контракт — оно

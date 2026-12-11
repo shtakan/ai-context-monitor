@@ -8,7 +8,7 @@
  * Файл уже записан автоэкспортом — догрузка старших окон его не исправит, значит скролл
  * после fired не нужен вообще.
  *
- * ЧТО СДЕЛАНО. В core/gemini-hidden-scroll.js латч `aiCmFiredByConv` заводится локально
+ * ЧТО СДЕЛАНО. В core/gemini/gemini-hidden-scroll.js латч `aiCmFiredByConv` заводится локально
  * и навешивается на тот же window-CustomEvent `ai-cm-auto-export-fired`, что диспатчит
  * core/export-manager.ts:1796 (detail.convId). У лоадера свой латч в своём IIFE, этому
  * модулю он не виден — поэтому слушатель свой, формат события общий. Гейт стоит:
@@ -42,7 +42,7 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..');
 const readFile = (rel) => readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
-const HIDDEN_REL = 'core/gemini-hidden-scroll.js';
+const HIDDEN_REL = 'core/gemini/gemini-hidden-scroll.js';
 const HIDDEN = readFile(HIDDEN_REL);
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
 
@@ -60,7 +60,7 @@ const COLLECT_FN = (() => {
 const GATE = "aiCmFiredByConv[D.getConvId() || '']";
 
 /**
- * Загрузка core/gemini-hidden-scroll.js в vm-контекст как content script.
+ * Загрузка core/gemini/gemini-hidden-scroll.js в vm-контекст как content script.
  * Зависимости ядра — через __bind; часы фейковые, D.sleep двигает их, поэтому прогон
  * autoScrollCollect не занимает реального времени. `pageWindow` умеет addEventListener —
  * именно так тест проверяет, что латч заводится от боевого window-события, а не из мока.

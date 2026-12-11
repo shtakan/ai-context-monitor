@@ -1,8 +1,8 @@
 /**
- * Phase 3 шаг 13.2 — пины кластера архива (core/gemini-archive.js).
+ * Phase 3 шаг 13.2 — пины кластера архива (core/gemini/gemini-archive.js).
  *
- * Контекст. Кластер архива (первый ярус полноты T1) вынесен из core/gemini-intercept.js
- * в core/gemini-archive.js БЕЗ изменения логики: восемь функций и три слушателя перенесены
+ * Контекст. Кластер архива (первый ярус полноты T1) вынесен из core/gemini/gemini-intercept.js
+ * в core/gemini/gemini-archive.js БЕЗ изменения логики: восемь функций и три слушателя перенесены
  * байт-в-байт, ссылки на имена ядра получили префикс D (объект связи заполняет __bind из
  * ядра), а в начало каждого слушателя добавлен гард `if (!D)`. Пины здесь четырёх родов:
  *
@@ -48,12 +48,12 @@ const ROOT = path.join(__dirname, '..', '..');
 const readFile = (rel) => readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const SRC = require(path.join(ROOT, 'tests/helpers/gemini-intercept-source.js'));
 const CONC = SRC.geminiSource;
-const CORE = readFile('core/gemini-intercept.js');
+const CORE = readFile('core/gemini/gemini-intercept.js');
 /** Phase 3, шаг 5: объявления состояния ядра — здесь, ядро читает их через with. */
-const STATE = readFile('core/gemini-state.js');
-const MOD = readFile('core/gemini-archive.js');
+const STATE = readFile('core/gemini/gemini-state.js');
+const MOD = readFile('core/gemini/gemini-archive.js');
 /** Phase 3, шаг 4: сюда уехала точка выхода vf5 (activeRefresh). */
-const ACTIVE = SRC.moduleSource('core/gemini-active-refresh.js');
+const ACTIVE = SRC.moduleSource('core/gemini/gemini-active-refresh.js');
 const CONTRACT = require(path.join(ROOT, 'tools/archive-bind-contract.js'));
 
 /** Функции, которые модуль отдаёт наружу (порядок — как в Api). */
@@ -151,13 +151,13 @@ function loadModule() {
     addEventListener: function (t, fn) { this.listeners.push(t); this.handlers[t] = fn; }
   };
   const ctx = vm.createContext({ window: pageWindow, console, setTimeout, clearTimeout });
-  vm.runInContext(MOD, ctx, { filename: 'core/gemini-archive.js' });
+  vm.runInContext(MOD, ctx, { filename: 'core/gemini/gemini-archive.js' });
   return { pageWindow, ctx, api: pageWindow.AiCmGeminiArchive };
 }
 
 describe('Phase 3 шаг 13.2: A-пины — состояние архива живёт в ядре состояния (шаг 5)', () => {
-  test('A1: 11 переменных состояния объявлены в core/gemini-state.js байт-в-байт и НЕ перенесены в модуль', () => {
-    // Phase 3, шаг 5: объявления перенесены в core/gemini-state.js байт-в-байт
+  test('A1: 11 переменных состояния объявлены в core/gemini/gemini-state.js байт-в-байт и НЕ перенесены в модуль', () => {
+    // Phase 3, шаг 5: объявления перенесены в core/gemini/gemini-state.js байт-в-байт
     CORE_STATE.forEach((lit) => expect(STATE).toContain(lit));
     CORE_STATE.forEach((lit) => expect(CORE).not.toContain(lit));
     const names = CONTRACT.filter(([, kind]) => kind === 'ro' || kind === 'rw').map(([n]) => n);
@@ -208,7 +208,7 @@ describe('Phase 3 шаг 13.2: A-пины — состояние архива ж
   });
 
   test('A4: запись вердикта из модуля доходит до ЖИВЫХ переменных ядра (rw вживую)', () => {
-    // «ядро» песочницы: те же имена, что объявлены в core/gemini-intercept.js
+    // «ядро» песочницы: те же имена, что объявлены в core/gemini/gemini-intercept.js
     const live = { historyFullByQuiet: false, reachedStart: false, turnsMap: {} };
     const tier = {
       c1: {
@@ -449,7 +449,7 @@ describe('Phase 3 шаг 13.2: D-пины — API, размещение связ
     expect(MOD).toContain("if (typeof window !== 'undefined') window.AiCmGeminiArchive = Api;");
     // в MAIN-мире `module` не определён: голый module.exports бросил бы ReferenceError
     expect(MOD).toContain("if (typeof module !== 'undefined' && module.exports) module.exports = Api;");
-    expect(Object.keys(require(path.join(ROOT, 'core/gemini-archive.js'))).sort())
+    expect(Object.keys(require(path.join(ROOT, 'core/gemini/gemini-archive.js'))).sort())
       .toEqual(['__bind'].concat(EXPORTED).sort());
   });
 
@@ -469,7 +469,7 @@ describe('Phase 3 шаг 13.2: D-пины — API, размещение связ
     expect(Object.keys(api).sort()).toEqual(['__bind'].concat(EXPORTED).sort());
     expect(first.pageWindow.listeners.slice().sort())
       .toEqual(['ai-cm-archive-restore', 'ai-cm-cache-refresh', 'ai-cm-restored-history']);
-    vm.runInContext(MOD, first.ctx, { filename: 'core/gemini-archive.js (повторно)' });
+    vm.runInContext(MOD, first.ctx, { filename: 'core/gemini/gemini-archive.js (повторно)' });
     expect(first.pageWindow.AiCmGeminiArchive).toBe(api);
     expect(first.pageWindow.listeners).toHaveLength(3); // re-entry guard сработал
     // без связки слушатель не бросает: гард !D гасит событие с внятным логом
@@ -522,12 +522,12 @@ describe('Phase 3 шаг 13.2: D-пины — API, размещение связ
     expect(oracleBindAt).toBeGreaterThan(CORE_CODE.indexOf('aiCmGeminiArchive.__bind('));
     expect(CORE_CODE.slice(oracleBindAt).match(/emitBaseSnapshot: emitBaseSnapshot,/g)).toHaveLength(1);
     // баннер-указатель на месте бывшего диапазона слушателей
-    expect(CORE).toContain('// ===== v2.0 (Phase 3 step 13.2): АРХИВ (ВЫНЕСЕН В core/gemini-archive.js) =====');
+    expect(CORE).toContain('// ===== v2.0 (Phase 3 step 13.2): АРХИВ (ВЫНЕСЕН В core/gemini/gemini-archive.js) =====');
     expect((CORE.match(/Phase 3 step 13\.2\): АРХИВ \(ВЫНЕСЕН/g) || [])).toHaveLength(2);
   });
 
   test('D6: без модуля ядро деградирует мягко — внятный лог, а не падение', () => {
-    const at = CORE.indexOf("debugLog('log', '[gemini-intercept] core/gemini-archive.js не подключён");
+    const at = CORE.indexOf("debugLog('log', '[gemini-intercept] core/gemini/gemini-archive.js не подключён");
     expect(at).toBeGreaterThan(-1);
     const elseBranch = CORE.slice(at, CORE.indexOf('\n  }', at));
     expect(elseBranch).toContain('архивный ярус недоступен');
@@ -541,10 +541,10 @@ describe('Phase 3 шаг 13.2: S-пины проводки модуля', () => 
     const reg = require(path.join(__dirname, '..', '..', 'core', 'platforms', 'registry.json'));
     const g = reg.platforms.find((p) => p.id === 'gemini');
     expect(g).toBeTruthy();
-    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v20');
-    expect(g.scripts).toContain('core/gemini-archive.js');
-    expect(g.scripts.indexOf('core/gemini-overlay.js')).toBeLessThan(g.scripts.indexOf('core/gemini-archive.js'));
-    expect(g.scripts.indexOf('core/gemini-archive.js')).toBeLessThan(g.scripts.indexOf('core/gemini-intercept.js'));
+    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v21');
+    expect(g.scripts).toContain('core/gemini/gemini-archive.js');
+    expect(g.scripts.indexOf('core/gemini/gemini-overlay.js')).toBeLessThan(g.scripts.indexOf('core/gemini/gemini-archive.js'));
+    expect(g.scripts.indexOf('core/gemini/gemini-archive.js')).toBeLessThan(g.scripts.indexOf('core/gemini/gemini-intercept.js'));
     expect(g.unregisterIds).toContain('ai-cm-gemini-intercept-v11');
   });
 
@@ -585,11 +585,11 @@ describe('Phase 3 шаг 13.2: S-пины проводки модуля', () => 
   });
 
   test('S3: порядок в helper-конкатенации повторяет порядок js[]', () => {
-    expect(SRC.MODULES).toContain('core/gemini-archive.js');
-    expect(SRC.MODULES.indexOf('core/gemini-archive.js'))
-      .toBeGreaterThan(SRC.MODULES.indexOf('core/gemini-overlay.js'));
-    expect(SRC.SOURCES.indexOf('core/gemini-archive.js'))
-      .toBeLessThan(SRC.SOURCES.indexOf('core/gemini-intercept.js'));
+    expect(SRC.MODULES).toContain('core/gemini/gemini-archive.js');
+    expect(SRC.MODULES.indexOf('core/gemini/gemini-archive.js'))
+      .toBeGreaterThan(SRC.MODULES.indexOf('core/gemini/gemini-overlay.js'));
+    expect(SRC.SOURCES.indexOf('core/gemini/gemini-archive.js'))
+      .toBeLessThan(SRC.SOURCES.indexOf('core/gemini/gemini-intercept.js'));
     expect(CONC.indexOf(MOD)).toBeLessThan(CONC.indexOf(CORE));
     // контракт обязан трекаться в git: tools/* под .gitignore, нужна негация
     expect(readFile('.gitignore')).toContain('!tools/archive-bind-contract.js');
@@ -599,13 +599,13 @@ describe('Phase 3 шаг 13.2: S-пины проводки модуля', () => 
     // шаг 13.2 правил только строки > 1712, но шаг 13.3 вынес оракул (диапазоны 866-909,
     // 1001-1155, 1372-1436) — точка выхода vf5 поднялась 1680 → 1446, а v86 (+4 строки
     // ro-геттеров контракта hidden-scroll выше неё) сдвинул её до 1450; v2.0.20 добавил выше
-    // 17 строк моста слаг-а модели (core/gemini-intercept.js:captureModelSlugFromBody) — 1467;
-    // модуль вложений core/gemini-files.js добавил 39 строк выше — 1506;
+    // 17 строк моста слаг-а модели (core/gemini/gemini-intercept.js:captureModelSlugFromBody) — 1467;
+    // модуль вложений core/gemini/gemini-files.js добавил 39 строк выше — 1506;
     // Phase 3 (payload, шаг 1) добавил 17 строк алиаса ВЫШЕ этой точки и срезал
     // 109 строк предикатов ниже неё — 1421; Phase 3 (SPA-жизненный цикл, шаг 3) заменил
     // 54 строки диапазона 1204-1257 на 43 строки блока подключения и убрал объявление
     // loaderBadgeTimer выше неё — 1410.
-    // Phase 3 (шаг 4) увёл сам вызов в core/gemini-active-refresh.js (строка 95 модуля),
+    // Phase 3 (шаг 4) увёл сам вызов в core/gemini/gemini-active-refresh.js (строка 95 модуля),
     // поэтому хвост считается по модулю, а связка архива по-прежнему НИЖЕ связки кластера.
     // Пин держит ФАКТ:
     // следующий перенос кода выше этой точки снова потребует ревью строки, а не пройдёт молча.
@@ -623,7 +623,7 @@ describe('Phase 3 шаг 13.2: S-пины проводки модуля', () => 
 
 describe('D1: tape restore restores completeness', function () {
   test('restored tape sets historyFullByQuiet + reachedStart', function () {
-    const src = readFile('core/gemini-archive.js');
+    const src = readFile('core/gemini/gemini-archive.js');
     expect(src).toContain('reason=tape-complete');
     expect(src).toContain('D.historyFullByQuiet = true;');
     expect(src).toContain('if (restoredTurns.length > 0 && D.historyFullByQuiet !== true)');

@@ -100,7 +100,7 @@ try {
 // Фаза B: чистая логика проактивных порогов из utils/gemini-intercept-logic.js —
 // Ph2 (ESM): входит в бандл статическим import'ом (importScripts запрещён: API воркера;
 // гейт — verifyDist/verifyFirefoxDist). Тот же файл публикует window/self-зеркало, поэтому
-// core/gemini-*.js в MAIN-мире грузят его classic-артефактом и читают window.GeminiInterceptLogic.
+// core/gemini/gemini-*.js в MAIN-мире грузят его classic-артефактом и читают window.GeminiInterceptLogic.
 import { getProactiveThresholds, pickProactiveThreshold } from '../utils/gemini-intercept-logic.ts';
 import { PLATFORM_REGISTRY } from './platforms/registry.ts';
 import { platformRuntimes } from './platforms/runtime.ts';
@@ -250,7 +250,7 @@ async function ensureInterceptor() {
     // Перехватчик Gemini: регистрация переехала в core/platforms/registry.json
     // (clean core 6.1). id -v20, 22 classic-скрипта, MAIN/document_start, matches:
     // gemini.google.com + aistudio.google.com. Контракт classic-скриптов (with в
-    // core/gemini-intercept.js) запрещает bundle-entry, поэтому у записи registry
+    // core/gemini/gemini-intercept.js) запрещает bundle-entry, поэтому у записи registry
     // нет поля entry. Любая правка scripts[] требует нового registrationId: MV3 не
     // перечитывает js[] под уже зарегистрированным id.
 
@@ -370,7 +370,7 @@ async function ensureInterceptor() {
     }
 
     // AI Studio: сетевой перехватчик истории ($rpc) + вложения (Drive API). Отдельный
-    // id: core/gemini-intercept здесь историю не разбирает. Порядок — ПОСЛЕ gemini.
+    // id: core/gemini/gemini-intercept здесь историю не разбирает. Порядок — ПОСЛЕ gemini.
     // v2: js[] изменился (core/aistudio-files.js); MV3 не перезаписывает js[] под
     // старым id — поэтому id -v2 и снятие -v1; модуль грузится ПОСЛЕ, bind ленивый (§8).
     if (ids.indexOf('ai-cm-aistudio-intercept-v2') === -1) {

@@ -56,7 +56,7 @@
  *
  * ПОСЛЕ ОТКАТА (v1.17a) линейная нейтральность в loader-scroll НАМЕРЕННО нарушена:
  * восстановлен 4-строчный комментарий v53 и добавлены UI-таймаут с латчем (+5/+6 строк),
- * поэтому номера catch'ей в `catch-whitelist.json` для `core/gemini-loader-scroll.js`
+ * поэтому номера catch'ей в `catch-whitelist.json` для `core/gemini/gemini-loader-scroll.js`
  * пересчитаны и записаны заново. Ни один catch не добавлен/удалён — изменились только
  * их номера; `tests/catch-hygiene.test.js` (R1) подтверждает совпадение записей.
  *
@@ -86,8 +86,8 @@ const readFile = (rel) => readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'u
 /** Число непересекающихся вхождений подстроки. */
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;
 
-const LOADER_REL = 'core/gemini-loader-scroll.js';
-const HIDDEN_REL = 'core/gemini-hidden-scroll.js';
+const LOADER_REL = 'core/gemini/gemini-loader-scroll.js';
+const HIDDEN_REL = 'core/gemini/gemini-hidden-scroll.js';
 const LOADER = readFile(LOADER_REL);
 const HIDDEN = readFile(HIDDEN_REL);
 
@@ -99,7 +99,7 @@ const V53_COMMENT_LINES = [
 ];
 
 /**
- * Загрузка core/gemini-hidden-scroll.js в отдельный vm-контекст — как это делает реальный
+ * Загрузка core/gemini/gemini-hidden-scroll.js в отдельный vm-контекст — как это делает реальный
  * content script (IIFE, зависимости через __bind, debugLog — глобальная функция utils/debug.ts).
  * document и getComputedStyle подменяются моком конкретного теста.
  */

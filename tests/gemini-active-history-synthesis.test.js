@@ -11,7 +11,7 @@
  *   4) buildActiveBody использует этот at, если history-запроса ещё не было.
  */
 
-const Rpc = require('../core/gemini-rpc.ts');
+const Rpc = require('../core/gemini/gemini-rpc.ts');
 
 function makeState(convId) {
   return {

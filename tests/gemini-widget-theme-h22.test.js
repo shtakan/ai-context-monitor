@@ -2,7 +2,7 @@
  * H22 (live 2026-09-09): Gemini переведён в in-app тёмную тему (Настройки → Тема) — страница
  * чёрная, а виджет остался СВЕТЛЫМ (белый круг, тёмные цифры 35.0%): палитра не следовала за
  * темой сервиса. Причина: и виджет (core/content.ts isDarkMode → applyNativeStyles), и оверлей
- * (core/gemini-intercept.js aiCmOverlayTheme) знали только prefers-color-scheme, а Gemini
+ * (core/gemini/gemini-intercept.js aiCmOverlayTheme) знали только prefers-color-scheme, а Gemini
  * выражает свою тему классом body.theme-host.dark-theme (CSS: gemini-dom-sample.html:75
  * `:where(.theme-host):where(.dark-theme)`), который `classList.contains('dark')` НЕ ловит.
  *
@@ -94,7 +94,7 @@ function contentSandbox(hostname, prefersDark) {
 
 // ---------- песочница оверлея: aiCmIsGeminiHost + aiCmOverlayTheme + apply/watch ----------
 function overlaySandbox(hostname, prefersDark) {
-  // Phase 3 step 13.1: тела оверлея уехали в core/gemini-overlay.js и обращаются к состоянию
+  // Phase 3 step 13.1: тела оверлея уехали в core/gemini/gemini-overlay.js и обращаются к состоянию
   // ядра через объект связи D (внутренняя переменная каркаса модуля). В браузере его
   // заполняет __bind из ядра; здесь изображаем ТОТ ЖЕ контракт — живыми геттерами и
   // сеттерами, — поэтому пины продолжают исполнять реальные тела модуля, а не копию логики.
@@ -237,7 +237,7 @@ describe('H22: виджет следует in-app теме Gemini (core/content.
   });
 });
 
-describe('H22: оверлей следует in-app теме Gemini (core/gemini-intercept.js)', () => {
+describe('H22: оверлей следует in-app теме Gemini (core/gemini/gemini-intercept.js)', () => {
   describe('а) баг-сценарий: in-app тёмная тема Gemini → тёмный оверлей', () => {
     it('body.theme-host.dark-theme при prefers-color-scheme=light → theme=dark', () => {
       const th = overlayThemeFor('gemini.google.com', false, { bodyClass: 'theme-host dark-theme' });

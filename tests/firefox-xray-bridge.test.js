@@ -92,9 +92,9 @@ const BRIDGES = [
 const MAIN_WORLDS = [
   { file: 'core/deepseek-netsync.js', call: 'var d = aiCmBridgeDetail(ev) || {};', count: 1, event: 'ai-cm-deepseek-net-sync' },
   { file: 'core/deepseek-files.js', call: 'filesDrainHandle(aiCmBridgeDetail(ev));', count: 1, event: 'ai-cm-deepseek-files-drain' },
-  { file: 'core/gemini-archive.js', call: 'var detail = aiCmBridgeDetail(ev);', count: 3, event: 'ai-cm-archive-restore' },
-  { file: 'core/gemini-hidden-scroll.js', call: 'var dFired = aiCmBridgeDetail(ev);', count: 1, event: 'ai-cm-auto-export-fired' },
-  { file: 'core/gemini-loader-scroll.js', call: 'var dFired = aiCmBridgeDetail(ev);', count: 1, event: 'ai-cm-auto-export-fired' }
+  { file: 'core/gemini/gemini-archive.js', call: 'var detail = aiCmBridgeDetail(ev);', count: 3, event: 'ai-cm-archive-restore' },
+  { file: 'core/gemini/gemini-hidden-scroll.js', call: 'var dFired = aiCmBridgeDetail(ev);', count: 1, event: 'ai-cm-auto-export-fired' },
+  { file: 'core/gemini/gemini-loader-scroll.js', call: 'var dFired = aiCmBridgeDetail(ev);', count: 1, event: 'ai-cm-auto-export-fired' }
 ];
 
 /** Тело хелпера из реального файла (единственный источник правды для рантайм-проверок). */
@@ -262,9 +262,9 @@ describe('v2.0.29 Xray: X6 — сквозной контракт «отправ�
   const parsers = {
     'core/deepseek-netsync.js': helperOf('core/deepseek-netsync.js'),
     'core/deepseek-files.js': helperOf('core/deepseek-files.js'),
-    'core/gemini-archive.js': helperOf('core/gemini-archive.js'),
-    'core/gemini-hidden-scroll.js': helperOf('core/gemini-hidden-scroll.js'),
-    'core/gemini-loader-scroll.js': helperOf('core/gemini-loader-scroll.js')
+    'core/gemini/gemini-archive.js': helperOf('core/gemini/gemini-archive.js'),
+    'core/gemini/gemini-hidden-scroll.js': helperOf('core/gemini/gemini-hidden-scroll.js'),
+    'core/gemini/gemini-loader-scroll.js': helperOf('core/gemini/gemini-loader-scroll.js')
   };
 
   BRIDGES.forEach((b) => {
@@ -285,7 +285,7 @@ describe('v2.0.29 Xray: X6 — сквозной контракт «отправ�
       messages: [{ role: 'user', text: 'строка\nс переводом "и" кавычками \\ и юникодом \u00A7' }],
       count: 1
     });
-    const got = parsers['core/gemini-archive.js']({ detail: wire });
+    const got = parsers['core/gemini/gemini-archive.js']({ detail: wire });
     expect(got.messages[0].text).toBe('строка\nс переводом "и" кавычками \\ и юникодом \u00A7');
     expect(got.convId).toBe('c-"1"');
   });

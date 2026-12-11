@@ -1,9 +1,9 @@
 // =============================================================================
-// core/gemini-diag.js — v2.0 (Phase 3 step 1).
+// core/gemini/gemini-diag.js — v2.0 (Phase 3 step 1).
 // ДИАГНОСТИКА GEMINI: скан ответов на счётчики токенов (DIAG_TOKENS-сканер) и логи
 // окна холодного старта (первый ingest любого src или рост convEpoch).
 //
-// Кластер вынесен из core/gemini-intercept.js. Раньше обе части жили в ОДНОМ IIFE,
+// Кластер вынесен из core/gemini/gemini-intercept.js. Раньше обе части жили в ОДНОМ IIFE,
 // поэтому кластер обращался к состоянию ядра по именам. Теперь у модуля свой IIFE,
 // и состояние ядра приходит через __bind(deps) — инжектируемые имена доступны как D.<имя>.
 //
@@ -14,19 +14,19 @@
 // Тела функций перенесены без изменения логики и отступов; переписаны только ссылки
 // на инжектируемые имена (D.<имя>) и ничего больше. Имена, сигнатуры и порядок
 // вызовов сохранены. Отпечатки ходов (aiCmDiag* / aiCmOrderedTurns), счётчик сканирования
-// ядра и мост window-снимка ходов осознанно ОСТАЛИСЬ в core/gemini-intercept.js:
+// ядра и мост window-снимка ходов осознанно ОСТАЛИСЬ в core/gemini/gemini-intercept.js:
 // их отпечатки питают H9-гейт полноты, а не только логи, и вынос потребовал бы второй
 // копии формулы. Связное ядро (network/parser/pagination/loader) живёт там же.
 //
 // Порядок подключения (core/background.js, registerSafe для перехватчика Gemini,
 // document_start, world MAIN): utils/debug.ts -> utils-парсеры -> hidden-scroll ->
-// ЭТОТ ФАЙЛ -> core/gemini-intercept.js. Экспорт: window.AiCmGeminiDiag + module.exports.
+// ЭТОТ ФАЙЛ -> core/gemini/gemini-intercept.js. Экспорт: window.AiCmGeminiDiag + module.exports.
 // =============================================================================
 
 (function () {
   if (typeof window !== 'undefined' && window.AiCmGeminiDiag) return;
 
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini/gemini-intercept.js.
   var D = null;
   function __bind(d) { D = d; }
 

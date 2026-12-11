@@ -1,5 +1,5 @@
-// core/gemini-sse.js — Phase 3 шаг 9: SSE-кластер (перехват сети Gemini) вынесен из
-// core/gemini-intercept.js (строки 4308–4528 на момент выноса) в отдельный модуль.
+// core/gemini/gemini-sse.js — Phase 3 шаг 9: SSE-кластер (перехват сети Gemini) вынесен из
+// core/gemini/gemini-intercept.js (строки 4308–4528 на момент выноса) в отдельный модуль.
 //
 // ЧТО ЗДЕСЬ: ТОЛЬКО установка сетевых врапперов.
 //   (1) подмена window.fetch — для batchexecute-истории снимает заголовки/тело запроса
@@ -11,9 +11,9 @@
 //   (2) подмена OriginalXHR.prototype.open/setRequestHeader/send — те же ветви (v20/v21/v28/
 //       v44/v52/v59).
 // Логика ингеста, оркестрация пагинации и парсинг кадров в модуль НЕ переехали: это разные
-// темы (ядро и core/gemini-parse.js), и состояние у них общее с ядром.
+// темы (ядро и core/gemini/gemini-parse.js), и состояние у них общее с ядром.
 //
-// СВЯЗКА (паттерн core/gemini-diag.js / gemini-rpc.js / gemini-parse.js): ядро зовёт __bind(...)
+// СВЯЗКА (паттерн core/gemini/gemini-diag.js / gemini-rpc.js / gemini-parse.js): ядро зовёт __bind(...)
 // и передаёт
 //   - ingest / getConvId — функции ядра;
 //   - isHistoryRpc / isIngestRpc / convIdFromBody / captureHeadersFromInit / rememberSiteMeta /
@@ -31,8 +31,8 @@
 // сохранены. Если модуль не подключён, ядро ставит мягкую заглушку: перехват сети выключен
 // (история собирается активными путями — vf5/пагинация/лоадер), падений нет.
 //
-// ПОРЯДОК ПОДКЛЮЧЕНИЯ: core/background.js, js[] — сразу после core/gemini-parse.js и ПЕРЕД
-// core/gemini-intercept.js (модуль обязан существовать к моменту bind в ядре).
+// ПОРЯДОК ПОДКЛЮЧЕНИЯ: core/background.js, js[] — сразу после core/gemini/gemini-parse.js и ПЕРЕД
+// core/gemini/gemini-intercept.js (модуль обязан существовать к моменту bind в ядре).
 //
 // PUBLIC API: window.AiCmGeminiSse = { __bind, installNetworkHooks }. Врапперы анонимны и
 // наружу не отдаются: ядру нужна только установка.
@@ -42,7 +42,7 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmGeminiSse) return;
 
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini/gemini-intercept.js.
   var D = null;
   function __bind(d) { D = d; }
 

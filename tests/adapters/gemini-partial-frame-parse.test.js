@@ -2,7 +2,7 @@
  * Разбор строки лога `[gemini-intercept] parse-top fail (parseByBytes): Unterminated string`.
  *
  * ВОПРОС: это штатная обработка ЧАСТИЧНОГО чанка или потеря ходов?
- * ОТВЕТ (проверяется здесь на РЕАЛЬНОМ коде core/gemini-intercept.js): штатная обработка.
+ * ОТВЕТ (проверяется здесь на РЕАЛЬНОМ коде core/gemini/gemini-intercept.js): штатная обработка.
  *
  * Почему потеря невозможна:
  *   1) фреймы байтового парсера независимы: цикл `while (pos < bytes.length && guard++ < 200)`
@@ -21,7 +21,7 @@
  *      дедуплицируется по id в turnsMap — «пропуск» разовый, не потеря.
  *
  * Тест исполняет РЕАЛЬНЫЕ тела parseByBytes/parseByLines/parseBatchExecute, извлечённые из
- * core/gemini-parse.js (через tests/helpers/gemini-intercept-source.js: модуль идёт в
+ * core/gemini/gemini-parse.js (через tests/helpers/gemini-intercept-source.js: модуль идёт в
  * конкатенации ПЕРЕД ядром, конвенция fnDecl + песочница `with`) — не копию логики.
  * НЕ ТРОГАЕТСЯ: saveFloor (HWM), H9/H10-гейты, resetForNewConversation.
  */
@@ -71,7 +71,7 @@ function runParseByBytes(raw) {
     out.turns.push({ id: 'idx' + out.total, outer: outer, src: src });
     out.total++;
   };
-  ctx.D = ctx; // v2.0 (Phase 3 step 6): парсер из core/gemini-parse.js читает зависимости как D.<имя>
+  ctx.D = ctx; // v2.0 (Phase 3 step 6): парсер из core/gemini/gemini-parse.js читает зависимости как D.<имя>
   const body = fnDecl(CORE_GEMINI, 'parseByBytes') +
     '\n parseByBytes(' + JSON.stringify(raw) + ', out, "passive"); return out;';
   const fn = new Function('ctx', 'with (ctx) { var out = { turns: [], total: 0 };' + body + ' }');
@@ -87,7 +87,7 @@ function runParseBatchExecute(raw) {
     ctx.calls.push(outer);
     out.turns.push({ id: String(outer[2]), outer: outer, src: src });
   };
-  ctx.D = ctx; // v2.0 (Phase 3 step 6): парсер из core/gemini-parse.js читает зависимости как D.<имя>
+  ctx.D = ctx; // v2.0 (Phase 3 step 6): парсер из core/gemini/gemini-parse.js читает зависимости как D.<имя>
   const body = fnDecl(CORE_GEMINI, 'parseByBytes') + '\n' +
     fnDecl(CORE_GEMINI, 'parseByLines') + '\n' +
     fnDecl(CORE_GEMINI, 'parseBatchExecute') +

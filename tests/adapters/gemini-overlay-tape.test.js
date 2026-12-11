@@ -4,7 +4,7 @@
  * НЕ показывается — тейп уже отрисовал полную историю (непрозрачный экран поверх ленты
  * давал «белый экран» 2–3с на холодном открытии чата с тейпом).
  *
- * Гарды извлекаются РЕАЛЬНЫМ блоком из core/gemini-intercept.js (по маркеру-вызову
+ * Гарды извлекаются РЕАЛЬНЫМ блоком из core/gemini/gemini-intercept.js (по маркеру-вызову
  * aiCmSetScrollOverlay(true, '<reason>')) и исполняются в песочнице с `with` — тесты
  * гоняют исходный код, а не копию логики.
  *
@@ -29,7 +29,7 @@ function extractGuardFor(reason) {
   const ci = coreSrc.indexOf(call);
   expect(ci).toBeGreaterThan(-1); // вызов найден
   // v2.0 (Phase 3 step 11): гард встречается в двух формах — с биндингом модуля
-  // (`if (D.tapeWasUsedInThisColdStart === true) {` в core/gemini-loader-scroll.js) и без
+  // (`if (D.tapeWasUsedInThisColdStart === true) {` в core/gemini/gemini-loader-scroll.js) и без
   // него (`if (tapeWasUsedInThisColdStart === true) {` в core/pagination/pagination.js).
   // Берём ближайшее совпадение к вызову.
   const guardMarkers = [
@@ -83,7 +83,7 @@ function baseCtx(overrides) {
     sc: { height: function () { return 9000; } },
     aiCmScrollOverlay: null // loader-fallback: оверлей не поднят
   }, overrides || {});
-  // v2.0 (Phase 3 step 11): гард исполняется из core/gemini-loader-scroll.js и читает
+  // v2.0 (Phase 3 step 11): гард исполняется из core/gemini/gemini-loader-scroll.js и читает
   // зависимости модуля как D.<имя>.
   ctx.D = ctx;
   return ctx;

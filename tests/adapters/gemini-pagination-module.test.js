@@ -1,7 +1,7 @@
 /**
  * Phase 3 шаг 10 — R-D пины кластера пагинации (core/pagination/pagination.js).
  *
- * Что закрывает этот файл. Кластер пагинации вынесен из core/gemini-intercept.js
+ * Что закрывает этот файл. Кластер пагинации вынесен из core/gemini/gemini-intercept.js
  * без изменения поведения, поэтому пины здесь двух родов:
  *
  *   D (маршруты записи базы) — каждый путь, которым кластер кладёт ходы в базу,
@@ -44,7 +44,7 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..');
 const readFile = (rel) => readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const CONC = require(path.join(ROOT, 'tests/helpers/gemini-intercept-source.js')).geminiSource;
-const CORE = readFile('core/gemini-intercept.js');
+const CORE = readFile('core/gemini/gemini-intercept.js');
 const MOD = readFile('core/pagination/pagination.js');
 
 const EXPORTED = [
@@ -128,12 +128,12 @@ describe('Phase 3 шаг 10: D-пины маршрутов записи базы
     // `swallowSoft(e, 'gemini:finishQuiet-emit')` / `swallowSoft(eE, 'gemini:runCompletenessProbe-emit')`.
     expect(fnSource(MOD, 'finishQuiet')).toContain('if (success) { try { emitBaseSnapshot(); } catch (e) { swallowSoft(e, \'gemini:finishQuiet-emit\'); } }');
     expect(fnSource(MOD, 'runCompletenessProbe')).toContain('try { emitBaseSnapshot(); } catch (eE) { swallowSoft(eE, \'gemini:runCompletenessProbe-emit\'); }');
-    // Phase 3 step 12: три вызова (747, 988, 3157) уехали из ядра в core/gemini-ingest.js,
+    // Phase 3 step 12: три вызова (747, 988, 3157) уехали из ядра в core/gemini/gemini-ingest.js,
     // поэтому в ядре стало 4 = 3 вызова + 1 форвардер aiCmEmitBaseSnapshotFwd (шаг 12, TDZ).
     // Phase 3 step 13.2: четвёртый ядерный вызов (слушатель ai-cm-archive-restore) уехал
-    // в core/gemini-archive.js, поэтому в ядре 3 = 2 вызова + 1 форвардер.
+    // в core/gemini/gemini-archive.js, поэтому в ядре 3 = 2 вызова + 1 форвардер.
     // Phase 3 step 13.3: оба оставшихся ядерных вызова (floor-confirmed и
-    // loader-stable-stop) уехали в core/gemini-oracle.js, поэтому в ядре 1 = 0 вызовов
+    // loader-stable-stop) уехали в core/gemini/gemini-oracle.js, поэтому в ядре 1 = 0 вызовов
     // + 1 форвардер, а в конкатенации 10 = 1 (ядро) + 2 (пагинация)
     // + 3 (ingest: декларация + 2 вызова) + 2 (archive: D1 tape-complete re-emit) + 2 (oracle).
     expect(CORE.match(/emitBaseSnapshot\(\)/g)).toHaveLength(1);
@@ -176,9 +176,9 @@ describe('Phase 3 шаг 10: S-пины проводки модуля', () => {
     const reg = require(path.join(__dirname, '..', '..', 'core', 'platforms', 'registry.json'));
     const g = reg.platforms.find((p) => p.id === 'gemini');
     expect(g).toBeTruthy();
-    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v20');
+    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v21');
     expect(g.scripts).toContain('core/pagination/pagination.js');
-    expect(g.scripts.indexOf('core/pagination/pagination.js')).toBeLessThan(g.scripts.indexOf('core/gemini-intercept.js'));
+    expect(g.scripts.indexOf('core/pagination/pagination.js')).toBeLessThan(g.scripts.indexOf('core/gemini/gemini-intercept.js'));
     expect(g.unregisterIds).toContain('ai-cm-gemini-intercept-v10');
   });
 

@@ -1160,7 +1160,7 @@ describe('H12 (A5b): scrollProofAllowsComplete отсутствует в экс�
     expect(logicSrc).not.toContain('scrollProofAllowsComplete');
   });
 
-  test('(б2) core/gemini-intercept.js не вызывает хелпер и не объявляет complete по scroll-top-proof', () => {
+  test('(б2) core/gemini/gemini-intercept.js не вызывает хелпер и не объявляет complete по scroll-top-proof', () => {
     const coreSrc = require('../helpers/gemini-intercept-source.js').geminiSource;
     expect(coreSrc).not.toContain('scrollProofAllowsComplete');
     expect(coreSrc).not.toContain('oracle=complete reason=scroll-top-proof');
@@ -1348,7 +1348,7 @@ describe('H10 probeTerminalGate (below-floor / pb-error)', () => {
   });
 });
 
-describe('H10 пины в core/gemini-intercept.js (probe-terminal floor/error gate)', () => {
+describe('H10 пины в core/gemini/gemini-intercept.js (probe-terminal floor/error gate)', () => {
   const CORE = require('../helpers/gemini-intercept-source.js').geminiSource;
   const coreSrc = CORE;
 

@@ -519,7 +519,7 @@ window.addEventListener(AI_CM_EVENTS.domEmitRequest, function () {
 
 // ===== v2.0 (этап 1/3): state.js ← lastEmitConvId, lastSnapConvId =====
 
-// v2.0.20: слаг модели из сети. Мост из MAIN world (core/gemini-intercept.js:captureModelSlugFromBody
+// v2.0.20: слаг модели из сети. Мост из MAIN world (core/gemini/gemini-intercept.js:captureModelSlugFromBody
 // → window.dispatchEvent) в переменную этого мира (core/state.js:87). Несёт то же значение, что
 // detail.modelSlug в ai-cm-full-history, но приходит на КАЖДЫЙ сетевой ответ и раньше снимка.
 // Место в лестнице resolveCurrentModel (попап → uiRaw(DOM) → rawSnapshot): ниже попапа, выше DOM/дефолта; «Авто» уступает сети.

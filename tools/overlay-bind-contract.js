@@ -1,6 +1,6 @@
-// Контракт связки core/gemini-overlay.js <-> core/gemini-intercept.js (Phase 3 Step 13.1).
+// Контракт связки core/gemini/gemini-overlay.js <-> core/gemini/gemini-intercept.js (Phase 3 Step 13.1).
 //
-// ЧТО ЭТО. Список имён ядра, которые перенесённый в core/gemini-overlay.js кластер
+// ЧТО ЭТО. Список имён ядра, которые перенесённый в core/gemini/gemini-overlay.js кластер
 // оверлея читает и/или пишет. Блок `aiCmGeminiOverlay.__bind({...})` в ядре строится
 // ИМЕННО из этого массива, а tools/apply-overlay-extraction.js сверяет блок с массивом
 // в обе стороны. Один источник правды: добавил имя в контракт — оно обязано появиться

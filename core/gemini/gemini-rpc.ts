@@ -1,9 +1,9 @@
 // =============================================================================
-// core/gemini-rpc.ts — v2.0 (Phase 3 step 5).
+// core/gemini/gemini-rpc.ts — v2.0 (Phase 3 step 5).
 // RPC-СЛОЙ GEMINI: опознание ingest/stream-запросов batchexecute и метаданные НАШИХ
 // RPC-запросов к истории (заголовки, at, _reqid, тело hNvQHb).
 //
-// Кластер вынесен из core/gemini-intercept.js. Раньше обе части жили в ОДНОМ IIFE,
+// Кластер вынесен из core/gemini/gemini-intercept.js. Раньше обе части жили в ОДНОМ IIFE,
 // поэтому кластер обращался к состоянию ядра по именам. Теперь у модуля свой IIFE,
 // и состояние ядра приходит через __bind(deps) — инжектируемые имена доступны как D.<имя>.
 //
@@ -16,17 +16,17 @@
 // на инжектируемые имена (D.<имя>) и ничего больше. Имена, сигнатуры и порядок
 // вызовов сохранены. Оркестрация пагинации (paginateLoop, runCompletenessProbe,
 // activeRefresh, watchdog) и тег запроса (captureReqTag/isStaleReqTag) осознанно
-// ОСТАЛИСЬ в core/gemini-intercept.js: это разные темы, и состояние у них общее с ядром.
+// ОСТАЛИСЬ в core/gemini/gemini-intercept.js: это разные темы, и состояние у них общее с ядром.
 //
 // Порядок подключения (core/background.js, registerSafe для перехватчика Gemini,
 // document_start, world MAIN): utils/debug.ts -> utils-парсеры -> hidden-scroll ->
-// diag -> ЭТОТ ФАЙЛ -> core/gemini-intercept.js. Экспорт: window.AiCmGeminiRpc + module.exports.
+// diag -> ЭТОТ ФАЙЛ -> core/gemini/gemini-intercept.js. Экспорт: window.AiCmGeminiRpc + module.exports.
 // =============================================================================
 
 (function () {
   if (typeof window !== 'undefined' && window.AiCmGeminiRpc) return;
 
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini/gemini-intercept.js.
   var D: any = null;
   function __bind(d: any): void { D = d; }
 
@@ -223,7 +223,7 @@
 
   // v2.0.20: слаг модели Gemini из тела сетевого запроса/ответа (batchexecute, SSE-кадры).
   // Извлечение ЧИСТОЕ (без побочных эффектов): куда писать слаг, решает вызывающий — ядро
-  // (core/gemini-intercept.js:captureModelSlugFromBody) кладёт его в detectedModelSlug.
+  // (core/gemini/gemini-intercept.js:captureModelSlugFromBody) кладёт его в detectedModelSlug.
   // До этого модель приходила только из DOM («Flash»/«Pro» без номера версии) и из истории;
   // точный сетевой слаг (gemini-3.5-flash-lite) на этих путях терялся.
   // Семейства: flash / pro / ultra, вариант -lite (gemini-3.5-flash-lite).

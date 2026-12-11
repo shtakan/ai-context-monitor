@@ -15,7 +15,7 @@
  *   6) «Авто» в новом пикере не подставляет ложный слаг: без сети — дефолт сайта.
  *
  * Отдельно (регрессия петли): имя файла автоэкспорта («…gemini-3.1-Pro-2026.md»)
- * не считается моделью ни сетевым captureModelSlugFromBody (core/gemini-rpc.js),
+ * не считается моделью ни сетевым captureModelSlugFromBody (core/gemini/gemini-rpc.js),
  * ни парсером истории (extractModelName → r.model), но реальный слаг рядом ловится.
  *
  * Источник модели в debug-логе пинится через lastModelSourceSig / model-source=…:
@@ -28,7 +28,7 @@ const loadEsmModule = require('../helpers/load-esm.js').loadEsmModule;
 const ModelConfig = loadEsm('utils/model-config.ts');
 const ui = loadEsmModule('utils/gemini-ui-model.ts');
 const parser = loadEsmModule('utils/gemini-batchexecute-parser.ts');
-const Rpc = require('../../core/gemini-rpc.ts');
+const Rpc = require('../../core/gemini/gemini-rpc.ts');
 const CONTENT = require('../helpers/content-source.js').contentSource;
 const CONTENT_MODEL = require('../helpers/content-source.js').moduleSource('content-model.ts');
 

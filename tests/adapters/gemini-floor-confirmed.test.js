@@ -8,7 +8,7 @@
  * 5500мс из noteBaseCountChange(). Чат с floor и живым курсором, база стабильна >=5с и
  * не ниже пола → полнота подтверждается без лоадера.
  *
- * Из core/gemini-intercept.js извлекается РЕАЛЬНОЕ тело stableFloorConfirm /
+ * Из core/gemini/gemini-intercept.js извлекается РЕАЛЬНОЕ тело stableFloorConfirm /
  * noteBaseCountChange и исполняется в песочнице с `with` (конвенция tape-protect) —
  * тесты гоняют исходный код, а не копию логики.
  *

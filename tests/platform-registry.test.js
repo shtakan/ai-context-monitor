@@ -52,14 +52,14 @@ describe('platform registry', () => {
     const report = runCheck();
     const gemini = report.descriptors.find((p) => p.id === 'gemini');
     expect(gemini).toBeTruthy();
-    expect(gemini.registrationId).toBe('ai-cm-gemini-intercept-v20');
+    expect(gemini.registrationId).toBe('ai-cm-gemini-intercept-v21');
     expect(gemini.matches).toEqual([
       'https://gemini.google.com/*',
       'https://aistudio.google.com/*',
     ]);
     expect(gemini.scripts).toHaveLength(22);
     expect(gemini.scripts[0]).toBe('utils/debug.js');
-    expect(gemini.scripts[gemini.scripts.length - 1]).toBe('core/gemini-intercept.js');
+    expect(gemini.scripts[gemini.scripts.length - 1]).toBe('core/gemini/gemini-intercept.js');
     expect(gemini.entry).toBeUndefined();
     expect(gemini.unregisterIds).toContain('ai-cm-gemini-intercept-v19');
     expect(gemini.world).toBe('MAIN');

@@ -1,5 +1,5 @@
 /**
- * core/gemini-archive.js — кластер архива (первый ярус полноты) Gemini (Phase 3 step 13.2).
+ * core/gemini/gemini-archive.js — кластер архива (первый ярус полноты) Gemini (Phase 3 step 13.2).
  *
  * ЧТО ЗДЕСЬ. Восемь функций первого яруса и три слушателя, которые его питают:
  * приём нормализованных ходов архива от content.js (ai-cm-archive-restore) со
@@ -13,7 +13,7 @@
  * функции ядра; при этом сами восемь функций кластера зовут друг друга ВНУТРИ модуля.
  * Логика архива больше не размазана по двум тысячам строк ядра.
  *
- * СВЯЗКА. Ядро зовёт window.AiCmGeminiArchive.__bind({...}) из core/gemini-intercept.js;
+ * СВЯЗКА. Ядро зовёт window.AiCmGeminiArchive.__bind({...}) из core/gemini/gemini-intercept.js;
  * состав объекта связи — tools/archive-bind-contract.js: 11 функций значением, 8 имён
  * только на чтение и 3 — с геттером и сеттером. Обратно модуль отдаёт 5 функций
  * (см. Api в конце файла).
@@ -36,10 +36,10 @@
  * не тронуты — они резолвятся внутри модуля.
  *
  * ПОРЯДОК ПОДКЛЮЧЕНИЯ. utils/debug.ts, utils/gemini-batchexecute-parser.ts,
- * utils/gemini-intercept-logic.js, core/gemini-hidden-scroll.js, core/gemini-diag.js,
- * core/gemini-rpc.js, core/gemini-parse.js, core/gemini-sse.js,
- * core/pagination/pagination.js, core/gemini-loader-scroll.js, core/gemini-ingest.js,
- * core/gemini-overlay.js, ЭТОТ ФАЙЛ, core/gemini-intercept.js — см. js[] в
+ * utils/gemini-intercept-logic.js, core/gemini/gemini-hidden-scroll.js, core/gemini/gemini-diag.js,
+ * core/gemini/gemini-rpc.js, core/gemini/gemini-parse.js, core/gemini/gemini-sse.js,
+ * core/pagination/pagination.js, core/gemini/gemini-loader-scroll.js, core/gemini/gemini-ingest.js,
+ * core/gemini/gemini-overlay.js, ЭТОТ ФАЙЛ, core/gemini/gemini-intercept.js — см. js[] в
  * core/background.js (id -v10: MV3 не перечитывает js[] под уже зарегистрированным id,
  * поэтому при добавлении файла id обязан смениться, иначе модуль не доедет до профилей
  * с прежним id, а без модуля архивный ярус недоступен целиком: каждая функция-форвардер
@@ -55,7 +55,7 @@
  */
 (function () {
   if (typeof window !== 'undefined' && window.AiCmGeminiArchive) return;
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini/gemini-intercept.js.
   var D = null;
   function __bind(d) { D = d; }
 

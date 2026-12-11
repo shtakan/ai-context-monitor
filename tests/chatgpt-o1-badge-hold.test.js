@@ -491,10 +491,10 @@ describe('O-1 R3: автоэкспорт не тронут', () => {
   test('R3: щит — только chatgpt, адаптеры и перехватчики прочих платформ не тронуты', () => {
     expect(fnDecl(CONTENT, 'aiCmBadgeHoldActive')).toContain("siteName !== 'chatgpt'");
     ['core/claude-intercept.ts', 'core/deepseek-intercept.js',
-      'core/google-search-intercept.ts', 'core/gemini-intercept.js'
+      'core/google-search-intercept.ts', 'core/gemini/gemini-intercept.js'
     ].forEach(function (rel) {
       // Phase 3: ядро читается через concat-хелпер, прочие перехватчики — с диска
-      const src = rel === 'core/gemini-intercept.js'
+      const src = rel === 'core/gemini/gemini-intercept.js'
         ? require('./helpers/gemini-intercept-source.js').geminiSource
         : readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
       expect(src).not.toContain('aiCmBadgeHold');

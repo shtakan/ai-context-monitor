@@ -3,7 +3,7 @@
  *
  * МИР: MAIN (page world). Регистрируется из core/background.js через
  * chrome.scripting.registerContentScripts({ world: 'MAIN' }) для aistudio.google.com,
- * рядом с core/gemini-intercept.js (тот подключается к AI Studio ради счётчика
+ * рядом с core/gemini/gemini-intercept.js (тот подключается к AI Studio ради счётчика
  * https://aistudio.google.com/generate_204, но историю диалога не разбирает).
  *
  * ЗАЧЕМ. Бейдж AI Studio считался по DOM (adapters/aistudio-adapter.js,
@@ -41,7 +41,7 @@
  * размера контекста диалога это неверное число. Ветка удалена — серверный счётчик
  * берётся из GenerateContent (как у Gemini/Qwen/Claude берётся из ответа модели).
  *
- * КАК. Патчим fetch и XMLHttpRequest (как core/gemini-sse.js: снимок оргиналов на
+ * КАК. Патчим fetch и XMLHttpRequest (как core/gemini/gemini-sse.js: снимок оргиналов на
  * старте ДО кода страницы, цепочка вызовов не рвётся). У fetch читаем `init.body`
  * (только строка) и `clone().text()` ответа; у XHR — аргумент `send(body)` и
  * `responseText`/`response` по событию `load`. Тело разбирается терпимо: JSON-массив

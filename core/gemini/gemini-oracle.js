@@ -1,5 +1,5 @@
 /**
- * core/gemini-oracle.js — кластер оракула полноты Gemini (Phase 3 step 13.3).
+ * core/gemini/gemini-oracle.js — кластер оракула полноты Gemini (Phase 3 step 13.3).
  *
  * ЧТО ЗДЕСЬ. Пять функций и один слушатель, которые решают ОДИН вопрос: доказана ли
  * полнота базы, и если да — по какому основанию:
@@ -27,7 +27,7 @@
  * gemini-collapse-guard, o48-gemini-parse-fail-salvage, gemini-dr-report) режут эти тела из
  * конкатенации и исполняют их в песочнице `with (ctx)` БЕЗ ключа D — при D.-стиле свободное
  * имя перестало бы разрешаться. Тот же механизм — в core/pagination/pagination.js и
- * core/gemini-ingest.js. Единственные добавления: гард `if (!D)` в начале слушателя и
+ * core/gemini/gemini-ingest.js. Единственные добавления: гард `if (!D)` в начале слушателя и
  * два имени контракта (lastHnvPageError, lastBaseTextLen — см. ниже).
  *
  * СОСТОЯНИЕ ОСТАЁТСЯ В ЯДРЕ. floorConfirmDebounceTimer, история полноты (historyFullByQuiet,
@@ -48,10 +48,10 @@
  * selfHealFloorVerdict). Поэтому оба имени переданы геттерами — как в контракте пагинации.
  *
  * ПОРЯДОК ПОДКЛЮЧЕНИЯ. utils/debug.ts, utils/gemini-batchexecute-parser.ts,
- * utils/gemini-intercept-logic.js, core/gemini-hidden-scroll.js, core/gemini-diag.js,
- * core/gemini-rpc.js, core/gemini-parse.js, core/gemini-sse.js,
- * core/pagination/pagination.js, core/gemini-loader-scroll.js, core/gemini-ingest.js,
- * core/gemini-overlay.js, core/gemini-archive.js, ЭТОТ ФАЙЛ, core/gemini-intercept.js —
+ * utils/gemini-intercept-logic.js, core/gemini/gemini-hidden-scroll.js, core/gemini/gemini-diag.js,
+ * core/gemini/gemini-rpc.js, core/gemini/gemini-parse.js, core/gemini/gemini-sse.js,
+ * core/pagination/pagination.js, core/gemini/gemini-loader-scroll.js, core/gemini/gemini-ingest.js,
+ * core/gemini/gemini-overlay.js, core/gemini/gemini-archive.js, ЭТОТ ФАЙЛ, core/gemini/gemini-intercept.js —
  * см. js[] в core/background.js (id -v11: MV3 не перечитывает js[] под уже зарегистрированным
  * id, поэтому при добавлении файла id обязан смениться). Без модуля оракул недоступен
  * целиком: floor-confirmed и loader-stable-stop не взводятся, снапшот ходов пуст, а
@@ -71,7 +71,7 @@
  */
 (function () {
   if (typeof window !== 'undefined' && window.AiCmGeminiOracle) return;
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini/gemini-intercept.js.
   var D = null;
   var Fn = {};
   function __bind(d) {
@@ -322,7 +322,7 @@
 
       // ---- v61diag: сводка turnsMap для дампов экспорта ----
       // Сводка строится из живых хелперов ВЫШЕ (aiCmOrderedTurns / aiCmDiagTurnEdge) и
-      // ОБЪЕДИНЁННОЙ базы (aiCmBaseExportInfo из core/gemini-archive.js). content.js
+      // ОБЪЕДИНЁННОЙ базы (aiCmBaseExportInfo из core/gemini/gemini-archive.js). content.js
       // (ISOLATED) получает её синхронно через CustomEvent-мост
       // ai-cm-turns-snap-request/response; из консоли MAIN-мира доступна как
       // window.__aiCmGeminiTurnsSnapshot().

@@ -274,7 +274,7 @@ describe('T1-fix#2: живой ярус — поведение (извлечён
     return map;
   }
   function env(turnsMap, arch) {
-    // Phase 3 step 13.2: тела кластера уехали в core/gemini-archive.js и берут имена ядра
+    // Phase 3 step 13.2: тела кластера уехали в core/gemini/gemini-archive.js и берут имена ядра
     // через объект связи D (в браузере его заполняет __bind из ядра). Здесь D — тот же ctx:
     // в песочнице `with (ctx)` имена ядра и так видны свободно, поэтому self-ref воспроизводит
     // контракт, не подменяя логику. Вызовы ВНУТРИ кластера (aiCmLiveTurnCount,

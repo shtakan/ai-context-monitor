@@ -32,7 +32,7 @@
  *   R3 регресс O-48 (legacy-байтовая разметка) и O-51: байтовый обрыв → clamped=1 + salvage,
  *      решение по базе (isSubsetIds/vf5-subset-no-reset) не тронуто.
  *
- * Тесты исполняют РЕАЛЬНОЕ тело parseByBytes из core/gemini-intercept.js (конвенция fnDecl +
+ * Тесты исполняют РЕАЛЬНОЕ тело parseByBytes из core/gemini/gemini-intercept.js (конвенция fnDecl +
  * песочница `with`), а не копию логики. НЕ ТРОГАЕТСЯ: tolerant-salvage O-48, единая точка сбора
  * O-49, символьный срез O-50, монотонный union O-51, санация O-20/O-40/O-42, D-O41, O-47,
  * CHANGELOG/версия.
@@ -78,7 +78,7 @@ function makeParserSandbox() {
       out.total++;
     }
   };
-  // v2.0 (Phase 3 step 6): тела парсеров живут в core/gemini-parse.js и обращаются к
+  // v2.0 (Phase 3 step 6): тела парсеров живут в core/gemini/gemini-parse.js и обращаются к
   // инжектированным зависимостям как D.<имя>; песочница подставляет сам ctx (аналог __bind).
   ctx.D = ctx;
   const decls = [

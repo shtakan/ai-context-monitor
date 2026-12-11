@@ -6,7 +6,7 @@
  * числе ходов) — баг неполного экспорта чата e292103e (2026-09-02).
  *
  * Решение вынесено в чистый хелпер GeminiInterceptLogic.decideRestoredMerge(prev, incoming),
- * который используется в core/gemini-intercept.js (ingest по pageMode==='restored').
+ * который используется в core/gemini/gemini-intercept.js (ingest по pageMode==='restored').
  *
  * Проверяем:
  *   а) входящий текст длиннее → replace;
@@ -67,7 +67,7 @@ describe('Gemini v1.14.1 SHRINK-GUARD: decideRestoredMerge не даёт сжа�
     expect(d.replace).toBe(false);
   });
 
-  test('core/gemini-intercept.js реально гейтит restored-merge через decideRestoredMerge', () => {
+  test('core/gemini/gemini-intercept.js реально гейтит restored-merge через decideRestoredMerge', () => {
     const src = require('../helpers/gemini-intercept-source.js').geminiSource;
     expect(src).toContain('decideRestoredMerge');
     expect(src).toContain('shrink-guard kept-restored');

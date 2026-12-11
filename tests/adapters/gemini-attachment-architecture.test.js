@@ -34,7 +34,7 @@ const { stripTypesKeepComments } = require('../helpers/read-module-source.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const PDF_PATH = path.join(ROOT, 'core', 'pdf-bytes.ts');
-const FILES_PATH = path.join(ROOT, 'core', 'gemini-files.ts');
+const FILES_PATH = path.join(ROOT, 'core', 'gemini', 'gemini-files.ts');
 const P = require('../helpers/load-esm.js').loadEsmModule('utils/gemini-batchexecute-parser.ts');
 
 // ===================== 1. Позиционная дельта пула =====================
@@ -254,7 +254,7 @@ describe('v2.7: владение вложениями на полном спис
   });
 
   test('A6: ingest раздаёт по пулу, а не по замороженной дельте страницы', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'core', 'gemini-ingest.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'core', 'gemini', 'gemini-ingest.js'), 'utf8');
     expect(src).toContain('assignPoolOwners');
     expect(src).toContain('rec.filePool');
     expect(src).not.toContain('Array.isArray(rec.files)');

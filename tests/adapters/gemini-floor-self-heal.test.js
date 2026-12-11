@@ -25,7 +25,7 @@
  * пол двигается только вверх), H9/H10-гейты (below-floor без доказательства чистого
  * конца остаётся в силе), resetForNewConversation, диагностика удалена (T1-diag).
  *
- * stableCheck74 извлекается из core/gemini-intercept.js и исполняется в песочнице с
+ * stableCheck74 извлекается из core/gemini/gemini-intercept.js и исполняется в песочнице с
  * `with` (конвенция gemini-floor-confirmed / gemini-collapse-guard) — гоняется реальный
  * код, а не копия логики.
  */

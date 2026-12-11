@@ -4,7 +4,7 @@
  * Источник истины — tools/dr-sample.txt.txt (2 346 764 байта / 2 124 128 JS-символов):
  * реальный ответ `batchexecute` с XSSI-префиксом `)]}'`, объявленной длиной кадра
  * 2 124 014 и тройками id c_, r_, rc_. Адаптера `gemini-net-adapter.js` в репозитории НЕТ:
- * контракт держит парсерный слой — core/gemini-parse.js (разбор кадра) и
+ * контракт держит парсерный слой — core/gemini/gemini-parse.js (разбор кадра) и
  * utils/gemini-batchexecute-parser.ts (извлечение истории). Поэтому загрузка идёт через
  * loadSource, а не loadAdapter (у второго файла нет класса-адаптера).
  *
@@ -50,11 +50,11 @@ function readDr() {
 
 /** Парсерный слой в песочнице: оба файла — самодостаточные IIFE на window.*. */
 function parsers() {
-  const res = loadSource(['core/gemini-parse.ts', 'utils/gemini-batchexecute-parser.ts'], { returnExpr: 'null' });
+  const res = loadSource(['core/gemini/gemini-parse.ts', 'utils/gemini-batchexecute-parser.ts'], { returnExpr: 'null' });
   const win = res.sandbox.window;
   expect(typeof win.AiCmGeminiParse.parseBatchExecute).toBe('function');
   expect(typeof win.GeminiBatchexecuteParser.parseGeminiHistory).toBe('function');
-  // ядро — модуль с явной связкой диагностики (паттерн core/gemini-diag.js)
+  // ядро — модуль с явной связкой диагностики (паттерн core/gemini/gemini-diag.js)
   win.AiCmGeminiParse.__bind({});
   return win;
 }

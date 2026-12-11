@@ -1,5 +1,5 @@
 /**
- * Чистая логика принятия решений перехватчика Gemini (core/gemini-intercept.js),
+ * Чистая логика принятия решений перехватчика Gemini (core/gemini/gemini-intercept.js),
  * вынесенная для юнит-тестирования. Не зависит от DOM/fetch/браузерного API.
  * ES-модуль (Roadmap Ph2): export'ы для бандла и тестов плюс window/self-зеркало
  * для MAIN-мира, где файл грузится классическим скриптом (chrome.scripting).
@@ -1162,7 +1162,7 @@ export function countR1Inversions(finalItems: TurnItem[]): number {
 }
 
 // ---- v38: разворот сырой страницы (new→old) в хронологический порядок (old→new) ----
-// Эквивалент обхода с конца в handleOuter (core/gemini-intercept.js). Внутри одного хода
+// Эквивалент обхода с конца в handleOuter (core/gemini/gemini-intercept.js). Внутри одного хода
 // user перед assistant. Не мутирует вход; возвращает новый массив сообщений [{id,turnId,role,...}].
 export function reverseRawTurnPage(rawMsgs: TurnItem[]): TurnItem[] {
   var arr: TurnItem[] = [];
@@ -1193,7 +1193,7 @@ export function reverseRawTurnPage(rawMsgs: TurnItem[]): TurnItem[] {
 // 2) arrival — ТОЛЬКО фолбэк при отсутствии r1-графа (!r1.ok / не покрывает).
 // 3) сортировка по order (серверный, деградация).
 // T1-fix#4 (v1.16.4): АРХИВНЫЕ ходы (item.archive === true — метка archiveAdded из
-// core/gemini-intercept.js) — ВСЕГДА голова файла: архив T1 = СТАРШАЯ история того же
+// core/gemini/gemini-intercept.js) — ВСЕГДА голова файла: архив T1 = СТАРШАЯ история того же
 // чата, она обязана идти ПЕРЕД живым окном. Раньше признака «это архив» в порядке не
 // было, и ходы, влитые архивом (order = maxOrder+1+i, САМЫЙ БОЛЬШОЙ в базе), уезжали
 // в хвост (live-баг: база 114, а последние строки файла — архивные, «Страницы памяти
@@ -1470,7 +1470,7 @@ export function mergeRestoredTurns(networkItems: TurnItem[], restoredTurns: Rest
 }
 
 // ---- v4x: protobuf-страница (тихая пагинация упёрлась в 0 ходов) ----
-// buildJsonSkeleton (core/gemini-intercept.js) сериализует непарсящуюся страницу
+// buildJsonSkeleton (core/gemini/gemini-intercept.js) сериализует непарсящуюся страницу
 // как {arr:N, items:[числа/массивы/строки]}. protobuf-страница (inner не строка)
 // содержит только числа/массивы и НЕ содержит ни одной строки-текста хода.
 export function isProtobufSkeleton(skel: any): boolean {
@@ -1509,7 +1509,7 @@ var MIN_TEXT_LEN_FOR_FALLBACK = 500;
 // v62/v63/v65/v66/v67: гард confirmed-by-scroll — подтверждение полноты лоадером.
 // Сигнатура: один объект state = { topReached, scrollEngaged, tapeWasUsedInThisColdStart,
 // vf5OverlapSinceLoaderStart, msgCount, textLength } — сводное состояние прогона лоадера
-// (loaderState в core/gemini-intercept.js) + метрики базы. Отдельные аргументы не используются.
+// (loaderState в core/gemini/gemini-intercept.js) + метрики базы. Отдельные аргументы не используются.
 //   0) v65: ОБЯЗАТЕЛЬНЫЙ физический верх (topReached=true, scrollTop <= 8px):
 //      allowed=false при topReached=false — height-stable среди истории не признак конца;
 //   0b) v66: ОБЯЗАТЕЛЬНОЕ вовлечение скрытого скролла (scrollEngaged=true — hide-applied

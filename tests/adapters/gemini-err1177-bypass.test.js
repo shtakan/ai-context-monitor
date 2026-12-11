@@ -14,7 +14,7 @@
  *      их ответы приходят как src=passive и сливаются в базу. Один раз на чат.
  *   2) paginatePaceDelayMs — после серии ошибок-страниц тихий цикл продолжается с паузой
  *      (анти-троттлинг); в штатном режиме паузы нет (рабочая цепочка не меняется).
- *   3) Пин-тесты в core/gemini-intercept.js: ветка эскалации стоит ПОСЛЕ блока ретраев и
+ *   3) Пин-тесты в core/gemini/gemini-intercept.js: ветка эскалации стоит ПОСЛЕ блока ретраев и
  *      вызывает maybeStartLoader; лоадер по эскалации скрывает/скроллит даже при msgs ниже
  *      порога (reason=1177-bypass); счётчики серии/флаги сбрасываются при смене чата.
  */
@@ -91,7 +91,7 @@ describe('paginatePaceDelayMs (v1.16: анти-троттлинг после 117
   });
 });
 
-describe('v1.16 пины в core/gemini-intercept.js (1177-BYPASS)', () => {
+describe('v1.16 пины в core/gemini/gemini-intercept.js (1177-BYPASS)', () => {
   test('состояние эскалации объявлено и сбрасывается при смене чата', () => {
     expect(coreSrc).toContain('var quietErrStreak = 0;');
     expect(coreSrc).toContain('var nativeEscalationUsedMap = {};');

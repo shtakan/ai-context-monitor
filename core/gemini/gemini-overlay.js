@@ -1,5 +1,5 @@
 /**
- * core/gemini-overlay.js — кластер оверлея загрузки истории Gemini (Phase 3 step 13.1).
+ * core/gemini/gemini-overlay.js — кластер оверлея загрузки истории Gemini (Phase 3 step 13.1).
  *
  * ЧТО ЗДЕСЬ. Непрозрачный оверлей «Загрузка истории…» на body и всё, что его окружает:
  * определение хоста Gemini (aiCmIsGeminiHost), палитра под in-app тему сервиса
@@ -14,7 +14,7 @@
  * естественная граница разреза: им пользуются лоадер, скрытый скролл и пагинация,
  * но владеет им только этот модуль.
  *
- * СВЯЗКА. Ядро зовёт window.AiCmGeminiOverlay.__bind({...}) из core/gemini-intercept.js;
+ * СВЯЗКА. Ядро зовёт window.AiCmGeminiOverlay.__bind({...}) из core/gemini/gemini-intercept.js;
  * состав объекта связи — tools/overlay-bind-contract.js: 1 функция значением и 2 живых
  * состояния с геттером и сеттером. Обратно модуль отдаёт 2 функции
  * (см. Api в конце файла).
@@ -37,10 +37,10 @@
  * overlay-on/overlay-off, где участвует getConvId.
  *
  * ПОРЯДОК ПОДКЛЮЧЕНИЯ. utils/debug.ts, utils/gemini-batchexecute-parser.ts,
- * utils/gemini-intercept-logic.js, core/gemini-hidden-scroll.js, core/gemini-diag.js,
- * core/gemini-rpc.js, core/gemini-parse.js, core/gemini-sse.js,
- * core/pagination/pagination.js, core/gemini-loader-scroll.js, core/gemini-ingest.js,
- * ЭТОТ ФАЙЛ, core/gemini-intercept.js — см. js[] в core/background.js (id -v9: MV3 не
+ * utils/gemini-intercept-logic.js, core/gemini/gemini-hidden-scroll.js, core/gemini/gemini-diag.js,
+ * core/gemini/gemini-rpc.js, core/gemini/gemini-parse.js, core/gemini/gemini-sse.js,
+ * core/pagination/pagination.js, core/gemini/gemini-loader-scroll.js, core/gemini/gemini-ingest.js,
+ * ЭТОТ ФАЙЛ, core/gemini/gemini-intercept.js — см. js[] в core/background.js (id -v9: MV3 не
  * перечитывает js[] под уже зарегистрированным id, поэтому при добавлении файла id
  * обязан смениться, иначе модуль не доедет до профилей с прежним id, а без модуля
  * оверлей загрузки истории недоступен целиком).
@@ -55,7 +55,7 @@
  */
 (function () {
   if (typeof window !== 'undefined' && window.AiCmGeminiOverlay) return;
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini/gemini-intercept.js.
   var D = null;
   function __bind(d) { D = d; }
 

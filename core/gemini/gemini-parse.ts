@@ -1,5 +1,5 @@
-// core/gemini-parse.ts — Phase 3 шаг 6: кластер парсеров кадра batchexecute вынесен из
-// core/gemini-intercept.js (строки 1468–1865 на момент выноса) в отдельный модуль.
+// core/gemini/gemini-parse.ts — Phase 3 шаг 6: кластер парсеров кадра batchexecute вынесен из
+// core/gemini/gemini-intercept.js (строки 1468–1865 на момент выноса) в отдельный модуль.
 //
 // ЧТО ЗДЕСЬ: парсер кадров batchexecute (parseByBytes / parseByLines / parseBatchExecute) вместе
 // с tolerant-salvage обрезанного кадра (isTurnLikeSpan / noteJsonChild / closeTruncatedJson /
@@ -13,7 +13,7 @@
 // оркестрирует сеть и не держит состояние сам: он лишь зовёт handleOuter (оркестрация хода остаётся
 // в ядре) и пишет 5 переменных полноты.
 //
-// СВЯЗКА (паттерн core/gemini-diag.js и core/gemini-rpc.js): ядро зовёт __bind(...) и передаёт
+// СВЯЗКА (паттерн core/gemini/gemini-diag.js и core/gemini/gemini-rpc.js): ядро зовёт __bind(...) и передаёт
 //   - handleOuter — функция ядра (оркестрация хода: turnsMap / курсор / диагностика);
 //   - lastFrameParseFail — геттер+сеттер (его читают ingest и диагностика ядра);
 //   - historyFullByQuiet / reachedStart / quietDecisionMade / quietIncompleteNoStart
@@ -21,8 +21,8 @@
 // Именно геттеры/сеттеры, а не значения: эти переменные живут в ядре и меняются из ядра, копия
 // значения разошлась бы с оригиналом. Если модуль не подключён, ядро ставит мягкие заглушки.
 //
-// ПОРЯДОК ПОДКЛЮЧЕНИЯ: core/background.js, js[] — сразу после core/gemini-rpc.js и ПЕРЕД
-// core/gemini-intercept.js (модуль обязан существовать к моменту bind в ядре).
+// ПОРЯДОК ПОДКЛЮЧЕНИЯ: core/background.js, js[] — сразу после core/gemini/gemini-rpc.js и ПЕРЕД
+// core/gemini/gemini-intercept.js (модуль обязан существовать к моменту bind в ядре).
 //
 // PUBLIC API: window.AiCmGeminiParse = { __bind, parseByBytes, parseByLines, parseBatchExecute,
 // isTurnLikeSpan, noteJsonChild, closeTruncatedJson, unescapeJsonLiteralPrefix, extractTruncatedInner,

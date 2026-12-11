@@ -1,7 +1,7 @@
 /**
  * v88.2 (SLEEP-UNTIL-FIRED): прерываемый сон цикла лоадера Gemini.
  *
- * ПРЕДМЕТ. В core/gemini-loader-scroll.js цикл `while (true)` уже выходит по fired-латчу
+ * ПРЕДМЕТ. В core/gemini/gemini-loader-scroll.js цикл `while (true)` уже выходит по fired-латчу
  * `aiCmFiredByConv` (v88.1, reason='export-done'), но проверка стоит только в НАЧАЛЕ
  * итерации. Внутри итерации цикл спал одним `D.sleep()` на 800–2000 мс, поэтому после
  * автоэкспорта визуальные эффекты (hide/скролл/оверлей) продолжались до конца паузы.
@@ -37,7 +37,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..', '..');
-const LOADER_REL = 'core/gemini-loader-scroll.js';
+const LOADER_REL = 'core/gemini/gemini-loader-scroll.js';
 const LOADER = fs.readFileSync(path.join(ROOT, LOADER_REL), 'utf8');
 
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;

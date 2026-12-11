@@ -1,7 +1,7 @@
 // =====================================================================================
-// core/gemini-state.js — глобальное состояние перехватчика Gemini (Фаза 3, шаг 5).
+// core/gemini/gemini-state.js — глобальное состояние перехватчика Gemini (Фаза 3, шаг 5).
 //
-// Кластер 6 «Ядро состояния» вынесен из core/gemini-intercept.js байтовым переносом:
+// Кластер 6 «Ядро состояния» вынесен из core/gemini/gemini-intercept.js байтовым переносом:
 // 101 объявление (var → свойства одного объекта) со своими комментариями. Значения,
 // инициализаторы и порядок — прежние; Date.now()/new Set()/{} вычисляются один раз при
 // загрузке скрипта, как и раньше.
@@ -14,13 +14,13 @@
 // модуля сразу видна всем.
 //
 // Классический (не module) скрипт. Порядок в js[] регистрации world:'MAIN' в
-// core/background.js: … -> core/gemini-active-refresh.js -> core/gemini-state.js ->
-// core/gemini-intercept.js. Без этого файла ядро не устанавливается (мягкий лог).
+// core/background.js: … -> core/gemini/gemini-active-refresh.js -> core/gemini/gemini-state.js ->
+// core/gemini/gemini-intercept.js. Без этого файла ядро не устанавливается (мягкий лог).
 // =====================================================================================
 (function () {
   if (typeof window === 'undefined') return;
   if (window.AiCmGeminiState) return;
-  // ===== v2.0 (Phase 3 step 5): ядро состояния (перенесено из core/gemini-intercept.js) =====
+  // ===== v2.0 (Phase 3 step 5): ядро состояния (перенесено из core/gemini/gemini-intercept.js) =====
   var originalFetch = window.fetch;
   var OriginalXHR = window.XMLHttpRequest;
   var originalXHROpen = OriginalXHR ? OriginalXHR.prototype.open : null;
@@ -28,7 +28,7 @@
   var originalSetHeader = OriginalXHR ? OriginalXHR.prototype.setRequestHeader : null;
 
   // ---- накопители вложений (глобально, на всю сессию; сбрасываются при смене чата) ----
-  // ===== v2.0 (Phase 3 step 12): consts-media перенесено в core/gemini-ingest.js =====
+  // ===== v2.0 (Phase 3 step 12): consts-media перенесено в core/gemini/gemini-ingest.js =====
   var attachSeen = {};
   var attachTokens = 0;
   var attachBreak = { imgTokens: 0, docTokens: 0, imgCount: 0, docCount: 0 };
@@ -42,23 +42,23 @@
   var loggedOk = false;
   var loggedErr = false;
   var loggedStructure = false;
-  // ===== v2.0 (Phase 3 step 12): DEBUG_STRUCTURE перенесено в core/gemini-ingest.js =====
+  // ===== v2.0 (Phase 3 step 12): DEBUG_STRUCTURE перенесено в core/gemini/gemini-ingest.js =====
   var loggedRontgen = false;
 
   // v2.0 (Phase 3 step 1 + step 5): счётчик и лимит сканирования — это состояние, поэтому
   // они переехали сюда вместе с кластером. Сама диагностика (diagCanScan/diagIsStream/
-  // diagScanResponse и их константы) уехала в core/gemini-diag.js и приходит в ядро
+  // diagScanResponse и их константы) уехала в core/gemini/gemini-diag.js и приходит в ядро
   // через bind-алиасы.
   var diagScannedCount = 0;
   var DIAG_MAX_SCANNED = 200;
 
   // ---- v16: приватный рентген id хода ----
   var idmapCalls = 0;
-  // ===== v2.0 (Phase 3 step 12): IDMAP_MAX перенесено в core/gemini-ingest.js =====
+  // ===== v2.0 (Phase 3 step 12): IDMAP_MAX перенесено в core/gemini/gemini-ingest.js =====
 
   // ---- автоскролл (сбрасывается при смене чата, чтобы собрал историю нового чата) ----
   // v2.0 (этап 2/3): логика скролла и её константы (AUTO_*, DOM_READY_INTERVAL) переехали
-  // в core/gemini-hidden-scroll.js; здесь остаётся только состояние, общее с ядром.
+  // в core/gemini/gemini-hidden-scroll.js; здесь остаётся только состояние, общее с ядром.
   var autoScrollStarted = false;
   // ---- v4x: готовность DOM перед автоскроллом + retry ----
   var conversationOpenedAt = Date.now(); // время открытия чата (для диагностики auto-scroll)
@@ -171,9 +171,9 @@
   var activeBusy = false;
   var lastActiveAt = 0;
   var lastVf5ActivityAt = Date.now(); // v40: последняя активность (DOM-мутации/пассивный batchexecute/смена чата)
-  // ===== v2.0 (Phase 3 step 12): REFRESH_MIN_MS перенесено в core/gemini-ingest.js =====
+  // ===== v2.0 (Phase 3 step 12): REFRESH_MIN_MS перенесено в core/gemini/gemini-ingest.js =====
   var loggedActiveStatus = false;
-  // ===== v2.0 (Phase 3 step 12): observer-mut перенесено в core/gemini-ingest.js =====
+  // ===== v2.0 (Phase 3 step 12): observer-mut перенесено в core/gemini/gemini-ingest.js =====
   var scrollRecentUntil = 0; // подавление rebuild-сброса пока идёт скролл (мутации от рендера)
 
   // ---- v20: защита автоскролла в переходном окне ----

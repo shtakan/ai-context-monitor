@@ -525,7 +525,7 @@ async function writeDebugClassic() {
   return DEBUG_CLASSIC;
 }
 
-// 2.2/фаза 3: ESM-шов messages/turns грузится в MAIN до core/gemini-ingest.js.
+// 2.2/фаза 3: ESM-шов messages/turns грузится в MAIN до core/gemini/gemini-ingest.js.
 // Исходник чистый (без import), поэтому classicIife отдаёт IIFE без require.
 const MESSAGES_TURNS_SOURCE = 'utils/messages/turns.ts';
 const MESSAGES_TURNS_CLASSIC = 'utils/messages/turns.js';
@@ -534,7 +534,7 @@ const MESSAGES_TURNS_NS = '__aiCmMessagesTurnsClassic';
 /**
  * dist/utils/messages/turns.js: classic-артефакт шва turns.
  * Публикует и плоские имена (Object.assign из classicIife), и namespace
- * globalThis.AiCmMessagesTurns, который читает core/gemini-ingest.js.
+ * globalThis.AiCmMessagesTurns, который читает core/gemini/gemini-ingest.js.
  */
 async function writeMessagesTurnsClassic() {
   const src = fs.readFileSync(abs(MESSAGES_TURNS_SOURCE), 'utf8').replace(/^\uFEFF/, '');
@@ -654,7 +654,7 @@ const GEMINI_LOGIC_CLASSIC = 'utils/gemini-intercept-logic.js';
  * общего скоупа MAIN-мира, где рядом живут 19 других classic-скриптов.
  *
  * window/self-зеркала остаются в исходнике и потому попадают и в бандл SW (self),
- * и сюда (window): потребители в core/gemini-*.js по-прежнему читают
+ * и сюда (window): потребители в core/gemini/gemini-*.js по-прежнему читают
  * window.GeminiInterceptLogic, поэтому ни один из них не меняется.
  */
 async function writeGeminiLogicClassic() {

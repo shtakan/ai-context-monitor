@@ -158,44 +158,44 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
     // MAIN-бандл перехватчика статическим import'ом — отдельной строки js[] нет.
     expect(background).toContain("js: ['utils/debug.js', 'core/page-intercept.js']");
     // Gemini: набор пинован как есть; на шаге «диагностика» (Phase 3 step 1) в него ДОБАВЛЕН модуль
-    // core/gemini-diag.js, на шаге «rpc» (Phase 3 step 5) — core/gemini-rpc.js (оба перед ядром,
-    // вместе с id -v2 → -v3), на шаге «парсеры» (Phase 3 step 6) — core/gemini-parse.js
+    // core/gemini/gemini-diag.js, на шаге «rpc» (Phase 3 step 5) — core/gemini/gemini-rpc.js (оба перед ядром,
+    // вместе с id -v2 → -v3), на шаге «парсеры» (Phase 3 step 6) — core/gemini/gemini-parse.js
     // (id при этом сознательно НЕ менялся) — пин обновлён на актуальный литерал целиком,
     // а не ослаблен, чтобы следующая правка регистрации снова требовала ревью.
     // На шаге 7 (Phase 3) id всё же сменён -v3 → -v4: модуль шага 6 не доезжал до профилей,
     // где -v3 зарегистрирован раньше (Chrome не перечитывает js[]); сам набор js[] не изменён.
-    // На шаге 9 (Phase 3) в js[] ДОБАВЛЕН core/gemini-sse.js (перед ядром) и id сменён
+    // На шаге 9 (Phase 3) в js[] ДОБАВЛЕН core/gemini/gemini-sse.js (перед ядром) и id сменён
     // -v4 → -v5 по той же причине: без модуля ядро ставит no-op вместо installNetworkHooks,
     // то есть перехват сети Gemini выключается целиком.
     // На шаге 10 (Phase 3) в js[] ДОБАВЛЕН core/pagination/pagination.js (перед ядром) и id
     // сменён -v5 → -v6: без модуля ядро ставит no-op на paginateLoop/finishQuiet/
     // runCompletenessProbe — тихая пагинация и независимый контроль полноты выключены.
-    // На шаге 11 (Phase 3) в js[] ДОБАВЛЕН core/gemini-loader-scroll.js (перед ядром) и id
+    // На шаге 11 (Phase 3) в js[] ДОБАВЛЕН core/gemini/gemini-loader-scroll.js (перед ядром) и id
     // сменён -v6 → -v7: без модуля ядро ставит no-op на автозапуск лоадера, и скрытый
     // доскролл полной истории (включая ручной запуск из консоли) выключается целиком.
-    // На шаге 12 (Phase 3) в js[] ДОБАВЛЕН core/gemini-ingest.js (перед ядром) и id
+    // На шаге 12 (Phase 3) в js[] ДОБАВЛЕН core/gemini/gemini-ingest.js (перед ядром) и id
     // сменён -v7 → -v8: без модуля ядро ставит no-op на приём снимков базы (handleOuter,
     // ingest), выход снимка (emitBaseSnapshot) и слияние восстановленных ходов.
-    // На шаге 13.1 (Phase 3) в js[] ДОБАВЛЕН core/gemini-overlay.js (перед ядром) и id
+    // На шаге 13.1 (Phase 3) в js[] ДОБАВЛЕН core/gemini/gemini-overlay.js (перед ядром) и id
     // сменён -v8 → -v9: без модуля оверлей загрузки истории недоступен целиком — оба
     // форвардера возвращают undefined (палитра, наблюдатель темы и снятие оверлея выключены).
-    // На шаге 13.2 (Phase 3) в js[] ДОБАВЛЕН core/gemini-archive.js (перед ядром) и id
+    // На шаге 13.2 (Phase 3) в js[] ДОБАВЛЕН core/gemini/gemini-archive.js (перед ядром) и id
     // сменён -v9 → -v10: без модуля архивный ярус (T1) недоступен целиком — форвардеры
     // возвращают null/true/baseSize(), то есть гейты полноты молча теряют архив.
-    // На шаге 13.3 (Phase 3) в js[] ДОБАВЛЕН core/gemini-oracle.js (перед ядром) и id
+    // На шаге 13.3 (Phase 3) в js[] ДОБАВЛЕН core/gemini/gemini-oracle.js (перед ядром) и id
     // сменён -v10 → -v11: без модуля оракул полноты недоступен целиком — floor-confirmed и
     // loader-stable-stop не взводятся, снапшот ходов пуст, а форвардеры возвращают undefined.
-    // На шаге 2 (Phase 3) в js[] ДОБАВЛЕН core/gemini-diag-dump.js (перед ядром) и id
+    // На шаге 2 (Phase 3) в js[] ДОБАВЛЕН core/gemini/gemini-diag-dump.js (перед ядром) и id
     // сменён -v13 → -v14: без модуля мост дампа ai-cm-diag-request/response остаётся без
     // ответа (диагностика выключена целиком), поэтому ядро связывает модуль при загрузке.
-    // На шаге 3 (Phase 3) в js[] ДОБАВЛЕН core/gemini-spa-lifecycle.js (перед ядром) и id
+    // На шаге 3 (Phase 3) в js[] ДОБАВЛЕН core/gemini/gemini-spa-lifecycle.js (перед ядром) и id
     // сменён -v14 → -v15: без модуля SPA-смена чата не сбрасывает состояние и не
     // перезапускает лоадер — база двух чатов смешалась бы.
     const geminiPlatform = registry.platforms.find(function (p) { return p.id === 'gemini'; });
     expect(geminiPlatform).toBeTruthy();
-    expect(geminiPlatform.registrationId).toBe('ai-cm-gemini-intercept-v20');
+    expect(geminiPlatform.registrationId).toBe('ai-cm-gemini-intercept-v21');
     expect(geminiPlatform.scripts).toHaveLength(22);
-    expect(geminiPlatform.scripts[geminiPlatform.scripts.length - 1]).toBe('core/gemini-intercept.js');
+    expect(geminiPlatform.scripts[geminiPlatform.scripts.length - 1]).toBe('core/gemini/gemini-intercept.js');
     // Step D.1 (декомпозиция DeepSeek): в js[] ДОБАВЛЕН core/deepseek-diag.js (перед
     // ядром) и id сменён -v2 → -v3: без бампа id у уже установленного расширения Chrome
     // остался бы прежний registration, js[] не перечитался бы, и ядро жило бы без модуля —

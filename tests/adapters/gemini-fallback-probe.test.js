@@ -5,7 +5,7 @@
  * по усечённой базе (баг чата e292103e, 2026-09-02).
  *
  * Гард вынесен в чистый хелпер GeminiInterceptLogic.fallbackProbeReady(meta, wideCur),
- * который используется в core/gemini-intercept.js (applyFallbackComplete).
+ * который используется в core/gemini/gemini-intercept.js (applyFallbackComplete).
  *
  * Проверяем:
  *   а) все метаданные + широкий курсор → probe доступен (true);
@@ -46,7 +46,7 @@ describe('Gemini v1.14.1 FB-PROBE: fallback-top только через серв
     expect(GIL.fallbackProbeReady(undefined, undefined)).toBe(false);
   });
 
-  test('core/gemini-intercept.js реально гейтит fallback-top через fallbackProbeReady', () => {
+  test('core/gemini/gemini-intercept.js реально гейтит fallback-top через fallbackProbeReady', () => {
     const src = require('../helpers/gemini-intercept-source.js').geminiSource;
     expect(src).toContain('fallbackProbeReady');
     expect(src).toContain('fallback-top wait reason=probe-unavailable');

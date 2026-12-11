@@ -1,7 +1,7 @@
 /**
- * core/gemini-loader-scroll.js
+ * core/gemini/gemini-loader-scroll.js
  * v2.0 (Phase 3 step 11): кластер «лоадер полной истории + автозапуск» вынесен из
- * core/gemini-intercept.js.
+ * core/gemini/gemini-intercept.js.
  *
  * ЧТО ЗДЕСЬ: константы окна и капа скролла (LOADER_*), порог вовлечения скрытого скролла
  * и пороги скрытия/паузы, асинхронная функция скрытого доскролла до начала истории со
@@ -23,9 +23,9 @@
  * литералов и локальные имена не тронуты.
  *
  * ПОРЯДОК ПОДКЛЮЧЕНИЯ: utils/debug.ts, utils/gemini-batchexecute-parser.ts,
- * utils/gemini-intercept-logic.js, core/gemini-hidden-scroll.js, core/gemini-diag.js,
- * core/gemini-rpc.js, core/gemini-parse.js, core/gemini-sse.js,
- * core/pagination/pagination.js, ЭТОТ ФАЙЛ, core/gemini-intercept.js — см. js[] в
+ * utils/gemini-intercept-logic.js, core/gemini/gemini-hidden-scroll.js, core/gemini/gemini-diag.js,
+ * core/gemini/gemini-rpc.js, core/gemini/gemini-parse.js, core/gemini/gemini-sse.js,
+ * core/pagination/pagination.js, ЭТОТ ФАЙЛ, core/gemini/gemini-intercept.js — см. js[] в
  * core/background.js (id -v7: MV3 не перечитывает js[] под уже зарегистрированным id,
  * поэтому при добавлении файла id обязан смениться, иначе модуль не доедет до профилей
  * с прежним id, а без модуля скрытый доскролл полной истории выключен целиком).
@@ -37,7 +37,7 @@
  */
 (function () {
   if (typeof window !== 'undefined' && window.AiCmGeminiLoaderScroll) return;
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini/gemini-intercept.js.
   var D = null;
   function __bind(d) { D = d; }
 
@@ -217,7 +217,7 @@
         // ещё 5с. Поэтому после КАЖДОГО await в теле цикла стоит гейт export-fired и
         // читается ДО следующей логики — это гарантирует причину 'export-done' и
         // не даёт веткам 'top'/'data-complete' открыть полноту оракула (stableCheck74
-        // требует done=top, core/gemini-oracle.js:228). Гейты стоят и там, где дальше
+        // требует done=top, core/gemini/gemini-oracle.js:228). Гейты стоят и там, где дальше
         // идёт голый continue: инвариант машино-проверяем и защищён от будущей вставки
         // логики между await и continue. Итого 2 блочных гейта (loop-head, collapse-guard)
         // + 8 пост-await = 10 вхождений GATE_OPEN.
@@ -230,7 +230,7 @@
           // записан, догрузка старших окон его не исправит. Проверка стоит ПЕРВОЙ после
           // wall-clock: ни одной итерации скролла/hide/stall-retry, ни ожидания
           // LOADER_MAX_ITER, ни закрытого оверлея. Причина 'export-done' собственной ветки
-          // полноты НЕ открывает: stableCheck74 требует done=top (core/gemini-oracle.js:228).
+          // полноты НЕ открывает: stableCheck74 требует done=top (core/gemini/gemini-oracle.js:228).
           // typeof-гард: тела цикла исполняются и в песочницах без модульных замыканий
           // (tests/adapters/gemini-collapse-guard.test.js, runTopPoint).
           if (typeof aiCmFiredByConv !== 'undefined' && aiCmFiredByConv[convId]) {
@@ -1065,7 +1065,7 @@
   // ПОЧЕМУ НЕ aiCmAutoExportFiredOnce: этот модуль исполняется в MAIN-мире, а латч O-38
   // живёт в ISOLATED-состоянии контент-скрипта (core/state.js:157) — из страницы он не
   // виден. Канал — тот же window-CustomEvent-мост content→MAIN, что у ai-cm-debug-logs и
-  // ai-cm-cache-refresh (core/content.js:2088 → core/gemini-archive.js:467); отправляет его
+  // ai-cm-cache-refresh (core/content.js:2088 → core/gemini/gemini-archive.js:467); отправляет его
   // core/export-manager.js из единственной точки fired (aiCmWriteAutoExportFile).
   // Зачем латч загрузчику: после fired файл уже записан по базе, признанной полной
   // (инвариант fired⟹pendingCursor=0 держит пороговый гейт export-manager). Догрузка старших

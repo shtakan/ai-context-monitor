@@ -31,7 +31,7 @@ function fnSource(src, name) {
   // до следующей функции/закрытия IIFE — достаточно длинный срез для проверки тела
   const rest = src.slice(start);
   // Ph2 (ESM): top-level объявления utils/gemini-intercept-logic.ts больше не вложены
-  // в IIFE (нулевой отступ, с 'export '), но core/gemini-*.js по-прежнему держат функции
+  // в IIFE (нулевой отступ, с 'export '), но core/gemini/gemini-*.js по-прежнему держат функции
   // внутри IIFE. Поэтому ищем оба стиля и берём ближайшую границу.
   const tail = rest.slice(10);
   const indented = tail.search(/\n {2}function [A-Za-z_$]/);

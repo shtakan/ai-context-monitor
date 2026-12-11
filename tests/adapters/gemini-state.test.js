@@ -1,11 +1,11 @@
 /**
  * Phase 3 (D3-regression): resetForNewConversation сбрасывает состояние МУТАЦИЕЙ.
  *
- * ДЕФЕКТ. core/gemini-intercept.js раньше делал `turnsMap = {}` / `attachSeen = {}` /
+ * ДЕФЕКТ. core/gemini/gemini-intercept.js раньше делал `turnsMap = {}` / `attachSeen = {}` /
  * `attachBreak = {...}` / `oracleIncompleteSeen = {}` / `oracleRerunUsedMap = {}` /
  * `paginationRun = {...}`. Ядро исполняется внутри `with (window.AiCmGeminiState)`
- * (core/gemini-intercept.js:116), а core/gemini-state.js экспортирует эти имена ОДНИМ
- * объектом ПО ССЫЛКЕ (core/gemini-state.js:239-341: `turnsMap: turnsMap,` и т.д.).
+ * (core/gemini/gemini-intercept.js:116), а core/gemini/gemini-state.js экспортирует эти имена ОДНИМ
+ * объектом ПО ССЫЛКЕ (core/gemini/gemini-state.js:239-341: `turnsMap: turnsMap,` и т.д.).
  * Присваивание подменяло ссылку только в объекте-состоянии: держатели старого объекта
  * (модули через bind, снапшоты диагностики) продолжали писать в осиротевшую карту,
  * новая оставалась пустой → бейдж не рос после смены чата.

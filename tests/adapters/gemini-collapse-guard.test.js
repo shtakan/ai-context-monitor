@@ -12,7 +12,7 @@
  * и при base>=floor). stableCheck74 и fallback-scroll-top открывают полноту ТОЛЬКО
  * при 'top' — 'collapse' уходит в incomplete.
  *
- * Из core/gemini-intercept.js извлекается РЕАЛЬНОЕ тело collapse-гарда и исполняется
+ * Из core/gemini/gemini-intercept.js извлекается РЕАЛЬНОЕ тело collapse-гарда и исполняется
  * в песочнице с `with` (конвенция floor-confirmed / tape-protect) — тесты гоняют
  * исходный код, а не копию логики.
  */
@@ -63,7 +63,7 @@ function baseCtx(overrides) {
     clearTimeout: function () { },
     window: { GeminiInterceptLogic: GIL }
   };
-  // v2.0 (Phase 3 step 11): тело вырезано из core/gemini-loader-scroll.js и читает
+  // v2.0 (Phase 3 step 11): тело вырезано из core/gemini/gemini-loader-scroll.js и читает
   // зависимости модуля как D.<имя> (D — биндинг модуля, см. tests/helpers/gemini-intercept-source.js).
   ctx.D = ctx;
   return Object.assign(ctx, overrides || {});

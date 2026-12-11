@@ -62,7 +62,7 @@ function shouldUseGeminiDomParser(): boolean {
 // ('\n\n[FILE: …]' / '\n\n[IMAGE: …]') дописываются к тексту базы при эмиссии, а лента
 // рендерит то же вложение своей карточкой. Сравнение «как есть» расходится, граница базы
 // не находится, и ход, уже лежащий в базе, попадает в хвост (двойной счёт).
-// Источник формы — core/gemini-ingest.js:908-920 (stripAttachmentSections, байтово тот же
+// Источник формы — core/gemini/gemini-ingest.js:908-920 (stripAttachmentSections, байтово тот же
 // алгоритм: идём с конца и отрезаем последнюю секцию, пока они есть). Копия, а не вызов:
 // скелет должен считаться в одной форме и для базы, и для DOM в этом же модуле.
 function aiCmStripAttachmentSections(text: string): string {
@@ -277,7 +277,7 @@ function aiCmTailMetricBase(fallback: string): string {
 // вердикт о ПОЛНОТЕ ЗАГРУЖЕННОЙ ИСТОРИИ (тихая пагинация + oracle на момент загрузки), а НЕ о
 // текущем состоянии разговора. Новый ход после отправки сообщения приходит ТОЛЬКО в DOM:
 // Gemini стримит ответ вне перехваченных batchexecute-RPC, а активный vf5-дозапрос в
-// core/gemini-active-refresh.js падал с Illegal invocation (починен там же) → `turnsMap`
+// core/gemini/gemini-active-refresh.js падал с Illegal invocation (починен там же) → `turnsMap`
 // до перезагрузки новых ходов не получает.
 //   Пока при baseComplete здесь возвращалась РОВНО база, каждый dom-emit после ответа отдавал
 // прежние цифры → `o22-histkey-dedup histKey=<count>|<len> verdict=dedup-skip` → бейдж держал

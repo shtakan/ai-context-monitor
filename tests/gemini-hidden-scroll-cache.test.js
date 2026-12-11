@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * core/gemini-hidden-scroll.js: repeated findScrollContainer() calls must reuse the
+ * core/gemini/gemini-hidden-scroll.js: repeated findScrollContainer() calls must reuse the
  * valid chat-history scroller and must not rescan all of `main`.
  */
 
@@ -11,7 +11,7 @@ const vm = require('vm');
 const { readCore } = require('./helpers/core-src.js');
 
 const ROOT = path.join(__dirname, '..');
-const SRC = readCore('core/gemini-hidden-scroll.js', fs.readFileSync(path.join(ROOT, 'core/gemini-hidden-scroll.js'), 'utf8'));
+const SRC = readCore('core/gemini/gemini-hidden-scroll.js', fs.readFileSync(path.join(ROOT, 'core/gemini/gemini-hidden-scroll.js'), 'utf8'));
 
 function makeHarness() {
   let scanCalls = 0;

@@ -121,7 +121,7 @@ interface Window {
   AiCmPdf?: { fromUrl?: (url: string, opts?: any) => any; ready?: boolean; [key: string]: any };
   /** core/qwen/files.ts — очередь текста вложений Qwen (MAIN-мир). */
   AiCmQwenFiles?: any;
-  /** core/gemini-files.ts — очередь вложений Gemini (MAIN-мир). */
+  /** core/gemini/gemini-files.ts — очередь вложений Gemini (MAIN-мир). */
   AiCmGeminiFiles?: any;
   /** utils/tokenizer.ts / utils/tokenizer.js — оценка токенов (MAIN-мир). */
   Tokenizer?: any;

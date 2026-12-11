@@ -10,7 +10,7 @@
  * полоски/оверлей жили ещё 5с). На HEAD cd450ad сетевых await в теле цикла нет (ingest
  * синхронный, paginateLoop не ожидается), поэтому наблюдаемый дефект — не задержка, а
  * ПРИЧИНА выхода: fired посреди контрольного перемера превращался в 'top' и открывал
- * полноту оракула (stableCheck74 требует done=top, core/gemini-oracle.js:228).
+ * полноту оракула (stableCheck74 требует done=top, core/gemini/gemini-oracle.js:228).
  *
  * ФИКС. После каждого из восьми `await sleepUntilFired(...)` в теле цикла стоит гейт
  * `doneReason='export-done'; break;` — читается до любой следующей логики, включая голый
@@ -37,7 +37,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..', '..');
-const LOADER_REL = 'core/gemini-loader-scroll.js';
+const LOADER_REL = 'core/gemini/gemini-loader-scroll.js';
 const LOADER = fs.readFileSync(path.join(ROOT, LOADER_REL), 'utf8');
 
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;

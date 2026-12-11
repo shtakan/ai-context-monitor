@@ -31,7 +31,7 @@ function fnSource(src, name) {
   expect(start).toBeGreaterThan(-1);
   const rest = src.slice(start);
   // Ph2 (ESM): top-level объявления utils/gemini-intercept-logic.ts больше не вложены
-  // в IIFE (нулевой отступ, с 'export '), но core/gemini-*.js по-прежнему держат функции
+  // в IIFE (нулевой отступ, с 'export '), но core/gemini/gemini-*.js по-прежнему держат функции
   // внутри IIFE. Поэтому ищем оба стиля и берём ближайшую границу.
   const tail = rest.slice(10);
   const indented = tail.search(/\n {2}function [A-Za-z_$]/);
@@ -266,7 +266,7 @@ describe('T1-fix: grewBeyondArchive — поведение (извлечённо
     return map;
   }
   function run(turnsMap, arch) {
-    // Phase 3 step 13.2: тело уехало в core/gemini-archive.js и берёт базу через объект
+    // Phase 3 step 13.2: тело уехало в core/gemini/gemini-archive.js и берёт базу через объект
     // связи D (в браузере его заполняет __bind из ядра). Инлайновый литерал здесь больше
     // не годится — self-ref `ctx.D = ctx` требует имени, поэтому ctx вынесен в переменную.
     var ctx = { turnsMap: turnsMap, window: { GeminiInterceptLogic: Logic } };

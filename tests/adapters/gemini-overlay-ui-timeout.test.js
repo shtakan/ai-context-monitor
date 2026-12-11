@@ -1,7 +1,7 @@
 /**
  * overlay-ui-timeout (v2.0.17 → v87.1) — пины UI-снятия оверлея лоадера.
  *
- * ПРЕДМЕТ. В core/gemini-loader-scroll.js три связанные правки:
+ * ПРЕДМЕТ. В core/gemini/gemini-loader-scroll.js три связанные правки:
  *   1) LOADER_STALL_CAP возвращён к 90 (кап ретраев скролла при живом continuation-курсоре):
  *      снижение 90→20 рисковало оборвать загрузку полной истории на истинно холодном старте;
  *   2) в цикле while (true), сразу после iter++, добавлен UI-таймаут: по его срабатыванию
@@ -37,7 +37,7 @@
  *       а не поднимает экран обратно. Ветка data-complete (её гейты base|начало|курсор)
  *       не тронута: снятие оверлея — видимость UI, а не вердикт полноты.
  *   R1  проверенный соседний код не сдвинут: main-anchor (sc = D.findScrollContainer()),
- *       __applyHide/__restoreLoader и контракт скрытия в core/gemini-overlay.js
+ *       __applyHide/__restoreLoader и контракт скрытия в core/gemini/gemini-overlay.js
  *       (снятие без expectSeq убирает оверлей всегда) — на месте. Соседние сьюты
  *       (gemini-loader-reentry-diag, gemini-scroll-stall-fix) остаются зелёными.
  *   R2  поведение в vm: на макете D с фейковыми часами цикл ПЕРЕХОДИТ 5-секундный предел,
@@ -67,9 +67,9 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..');
 const readFile = (rel) => readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
-const TARGET_REL = 'core/gemini-loader-scroll.js';
+const TARGET_REL = 'core/gemini/gemini-loader-scroll.js';
 const TARGET = readFile(TARGET_REL);
-const OVERLAY_REL = 'core/gemini-overlay.js';
+const OVERLAY_REL = 'core/gemini/gemini-overlay.js';
 const OVERLAY = readFile(OVERLAY_REL);
 
 const CONV_ID = 'c-ui-timeout';

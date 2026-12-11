@@ -1,9 +1,9 @@
 // =============================================================================
-// core/gemini-hidden-scroll.js — v2.0 (этап 2/3).
+// core/gemini/gemini-hidden-scroll.js — v2.0 (этап 2/3).
 // СКРЫТЫЙ СКРОЛЛ: поиск скролл-контейнера, виртуальный скроллер (window/элемент),
 // ожидание готовности DOM, цикл невидимого автоскролла вверх до стабилизации.
 //
-// Кластер вынесен из core/gemini-intercept.js. Раньше обе части жили в ОДНОМ IIFE,
+// Кластер вынесен из core/gemini/gemini-intercept.js. Раньше обе части жили в ОДНОМ IIFE,
 // поэтому кластер обращался к состоянию ядра по именам. Теперь у модуля свой IIFE,
 // и состояние ядра приходит через __bind(deps) — инжектируемые имена доступны как D.<имя>.
 //
@@ -13,17 +13,17 @@
 // Тела функций перенесены без изменения логики и отступов; переписаны только ссылки
 // на инжектируемые имена (D.<имя>) и ничего больше. Имена, сигнатуры и порядок
 // вызовов сохранены. Связное ядро (network/parser/pagination/loader) остаётся в
-// core/gemini-intercept.js — его вынос планируется на этап 3/3.
+// core/gemini/gemini-intercept.js — его вынос планируется на этап 3/3.
 //
 // Порядок подключения (core/background.js, registerSafe для перехватчика Gemini,
 // document_start, world MAIN): utils/debug.ts -> utils-парсеры -> ЭТОТ ФАЙЛ ->
-// core/gemini-intercept.js. Экспорт: window.AiCmGeminiHiddenScroll + module.exports.
+// core/gemini/gemini-intercept.js. Экспорт: window.AiCmGeminiHiddenScroll + module.exports.
 // =============================================================================
 
 (function () {
   if (typeof window !== 'undefined' && window.AiCmGeminiHiddenScroll) return;
 
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini/gemini-intercept.js.
   var D = null;
   function __bind(d) { D = d; }
 
@@ -389,7 +389,7 @@
   }
 
   // ---- v2.0.21: латч «автоэкспорт уже выстрелил» (гейт export-fired в autoScrollCollect) ----
-  // У лоадера (core/gemini-loader-scroll.js) СВОЙ aiCmFiredByConv в собственном IIFE, и его
+  // У лоадера (core/gemini/gemini-loader-scroll.js) СВОЙ aiCmFiredByConv в собственном IIFE, и его
   // переменная этому модулю не видна. Поэтому здесь свой латч на том же window-событии
   // (detail.convId), как в core/export-manager.js:1796. Регистрация идёт на загрузке модуля,
   // до реального fired событие не приходит; var поднят, поэтому гейты в autoScrollCollect

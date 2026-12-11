@@ -8,7 +8,7 @@
  * видно; но оверлей снимался по 5-секундному UI-пределу (или был подавлен тейпом), и
  * следующий же фолбэк-скролл прокручивал УЖЕ ВИДИМЫЙ чат.
  *
- * ЧТО ПИНУЕТСЯ (три правки в core/gemini-loader-scroll.js):
+ * ЧТО ПИНУЕТСЯ (три правки в core/gemini/gemini-loader-scroll.js):
  *
  *   D1  секретность скролла: реальный `sc.setTop(0)` остался РОВНО ОДИН и стоит под
  *       `if (D.aiCmScrollOverlay)`. Без оверлея вместо него работает приём rAF-ветки
@@ -38,7 +38,7 @@
  *   R5  поведение в vm (pre-applied оверлей без hide): гейт по факту маскировки пропускает
  *     скролл под оверлеем — ожидание hide не включается.
  *
- * ГРАНИЦА: логика скрытого скролла (core/gemini-hidden-scroll.js) не тронута — она уже
+ * ГРАНИЦА: логика скрытого скролла (core/gemini/gemini-hidden-scroll.js) не тронута — она уже
  * работала верно (в v97 не менялась ни на байт).
  */
 
@@ -52,9 +52,9 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..');
 const readFile = (rel) => readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
-const TARGET_REL = 'core/gemini-loader-scroll.js';
+const TARGET_REL = 'core/gemini/gemini-loader-scroll.js';
 const TARGET = readFile(TARGET_REL);
-const HIDDEN_SCROLL_REL = 'core/gemini-hidden-scroll.js';
+const HIDDEN_SCROLL_REL = 'core/gemini/gemini-hidden-scroll.js';
 
 const CONV_ID = 'c-visible-scroll';
 
@@ -327,7 +327,7 @@ describe('visible-scroll-guard: D3 удержание оверлея (OVERLAY-HO
     expect(LINES[condIdx]).not.toContain('usedFallbackScroll');
   });
 
-  test('D3: скрытый скролл (core/gemini-hidden-scroll.js) не тронут по контракту', () => {
+  test('D3: скрытый скролл (core/gemini/gemini-hidden-scroll.js) не тронут по контракту', () => {
     const hs = readFile(HIDDEN_SCROLL_REL);
     expect(hs).toContain('function makeScroller(');
     expect(hs).toContain('setTop: function (v) { el.scrollTop = v; }');

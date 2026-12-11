@@ -5,7 +5,7 @@
  * Корень: `fullRebuildFromVf5` (v32) сбрасывал `turnsMap` по ФОРМЕ снапшота — «vf5 без
  * курсора продолжения = полная история». Усечённый (виртуализированный) vf5-ответ той же
  * формы (20 ходов из 36, все id уже собраны) сбрасывал накопленное и не добавлял ни одного
- * нового хода: reason `full-rebuild-vf5-no-cursor` (core/gemini-intercept.js:4430 прежней
+ * нового хода: reason `full-rebuild-vf5-no-cursor` (core/gemini/gemini-intercept.js:4430 прежней
  * нумерации). Форма и «полная история» неразличимы — различает только пересечение множеств id.
  *
  * Фикс: content-критерий «снапшот ⊆ база» (`isSubsetIds` в utils/gemini-intercept-logic.ts),
@@ -28,7 +28,7 @@
  *   S  source-пины проводки: `isSubsetIds` зовётся из ingest, есть фолбэк без модуля логики,
  *      критерий не подменён счётным сравнением длины.
  *
- * Тесты исполняют РЕАЛЬНЫЙ код core/gemini-intercept.js (извлечённый блок решателя
+ * Тесты исполняют РЕАЛЬНЫЙ код core/gemini/gemini-intercept.js (извлечённый блок решателя
  * `disjointGuardSrc … refreshMinOrderTracking`) и РЕАЛЬНЫЙ модуль utils/gemini-intercept-logic.ts
  * — не копии логики. НЕ ТРОГАЕТСЯ: tolerant-salvage O-48, единая точка сбора O-49,
  * символьный срез O-50, санация O-20/O-40/O-42, D-O41, badge-метрика O-47, CHANGELOG/версия.
@@ -59,7 +59,7 @@ function fnDecl(src, name) {
   throw new Error('unbalanced declaration: ' + name);
 }
 
-// ---- извлечение РЕАЛЬНОГО решателя + merge из core/gemini-intercept.js ----
+// ---- извлечение РЕАЛЬНОГО решателя + merge из core/gemini/gemini-intercept.js ----
 // Границы: disjoint-guard → O-51-критерий → fullRebuildFromVf5 → tape-protect → reset →
 // merge-decision diag IIFE → merge по id → refreshMinOrderTracking → лог new-turns.
 function extractDecideAndMerge() {

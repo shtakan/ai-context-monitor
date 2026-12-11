@@ -1,6 +1,6 @@
 /**
  * Изолированный хелпер парсера batchexecute Gemini для тестов.
- * Выделен из core/gemini-intercept.js, не зависит от DOM/браузерного API.
+ * Выделен из core/gemini/gemini-intercept.js, не зависит от DOM/браузерного API.
  * Функции: parseBatchExecute(raw) → { messages: [...], model: string, tokens: number }
  */
 

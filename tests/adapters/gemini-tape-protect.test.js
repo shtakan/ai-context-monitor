@@ -1,7 +1,7 @@
 /**
  * v75 (D-head): tape-protect для fullRebuildFromVf5.
  *
- * Из core/gemini-intercept.js извлекается РЕАЛЬНЫЙ блок кода — от
+ * Из core/gemini/gemini-intercept.js извлекается РЕАЛЬНЫЙ блок кода — от
  * `if (disjointReset) {` (disjoint-reset, diagDisjointReset) до конца
  * merge-decision diag IIFE — и исполняется в песочнице с `with`.
  * Это гарантирует, что тесты гоняют исходный код, а не копию логики.

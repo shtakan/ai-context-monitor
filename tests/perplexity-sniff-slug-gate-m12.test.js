@@ -320,7 +320,7 @@ describe('M-12 (д): bootstrap и виртуальный F5 не тронуты'
 describe('M-12: аудит прочих интерцепторов — паттерн найден только у Perplexity', () => {
   const at = function (rel) {
     // Phase 3: ядро читается через concat-хелпер, прочие перехватчики — с диска
-    if (rel === 'core/gemini-intercept.js') return require('./helpers/gemini-intercept-source.js').geminiSource;
+    if (rel === 'core/gemini/gemini-intercept.js') return require('./helpers/gemini-intercept-source.js').geminiSource;
     // Step D.1: ядро DeepSeek читается конкатенацией модулей и ядра (как js[] в браузере)
     if (rel === 'core/deepseek-intercept.js') return require('./helpers/deepseek-intercept-source.js').deepseekSource;
     return fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
@@ -329,9 +329,9 @@ describe('M-12: аудит прочих интерцепторов — патт�
     expect(at('core/page-intercept.ts')).toContain('if (expectedConvId && expectedConvId !== currentConvId) {');
     expect(at('core/claude-intercept.ts')).toContain('if (isStaleSnapshotBody(data, String(when || \'passive\'))) return;');
     expect(at('core/deepseek-intercept.js')).toContain('if (resp && resp.ok && guardCheck(historyConvId)) {');
-    // Phase 3 step 9: тело враппера fetch уехало в core/gemini-sse.js и читает состояние ядра
+    // Phase 3 step 9: тело враппера fetch уехало в core/gemini/gemini-sse.js и читает состояние ядра
     // через биндинг D.<имя>, поэтому литерал пина обновлён на D.currentConvId (ассерт не ослаблен:
     // сам гард по convId на месте, читается он теперь оттуда же, откуда и раньше — из ядра).
-    expect(at('core/gemini-intercept.js')).toContain('var staleShot = (reqConvId && reqConvId !== D.currentConvId) ||');
+    expect(at('core/gemini/gemini-intercept.js')).toContain('var staleShot = (reqConvId && reqConvId !== D.currentConvId) ||');
   });
 });

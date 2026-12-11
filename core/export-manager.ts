@@ -2249,10 +2249,10 @@ function aiCmAutoExportRunDownload(plan: AiCmAutoExportSnapshot): void {
       ' baseComplete=' + (baseComplete === true ? '1' : '0') +
       ' histSource=' + histSource + ' histConvId=' + histConvId);
     // v88.1 (D2/D3): fired этого чата — наружу, в MAIN-мир. Загрузчик истории
-    // (core/gemini-loader-scroll.js) НЕ видит ISOLATED-латч aiCmAutoExportFiredOnce
+    // (core/gemini/gemini-loader-scroll.js) НЕ видит ISOLATED-латч aiCmAutoExportFiredOnce
     // (core/state.js:157) — миры разные. Канал — тот же window-CustomEvent-мост
     // content→MAIN, что у ai-cm-debug-logs / ai-cm-cache-refresh (core/content.js:2088 →
-    // core/gemini-archive.js:467). По нему загрузчик выходит из цикла скролла причиной
+    // core/gemini/gemini-archive.js:467). По нему загрузчик выходит из цикла скролла причиной
     // done reason=export-done и не планирует collapse-retry: файл уже записан, догрузка
     // старших окон его не исправит. Сбой нотификации на fired не влияет (файл и все латчи
     // к этому моменту состоялись) — поэтому catch только логирует.
@@ -2260,7 +2260,7 @@ function aiCmAutoExportRunDownload(plan: AiCmAutoExportSnapshot): void {
       // v2.0.29 (Xray/Firefox): detail — СТРОКОЙ JSON, иначе MAIN-мир получает объект
       // чужого компартмента под Xray-обёрткой и падает на чтении полей
       // («Permission denied to access property»). MAIN разбирает её aiCmBridgeDetail
-      // (core/gemini-hidden-scroll.js, core/gemini-loader-scroll.js).
+      // (core/gemini/gemini-hidden-scroll.js, core/gemini/gemini-loader-scroll.js).
       window.dispatchEvent(new CustomEvent('ai-cm-auto-export-fired', { detail: JSON.stringify({
         convId: cid, site: siteNameD || '', reason: reason || ''
       }) }));

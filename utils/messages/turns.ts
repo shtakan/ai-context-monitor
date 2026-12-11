@@ -7,7 +7,7 @@
  * ходы: сегменты не склеиваются, даже если стоят подряд.
  *
  * Модуль чистый (без DOM/storage) и ESM. Потребитель в MAIN-мире —
- * core/gemini-ingest.js через classic-артефакт utils/messages/turns.js
+ * core/gemini/gemini-ingest.js через classic-артефакт utils/messages/turns.js
  * (build.mjs: writeMessagesTurnsClassic); локальный fallback в ingest
  * сохраняет поведение срез-песочниц/старых регистраций.
  */
@@ -60,5 +60,5 @@ export function mergeTurnSegments(
   return out;
 }
 
-/** Имя прежнего потребителя (core/gemini-ingest.js) для classic-артефакта. */
+/** Имя прежнего потребителя (core/gemini/gemini-ingest.js) для classic-артефакта. */
 export const aiCmMergeTurnSegments = mergeTurnSegments;

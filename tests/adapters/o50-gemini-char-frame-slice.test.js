@@ -29,7 +29,7 @@
  *   И2 поведение таймаута не изменилось: снимок истории пишется, `[LOW CONFIDENCE]_`-маркировка
  *      (aiCmLowConfidenceByConv) прежняя, строка `deferred-timeout(60s), exporting as-is` цела.
  *
- * Тесты исполняют РЕАЛЬНЫЕ тела core/gemini-intercept.js и core/export-manager.ts (конвенция
+ * Тесты исполняют РЕАЛЬНЫЕ тела core/gemini/gemini-intercept.js и core/export-manager.ts (конвенция
  * fnDecl + песочница `with`), а не копии логики. НЕ ТРОГАЕТСЯ: tolerant-salvage O-48, единая
  * точка сбора O-49, санация O-20/O-40/O-42, D-O41, badge-метрика O-47, CHANGELOG/версия.
  */
@@ -75,7 +75,7 @@ function makeParserSandbox() {
       out.total++;
     }
   };
-  // v2.0 (Phase 3 step 6): тела парсеров живут в core/gemini-parse.js и обращаются к
+  // v2.0 (Phase 3 step 6): тела парсеров живут в core/gemini/gemini-parse.js и обращаются к
   // инжектированным зависимостям как D.<имя>; песочница подставляет сам ctx (аналог __bind).
   ctx.D = ctx;
   const decls = [

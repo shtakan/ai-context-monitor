@@ -1,7 +1,7 @@
 /**
  * tests/adapters/gemini-files-module.test.js — v2.0: экспорт вложений Gemini.
  *
- * Контракт core/gemini-files.js: ref-ы из turn[2][0][4][0][4] (type 1=image,
+ * Контракт core/gemini/gemini-files.js: ref-ы из turn[2][0][4][0][4] (type 1=image,
  * 10=docx, 11=pdf), FIFO-очередь concurrency 2 с дедупом convId|token|name,
  * скачивание через originalFetch с credentials:'include', DOCX-распаковка
  * (DecompressionStream('deflate-raw') → word/document.xml), PDF только
@@ -22,9 +22,9 @@ const timers = require('timers');
 
 const ROOT = path.join(__dirname, '..', '..');
 const read = function (rel) { return readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')); };
-const MODULE_SRC = read('core/gemini-files.ts');
+const MODULE_SRC = read('core/gemini/gemini-files.ts');
 const PARSER_SRC = require('../helpers/load-esm.js').loadAsClassic('utils/gemini-batchexecute-parser.ts');
-const INGEST_SRC = fs.readFileSync(path.join(ROOT, 'core', 'gemini-ingest.js'), 'utf8');
+const INGEST_SRC = fs.readFileSync(path.join(ROOT, 'core', 'gemini', 'gemini-ingest.js'), 'utf8');
 const CONTENT_SRC = read('core/content.ts');
 const METRICS_SRC = read('core/content-metrics.ts');
 
@@ -123,7 +123,7 @@ function makeHarness(over) {
   const ctx = vm.createContext(sandbox);
   vm.runInContext(PARSER_SRC, ctx, { filename: 'utils/gemini-batchexecute-parser.ts' });
   const Parser = windowObj.GeminiBatchexecuteParser;
-  vm.runInContext(MODULE_SRC, ctx, { filename: 'core/gemini-files.js' });
+  vm.runInContext(MODULE_SRC, ctx, { filename: 'core/gemini/gemini-files.js' });
   const Fn = windowObj.AiCmGeminiFiles;
 
   const deps = Object.assign({
@@ -779,7 +779,7 @@ describe('v2.1: дедуп ходов/вложений и метрика без 
   });
 
   test('сохранённый текст с секцией + новая секция = ровно одна секция', function () {
-    const ing = read('core/gemini-ingest.js');
+    const ing = read('core/gemini/gemini-ingest.js');
     const strip = new Function('return (' + fnSource(ing, 'stripAttachmentSections') + ');')();
     const section = '\n\n[FILE: report.pdf — application/pdf, 12345 Б, текст не получен]';
     const saved = 'Вопрос' + section;
@@ -799,7 +799,7 @@ describe('v2.1: дедуп ходов/вложений и метрика без 
   });
 
   test('fallback-id хода не зависит от порядка обхода', function () {
-    const ing = read('core/gemini-ingest.js');
+    const ing = read('core/gemini/gemini-ingest.js');
     const stable = new Function('extractTurnTs', 'extractTurnR1',
       'return (' + fnSource(ing, 'stableTurnFallbackId') + ');')(
       function (t) { return (Array.isArray(t) && Array.isArray(t[1]) && typeof t[1][0] === 'number') ? t[1][0] : 0; },
@@ -901,10 +901,10 @@ describe('R2: связка с перехватчиком/background', function (
     const reg = require(path.join(__dirname, '..', '..', 'core', 'platforms', 'registry.json'));
     const g = reg.platforms.find((p) => p.id === 'gemini');
     expect(g).toBeTruthy();
-    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v20');
-    expect(g.scripts).toContain('core/gemini-files.js');
-    expect(g.scripts.indexOf('core/gemini-files.js')).toBeLessThan(g.scripts.indexOf('core/gemini-ingest.js'));
-    expect(g.scripts.indexOf('core/gemini-files.js')).toBeLessThan(g.scripts.indexOf('core/gemini-intercept.js'));
+    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v21');
+    expect(g.scripts).toContain('core/gemini/gemini-files.js');
+    expect(g.scripts.indexOf('core/gemini/gemini-files.js')).toBeLessThan(g.scripts.indexOf('core/gemini/gemini-ingest.js'));
+    expect(g.scripts.indexOf('core/gemini/gemini-files.js')).toBeLessThan(g.scripts.indexOf('core/gemini/gemini-intercept.js'));
     expect(g.unregisterIds).toContain('ai-cm-gemini-intercept-v19');
   });
 

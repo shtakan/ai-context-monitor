@@ -10,10 +10,10 @@
  *
  * КОРОНЬ: `originalFetch` — нативная операция Window с brand-check. Вызов свободной функцией
  * (`originalFetch(url, init)`) даёт `this === undefined` → TypeError. Исправление в
- * core/gemini-active-refresh.js: `originalFetch.call(window, …)`.
+ * core/gemini/gemini-active-refresh.js: `originalFetch.call(window, …)`.
  *
  * ПРАВИЛО 3 (Behavior-Only Tests): тест не читает исходники — модуль подключается
- * `require('../core/gemini-active-refresh.js')` (он экспортирует своё API через module.exports
+ * `require('../core/gemini/gemini-active-refresh.js')` (он экспортирует своё API через module.exports
  * и window.AiCmGeminiActiveRefresh), нативный fetch подменяется поведенческим дублёром с
  * теми же brand-check правилами. Вход — окружение и вызов activeRefresh, выход — факт
  * запроса, его аргументы и переходы состояния.
@@ -22,7 +22,7 @@
 'use strict';
 
 const loadEsmHelper = require('./helpers/load-esm.js');
-const API_PATH = 'core/gemini-active-refresh.js';
+const API_PATH = 'core/gemini/gemini-active-refresh.js';
 // Модуль объявлен внутри `with (D)` BIND-зоны (как ingest/oracle/spa-lifecycle), поэтому
 // require() его не берёт: babel парсит файл как модуль, а `with` в strict-режиме запрещён.
 // Штатный путь для таких модулей — хелпер loadAsClassic (исходник как есть, для new Function).

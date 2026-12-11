@@ -17,7 +17,7 @@
  * Смысл: полнота подтверждена сервером + высота не росла LOADER_STABLE_NEED итераций =
  * курсор застоявшийся, а не живой. Рост h обрабатывается выше (resume → continue),
  * поэтому пагинация не затронута; wall-clock (90с), кап 90 и fired-гейты не тронуты;
- * причина не 'top' — вердикт полноты оракула не открывается (core/gemini-oracle.js:238).
+ * причина не 'top' — вердикт полноты оракула не открывается (core/gemini/gemini-oracle.js:238).
  *
  * ПИНЫ (R-D: источник + поведение РЕАЛЬНОГО модуля в vm):
  *   D1 — источник: выход ровно один, стоит после no-growth-ветки и ДО `if (D.pendingCursor)`,
@@ -38,7 +38,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..', '..');
-const LOADER_REL = 'core/gemini-loader-scroll.js';
+const LOADER_REL = 'core/gemini/gemini-loader-scroll.js';
 const LOADER = fs.readFileSync(path.join(ROOT, LOADER_REL), 'utf8');
 
 const countOf = (haystack, needle) => haystack.split(needle).length - 1;

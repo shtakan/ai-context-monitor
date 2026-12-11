@@ -8,7 +8,7 @@
  *      источник complete удалён (H12/A5b: циркулярный оракул полноты) — top+scrollEngaged
  *      уходят в (b) probe / loader-restart; гейт lastPagStepBroken сохранён.
  *
- * Пины (реальный core/gemini-intercept.js): лоадер вызывает untrustedTopVerdict ПЕРЕД
+ * Пины (реальный core/gemini/gemini-intercept.js): лоадер вызывает untrustedTopVerdict ПЕРЕД
  * присвоением doneReason='top'; scroll-top-proof-ветка (a) в paginateLoop отсутствует.
  */
 
@@ -137,7 +137,7 @@ describe('H9 pagStepBroken (чистый хелпер)', () => {
   });
 });
 
-describe('H9 пины в core/gemini-intercept.js', () => {
+describe('H9 пины в core/gemini/gemini-intercept.js', () => {
   test('лоадер вызывает untrustedTopVerdict ПЕРЕД присвоением doneReason=\'top\'', () => {
     const verdictIdx = coreSrc.indexOf('GeminiInterceptLogic.untrustedTopVerdict');
     const topIdx = coreSrc.indexOf('doneReason = \'top\'; // v78');
@@ -227,7 +227,7 @@ function decisionCtx(overrides) {
   return Object.assign(ctx, overrides || {});
 }
 
-describe('H12 (A5b) в core/gemini-intercept.js (решение о полноте исполняется из исходника)', () => {
+describe('H12 (A5b) в core/gemini/gemini-intercept.js (решение о полноте исполняется из исходника)', () => {
   test('(а) топ+scrollEngaged+floor>0+тишина → complete НЕ объявляется, поток уходит в incomplete/probe', () => {
     const ctx = runDecision(decisionCtx());
     // никакого complete: finishQuiet(true, ...) не вызван; единственный исход — await-probe

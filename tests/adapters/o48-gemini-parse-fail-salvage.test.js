@@ -16,7 +16,7 @@
  *   R3 XSSI-гард `)]}'` цел (первые 4 байта срезаются).
  *   R2 (канонический инвариант GSA, O-32) — регресс полным сьютом, здесь не дублируется.
  *
- * Тесты исполняют РЕАЛЬНЫЕ тела core/gemini-intercept.js (конвенция fnDecl + песочница
+ * Тесты исполняют РЕАЛЬНЫЕ тела core/gemini/gemini-intercept.js (конвенция fnDecl + песочница
  * `with`), а не копии логики. НЕ ТРОГАЕТСЯ: saveFloor (HWM), H9/H10-гейты, оракул
  * clean-end-stable (кроме добавленной parse-fail-ветки), версия/CHANGELOG.
  */
@@ -84,7 +84,7 @@ function makeParserSandbox() {
       ctx.quietDecisionMade = true;
     }
   };
-  // v2.0 (Phase 3 step 6): тела парсеров живут в core/gemini-parse.js и читают/пишут
+  // v2.0 (Phase 3 step 6): тела парсеров живут в core/gemini/gemini-parse.js и читают/пишут
   // инжектированные ядром зависимости как D.<имя>. Песочница подставляет сам ctx — ровно то,
   // что делает __bind в браузере (D.lastFrameParseFail = … попадает в ctx.lastFrameParseFail).
   ctx.D = ctx;

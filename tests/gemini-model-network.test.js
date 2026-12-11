@@ -1,6 +1,6 @@
 /**
  * v2.0.20: имя модели Gemini берётся из СЕТИ и приоритетнее DOM.
- *   D1 core/gemini-rpc.js:captureModelSlugFromBody — чистый разбор тела запроса/ответа
+ *   D1 core/gemini/gemini-rpc.js:captureModelSlugFromBody — чистый разбор тела запроса/ответа
  *      (batch-execute, SSE-кадры): gemini-<версия>-<flash|pro|ultra>[-lite].
  *   D2 utils/model-config.ts:resolveModelId — авто-регистрация НОВОГО слаг-а: запись
  *      создаётся, когда словарь слаг ещё не покрывает (Pro → 128 000, Flash/Flash Lite →
@@ -9,7 +9,7 @@
  *      (rawSnapshot): ручной выбор пользователя не перебивается сетью (H19), а
  *      явный UI-сигнал (v2.0.33) приоритетнее сети. Режим «Авто» в каталог не
  *      резолвится и уступает сети — ложный слаг из имени файла не подставляется.
- *   D4 мост между мирами: core/gemini-intercept.js (MAIN world) шлёт событие
+ *   D4 мост между мирами: core/gemini/gemini-intercept.js (MAIN world) шлёт событие
  *      ai-cm-model-slug, core/content.ts (изолированный мир) пишет detectedModelSlug —
  *      прямая запись переменной из MAIN world не видна (см. регрессионный запрет в D4).
  *   D5 (v2.0.21) выбор модели из МАССИВА слаг-ов: в теле ответа перечислены несколько
@@ -20,7 +20,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const Rpc = require('../core/gemini-rpc.ts');
+const Rpc = require('../core/gemini/gemini-rpc.ts');
 const ModelConfig = require('./helpers/load-esm.js').loadEsm('utils/model-config.ts');
 
 const CONTENT = fs.readFileSync(path.join(__dirname, '..', 'core', 'content.ts'), 'utf8');
@@ -166,7 +166,7 @@ describe('D2: resolveModelId — авто-регистрация нового с
 });
 
 describe('D4: мост MAIN world → content.js (событие ai-cm-model-slug)', () => {
-  const INTERCEPT = fs.readFileSync(path.join(__dirname, '..', 'core', 'gemini-intercept.js'), 'utf8');
+  const INTERCEPT = fs.readFileSync(path.join(__dirname, '..', 'core', 'gemini', 'gemini-intercept.js'), 'utf8');
   test('ядро MAIN world шлёт событие, а не пишет переменную чужого мира', () => {
     // Перехватчик исполняется в MAIN world (core/background.ts: world:'MAIN'), а
     // detectedModelSlug объявлен в изолированном мире (core/state.ts:94) — прямая запись

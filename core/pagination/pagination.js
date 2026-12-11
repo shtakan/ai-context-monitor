@@ -1,5 +1,5 @@
 // core/pagination/pagination.js — Phase 3 шаг 10: кластер пагинации вынесен из
-// core/gemini-intercept.js (строки 1461–1570, 2612–2992, 2993–3035, 3037–3196,
+// core/gemini/gemini-intercept.js (строки 1461–1570, 2612–2992, 2993–3035, 3037–3196,
 // 3198–3275, 3277–3310) и живёт в отдельном модуле.
 //
 // ЧТО ЗДЕСЬ: весь цикл докачивания полной истории Gemini и всё, чем он
@@ -37,8 +37,8 @@
 // файлы build.mjs копирует в dist/ дословно. При появлении этого файла в entry —
 // читать этот комментарий снова.
 //
-// ПОРЯДОК ПОДКЛЮЧЕНИЯ: core/background.js, js[] — ПОСЛЕ core/gemini-sse.js и
-// ПЕРЕД core/gemini-intercept.js (модуль подключается раньше ядра, которое его
+// ПОРЯДОК ПОДКЛЮЧЕНИЯ: core/background.js, js[] — ПОСЛЕ core/gemini/gemini-sse.js и
+// ПЕРЕД core/gemini/gemini-intercept.js (модуль подключается раньше ядра, которое его
 // связывает). При добавлении сюда файла — бамп id регистрации (-v5 → -v6):
 // MV3 не перечитывает js[] под уже зарегистрированным id.
 //
@@ -172,7 +172,7 @@
 
   // v2.0 (Phase 3 step 5): метаданные RPC (captureHeadersFromInit/convIdFromBody/
   // rememberSiteMeta/buildActiveBodyWith/buildActiveBody/buildActiveUrl) уехали в
-  // core/gemini-rpc.js и приходят сюда через bind-алиасы в начале IIFE.
+  // core/gemini/gemini-rpc.js и приходят сюда через bind-алиасы в начале IIFE.
   function paginateLoop(token, depth) {
     // v68: сервер-авторитетный прогон — счётчики страницы/времени живут в paginationRun
     // (сброс при смене чата). Потолок ≤ 25 страниц ИЛИ 60с — при достижении база НЕполная + warn.

@@ -1,6 +1,6 @@
-// Контракт связки core/gemini-oracle.js <-> core/gemini-intercept.js (Phase 3 Step 13.3).
+// Контракт связки core/gemini/gemini-oracle.js <-> core/gemini/gemini-intercept.js (Phase 3 Step 13.3).
 //
-// ЧТО ЭТО. Список имён ядра, которые перенесённый в core/gemini-oracle.js кластер оракула
+// ЧТО ЭТО. Список имён ядра, которые перенесённый в core/gemini/gemini-oracle.js кластер оракула
 // полноты читает и/или пишет. Блок `aiCmGeminiOracle.__bind({...})` в ядре строится ИМЕННО
 // из этого массива, а tools/verify-oracle-extraction.js сверяет блок с массивом в обе
 // стороны. Один источник правды: добавил имя в контракт — оно обязано появиться в блоке

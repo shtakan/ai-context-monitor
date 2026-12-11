@@ -1,18 +1,18 @@
 // =============================================================================
-// core/gemini-spa-lifecycle.js — Phase 3, шаг 3 (декомпозиция core/gemini-intercept.js).
+// core/gemini/gemini-spa-lifecycle.js — Phase 3, шаг 3 (декомпозиция core/gemini/gemini-intercept.js).
 // K: SPA-ЖИЗНЕННЫЙ ЦИКЛ ЧАТА — детектор смены conversationId (checkConvChange) и
 // перехваты навигации, которые его взводят: history.pushState, history.replaceState,
 // window 'popstate' и document 'scroll' (запись scrollRecentUntil). До выноса это были
 // строки 1204-1256 ядра (HEAD 192ea34) плюс объявление таймера фолбэка бейджа.
 //
 // ПОЧЕМУ ВЫНЕСЕНО. Шаг 3 плана (DOM/видимость/оверлей-таймеры) выполнен раньше: commit
-// 61457ac вынес оверлей в core/gemini-overlay.js (ядро сокращено на ~143 строки тел).
-// Повторный вынос той же логики создал бы ТЕНЕВУЮ КОПИЮ core/gemini-overlay.js, поэтому
+// 61457ac вынес оверлей в core/gemini/gemini-overlay.js (ядро сокращено на ~143 строки тел).
+// Повторный вынос той же логики создал бы ТЕНЕВУЮ КОПИЮ core/gemini/gemini-overlay.js, поэтому
 // шаг 3 закрыт следующим реальным кластером ядра — SPA-переходом. После выноса в ядре не
 // остаётся ни одного патча history, а смена чата по SPA по-прежнему сбрасывает состояние.
 //
 // РАЗДЕЛЕНИЕ ПО SCOPE. Тела перенесены БАЙТ-В-БАЙТ и без префикса D.: они объявлены
-// ВНУТРИ `with (D) { … }` BIND-зоны — как в core/gemini-oracle.js, core/gemini-ingest.js
+// ВНУТРИ `with (D) { … }` BIND-зоны — как в core/gemini/gemini-oracle.js, core/gemini/gemini-ingest.js
 // и core/pagination/pagination.js. Это не стилистика: функция, объявленная ВНЕ with, не
 // видит bind-имена (её замыкание создано без with-окружения) и падает на первом же
 // свободном имени (currentConvId, resetForNewConversation). Байтовая идентичность важна и
@@ -37,12 +37,12 @@
 // его же таймер) уехали вместе с ним, объявление в ядре удалено — теневой копии нет.
 //
 // ПОРЯДОК ПОДКЛЮЧЕНИЯ (core/background.js, registerSafe 'ai-cm-gemini-intercept-v15',
-// document_start, world MAIN): … utils/gemini-intercept-logic.js -> core/gemini-hidden-scroll.js
-// -> core/gemini-diag.js -> core/gemini-rpc.js -> core/gemini-parse.js -> core/gemini-sse.js
-// -> core/pagination/pagination.js -> core/gemini-loader-scroll.js -> core/gemini-files.ts
-// -> core/gemini-payload.js -> core/gemini-ingest.js -> core/gemini-overlay.js
-// -> core/gemini-archive.js -> core/gemini-oracle.js -> core/gemini-diag-dump.js ->
-// ЭТОТ ФАЙЛ -> core/gemini-intercept.js. Ядро зовёт __bind в ТОМ ЖЕ месте, где раньше
+// document_start, world MAIN): … utils/gemini-intercept-logic.js -> core/gemini/gemini-hidden-scroll.js
+// -> core/gemini/gemini-diag.js -> core/gemini/gemini-rpc.js -> core/gemini/gemini-parse.js -> core/gemini/gemini-sse.js
+// -> core/pagination/pagination.js -> core/gemini/gemini-loader-scroll.js -> core/gemini/gemini-files.ts
+// -> core/gemini/gemini-payload.js -> core/gemini/gemini-ingest.js -> core/gemini/gemini-overlay.js
+// -> core/gemini/gemini-archive.js -> core/gemini/gemini-oracle.js -> core/gemini/gemini-diag-dump.js ->
+// ЭТОТ ФАЙЛ -> core/gemini/gemini-intercept.js. Ядро зовёт __bind в ТОМ ЖЕ месте, где раньше
 // стоял код, поэтому патчи history ставятся в прежний момент — к первому SPA-переходу.
 // checkConvChange наружу не выдаётся: его зовут только патчи и popstate-слушатель этого же
 // модуля (в ядре он был локальным); Fn.checkConvChange оставлен для отладки из консоли.
@@ -51,7 +51,7 @@
 (function () {
   if (typeof window !== 'undefined' && window.AiCmGeminiSpaLifecycle) return;
 
-  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini-intercept.js.
+  // Зависимости ядра. Заполняется один раз через __bind(...) из core/gemini/gemini-intercept.js.
   var D = null;
   var Fn = {};
 

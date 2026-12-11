@@ -1,8 +1,8 @@
 /**
- * Phase 3 шаг 13.1 — пины кластера оверлея (core/gemini-overlay.js).
+ * Phase 3 шаг 13.1 — пины кластера оверлея (core/gemini/gemini-overlay.js).
  *
- * Контекст. Кластер оверлея загрузки истории вынесен из core/gemini-intercept.js
- * в core/gemini-overlay.js БЕЗ изменения логики: тела перенесены байт-в-байт, а ссылки
+ * Контекст. Кластер оверлея загрузки истории вынесен из core/gemini/gemini-intercept.js
+ * в core/gemini/gemini-overlay.js БЕЗ изменения логики: тела перенесены байт-в-байт, а ссылки
  * на имена ядра получили префикс D (объект связи заполняет __bind из ядра). Поэтому
  * пины здесь трёх родов:
  *
@@ -43,10 +43,10 @@ const ROOT = path.join(__dirname, '..', '..');
 const readFile = (rel) => readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const SRC = require(path.join(ROOT, 'tests/helpers/gemini-intercept-source.js'));
 const CONC = SRC.geminiSource;
-const CORE = readFile('core/gemini-intercept.js');
+const CORE = readFile('core/gemini/gemini-intercept.js');
 /** Phase 3, шаг 5: объявления состояния ядра — здесь, ядро читает их через with. */
-const STATE = readFile('core/gemini-state.js');
-const MOD = readFile('core/gemini-overlay.js');
+const STATE = readFile('core/gemini/gemini-state.js');
+const MOD = readFile('core/gemini/gemini-overlay.js');
 
 const EXPORTED = ['aiCmSetScrollOverlay', 'forceRestoreVisibility'];
 /** Тела, уехавшие в модуль (порядок — как в исходном диапазоне ядра). */
@@ -107,8 +107,8 @@ function runForwarder(name, args, overlayApi) {
 }
 
 describe('Phase 3 шаг 13.1: A-пины — состояние оверлея живёт в ядре состояния (шаг 5)', () => {
-  test('A1: три переменные состояния объявлены в core/gemini-state.js байт-в-байт и НЕ перенесены в модуль', () => {
-    // Phase 3, шаг 5: тройка переехала в core/gemini-state.js байт-в-байт
+  test('A1: три переменные состояния объявлены в core/gemini/gemini-state.js байт-в-байт и НЕ перенесены в модуль', () => {
+    // Phase 3, шаг 5: тройка переехала в core/gemini/gemini-state.js байт-в-байт
     CORE_STATE.forEach((lit) => expect(STATE).toContain(lit));
     CORE_STATE.forEach((lit) => expect(CORE).not.toContain(lit));
     // строки состояния стоят ОДНИМ блоком (соседние объявления не вклинились)
@@ -299,18 +299,18 @@ describe('Phase 3 шаг 13.1: D-пины — API, гигиена, деград�
       MutationObserver: function () { this.observe = function () { }; this.disconnect = function () { }; },
       document: { documentElement: {}, body: null }
     });
-    vm.runInContext(MOD, ctx, { filename: 'core/gemini-overlay.js' });
+    vm.runInContext(MOD, ctx, { filename: 'core/gemini/gemini-overlay.js' });
     const api = pageWindow.AiCmGeminiOverlay;
     expect(api).toBeTruthy();
     expect(Object.keys(api).sort()).toEqual(['__bind'].concat(EXPORTED).sort());
-    vm.runInContext(MOD, ctx, { filename: 'core/gemini-overlay.js (повторно)' });
+    vm.runInContext(MOD, ctx, { filename: 'core/gemini/gemini-overlay.js (повторно)' });
     expect(pageWindow.AiCmGeminiOverlay).toBe(api);
     // мнемоника: без связки __bind не бросает — функции кластера уже настоящие
     expect(() => api.__bind({})).not.toThrow();
   });
 
   test('D4: без модуля ядро деградирует мягко — внятный лог, а не падение', () => {
-    const at = CORE.indexOf("debugLog('log', '[gemini-intercept] core/gemini-overlay.js не подключён");
+    const at = CORE.indexOf("debugLog('log', '[gemini-intercept] core/gemini/gemini-overlay.js не подключён");
     expect(at).toBeGreaterThan(-1);
     const elseBranch = CORE.slice(at, CORE.indexOf('\n  }', at));
     expect(elseBranch).toContain('оверлей загрузки истории недоступен');
@@ -325,10 +325,10 @@ describe('Phase 3 шаг 13.1: S-пины проводки модуля', () => 
     const reg = require(path.join(__dirname, '..', '..', 'core', 'platforms', 'registry.json'));
     const g = reg.platforms.find((p) => p.id === 'gemini');
     expect(g).toBeTruthy();
-    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v20');
-    expect(g.scripts).toContain('core/gemini-overlay.js');
-    expect(g.scripts.indexOf('core/gemini-ingest.js')).toBeLessThan(g.scripts.indexOf('core/gemini-overlay.js'));
-    expect(g.scripts.indexOf('core/gemini-overlay.js')).toBeLessThan(g.scripts.indexOf('core/gemini-intercept.js'));
+    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v21');
+    expect(g.scripts).toContain('core/gemini/gemini-overlay.js');
+    expect(g.scripts.indexOf('core/gemini/gemini-ingest.js')).toBeLessThan(g.scripts.indexOf('core/gemini/gemini-overlay.js'));
+    expect(g.scripts.indexOf('core/gemini/gemini-overlay.js')).toBeLessThan(g.scripts.indexOf('core/gemini/gemini-intercept.js'));
     expect(g.unregisterIds).toContain('ai-cm-gemini-intercept-v11');
   });
 
@@ -364,11 +364,11 @@ describe('Phase 3 шаг 13.1: S-пины проводки модуля', () => 
   });
 
   test('S3: порядок в helper-конкатенации повторяет порядок js[]', () => {
-    expect(SRC.MODULES).toContain('core/gemini-overlay.js');
-    expect(SRC.MODULES.indexOf('core/gemini-overlay.js'))
-      .toBeGreaterThan(SRC.MODULES.indexOf('core/gemini-ingest.js'));
-    expect(SRC.SOURCES.indexOf('core/gemini-overlay.js'))
-      .toBeLessThan(SRC.SOURCES.indexOf('core/gemini-intercept.js'));
+    expect(SRC.MODULES).toContain('core/gemini/gemini-overlay.js');
+    expect(SRC.MODULES.indexOf('core/gemini/gemini-overlay.js'))
+      .toBeGreaterThan(SRC.MODULES.indexOf('core/gemini/gemini-ingest.js'));
+    expect(SRC.SOURCES.indexOf('core/gemini/gemini-overlay.js'))
+      .toBeLessThan(SRC.SOURCES.indexOf('core/gemini/gemini-intercept.js'));
     expect(CONC.indexOf(MOD)).toBeLessThan(CONC.indexOf(CORE));
   });
 });

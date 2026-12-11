@@ -302,7 +302,7 @@ describe('H13: extractCursorWide видит inner (turns), rest сохранён
   });
 });
 
-// ===== извлечение РЕАЛЬНЫХ тел функций из core/gemini-intercept.js (конвенция H11/H12) =====
+// ===== извлечение РЕАЛЬНЫХ тел функций из core/gemini/gemini-intercept.js (конвенция H11/H12) =====
 function extractCoreFunction(name) {
   const marker = 'function ' + name + '(';
   const i = coreSrc.indexOf(marker);
@@ -361,7 +361,7 @@ function sandboxCtx(overrides) {
   return Object.assign(ctx, overrides || {});
 }
 
-describe('H13: inline-дубли в core/gemini-intercept.js = новой семантике (реальные тела из исходника)', () => {
+describe('H13: inline-дубли в core/gemini/gemini-intercept.js = новой семантике (реальные тела из исходника)', () => {
   test('(а) fallback classifyOpaque пропускает 705/849 и режет >2000/мусор', () => {
     const ctx = sandboxCtx();
     expect(ctx.classifyOpaque(TOK_705)).toBe(true);

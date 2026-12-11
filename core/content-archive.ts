@@ -65,7 +65,7 @@ function aiCmLoadArchiveTier(convId: string, reason: string): void {
             // v2.0.29 (Xray/Firefox): detail — СТРОКОЙ JSON. Массив ходов чужих компартментов
             // Firefox отдаёт MAIN-миру Xray-обёрткой, и чтение полей падает «Permission denied
             // to access property». Строка примитив — мост доезжает. MAIN разбирает её
-            // aiCmBridgeDetail (core/gemini-archive.js).
+            // aiCmBridgeDetail (core/gemini/gemini-archive.js).
             window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.archiveRestore, {
               detail: JSON.stringify({
                 convId: convId,

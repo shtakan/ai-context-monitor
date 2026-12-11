@@ -7,7 +7,7 @@
 
   var aiCmGeminiState = (typeof window !== 'undefined' && window.AiCmGeminiState) || null;
   if (!aiCmGeminiState) {
-    debugLog('log', '[gemini-intercept] core/gemini-state.js не подключён — перехватчик Gemini не установлен');
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-state.js не подключён — перехватчик Gemini не установлен');
     return;
   }
   with (aiCmGeminiState) {
@@ -15,7 +15,7 @@
   var aiCmHiddenScroll = (typeof window !== 'undefined' && window.AiCmGeminiHiddenScroll) || null;
   var findScrollContainer = null;
   var scheduleAutoScroll = null;
-  // ===== v2.0 (Phase 3 step 1): кластер диагностики вынесен в core/gemini-diag.js =====
+  // ===== v2.0 (Phase 3 step 1): кластер диагностики вынесен в core/gemini/gemini-diag.js =====
   // Модуль подключён в core/background.js ПЕРЕД этим файлом и отдаёт свой API на window.
   // Уехали ТОЛЬКО диагностические функции (DIAG_TOKENS-сканер и логи холодного старта):
   // отпечатки ходов (aiCmDiagHash6/aiCmDiagTurnEdge/aiCmOrderedTurns) остались здесь — они
@@ -28,7 +28,7 @@
   var diagScanResponse = null;
   var aiCmEnsureColdWindow = null;
   var aiCmColdStartIngestLog = null;
-  // ===== v2.0 (Phase 3 step 5): кластер RPC вынесен в core/gemini-rpc.js =====
+  // ===== v2.0 (Phase 3 step 5): кластер RPC вынесен в core/gemini/gemini-rpc.js =====
   // Модуль подключён в core/background.js ПЕРЕД этим файлом и отдаёт свой API на window.
   // Уехали ДВЕ группы, объединённые темой RPC: (A) опознание ingest/stream-запросов
   // batchexecute (isHistoryRpc/isIngestRpc/streamRpcidOf/provisionalStreamIngest…) и
@@ -58,7 +58,7 @@
   // (core/background.js: world:'MAIN'), а detectedModelSlug — переменная ИЗОЛИРОВАННОГО мира
   // (core/state.js:87, пишется core/content.js:686 и core/widget.js:192): напрямую из MAIN world
   // она недоступна, поэтому мост — событие на window, ровно как ai-cm-full-history.
-  // Чистое извлечение — core/gemini-rpc.js:captureModelSlugFromBody (без зависимостей).
+  // Чистое извлечение — core/gemini/gemini-rpc.js:captureModelSlugFromBody (без зависимостей).
   if (aiCmGeminiRpc) {
     captureModelSlugFromBody = function (str) {
       var slug = aiCmGeminiRpc.captureModelSlugFromBody(str);
@@ -73,7 +73,7 @@
   var parseByLines = null;
   var parseBatchExecute = null;
 
-  // ===== v2.0 (Phase 3 step 9): SSE-кластер (перехват сети) вынесен в core/gemini-sse.js =====
+  // ===== v2.0 (Phase 3 step 9): SSE-кластер (перехват сети) вынесен в core/gemini/gemini-sse.js =====
   // Модуль подключён в core/background.js ПЕРЕД этим файлом и отдаёт свой API на window.
   // Уехала ТОЛЬКО установка врапперов: подмена window.fetch (batchexecute: метаданные запроса,
   // гард stale-conv на ответе, stream-ingest, DIAG_TOKENS-скан, тихий catch) и подмена
@@ -97,7 +97,7 @@
   var paginateLoop = null;
   var runCompletenessProbe = null;
 
-  // ===== v2.0 (Phase 3 step 11): кластер лоадера подключён из core/gemini-loader-scroll.js =====
+  // ===== v2.0 (Phase 3 step 11): кластер лоадера подключён из core/gemini/gemini-loader-scroll.js =====
   // Модуль идёт в js[] core/background.js ПОСЛЕ core/pagination/pagination.js и ПЕРЕД этим
   // файлом. Блок стоит ЗДЕСЬ, а не рядом с алиасами скрытого скролла (строка ~120): часть
   // зависимостей — это не объявления, а значения, которые заполняют чужие __bind-блоки.
@@ -109,28 +109,28 @@
   // читается и пишется и здесь (stable-stop оракул, сброс бюджета коллапс-ретраев при смене
   // чата, активный vf5-путь), и копия разошлась бы с оригиналом там, где ошибается полнота.
   // Состояние прогона (loaderState, lastLoaderDoneReason, collapseRetries,
-  // loaderRetryUsedMap) вынесено в core/gemini-state.js (см. баннер ниже по файлу).
+  // loaderRetryUsedMap) вынесено в core/gemini/gemini-state.js (см. баннер ниже по файлу).
   // Автозапуск отдаётся пагинации ФОРВАРДЕРОМ: её __bind выполняется раньше (строка 411),
   // поэтому прямое `maybeStartLoader: maybeStartLoader` зафиксировало бы null.
   var aiCmGeminiLoaderScroll = (typeof window !== 'undefined' && window.AiCmGeminiLoaderScroll) || null;
   var maybeStartLoader = null;
   function aiCmMaybeStartLoaderFwd() { return maybeStartLoader ? maybeStartLoader() : undefined; }
 
-  // ===== v2.0 (Phase 3 step 12): ingest-кластер подключён из core/gemini-ingest.js =====
+  // ===== v2.0 (Phase 3 step 12): ingest-кластер подключён из core/gemini/gemini-ingest.js =====
   // Объявления кластера удалены из ядра; их место занял объект связи ниже.
   // Блок стоит ПОСЛЕ ветки else лоадера (строка 631), потому что 11 поздних
   // алиасов дозаполняются блоками ранних модулей — только к этому месту все они живые.
   // Состояние передаётся ЖИВЫМИ геттерами/сеттерами: кластер пишет в эти переменные,
   // и при передаче копией (обычным свойством) ядро читало бы устаревшее значение.
   // Phase 3 (payload, шаг 1): структурные предикаты и хелперы payload вынесены в
-  // core/gemini-payload.js. Модуль ЧИСТЫЙ (без состояния и без __bind), поэтому связка
+  // core/gemini/gemini-payload.js. Модуль ЧИСТЫЙ (без состояния и без __bind), поэтому связка
   // ingest-модуля — просто ссылки на функции, а не контракт с геттерами.
   var aiCmGeminiPayload = (typeof window !== 'undefined' && window.AiCmGeminiPayload) || null;
   // Мягкая деградация: у профиля мог остаться прежний registration (MV3 не перечитывает
   // js[] под тем же id) — тогда модуля нет. Заглушки повторяют форму контракта, чтобы
   // __bind ingest не упал на чтении свойства null, а снимок деградировал заметно.
   if (!aiCmGeminiPayload) {
-    debugLog('log', '[gemini-intercept] core/gemini-payload.js не подключён — ' +
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-payload.js не подключён — ' +
       'структурные предикаты и сборщики payload недоступны (проверьте регистрацию content script)');
   }
   var aiCmPayload = aiCmGeminiPayload || {
@@ -156,16 +156,16 @@
   // (в MAIN-мире chrome.storage недоступен — как в остальных перехватчиках)
   try { window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDebugLogs(!!(ev && ev.detail)); }); } catch (e) { /* ignore */ }
 
-  // ===== v2.0 (Phase 3 step 5): тихая пагинация и головной курсор — в core/gemini-state.js =====
-  // ===== v2.0 (Phase 3 step 5): retain-last-good, счётчик базы и floor-confirmed — в core/gemini-state.js =====
-  // ===== v2.0 (Phase 3 step 13.3): ОРАКУЛ ПОЛНОТЫ (ВЫНЕСЕН В core/gemini-oracle.js) =====
+  // ===== v2.0 (Phase 3 step 5): тихая пагинация и головной курсор — в core/gemini/gemini-state.js =====
+  // ===== v2.0 (Phase 3 step 5): retain-last-good, счётчик базы и floor-confirmed — в core/gemini/gemini-state.js =====
+  // ===== v2.0 (Phase 3 step 13.3): ОРАКУЛ ПОЛНОТЫ (ВЫНЕСЕН В core/gemini/gemini-oracle.js) =====
   // Здесь были источник полноты floor-confirmed (stableFloorConfirm), v74-трекер
   // изменения счётчика базы (noteBaseCountChange) с debounce-триггером 5500мс. Оба тела
   // живут в модуле, подключение — блоком __bind НИЖЕ (после блока архива и до
   // installNetworkHooks — как у предыдущих шагов).
-  // Состояние (floorConfirmDebounceTimer) живёт в core/gemini-state.js и уезжает в модуль
+  // Состояние (floorConfirmDebounceTimer) живёт в core/gemini/gemini-state.js и уезжает в модуль
   // живой парой геттер/сеттер: таймер, поставленный модулем, виден ядру той же переменной.
-  // Логика сюда НЕ возвращается: правки оракула — в core/gemini-oracle.js.
+  // Логика сюда НЕ возвращается: правки оракула — в core/gemini/gemini-oracle.js.
   var aiCmGeminiOracle = (typeof window !== 'undefined' && window.AiCmGeminiOracle) || null;
 
   // Форвардеры — ИМЕННО function declaration: объявления хойстятся, поэтому вызов
@@ -179,11 +179,11 @@
   function aiCmDiagTurnEdge(turns, which) { return aiCmGeminiOracle ? aiCmGeminiOracle.aiCmDiagTurnEdge(turns, which) : undefined; }
   function aiCmOrderedTurns() { return aiCmGeminiOracle ? aiCmGeminiOracle.aiCmOrderedTurns() : undefined; }
 
-  // ===== v2.0 (Phase 3 step 13.3): ОРАКУЛ ПОЛНОТЫ (ВЫНЕСЕН В core/gemini-oracle.js) =====
+  // ===== v2.0 (Phase 3 step 13.3): ОРАКУЛ ПОЛНОТЫ (ВЫНЕСЕН В core/gemini/gemini-oracle.js) =====
   // Здесь была notifyLoaderState (v42/v53/v78) с вложенным stableCheck74: состояние
   // лоадера наружу по convId (событие ai-cm-loader-state), loader-stable-stop, ветка
   // O-48 parse-fail, clean-end-подтверждение и самоунижение устаревшего пола. Тело живёт
-  // в core/gemini-oracle.js, вызов из checkConvChange идёт через форвардер выше.
+  // в core/gemini/gemini-oracle.js, вызов из checkConvChange идёт через форвардер выше.
   // Логика сюда НЕ возвращается: правки оракула — в модуле.
 
   try {
@@ -217,7 +217,7 @@
       return m ? m[1] : '';
     } catch (e) { return ''; }
   }
-  currentConvId = getConvId(); // v17: состояние — в core/gemini-state.js (Phase 3, шаг 5)
+  currentConvId = getConvId(); // v17: состояние — в core/gemini/gemini-state.js (Phase 3, шаг 5)
 
   function captureReqTag() { return { conv: getConvId(), epoch: convEpoch }; }
   // v59: гард при обработке ответа — тег запроса vs ТЕКУЩИЙ convId/epoch.
@@ -241,7 +241,7 @@
     vf5OverlapSinceLoaderStart = false; // v62: новая эпоха — vf5-overlap прошлой ленты не считается
     isLowConfidenceBase = false; // v63: новая эпоха — low-confidence прошлой ленты не считается
     // Phase 3 (D3-regression): сброс МУТАЦИЕЙ, а не пересозданием объектов. turnsMap/attachSeen/
-    // attachBreak экспортирует core/gemini-state.js через window.AiCmGeminiState ПО ССЫЛКЕ —
+    // attachBreak экспортирует core/gemini/gemini-state.js через window.AiCmGeminiState ПО ССЫЛКЕ —
     // присваивание свежего литерала подменяло бы ссылку только в объекте-состоянии, а держатели
     // старого объекта (модули через bind, снапшоты диагностики) продолжали бы писать в него:
     // новая карта оставалась пустой и бейдж не рос. delete по ключам сохраняет идентичность.
@@ -315,7 +315,7 @@
     quietDecisionMade = false;
     // v68: сброс счётчиков прогона пагинации при смене чата (conv-changed → перезапуск лоадера).
     // Phase 3 (D3-regression): счётчики копируются в СУЩЕСТВУЮЩИЙ paginationRun — объект
-    // экспортирован из core/gemini-state.js по ссылке, пересоздание рвало бы связку.
+    // экспортирован из core/gemini/gemini-state.js по ссылке, пересоздание рвало бы связку.
     if (typeof window !== 'undefined' && window.GeminiInterceptLogic && window.GeminiInterceptLogic.resetPaginationCounters) {
       var __prReset = window.GeminiInterceptLogic.resetPaginationCounters(paginationRun) || { pageCount: 0, startTs: 0 };
       paginationRun.pageCount = __prReset.pageCount || 0;
@@ -344,7 +344,7 @@
     try { window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); } catch (e) { /* ignore */ }
   }
 
-  // ===== v2.0 (Phase 3, шаг 3): SPA-ЖИЗНЕННЫЙ ЦИКЛ ЧАТА (ВЫНЕСЕН В core/gemini-spa-lifecycle.js) =====
+  // ===== v2.0 (Phase 3, шаг 3): SPA-ЖИЗНЕННЫЙ ЦИКЛ ЧАТА (ВЫНЕСЕН В core/gemini/gemini-spa-lifecycle.js) =====
   // Здесь были checkConvChange (сравнение свежего convId с текущим: сброс состояния,
   // инвалидация done-флага покинутого чата, автозапуск лоадера нового чата и 3-секундный
   // фолбэк бейджа) и перехваты, которые взводят детектор: history.pushState /
@@ -363,7 +363,7 @@
   function baseSize() { return Object.keys(turnsMap).length; }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  // ===== v2.0 (Phase 3 step 13.3): ОРАКУЛ ПОЛНОТЫ (ВЫНЕСЕН В core/gemini-oracle.js) =====
+  // ===== v2.0 (Phase 3 step 13.3): ОРАКУЛ ПОЛНОТЫ (ВЫНЕСЕН В core/gemini/gemini-oracle.js) =====
   // Здесь были отпечатки краёв базы (aiCmDiagHash6 / aiCmDiagTurnEdge / aiCmOrderedTurns)
   // и регистрация window.__aiCmGeminiTurnsSnapshot. Отпечатки питают H9-гейт полноты
   // (serverFirstHash / dbFirstHash), поэтому живут в модуле, а не в диагностике; снимок
@@ -396,18 +396,18 @@
   // v40: обёртка над чистой логикой shouldPollVf5 (utils/gemini-intercept-logic.js).
   // Не планировать следующий vf5, когда история полная (baseComplete) и тихая пагинация
   // дошла до начала (reachedStart), а активности не было последние 60с.
-  // ===== v2.0 (Phase 3 step 12): shouldPollVf5 перенесено в core/gemini-ingest.js =====
+  // ===== v2.0 (Phase 3 step 12): shouldPollVf5 перенесено в core/gemini/gemini-ingest.js =====
 
   // ================= единый эмит снимка базы =================
-  // ===== v2.0 (Phase 3 step 13.2): АРХИВ (ВЫНЕСЕН В core/gemini-archive.js) =====
+  // ===== v2.0 (Phase 3 step 13.2): АРХИВ (ВЫНЕСЕН В core/gemini/gemini-archive.js) =====
   // Тела кластера — восемь функций первого яруса полноты (архив, оракул
   // archive-complete, пол архива, сводка объединённой базы) и три слушателя
   // (ai-cm-restored-history, ai-cm-archive-restore, ai-cm-cache-refresh) — живут в
   // модуле, подключение ниже. Логика сюда НЕ возвращается: правки архива делаются
-  // в core/gemini-archive.js.
+  // в core/gemini/gemini-archive.js.
   // Состояние (turnsMap/archiveTierByConv/archiveMergedMap/cacheRestoredMap/
   // loaderDoneMap/loaderRunningFor/parserVersion/quietActive и три вердикта полноты)
-  // вынесено в core/gemini-state.js: его читают и пишут ingest, лоадер, пагинация и
+  // вынесено в core/gemini/gemini-state.js: его читают и пишут ingest, лоадер, пагинация и
   // сброс при смене чата, поэтому модуль получает нужные ему имена ЖИВЫМИ
   // геттерами/сеттерами, а не копиями. sanitizeMessagesForEmit тоже остаётся: ingest.
   // Блок стоит НИЖЕ строки 782 намеренно: emitBaseSnapshot, mergeRestoredTurns и
@@ -428,7 +428,7 @@
   function aiCmArchiveTierApply() { return aiCmGeminiArchive ? aiCmGeminiArchive.aiCmArchiveTierApply() : undefined; }
   function aiCmBaseExportInfo() { return aiCmGeminiArchive ? aiCmGeminiArchive.aiCmBaseExportInfo() : null; }
 
-  // ===== v2.0 (Phase 3 step 13.3): ОРАКУЛ ПОЛНОТЫ (ВЫНЕСЕН В core/gemini-oracle.js) =====
+  // ===== v2.0 (Phase 3 step 13.3): ОРАКУЛ ПОЛНОТЫ (ВЫНЕСЕН В core/gemini/gemini-oracle.js) =====
   // Тела оракула — stableFloorConfirm/noteBaseCountChange (floor-confirmed + debounce),
   // notifyLoaderState со вложенным stableCheck74 (loader-stable-stop, O-48 parse-fail,
   // clean-end, самоунижение пола), отпечатки aiCmDiagHash6/aiCmDiagTurnEdge/aiCmOrderedTurns
@@ -444,7 +444,7 @@
 
   // v52: stream-alias — при поступлении снапшота (passive/vf5) стримовские записи с временным
   // rc_*-id (pageMode='stream') замещаются снапшотными r_*-id того же turnId+role (FIFO по order).
-  // ===== v2.0 (Phase 3 step 12): applyStreamAliases перенесено в core/gemini-ingest.js =====
+  // ===== v2.0 (Phase 3 step 12): applyStreamAliases перенесено в core/gemini/gemini-ingest.js =====
 
   // ===========================================================================================
   // Phase 3, шаг 14: ЕДИНАЯ ТОЧКА СВЯЗКИ (единственный исполняемый bind-блок ядра).
@@ -493,7 +493,7 @@
     findScrollContainer = aiCmHiddenScroll.findScrollContainer;
     scheduleAutoScroll = aiCmHiddenScroll.scheduleAutoScroll;
   } else {
-    debugLog('log', '[gemini-intercept] core/gemini-hidden-scroll.js не подключён — ' +
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-hidden-scroll.js не подключён — ' +
       'скрытый скролл и автостарт лоадера недоступны (проверьте регистрацию content script)');
     findScrollContainer = function () { return null; };
     scheduleAutoScroll = function () { };
@@ -515,7 +515,7 @@
     aiCmEnsureColdWindow = aiCmGeminiDiag.aiCmEnsureColdWindow;
     aiCmColdStartIngestLog = aiCmGeminiDiag.aiCmColdStartIngestLog;
   } else {
-    debugLog('log', '[gemini-intercept] core/gemini-diag.js не подключён — ' +
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-diag.js не подключён — ' +
       'диагностика токенов и логи холодного старта недоступны (проверьте регистрацию content script)');
     diagCanScan = function () { return false; };
     diagIsStream = function () { return false; };
@@ -552,7 +552,7 @@
     buildActiveBody = aiCmGeminiRpc.buildActiveBody;
     buildActiveUrl = aiCmGeminiRpc.buildActiveUrl;
   } else {
-    debugLog('log', '[gemini-intercept] core/gemini-rpc.js не подключён — ' +
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-rpc.js не подключён — ' +
       'опознание RPC и метаданные запроса недоступны (проверьте регистрацию content script)');
     isBatchexecuteRpc = function () { return false; };
     isHistoryRpc = function () { return false; };
@@ -586,7 +586,7 @@
     parseByLines = aiCmGeminiParse.parseByLines;
     parseBatchExecute = aiCmGeminiParse.parseBatchExecute;
   } else {
-    debugLog('log', '[gemini-intercept] core/gemini-parse.js не подключён — ' +
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-parse.js не подключён — ' +
       'парсинг кадров batchexecute недоступен (проверьте регистрацию content script)');
     parseByBytes = function () { };
     parseByLines = function () { };
@@ -629,7 +629,7 @@
     });
     installNetworkHooks = aiCmGeminiSse.installNetworkHooks;
   } else {
-    debugLog('log', '[gemini-intercept] core/gemini-sse.js не подключён — ' +
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-sse.js не подключён — ' +
       'перехват сети (fetch/XHR) недоступен, пассивные снимки не ингестятся (проверьте регистрацию content script)');
     installNetworkHooks = function () { };
   }
@@ -814,7 +814,7 @@
     });
     maybeStartLoader = aiCmGeminiLoaderScroll.maybeStartLoader;
   } else {
-    debugLog('log', '[gemini-intercept] core/gemini-loader-scroll.js не подключён — ' +
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-loader-scroll.js не подключён — ' +
       'скрытый доскролл полной истории и его автозапуск недоступны (проверьте регистрацию content script)');
     maybeStartLoader = function () { };
   }
@@ -944,7 +944,7 @@
     emitBaseSnapshot = aiCmGeminiIngest.emitBaseSnapshot;
     mergeRestoredTurns = aiCmGeminiIngest.mergeRestoredTurns;
   } else {
-    debugLog('log', '[gemini-intercept] core/gemini-ingest.js не подключён — ' +
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-ingest.js не подключён — ' +
       'приём снимков базы и выход снимка недоступны (проверьте регистрацию content script)');
     ingest = function () { };
     handleOuter = function () { };
@@ -991,7 +991,7 @@
       set scrollRecentUntil(v) { scrollRecentUntil = v; }
     });
   } else {
-    debugLog('log', '[gemini-intercept] core/gemini-spa-lifecycle.js не подключён — ' +
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-spa-lifecycle.js не подключён — ' +
       'SPA-смена чата не сбрасывает состояние и не перезапускает лоадер (проверьте регистрацию content script)');
   }
 
@@ -1007,7 +1007,7 @@
       set aiCmOverlaySeq(v) { aiCmOverlaySeq = v; }
     });
   } else {
-    debugLog('log', '[gemini-intercept] core/gemini-overlay.js не подключён — оверлей загрузки истории недоступен');
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-overlay.js не подключён — оверлей загрузки истории недоступен');
   }
 
   if (aiCmGeminiActiveRefresh) {
@@ -1037,7 +1037,7 @@
   } else {
     // Модуль не подключён (старый registration под прежним id: MV3 не перечитывает js[]).
     // Деградация мягкая: дозапрос отложен навсегда (пассив+DOM), эмит без дедупа.
-    debugLog('log', '[gemini-intercept] core/gemini-active-refresh.js не подключён — активный vf5-дозапрос недоступен');
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-active-refresh.js не подключён — активный vf5-дозапрос недоступен');
   }
 
   if (aiCmGeminiArchive) {
@@ -1073,7 +1073,7 @@
       set tapeWasUsedInThisColdStart(v) { tapeWasUsedInThisColdStart = v; }
     });
   } else {
-    debugLog('log', '[gemini-intercept] core/gemini-archive.js не подключён — архивный ярус недоступен');
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-archive.js не подключён — архивный ярус недоступен');
   }
 
   if (aiCmGeminiOracle) {
@@ -1130,7 +1130,7 @@
       get lastBaseTextLen() { return lastBaseTextLen; }
     });
   } else {
-    debugLog('log', '[gemini-intercept] core/gemini-oracle.js не подключён — оракул полноты недоступен');
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-oracle.js не подключён — оракул полноты недоступен');
   }
 
   if (aiCmGeminiDiagDump) {
@@ -1140,25 +1140,25 @@
       get lastFailedSkeleton() { return lastFailedSkeleton; }
     });
   } else {
-    debugLog('log', '[gemini-intercept] core/gemini-diag-dump.js не подключён — дамп диагностики недоступен');
+    debugLog('log', '[gemini-intercept] core/gemini/gemini-diag-dump.js не подключён — дамп диагностики недоступен');
   }
 
   installNetworkHooks();
 
-  // ===== v2.0 (Phase 3 step 13.2): АРХИВ (ВЫНЕСЕН В core/gemini-archive.js) =====
+  // ===== v2.0 (Phase 3 step 13.2): АРХИВ (ВЫНЕСЕН В core/gemini/gemini-archive.js) =====
   // Здесь были три слушателя кластера архива: приём ленты кэша (ai-cm-restored-history),
   // приём нормализованных ходов архива (ai-cm-archive-restore) и уточнение канонического
-  // снимка после кэша (ai-cm-cache-refresh). Все три живут в core/gemini-archive.js и
+  // снимка после кэша (ai-cm-cache-refresh). Все три живут в core/gemini/gemini-archive.js и
   // регистрируются на загрузке модуля; каждая ветка начинается гардом `if (!D)`, поэтому
   // до связки событие игнорируется с внятным логом, а не бросает ReferenceError.
   // Логика сюда НЕ возвращается: правки приёма архива и ленты — в модуле.
 
   // v4x: при чтении ленты повторно применяем sanitizeFinalMessages к каждому ходу.
-  // ===== v2.0 (Phase 3 step 12): sanitizeRestoredTurn перенесено в core/gemini-ingest.js =====
+  // ===== v2.0 (Phase 3 step 12): sanitizeRestoredTurn перенесено в core/gemini/gemini-ingest.js =====
 
   var aiCmGeminiDiagDump = (typeof window !== 'undefined' && window.AiCmGeminiDiagDump) || null;
 
-  // ===== v2.0 (Phase 3 step 13.3): ОРАКУЛ ПОЛНОТЫ (ВЫНЕСЕН В core/gemini-oracle.js) =====
+  // ===== v2.0 (Phase 3 step 13.3): ОРАКУЛ ПОЛНОТЫ (ВЫНЕСЕН В core/gemini/gemini-oracle.js) =====
   // Здесь был слушатель ai-cm-turns-snap-request (мост дампов экспорта в ISOLATED-мир).
   // Он живёт в модуле и начинается гардом `if (!D)`, поэтому до связки событие
   // игнорируется с внятным логом, а не бросает ReferenceError.

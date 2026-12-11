@@ -1,7 +1,7 @@
 /**
- * Phase 3 шаг 12 — R-D пины кластера ingest (core/gemini-ingest.js).
+ * Phase 3 шаг 12 — R-D пины кластера ingest (core/gemini/gemini-ingest.js).
  *
- * Контекст. Ingest-кластер вынесен из core/gemini-intercept.js в core/gemini-ingest.js
+ * Контекст. Ingest-кластер вынесен из core/gemini/gemini-intercept.js в core/gemini/gemini-ingest.js
  * скриптом tools/apply-ingest-extraction.js (--apply): 72 зависимости передаются ядром
  * в `aiCmGeminiIngest.__bind({...})`, наружу модуль отдаёт 16 функций + `__bind`.
  * Модуль написан в стиле шага 10: тела объявлены ВНУТРИ `with (D)`, экспорт —
@@ -40,7 +40,7 @@
  * captureModelSlugFromBody перед блоком sse, +1 строка в самом блоке sse), поэтому
  * первые три точки сдвинулись на +1/+16, а блоки ниже — на +17. Хвостовой вызов vf5
  * план называет строкой 1941: это номер в ДО-выносом ядре; вынос срезал ~157 строк выше
- * него, поэтому в текущем core/gemini-intercept.js вызов стоит на 1467 (было 1450 — сдвиг
+ * него, поэтому в текущем core/gemini/gemini-intercept.js вызов стоит на 1467 (было 1450 — сдвиг
  * тот же +17 от v2.0.20). Пин проверяет и литерал вызова, и его фактическую строку
  * (см. R-D №3), чтобы «уехавший» вызов был виден.
  *
@@ -57,15 +57,15 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..');
 const readFile = (rel) => readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const CONC = require(path.join(ROOT, 'tests/helpers/gemini-intercept-source.js')).geminiSource;
-const CORE = readFile('core/gemini-intercept.js');
-const MOD = readFile('core/gemini-ingest.js');
-const ARCH = readFile('core/gemini-archive.js');
+const CORE = readFile('core/gemini/gemini-intercept.js');
+const MOD = readFile('core/gemini/gemini-ingest.js');
+const ARCH = readFile('core/gemini/gemini-archive.js');
 const PAG = readFile('core/pagination/pagination.js');
 /** Phase 3, шаг 4: сюда уехала точка выхода vf5 (activeRefresh). */
 const ACTIVE = require(path.join(ROOT, 'tests/helpers/gemini-intercept-source.js'))
-  .moduleSource('core/gemini-active-refresh.js');
+  .moduleSource('core/gemini/gemini-active-refresh.js');
 
-/** 16 экспортов модуля — в порядке `Fn.<имя> = <имя>;` (core/gemini-ingest.js:1231-1246). */
+/** 16 экспортов модуля — в порядке `Fn.<имя> = <имя>;` (core/gemini/gemini-ingest.js:1231-1246). */
 const EXPORTED = [
   'firstRc', 'logIdmap', 'ingestAttachments', 'extractModelName', 'extractTurnId',
   'extractTurnTs', 'extractTurnR1', 'handleOuter', 'rontgenPagination', 'shouldPollVf5',
@@ -107,11 +107,11 @@ function fnSource(src, name) {
 function loadModule() {
   const pageWindow = {};
   const ctx = vm.createContext({ window: pageWindow, console, setTimeout, clearTimeout, Promise });
-  vm.runInContext(MOD, ctx, { filename: 'core/gemini-ingest.js' });
+  vm.runInContext(MOD, ctx, { filename: 'core/gemini/gemini-ingest.js' });
   return { pageWindow, ctx, api: pageWindow.AiCmGeminiIngest };
 }
 
-describe('Phase 3 шаг 12: R-D пины кластера ingest (core/gemini-ingest.js)', () => {
+describe('Phase 3 шаг 12: R-D пины кластера ingest (core/gemini/gemini-ingest.js)', () => {
   test('R-D №1: до __bind наружу торчит ТОЛЬКО __bind — несвязанное состояние не утекает', () => {
     const { pageWindow, ctx, api } = loadModule();
     expect(api).toBeTruthy();
@@ -121,7 +121,7 @@ describe('Phase 3 шаг 12: R-D пины кластера ingest (core/gemini-i
     EXPORTED.forEach((n) => expect(api[n]).toBeUndefined());
 
     // повторная загрузка не перетирает API (иначе второй скрипт обнулил бы первый bind)
-    vm.runInContext(MOD, ctx, { filename: 'core/gemini-ingest.js (повторно)' });
+    vm.runInContext(MOD, ctx, { filename: 'core/gemini/gemini-ingest.js (повторно)' });
     expect(pageWindow.AiCmGeminiIngest).toBe(api);
 
     // ни одна константа/переменная модуля не утекла в глобаль модуля
@@ -165,7 +165,7 @@ describe('Phase 3 шаг 12: R-D пины кластера ingest (core/gemini-i
     // v2.0.20: +1 у rpc-блока (объявление моста слаг-а), +16 у sse-блока, +17 у главного.
     // Phase 3, шаг 5: +6 — ядро обёрнуто в with (aiCmGeminiState) (guard, открывающая
     // строка и баннер вместо блока объявлений R1), объявления состояния уехали в
-    // core/gemini-state.js, поэтому якоря сдвинулись на шесть строк вниз.
+    // core/gemini/gemini-state.js, поэтому якоря сдвинулись на шесть строк вниз.
     // Phase 3, шаг 6b: -38 — из ядра удалены 13 мёртвых алиасов (объявления,
     // присваивания и заглушки в ветках else) выше этих якорей, поэтому все три
     // точки ушли вверх.
@@ -198,7 +198,7 @@ describe('Phase 3 шаг 12: R-D пины кластера ingest (core/gemini-i
     expect(ingestBind).not.toContain('emitBaseSnapshot: emitBaseSnapshot,');
 
     // хвостовая точка выхода vf5 — ровно один вызов, ровно с этими опциями
-    // Phase 3 (шаг 4): вызов уехал вместе с activeRefresh в core/gemini-active-refresh.js —
+    // Phase 3 (шаг 4): вызов уехал вместе с activeRefresh в core/gemini/gemini-active-refresh.js —
     // в ядре его больше нет, в модуле он ровно один; пин держит оба факта.
     expect(CORE.match(new RegExp(VF5_TAIL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))).toBeNull();
     expect(ACTIVE.match(new RegExp(VF5_TAIL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))).toHaveLength(1);
@@ -208,7 +208,7 @@ describe('Phase 3 шаг 12: R-D пины кластера ingest (core/gemini-i
     // −266 строк диапазонов 866-909, 1001-1155, 1372-1436 и +32 строки секции форвардеров
     // ВЫШЕ этой точки) — 1446; v86 добавил выше неё четыре строки ro-геттеров контракта
     // hidden-scroll (historyFullByQuiet / reachedStart) — 1450; v2.0.20 добавил выше неё
-    // 17 строк моста слаг-а модели (core/gemini-intercept.js:captureModelSlugFromBody) — 1467.
+    // 17 строк моста слаг-а модели (core/gemini/gemini-intercept.js:captureModelSlugFromBody) — 1467.
     // Пин держит ФАКТ, чтобы
     // «уехавший» вызов был виден, а не молча остался зелёным, и чтобы следующий перенос кода
     // выше по файлу снова потребовал ревью строки, а не прошёл незамеченным.
@@ -224,15 +224,15 @@ describe('Phase 3 шаг 12: R-D пины кластера ingest (core/gemini-i
 
   test('R-D №4: счётчик emitBaseSnapshot() — ядро 1, конкатенация 9', () => {
     // ядро: 1 форвардер aiCmEmitBaseSnapshotFwd. Третий вызов (слушатель ai-cm-archive-restore)
-    // на шаге 13.2 уехал в core/gemini-archive.js, а два ядерных вызова (floor-confirm и
-    // self-heal) на шаге 13.3 уехали в core/gemini-oracle.js — там они и считаются ниже.
+    // на шаге 13.2 уехал в core/gemini/gemini-archive.js, а два ядерных вызова (floor-confirm и
+    // self-heal) на шаге 13.3 уехали в core/gemini/gemini-oracle.js — там они и считаются ниже.
     expect(CORE.match(/emitBaseSnapshot\(\)/g)).toHaveLength(1);
     expect(CORE.match(/try \{ emitBaseSnapshot\(\); \}/g) || []).toHaveLength(0);
     // архив: 2 вызова — пере-эмит после вливания ходов архива и D1-пере-эмит
     // после восстановления ленты (tape-complete), иначе SPA-возврат остаётся partial.
     expect(ARCH.match(/emitBaseSnapshot\(\)/g)).toHaveLength(2);
     // оракул: 2 вызова (floor-confirmed и loader-stable-stop), оба под try
-    const ORACLE = readFile('core/gemini-oracle.js');
+    const ORACLE = readFile('core/gemini/gemini-oracle.js');
     expect(ORACLE.match(/emitBaseSnapshot\(\)/g)).toHaveLength(2);
     expect(ORACLE.match(/try \{ emitBaseSnapshot\(\); \}/g)).toHaveLength(2);
     // пагинация отдаёт свои 2 вызова (finishQuiet / runCompletenessProbe)
@@ -255,13 +255,13 @@ describe('Phase 3 шаг 12: R-D пины кластера ingest (core/gemini-i
     // alias-зависимости (extractCursor, classifyOpaque, parseBatchExecute, paginateLoop…)
     // дозаполняет блок __bind РАННЕГО модуля loader-scroll (см. шапку контракта),
     // поэтому ingest обязан грузиться после него, но до ядра, которое его связывает.
-    expect(SRC.MODULES).toContain('core/gemini-ingest.js');
-    expect(SRC.MODULES.indexOf('core/gemini-ingest.js'))
-      .toBeGreaterThan(SRC.MODULES.indexOf('core/gemini-loader-scroll.js'));
-    expect(SRC.SOURCES.indexOf('core/gemini-ingest.js'))
-      .toBeLessThan(SRC.SOURCES.indexOf('core/gemini-intercept.js'));
+    expect(SRC.MODULES).toContain('core/gemini/gemini-ingest.js');
+    expect(SRC.MODULES.indexOf('core/gemini/gemini-ingest.js'))
+      .toBeGreaterThan(SRC.MODULES.indexOf('core/gemini/gemini-loader-scroll.js'));
+    expect(SRC.SOURCES.indexOf('core/gemini/gemini-ingest.js'))
+      .toBeLessThan(SRC.SOURCES.indexOf('core/gemini/gemini-intercept.js'));
     // конкатенация склеивается в том же порядке, что и js[] в манифесте
-    expect(CONC.indexOf(MOD)).toBeGreaterThan(CONC.indexOf(readFile('core/gemini-loader-scroll.js')));
+    expect(CONC.indexOf(MOD)).toBeGreaterThan(CONC.indexOf(readFile('core/gemini/gemini-loader-scroll.js')));
     expect(CONC.indexOf(MOD)).toBeLessThan(CONC.indexOf(CORE));
   });
 
@@ -281,12 +281,12 @@ describe('Phase 3 шаг 12: S-пины проводки модуля', () => {
     const reg = require(path.join(__dirname, '..', '..', 'core', 'platforms', 'registry.json'));
     const g = reg.platforms.find((p) => p.id === 'gemini');
     expect(g).toBeTruthy();
-    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v20');
-    expect(g.scripts).toContain('core/gemini-ingest.js');
-    expect(g.scripts.indexOf('utils/messages/turns.js')).toBeLessThan(g.scripts.indexOf('core/gemini-ingest.js'));
-    expect(g.scripts.indexOf('core/gemini-files.js')).toBeLessThan(g.scripts.indexOf('core/gemini-ingest.js'));
-    expect(g.scripts.indexOf('core/gemini-loader-scroll.js')).toBeLessThan(g.scripts.indexOf('core/gemini-ingest.js'));
-    expect(g.scripts.indexOf('core/gemini-ingest.js')).toBeLessThan(g.scripts.indexOf('core/gemini-intercept.js'));
+    expect(g.registrationId).toBe('ai-cm-gemini-intercept-v21');
+    expect(g.scripts).toContain('core/gemini/gemini-ingest.js');
+    expect(g.scripts.indexOf('utils/messages/turns.js')).toBeLessThan(g.scripts.indexOf('core/gemini/gemini-ingest.js'));
+    expect(g.scripts.indexOf('core/gemini/gemini-files.js')).toBeLessThan(g.scripts.indexOf('core/gemini/gemini-ingest.js'));
+    expect(g.scripts.indexOf('core/gemini/gemini-loader-scroll.js')).toBeLessThan(g.scripts.indexOf('core/gemini/gemini-ingest.js'));
+    expect(g.scripts.indexOf('core/gemini/gemini-ingest.js')).toBeLessThan(g.scripts.indexOf('core/gemini/gemini-intercept.js'));
     expect(g.unregisterIds).toContain('ai-cm-gemini-intercept-v19');
   });
 

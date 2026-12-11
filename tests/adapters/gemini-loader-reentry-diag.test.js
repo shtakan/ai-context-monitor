@@ -1,7 +1,7 @@
 /**
  * loader-reentry (v2.0.17) — пины диагностики автозапуска лоадера Gemini.
  *
- * ПРЕДМЕТ. В core/gemini-loader-scroll.js (maybeStartLoader) добавлена ровно одна
+ * ПРЕДМЕТ. В core/gemini/gemini-loader-scroll.js (maybeStartLoader) добавлена ровно одна
  * диаг-строка `auto-start-reentry` и карта `loaderRunAtMap` (convId → Date.now() последнего
  * реального старта). Цель — ИЗМЕРИТЬ повторный вход автозапуска (сколько мс прошло с
  * предыдущего прогона), а не исправить его. Поэтому здесь пинятся четыре вещи:
@@ -40,9 +40,9 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..');
 const readFile = (rel) => readCore(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
-const TARGET_REL = 'core/gemini-loader-scroll.js';
+const TARGET_REL = 'core/gemini/gemini-loader-scroll.js';
 const TARGET = readFile(TARGET_REL);
-const CORE = readFile('core/gemini-intercept.js');
+const CORE = readFile('core/gemini/gemini-intercept.js');
 
 const CONV_ID = 'c-reentry';
 const DIAG_MARK = '[AI CM][Gemini][loader] auto-start-reentry';
