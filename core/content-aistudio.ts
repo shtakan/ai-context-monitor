@@ -565,6 +565,12 @@ function aiCmAistudioDomSlug(): string {
   try {
     if (!aiCmIsAistudioHost()) return '';
     if (typeof currentAdapter === 'undefined' || !currentAdapter) return '';
+    // D4 (2026-12-11): потребитель пишет это значение в снимок истории/экспорт,
+    // поэтому фолбэк-константа адаптера сюда попадать не должна — только реальный сигнал.
+    if (typeof currentAdapter.detectModelSignal === 'function') {
+      var sig = currentAdapter.detectModelSignal() || '';
+      return (typeof sig === 'string') ? sig : '';
+    }
     if (typeof currentAdapter.detectModel !== 'function') return '';
     var m = currentAdapter.detectModel() || '';
     return (typeof m === 'string') ? m : '';

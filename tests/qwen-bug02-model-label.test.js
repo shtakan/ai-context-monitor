@@ -103,8 +103,9 @@ describe('BUG-02: Qwen — распознанный слаг вне катало
     const body = fnDecl(CONTENT, 'resolveCurrentModel');
     expect((body.match(/site === 'qwen' && unknownModel/g) || []).length).toBe(1);
     expect(body).toContain('String(raw).trim().slice(0, 64)');
-    // присваиваний lastSnapshotModelName в конкат-источнике ровно три (сброс + slug + эта)
-    expect((CONTENT.match(/^\s*lastSnapshotModelName = /gm) || []).length).toBe(3);
+    // присваиваний lastSnapshotModelName в конкат-источнике ровно четыре:
+    // сброс + slug + qwen-ветка + D4-очистка (AI Studio без сигнала и без кэша).
+    expect((CONTENT.match(/^\s*lastSnapshotModelName = /gm) || []).length).toBe(4);
   });
 });
 

@@ -447,8 +447,9 @@ describe('F7: заполнение модели снапшота GSA (реаль
     const body = fnDecl(CONTENT, 'resolveCurrentModel');
     expect(body).toContain("currentAdapter && (site === 'google_search' || (site === 'qwen' && unknownModel))");
     expect(body).toContain("lastSnapshotModelName = (site === 'qwen')");
-    // присваиваний ровно три: сброс при смене чата (v47), slug-ветка (v47), GSA/слаг-фолбэк (v1.18 F7 + BUG-02)
-    expect((CONTENT.match(/^\s*lastSnapshotModelName = /gm) || []).length).toBe(3);
+    // присваиваний ровно четыре: сброс при смене чата (v47), slug-ветка (v47),
+    // GSA/слаг-фолбэк (v1.18 F7 + BUG-02), D4-очистка AI Studio без сигнала/кэша.
+    expect((CONTENT.match(/^\s*lastSnapshotModelName = /gm) || []).length).toBe(4);
     expect(fnDecl(CONTENT, 'doAutoExportDownload')).not.toContain('lastSnapshotModelName = ModelConfig');
   });
 });

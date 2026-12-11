@@ -232,6 +232,24 @@ describe('AistudioAdapter (direct import)', () => {
     expect(ctx.adapter.detectModel()).toBe('gemini-3.1-pro');
   });
 
+  test('D4: detectModelSignal не подставляет фолбэк-константу', () => {
+    load();
+    expect(ctx.adapter.detectModelSignal()).toBe('');
+
+    window.__aiCmNetModelSlug = 'gemini-3.8-flash';
+    expect(ctx.adapter.detectModelSignal()).toBe('gemini-3.8-flash');
+  });
+
+  test('D4: slug берётся из aria-label кнопки модели раньше листового скана', () => {
+    load();
+    document.body.innerHTML =
+      '<span>gemini-3.1-pro</span>' +
+      '<button aria-label="Gemini 3.8 Flash gemini-3.8-flash Our most intelligent Flash model"></button>';
+
+    expect(ctx.adapter._modelSlugFromDom()).toBe('gemini-3.8-flash');
+    expect(ctx.adapter.detectModelSignal()).toBe('gemini-3.8-flash');
+  });
+
   test('_mergeAssistantRuns skips invalid entries and merges consecutive assistants', () => {
     load();
 

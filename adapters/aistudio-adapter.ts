@@ -162,17 +162,31 @@ class AistudioAdapter extends GeminiAdapter {
    * реплике и подписывала чат чужой моделью. Сеть — единственный недвусмысленный источник.
    */
   detectModel(): string {
-    try {
-      const slug = this._modelSlugFromDom() || ((typeof window !== 'undefined') ? window.__aiCmNetModelSlug : '');
-      if (typeof slug === 'string' && slug) {
-        debugLog('log', `[AistudioAdapter] Модель из сети: ${slug}`);
-        return slug;
-      }
-    } catch (error) {
-      debugLog('error', '[AistudioAdapter] Ошибка чтения модели из сети:', error);
+    const slug = this.detectModelSignal();
+    if (slug) {
+      debugLog('log', `[AistudioAdapter] Модель из сети: ${slug}`);
+      return slug;
     }
     // Фолбэк прежний (ключ есть в utils/model-config.ts, окно 128k): сеть ещё не говорила.
     return 'gemini-3.1-pro';
+  }
+
+  /**
+   * D4 (2026-12-11): честный сигнал модели — только DOM/сеть, БЕЗ фолбэк-константы.
+   *
+   * `detectModel()` обязан остаться контрактным (string, старый фолбэк пиннится тестами),
+   * но потребителям, которые записывают модель в историю/экспорт, нужен ответ на вопрос
+   * «модель реально известна?». Иначе после SPA-перехода эмит фиксирует выдуманный
+   * 'gemini-3.1-pro' до отрисовки Run settings, и в снимке остаётся чужая модель.
+   */
+  detectModelSignal(): string {
+    try {
+      const slug = this._modelSlugFromDom() || ((typeof window !== 'undefined') ? window.__aiCmNetModelSlug : '');
+      if (typeof slug === 'string' && slug) return slug;
+    } catch (error) {
+      debugLog('error', '[AistudioAdapter] Ошибка чтения модели из сети:', error);
+    }
+    return '';
   }
 
   /**
@@ -328,13 +342,27 @@ class AistudioAdapter extends GeminiAdapter {
    * BIG-17 (2.1.5): модель AI Studio из DOM. В Run settings печатается slug отдельной
    * строкой (`gemini-4-hydrogen`) под человекочитаемым именем — берём ЛИСТОВОЙ узел,
    * весь текст которого похож на slug. Сеть остаётся вторым источником.
+   *
+   * D4 (2026-12-11): сначала — кнопка выбора модели Run settings (`aria-label`
+   * вида «Gemini 3.8 Flash gemini-3.8-flash …»), затем прежний листовой скан.
+   * Скрытые узлы (закрытые меню, неактивные вкладки) пропускаются: после SPA-перехода
+   * их slug иначе мог опередить реальную модель. В песочницах без layout (jsdom)
+   * фильтр отключается — поведение прежних тестов сохраняется.
    */
   _modelSlugFromDom(): string {
     try {
+      const buttons = document.querySelectorAll('button[aria-label]');
+      for (let i = 0; i < buttons.length && i < 400; i++) {
+        const el = buttons[i];
+        const label = String(el.getAttribute('aria-label') || '');
+        const m = label.match(/\b(gemini-[a-z0-9][a-z0-9.-]{1,40})\b/i);
+        if (m && this._modelNodeVisible(el)) return m[1].toLowerCase();
+      }
       const nodes = document.querySelectorAll('span, div');
       for (let i = 0; i < nodes.length && i < 3000; i++) {
         const el = nodes[i];
         if (el.children && el.children.length > 0) continue;
+        if (!this._modelNodeVisible(el)) continue;
         const t = String(el.textContent || '').trim();
         if (!t || t.length > 48) continue;
         const m = t.match(/^(gemini-[a-z0-9][a-z0-9.-]{1,40})$/i);
@@ -342,6 +370,24 @@ class AistudioAdapter extends GeminiAdapter {
       }
     } catch (e) { return ''; }
     return '';
+  }
+
+  /**
+   * Узел реально виден? Нужен только как фильтр для slug-скана.
+   * Без layout-информации (jsdom/песочницы) считаем видимым: иначе прежние
+   * unit-тесты на разметку без стилей перестали бы находить модель.
+   */
+  _modelNodeVisible(el: Element): boolean {
+    try {
+      const doc = document.body;
+      const docRect = (doc && typeof (doc as any).getBoundingClientRect === 'function')
+        ? (doc as any).getBoundingClientRect() : null;
+      const noLayoutInfo = !docRect || (docRect.width === 0 && docRect.height === 0);
+      if (noLayoutInfo) return true;
+      const rect = (typeof (el as any).getBoundingClientRect === 'function')
+        ? (el as any).getBoundingClientRect() : null;
+      return !!(rect && (rect.width > 0 || rect.height > 0));
+    } catch (e) { return true; }
   }
 }
 

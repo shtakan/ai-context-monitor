@@ -115,8 +115,13 @@ function resolveModelDecision(input: AiCmModelDecisionInput): AiCmModelDecision 
 // точное имя по семейству» и вызов детектора в resolveCurrentModel ниже.
 const geminiUiModelByFamily: Record<string, string> = {}; // 'pro'|'flash'|'ultra' -> последнее точное имя из UI
 let lastModelSourceSig: string = '';
+// D4 (2026-12-11): последняя РЕАЛЬНАЯ (DOM/сеть) модель по чату. AI Studio после SPA
+// переходит в чат раньше, чем отрисовывает Run settings; без кэша эмит фиксировал
+// фолбэк-константу адаптера. Ключ — site|convId (convId из URL/истории).
+const aiCmModelByConv: Record<string, string> = {};
 function resolveCurrentModel(): string {
   // v2.0.33: лестница — попап → DOM(uiRaw) → сеть; «Авто» не резолвится и уступает сети.
+  const siteNow = (currentAdapter && currentAdapter.siteName) || '';
   const rawFromNet = detectedModelSlug || '';
   const snapNetId = rawFromNet ? ModelConfig.resolveModelId(rawFromNet) : null;
   let uiRaw = '';
@@ -140,9 +145,37 @@ function resolveCurrentModel(): string {
   const uiResolved = uiRaw ? ModelConfig.resolveModelId(uiRaw) : null;
   if (uiRaw && !uiResolved) uiRaw = ''; // «Авто»/нераспознанный UI-сигнал → фолбэк на сеть/DOM
 
-  const rawFromDom = (rawFromNet || uiRaw || uiAuto) ? '' : (currentAdapter!.detectModel() || '');
-  const rawSnapshot = ((typeof aiCmAistudioDomSlug === 'function') ? aiCmAistudioDomSlug() : '') || rawFromNet || rawFromDom || '';
-  const snapModelId = rawSnapshot ? ModelConfig.resolveModelId(rawSnapshot) : null;
+  // D4: для AI Studio «DOM» — только реальный сигнал (detectModelSignal), без фолбэк-константы.
+  const adapterSignal = (currentAdapter && typeof (currentAdapter as any).detectModelSignal === 'function')
+    ? ((currentAdapter as any).detectModelSignal() || '')
+    : (currentAdapter!.detectModel() || '');
+  const rawFromDom = (rawFromNet || uiRaw || uiAuto) ? '' : (adapterSignal || '');
+  let rawSnapshot = ((typeof aiCmAistudioDomSlug === 'function') ? aiCmAistudioDomSlug() : '') || rawFromNet || rawFromDom || '';
+  let snapModelId = rawSnapshot ? ModelConfig.resolveModelId(rawSnapshot) : null;
+
+  // D4: чат-локальный кэш модели (AI Studio). Нет сигнала → берём последнюю известную
+  // модель ЭТОГО чата; нет и её → не выдумываем (имя снимка очищается).
+  if (siteNow === 'aistudio') {
+    let convKey = '';
+    try {
+      const cid = (typeof aiCmHistoryConvId === 'function') ? (aiCmHistoryConvId() || '') : '';
+      const path = String((window.location && window.location.pathname) || '');
+      convKey = 'aistudio|' + (cid || path);
+    } catch (eKey) { convKey = ''; }
+    const cache = (typeof aiCmModelByConv !== 'undefined' && aiCmModelByConv) ? aiCmModelByConv : null;
+    if (cache && convKey) {
+      if (rawSnapshot) {
+        cache[convKey] = rawSnapshot;
+        const keys = Object.keys(cache);
+        if (keys.length > 40) delete cache[keys[0]];
+      } else if (cache[convKey]) {
+        rawSnapshot = cache[convKey];
+        snapModelId = ModelConfig.resolveModelId(rawSnapshot);
+      } else if (!popupModelId) {
+        lastSnapshotModelName = '';
+      }
+    }
+  }
 
   // v47: экспорт остаётся на модели снимка — запоминаем её имя отдельно
   if (snapModelId) {

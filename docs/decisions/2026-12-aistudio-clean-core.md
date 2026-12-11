@@ -65,10 +65,12 @@
 
 Evidence: `docs/acceptance/2026-12-11-aistudio-smoke/{g0-preflight,g1-cold-f5,g6-spa,g7-export,g9-empty}.json`.
 
-**Найден дефект D4** (открыт, не блокирует 8.1/8.2): после SPA-переключения чатов
-`modelSlug` в истории может зафиксироваться фолбэком (`gemini-3.1-pro`), пока Run
-settings не отрисован; повторного эмита с правильной моделью нет. Разбор:
-`docs/audits/2026-12-11-aistudio-model-flap.md`.
+**Найден и исправлен дефект D4** (не блокирует 8.1/8.2): после SPA-переключения чатов
+`modelSlug` в истории фиксировался фолбэком (`gemini-3.1-pro`), пока Run settings не
+отрисован. Фикс: честный `detectModelSignal()` + slug из `aria-label` кнопки модели +
+чат-локальный кэш `aiCmModelByConv` (без наследования модели другого чата). Разбор и
+тесты: `docs/audits/2026-12-11-aistudio-model-flap.md`. Live-перепроверка — после reload
+расширения.
 
 Preflight: `docs/acceptance/2026-12-11-aistudio-smoke/g0-preflight.json`.
 
