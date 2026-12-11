@@ -259,7 +259,7 @@ async function ensureInterceptor() {
     // chat.deepseek.com. Любая правка scripts[] требует нового registrationId.
 
     // Перехватчик Claude: регистрация в core/platforms/registry.json (clean core 9.1).
-    // id ai-cm-claude-intercept, 2 classic-скрипта (debug + intercept), MAIN/document_start.
+    // id -v2 (v1 снят: сменился путь intercept), 2 скрипта, MAIN/document_start.
 
     // перехватчик Perplexity
     if (ids.indexOf('ai-cm-perplexity-intercept') === -1) {

@@ -143,7 +143,7 @@
       "matches": [
         "https://claude.ai/*"
       ],
-      "registrationId": "ai-cm-claude-intercept",
+      "registrationId": "ai-cm-claude-intercept-v2",
       "scripts": [
         "utils/debug.js",
         "core/claude/intercept.js"
@@ -151,7 +151,9 @@
       "runAt": "document_start",
       "world": "MAIN",
       "allFrames": false,
-      "unregisterIds": [],
+      "unregisterIds": [
+        "ai-cm-claude-intercept"
+      ],
       "entry": "core/claude/intercept.ts"
     }
   ]

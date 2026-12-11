@@ -27,7 +27,9 @@
   пересчитаны (`../../utils/…`).
 - Дескриптор получил `entry: "core/claude/intercept.ts"`; из `MAIN_INTERCEPTS`
   (build.mjs) Claude убран — entry теперь из registry.
-- `scripts[]` обновлены (`core/claude/intercept.js`), registrationId **не менялся**.
+- `scripts[]` обновлены (`core/claude/intercept.js`). Так как изменился путь в `js[]`,
+  registrationId сменён **v1 → v2**, v1 добавлен в `unregisterIds` (MV3 не перечитывает
+  `js[]` под старым id).
 - lint: Claude убран из flat-grandfathered.
 - Проверка: `tsc` (оба таргета), `jest` 345/345, `lint:arch` 0, `build` зелёный;
   dist содержит `core/claude/intercept.js` (~97 КБ).

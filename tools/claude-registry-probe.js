@@ -17,7 +17,7 @@
   var c = hits.length === 1 ? hits[0] : null;
   var checks = {
     singleRegistration: hits.length === 1,
-    idV1: !!c && c.id === 'ai-cm-claude-intercept',
+    idV2: !!c && c.id === 'ai-cm-claude-intercept-v2',
     matchesClaude: !!c && (c.matches || []).indexOf('https://claude.ai/*') !== -1,
     scriptsExactOrder: !!c && JSON.stringify(c.js) === JSON.stringify(EXPECTED),
     worldMain: !!c && c.world === 'MAIN',
