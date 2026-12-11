@@ -148,9 +148,9 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
     ]);
   });
 
-  test('R-пин: шесть существующих регистраций не тронуты', function () {
+  test('R-пин: пять оставшихся регистраций не тронуты', function () {
     ['ai-cm-page-intercept',
-      'ai-cm-claude-intercept', 'ai-cm-perplexity-intercept',
+      'ai-cm-perplexity-intercept',
       'ai-cm-google-search-intercept'].forEach(function (id) {
       expect(background).toContain("ids.indexOf('" + id + "') === -1");
     });
@@ -239,7 +239,9 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
     expect(deepseekPlatform.registrationId).toBe('ai-cm-deepseek-intercept-v13');
     expect(deepseekPlatform.scripts).toHaveLength(12);
     expect(deepseekPlatform.scripts[deepseekPlatform.scripts.length - 1]).toBe('core/deepseek/deepseek-intercept.js')
-    expect(background).toContain("js: ['utils/debug.js', 'core/claude-intercept.js']");
+    // 9.1: Claude тоже живёт в registry, а не в background.ts.
+    const claudePlatform = registry.platforms.find(function (p) { return p.id === 'claude'; });
+    expect(claudePlatform.scripts).toEqual(['utils/debug.js', 'core/claude-intercept.js']);
     // Ph2: utils/perplexity-parser.ts — ES-модуль, втягивается import'ом внутри перехватчика.
     expect(background).toContain("js: ['utils/debug.js', 'core/perplexity-intercept.js']");
     expect(background).toContain("js: ['utils/debug.js', 'utils/google-search-folwr-parser.js', 'core/google-search-intercept.js']");

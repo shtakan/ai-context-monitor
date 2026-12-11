@@ -153,5 +153,22 @@ export const PLATFORM_REGISTRY: PlatformDescriptor[] = [
     "runAt": "document_start",
     "world": "MAIN",
     "allFrames": false
+  },
+  {
+    "id": "claude",
+    "label": "Claude",
+    "adapter": "claude-adapter",
+    "matches": [
+      "https://claude.ai/*"
+    ],
+    "registrationId": "ai-cm-claude-intercept",
+    "scripts": [
+      "utils/debug.js",
+      "core/claude-intercept.js"
+    ],
+    "runAt": "document_start",
+    "world": "MAIN",
+    "allFrames": false,
+    "unregisterIds": []
   }
 ];

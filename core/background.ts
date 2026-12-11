@@ -258,18 +258,8 @@ async function ensureInterceptor() {
     // id -v12, 12 classic-скриптов (with(D)-контракт), MAIN/document_start, matches
     // chat.deepseek.com. Любая правка scripts[] требует нового registrationId.
 
-    // перехватчик Claude
-    if (ids.indexOf('ai-cm-claude-intercept') === -1) {
-      await registerSafe('ai-cm-claude-intercept', {
-        id: 'ai-cm-claude-intercept',
-        matches: ['https://claude.ai/*'],
-        js: ['utils/debug.js', 'core/claude-intercept.js'],
-        runAt: 'document_start',
-        world: 'MAIN',
-        allFrames: false
-      });
-      debugLog('log', 'AI Context Monitor: перехватчик Claude зарегистрирован (мир сайта, document_start)');
-    }
+    // Перехватчик Claude: регистрация в core/platforms/registry.json (clean core 9.1).
+    // id ai-cm-claude-intercept, 2 classic-скрипта (debug + intercept), MAIN/document_start.
 
     // перехватчик Perplexity
     if (ids.indexOf('ai-cm-perplexity-intercept') === -1) {

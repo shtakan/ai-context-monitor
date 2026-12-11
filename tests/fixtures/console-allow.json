@@ -30,7 +30,7 @@
       "file": "core/background.ts",
       "category": "a-class-critical",
       "lines": [
-        326
+        316
       ],
       "reason": "A-class: registerContentScripts failure is critical; not migrated"
     },

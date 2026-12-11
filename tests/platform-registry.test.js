@@ -102,6 +102,22 @@ describe('platform registry', () => {
     expect(aistudio.runAt).toBe('document_start');
   });
 
+  test('Claude-descriptor: classic cluster, 2 scripts, id v1', () => {
+    const report = runCheck();
+    const claude = report.descriptors.find((p) => p.id === 'claude');
+    expect(claude).toBeTruthy();
+    expect(claude.registrationId).toBe('ai-cm-claude-intercept');
+    expect(claude.matches).toEqual(['https://claude.ai/*']);
+    expect(claude.scripts).toEqual([
+      'utils/debug.js',
+      'core/claude-intercept.js',
+    ]);
+    expect(claude.entry).toBeUndefined();
+    expect(claude.unregisterIds).toEqual([]);
+    expect(claude.world).toBe('MAIN');
+    expect(claude.runAt).toBe('document_start');
+  });
+
   test('runtime-слой: descriptor → registration без ручного литерала', () => {
     const report = runCheck();
     const runtime = platformRuntimes(report.descriptors)[0];
