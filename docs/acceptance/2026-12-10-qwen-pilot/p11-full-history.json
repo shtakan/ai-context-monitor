@@ -1,0 +1,28 @@
+{
+  "step": "P11",
+  "title": "Qwen full-history GET skipped when root is proven",
+  "date": "2026-12-11",
+  "problem": "GET /api/v2/chats/{id} (no query) answers 200 {success:false, code:Not_Found}; every load logged full-history-fail and wasted a request.",
+  "fix": "ensureFullHistory checks paginationInfo(payload): if has_more_older === false, marks fh=done and logs full-history-skip reason=root-proven without the extra GET (core/qwen/intercept.ts).",
+  "runtime": {
+    "chat": "56131c00-<redacted>",
+    "console": "[AI CM][diag] qwen-history event=full-history-skip chat=56131c00 reason=root-proven",
+    "state": { "turns": 189, "count": 378, "missingUserTurns": 0, "tailPending": false, "pct": "22.2%" }
+  },
+  "swProbe": {
+    "allPassed": true,
+    "version": "2.4.7",
+    "contentBundlePresent": true,
+    "contentBundleHasQwen": true,
+    "qwenIdIsV5": true,
+    "note": "two former .ts-path checks replaced by bundle checks"
+  },
+  "checks": {
+    "noFullHistoryFailOnRootProven": true,
+    "noExtraRequest": true,
+    "dataIntact": true,
+    "probeAllPassed": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}
