@@ -1,0 +1,51 @@
+{
+  "step": "P6",
+  "title": "SPA chat switching",
+  "chatA": "56131c00-<redacted> (long, 188 turns)",
+  "chatB": "194ea955-<redacted> (synthetic, 5 turns)",
+  "method": "window listener for ai-cm-conversation-changed + sidebar item clicks (bsk click by CSS selector)",
+  "events": [
+    { "type": "ai-cm-conversation-changed", "target": "chatB" },
+    { "type": "ai-cm-conversation-changed", "target": "chatA" }
+  ],
+  "eventCount": 2,
+  "afterSwitchToB": {
+    "urlChat": "194ea955",
+    "count": 10,
+    "turns": 5
+  },
+  "afterSwitchBackToA": {
+    "urlChat": "56131c00",
+    "snapshotChatId": "56131c00",
+    "chatIdMatchesUrl": true,
+    "count": 376,
+    "turns": 188,
+    "users": 188,
+    "assistants": 188,
+    "missingUserTurns": 0,
+    "tailPending": false,
+    "duplicateUserKeys": 0,
+    "textLen": 4111127,
+    "textLenBeforeSwitch": 4111127,
+    "contamination": false
+  },
+  "matcherCheck": {
+    "historyChatIdFromUrl": "56131c00",
+    "isQwenHistory(GET)": true
+  },
+  "widget": {
+    "pct": 22.2,
+    "stale": 0
+  },
+  "checks": {
+    "conversationChangedAtLeast2": true,
+    "currentChatIdMatchesUrl": true,
+    "turnsBelongToCurrentChat": true,
+    "noForeignMessages": true,
+    "noStaleHold": true,
+    "switchBackNoDuplicatesNoLoss": true
+  },
+  "result": "PASS",
+  "note": "No screenshots stored: chat A contains personal content. Aggregates only.",
+  "capturedAt": "2026-12-11"
+}

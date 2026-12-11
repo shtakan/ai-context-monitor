@@ -1,0 +1,15 @@
+﻿{
+  "step": "P2/P3",
+  "liveSse": true,
+  "reasoningCaptured": true,
+  "model": "Qwen3.8-Max",
+  "messages": 8,
+  "consoleEvidence": [
+    "[AI CM][diag] qwen-sse event=stream-end frames=10 hasUsage=1 serverTokens=1856 output=134 total=1990 reasoning=122",
+    "[AI CM][diag] qwen-emit count=8 serverTokens=1856 reasoningTokens=122",
+    "[AI CM][diag] qwen-live-tail event=restore answerLen=9 reasoningLen=312",
+    "[AI CM][trace] badge-update pct=0.1% tokens=954 model=Qwen3.8-Max"
+  ],
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

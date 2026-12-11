@@ -1,0 +1,31 @@
+{
+  "step": "P9",
+  "title": "New / empty chat",
+  "url": "https://chat.qwen.ai/",
+  "state": {
+    "mainBridgePresent": true,
+    "bridgeKeys": 19,
+    "turns": 0,
+    "userTurns": 0,
+    "exportSnapshotCount": 0,
+    "missingUserTurns": 0,
+    "tailPending": false,
+    "widgetText": "—",
+    "widgetVisible": true
+  },
+  "consoleEvidence": [
+    "[AI CM][diag] qwen-export-source msgs=0 users=0 assistants=0 runs=0 hasCargo20=0 hasIndexError=0 source=adapter"
+  ],
+  "consoleNoise": "only alicdn analytics (et_f.js) errors; no AI CM / Qwen adapter errors",
+  "checks": {
+    "bridgePresent": true,
+    "interceptInstalled": true,
+    "turnsZero": true,
+    "messagesZero": true,
+    "widgetInitialState": true,
+    "noPreviousChatData": true,
+    "noQwenConsoleErrors": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

@@ -1,0 +1,21 @@
+{
+  "step": "P2",
+  "title": "Live SSE",
+  "chatId": "194ea955-<redacted>",
+  "model": "Qwen3.8-Max",
+  "evidence": {
+    "streamEnd": "qwen-sse event=stream-end frames=22 usageFrames=19 hasUsage=1 serverTokens=1801 output=1890 total=3691 reasoning=1860",
+    "emit": "qwen-emit conv=<id> count=6 serverTokens=1801 reasoningTokens=1860 responseId=ae7a5147",
+    "sseEmit": "qwen-sse event=emit serverTokens=1801 inputTokens=1801 outputTokens=1890 reasoningTokens=1860 count=6",
+    "laterTurn": "qwen-sse event=stream-end frames=10 hasUsage=1 serverTokens=1856 output=134 total=1990 reasoning=122"
+  },
+  "checks": {
+    "sseFramesParsed": true,
+    "usageFramesPresent": true,
+    "serverTokensCaptured": true,
+    "emitOnStreamEnd": true,
+    "noDuplicateEmits": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

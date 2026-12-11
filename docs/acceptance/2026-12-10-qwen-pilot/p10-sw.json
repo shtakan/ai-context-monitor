@@ -1,0 +1,75 @@
+{
+  "step": "P10",
+  "title": "Cross-platform sanity (Gemini) + SW registration",
+  "swProbe": {
+    "schema": "ai-cm/qwen-pilot-sw-probe@1",
+    "at": "2026-12-11T06:05:37.726Z",
+    "version": "2.4.7",
+    "error": null,
+    "allPassed": false,
+    "checks": {
+      "manifestIs247": true,
+      "qwenRegistrationCountIsOne": true,
+      "qwenIdIsV5": true,
+      "qwenMatchesChat": true,
+      "qwenScriptsExactOrder": true,
+      "qwenWorldMain": true,
+      "qwenRunAtDocumentStart": true,
+      "qwenAllFramesFalse": true,
+      "oldQwenIdsAbsent": true,
+      "qwenAdapterInContentScripts": false,
+      "contentEntryInContentScripts": false,
+      "registrationReadOk": true
+    },
+    "qwen": {
+      "id": "ai-cm-qwen-intercept-v5",
+      "matches": ["https://chat.qwen.ai/*"],
+      "js": ["utils/debug.js", "core/qwen/pagination.js", "core/qwen/files.js", "core/qwen/intercept.js"],
+      "runAt": "document_start",
+      "world": "MAIN",
+      "allFrames": false
+    },
+    "qwenCandidates": ["ai-cm-qwen-intercept-v5"],
+    "allRegistrationIds": [
+      "ai-cm-pdf-bytes-v1",
+      "ai-cm-page-intercept",
+      "ai-cm-gemini-intercept-v20",
+      "ai-cm-deepseek-intercept-v12",
+      "ai-cm-claude-intercept",
+      "ai-cm-perplexity-intercept",
+      "ai-cm-google-search-intercept",
+      "ai-cm-qwen-intercept-v5",
+      "ai-cm-aistudio-intercept-v2"
+    ]
+  },
+  "probeFalseNegative": {
+    "checks": ["qwenAdapterInContentScripts", "contentEntryInContentScripts"],
+    "cause": "Installed manifest bundles content scripts into a single content.js (manifest.content_scripts[0].js = ['content.js']); the probe compares against source paths adapters/qwen-adapter.ts and core/content.ts.",
+    "verification": "dist/content.js (407324 bytes) contains QwenAdapter, chat.qwen.ai and qwen3.8-max markers; bundle confirmed present",
+    "verdict": "probe bug, not a product defect; fix the probe after acceptance"
+  },
+  "geminiPage": {
+    "url": "https://gemini.google.com/app",
+    "widgetPresent": true,
+    "widgetText": "—",
+    "widgetLabel": "Открыть панель порога контекста",
+    "modules": ["AiCmGeminiRpc", "AiCmGeminiParse", "AiCmGeminiSse", "AiGeminiHiddenScroll"],
+    "console": [
+      "[AI CM][diag] gsa-state point=resetConversationState verdict=reset doc=chat site=gemini",
+      "[AI CM][spa] URL без /c/<id> — состояние виджета и бейдж сброшены",
+      "[AI CM][auto-export] per-site load aiCmAutoExportPct_gemini=нет (глобальный фолбэк)"
+    ],
+    "qwenSpecificErrors": 0
+  },
+  "checks": {
+    "qwenV5RegistrationIntact": true,
+    "otherPlatformRegistrationsIntact": true,
+    "versionUnchanged": true,
+    "geminiWidgetPresent": true,
+    "geminiAdapterLoaded": true,
+    "noQwenSpecificGeminiErrors": true
+  },
+  "result": "PASS",
+  "note": "SW probe reports allPassed=false only because of two checks that assume unbundled sources; registration and runtime state are correct.",
+  "capturedAt": "2026-12-11"
+}

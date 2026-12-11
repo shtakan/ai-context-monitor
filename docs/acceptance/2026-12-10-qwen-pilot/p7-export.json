@@ -1,0 +1,60 @@
+{
+  "step": "P7",
+  "title": "Export JSON / MD / TXT (extension popup)",
+  "route": "action popup = options/options.html; active-tab snapshot via aiCmExportCurrent",
+  "passes": [
+    {
+      "chat": "194ea955-<redacted> (synthetic, 5 turns, 1 file)",
+      "files": {
+        "json": { "name": "ai-context-monitor-qwen-Qwen3.8-Max-2026-12-11-10-50.json", "bytes": 1747, "sha256_16": "8CF32654C8F9B999" },
+        "md": { "name": "ai-context-monitor-qwen-Qwen3.8-Max-2026-12-11-10-50.md", "bytes": 1347, "sha256_16": "38CE9B191F7ECAAF" },
+        "txt": { "name": "ai-context-monitor-qwen-Qwen3.8-Max-2026-12-11-10-50.txt", "bytes": 992, "sha256_16": "A0B95EA106948E59" }
+      },
+      "json": { "messages": 10, "roles": "uauauauaua", "tokens": 1082, "percent": 0.1, "model": "Qwen3.8-Max", "src": "net", "bodyProjection": true },
+      "guestSnapshot": { "count": 10, "usersEqual": true, "assistantsCovered": true },
+      "markers": { "json": 1, "md": 1, "txt": 1 },
+      "mdRoleMarkers": 10,
+      "txtRoleMarkers": 10,
+      "txtBom": true,
+      "result": "PASS"
+    },
+    {
+      "chat": "56131c00-<redacted> (long, 188 turns, 12 image attachments)",
+      "files": {
+        "json": { "name": "ai-context-monitor-qwen-Qwen3.7-Plus-2026-12-11-10-55.json", "bytes": 714316, "sha256_16": "9C679711DED5B426" },
+        "md": { "name": "ai-context-monitor-qwen-Qwen3.7-Plus-2026-12-11-10-55.md", "bytes": 678167, "sha256_16": "F308DA38D9CD47C3" },
+        "txt": { "name": "ai-context-monitor-qwen-Qwen3.7-Plus-2026-12-11-10-55.txt", "bytes": 669147, "sha256_16": "0490DD18D8FDA8D9" }
+      },
+      "json": { "messages": 371, "tokens": 222113, "percent": 22.2, "model": "Qwen3.7-Plus" },
+      "exportVsSnapshot": {
+        "snapshotCount": 376,
+        "exportCount": 371,
+        "userMessages": 188,
+        "userMismatches": 0,
+        "assistantsCovered": true,
+        "missingAssistantCount": 5,
+        "missingAssistantLengths": [0, 0, 0, 0, 0],
+        "cause": "5 assistant messages are empty in the canonical snapshot; export deliberately omits empty messages"
+      },
+      "markers": { "json": 12, "md": 12, "txt": 12 },
+      "mdRoleMarkers": 371,
+      "txtRoleMarkers": 371,
+      "txtBom": true,
+      "result": "PASS"
+    }
+  ],
+  "fileNamesConvention": "ai-context-monitor-<site>-<model>-<YYYY-MM-DD-HH-mm>.<ext>",
+  "checks": {
+    "jsonMessagesMatchesCanonical": "PASS on chat A (10=10); long chat 371 vs 376 explained by 5 empty assistant placeholders",
+    "rolesOrder": true,
+    "modelAndTokensPresent": true,
+    "reasoningExport": "N/A - reasoning export toggle is off by default; canonical snapshot keeps [REASONING] sections",
+    "fileSectionOnce": true,
+    "mdTxtReadable": true,
+    "fileNameConvention": true,
+    "noEmptyFiles": true
+  },
+  "result": "PASS",
+  "note": "Exports contain synthetic data and a personal-technical chat the owner declared non-private; only sizes/hashes/aggregates recorded in evidence.",
+  "capturedAt": "2026-12-11"
+}

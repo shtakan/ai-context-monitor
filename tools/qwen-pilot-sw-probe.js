@@ -33,9 +33,9 @@
   }
 
   var qwen = list.filter(function (s) {
-    var idHit = String(s.id || '').indexOf('qwen') !== -1;
-    var matchHit = (s.matches || []).some(function (m) { return String(m).indexOf('chat.qwen.ai') !== -1; });
-    return idHit || matchHit;
+    // PDF-хелпер ai-cm-pdf-bytes-v1 тоже матчит chat.qwen.ai, поэтому
+    // фильтруем по id платформенного перехватчика, а не по matches.
+    return String(s.id || '').indexOf('qwen') !== -1;
   });
   var q = qwen.length === 1 ? qwen[0] : null;
   var contentScripts = manifest.content_scripts || [];

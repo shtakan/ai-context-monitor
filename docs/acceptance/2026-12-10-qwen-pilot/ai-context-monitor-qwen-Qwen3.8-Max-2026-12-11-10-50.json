@@ -1,0 +1,58 @@
+{
+  "platform": "qwen",
+  "model": "Qwen3.8-Max",
+  "exportedAt": "2026-12-11T05:50:29.236Z",
+  "tokens": 1082,
+  "limit": 1000000,
+  "percent": 0.1,
+  "modelWindow": 1000000,
+  "displayLimit": 1000000,
+  "accountLimit": null,
+  "limitWarnings": [
+    "account-limit-unknown"
+  ],
+  "src": "net",
+  "bodyProjection": true,
+  "messages": [
+    {
+      "role": "user",
+      "text": "Тестовый вопрос 1: перечисли три цвета."
+    },
+    {
+      "role": "assistant",
+      "text": "Красный, синий, зелёный."
+    },
+    {
+      "role": "user",
+      "text": "Тестовый вопрос 2: сколько будет 17 + 25? Ответь одним предложением."
+    },
+    {
+      "role": "assistant",
+      "text": "17 + 25 равно 42."
+    },
+    {
+      "role": "user",
+      "text": "Тестовый вопрос 3: объясни разницу между строкой и числом."
+    },
+    {
+      "role": "assistant",
+      "text": "Строка — это последовательность символов (текст), а число — математическое значение для вычислений."
+    },
+    {
+      "role": "user",
+      "text": "Тестовый вопрос 4: приведи пример массива из трёх чисел."
+    },
+    {
+      "role": "assistant",
+      "text": "[1, 2, 3]"
+    },
+    {
+      "role": "user",
+      "text": "Что в файле pilot-note.txt? Ответь его содержимым дословно.\n\n[FILE: pilot-note.txt — вложение; текст не включён в экспорт]"
+    },
+    {
+      "role": "assistant",
+      "text": "alpha beta gamma"
+    }
+  ]
+}

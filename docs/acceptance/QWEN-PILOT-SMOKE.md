@@ -278,17 +278,17 @@ __aiCmQwenPilotProbe.exportSnapshot()
 
 | ID | Шаг | Результат | Evidence |
 | --- | --- | --- | --- |
-| P0 | build + registration v5 |  | `p0-sw.json` |
-| P1 | cold history |  | `p1-cold.json` |
-| P2 | live SSE |  | `p2-live.json` |
-| P3 | reasoning |  | `p3-reasoning.json` |
-| P4 | attachments |  | `p4-files.json` |
-| P5 | pagination |  | `p5-pagination.json` |
-| P6 | SPA switch |  | `p6-spa.json` |
-| P7 | export JSON/MD/TXT |  | `p7-export.json` |
-| P8 | F5 restore |  | `p8-reload.json` |
-| P9 | empty chat |  | `p9-empty.json` |
-| P10 | Gemini sanity |  | `p10-sw.json` |
+| P0 | build + registration v5 | PASS | `p0-sw.json` |
+| P1 | cold history | PASS | `p1-cold.json` |
+| P2 | live SSE | PASS | `p2-live.json` |
+| P3 | reasoning | PASS | `p3-reasoning.json` |
+| P4 | attachments | **FAIL** (live); PASS after F5 | `p4-files.json` |
+| P5 | pagination | PASS (single-page history, pagination N/A) | `p5-pagination.json` |
+| P6 | SPA switch | PASS | `p6-spa.json` |
+| P7 | export JSON/MD/TXT | PASS (reasoning export N/A, toggle off) | `p7-export.json` |
+| P8 | F5 restore | PASS | `p8-reload.json` |
+| P9 | empty chat | PASS | `p9-empty.json` |
+| P10 | Gemini sanity | PASS (2 probe checks are false negatives) | `p10-sw.json` |
 
 ## 5. Stop / failure protocol
 
@@ -311,8 +311,26 @@ __aiCmQwenPilotProbe.exportSnapshot()
 - [ ] Итог: **Qwen pilot PASS** / **FAIL**.
 - [ ] Решение: расширять на Gemini / сначала исправить.
 
-Дата:
-Chrome:
-Версия extension:
-Коммит:
-Проверяющий:
+## 7. Результат прогона 2026-12-11
+
+- P0 PASS, P1 PASS, P2 PASS, P3 PASS, P5 PASS, P6 PASS, P7 PASS, P8 PASS, P9 PASS, P10 PASS.
+- **P4 FAIL (live)**: вложения захватываются только при разборе истории; после
+  отправки Qwen историю не перезапрашивает, поэтому `files.texts=0`,
+  `attachTokens=0` и маркера `[FILE: …]` нет до F5/SPA-перехода.
+  После F5 всё восстанавливается: `files.texts=1`, `attachTokens=4`,
+  маркер один, дублей нет. Подробности — `p4-files.json`.
+- P5: история пришла одной страницей (`376` сообщений / `188` ходов), тихая
+  пагинация не запускалась (`paginateState() === null` — штатное idle).
+- P10: SW probe даёт `allPassed=false` только из-за двух проверок
+  (`qwenAdapterInContentScripts`, `contentEntryInContentScripts`), которые
+  ищут исходные `.ts`-пути; установленный manifest собирает всё в `content.js`.
+  Регистрация Qwen v5 и остальные 8 регистраций на месте.
+- **Итог: Qwen pilot FAIL** (единственная блокирующая причина — P4).
+- **Решение: сначала исправить live-захват вложений, затем перепрогнать P4
+  (и P7 для файловой секции); расширение на Gemini не начинать.**
+
+Дата: 2026-12-11
+Chrome: 158.0.0.0
+Версия extension: 2.4.7
+Коммит: 8c95360 (+ незакоммиченные правки пробника)
+Проверяющий: Oleg Shtakan

@@ -1,0 +1,68 @@
+{
+  "step": "P5",
+  "title": "Long history / pagination",
+  "chatId": "56131c00-<redacted>",
+  "chat": "long real chat (title withheld, personal)",
+  "model": "Qwen3.7-Plus",
+  "history": {
+    "request": "GET /api/v2/chats/<id>?direction=up&limit=10",
+    "nodes": 395,
+    "messages": 376,
+    "turns": 188,
+    "reasonings": 49,
+    "duplicates": 0,
+    "thinking": 3,
+    "filesOnly": 0,
+    "applyMs": 1486.7,
+    "singlePage": true
+  },
+  "afterScrollToTop": {
+    "scrollTop": 0,
+    "scrollHeight": 216444,
+    "count": 376,
+    "turns": 188,
+    "missingUserTurns": 0,
+    "tailPending": false
+  },
+  "integrity": {
+    "lastParsedCount": 376,
+    "lastParsedDuplicateKeys": 0,
+    "lastParsedMessagesWithFiles": 10,
+    "sameRoleNeighbors": 0,
+    "exportA": 376,
+    "exportB": 376,
+    "exportTextIdentical": true
+  },
+  "widget": {
+    "pct": 22.2,
+    "tokens": 222113,
+    "tokenSource": "estimated (metricServerTokens=0)",
+    "archiveTokens": 1218124,
+    "archiveChars": 4111127
+  },
+  "attachmentsOnHistory": {
+    "messagesWithRefs": 10,
+    "refs": 12,
+    "allImages": true,
+    "texts": 0,
+    "note": "image/png attachments are intentionally not downloaded; tokens estimated by size; marker note 'изображение не выгружается'"
+  },
+  "checks": {
+    "paginateStateRunningFalse": "N/A - pagination never started; paginateState() === null (documented idle state)",
+    "turnsNotLessThanChatTurns": true,
+    "missingUserTurnsZero": true,
+    "lastParsedNoLoss": true,
+    "tailPendingFalse": true,
+    "rolesOrderNoDuplicates": true,
+    "repeatSnapshotStableCount": true,
+    "widgetMeaningfulPct": true
+  },
+  "findings": [
+    "Qwen returned the complete history in the first response despite limit=10, so quiet pagination never ran and paginateState() stayed null.",
+    "qwen-history full-history-fail err=api Not_Found repeats for this chat; the extension's full-history probe URL is rejected by the server.",
+    "Sanitize passes 376 -> 371 -> 369 messages before ISOLATED emit; export and tokens use the 376 canonical set (countForTokens=376)."
+  ],
+  "result": "PASS",
+  "note": "No screenshots stored: chat contains personal content. Aggregates only.",
+  "capturedAt": "2026-12-11"
+}

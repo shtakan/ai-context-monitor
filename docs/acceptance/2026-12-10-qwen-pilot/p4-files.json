@@ -1,0 +1,92 @@
+{
+  "step": "P4",
+  "title": "Attachments (pilot-note.txt)",
+  "chatId": "194ea955-<redacted>",
+  "model": "Qwen3.8-Max",
+  "attachment": {
+    "name": "pilot-note.txt",
+    "sizeBytes": 18,
+    "mime": "text/plain",
+    "attachedInUi": true,
+    "answer": "alpha beta gamma"
+  },
+  "turns": 5,
+  "messages": 10,
+  "phases": {
+    "liveAfterSend": {
+      "files": { "active": 0, "chats": [], "messages": [], "pending": 0, "queued": 0, "texts": 0 },
+      "exportSnapshot": {
+        "count": 10,
+        "attachTokens": 0,
+        "filesPending": 0,
+        "lastUserText": "Что в файле pilot-note.txt? Ответь его содержимым дословно.",
+        "fileMarkers": 0
+      },
+      "diagFileEvents": 0,
+      "result": "FAIL"
+    },
+    "afterReload": {
+      "files": {
+        "active": 0,
+        "chats": ["194ea955-<redacted>"],
+        "messages": ["194ea955-<redacted>\\u0000<userKey>"],
+        "pending": 0,
+        "queued": 0,
+        "texts": 1
+      },
+      "exportSnapshot": {
+        "count": 10,
+        "attachTokens": 4,
+        "filesPending": 0,
+        "tailPending": false,
+        "lastUserMarker": "[FILE: pilot-note.txt — вложение; текст не включён в экспорт]",
+        "fileMarkers": 1,
+        "repeatedExportFileMarkers": 1,
+        "exportIdempotent": true
+      },
+      "fileTextFetch": {
+        "chars": 18,
+        "tokens": 4,
+        "truncated": false,
+        "ms": 230,
+        "ok": true
+      },
+      "result": "PASS"
+    }
+  },
+  "consoleEvidence": {
+    "afterReload": [
+      "[AI CM][diag] qwen-history event=url-match GET /api/v2/chats/<id>?direction=up&limit=10 transport=xhr",
+      "[AI CM][diag] qwen-files-enqueue chat=<id> files=1 queued=1 pending=1",
+      "[AI CM][diag] qwen-history-files event=enqueue chat=<id> source=user files=1",
+      "[AI CM][diag] qwen-history event=emit nodes=10 messages=10 turns=5 duplicates=0 filesOnly=0",
+      "[AI CM][diag] qwen-files-fetch-done file=pilot-note.txt chars=18 truncated=false ms=230 turns=1 applied=1"
+    ],
+    "liveAfterSend": [
+      "[AI CM][svc-emit-trace] site=qwen msgs=10 domMsgs=10 netMsgs=10 histWritePath=network adapter=dom",
+      "[AI CM][diag] qwen-emit conv=<id> count=10 serverTokens=1960 reasoningTokens=275",
+      "no qwen-files-enqueue / qwen-history-files lines"
+    ]
+  },
+  "checks": {
+    "filesPendingZeroAfterSend": true,
+    "filesTextsPositiveAfterSend": false,
+    "filesTextsPositiveAfterReload": true,
+    "markerCountAfterSend": 0,
+    "markerCountAfterReload": 1,
+    "markerExactChecklistString": false,
+    "markerNote": "current policy emits [FILE: <name> — вложение; текст не включён в экспорт]; body is not exported, tokens are counted (attachTokens=4)",
+    "contentInAnswer": true,
+    "noMarkerDuplicates": true
+  },
+  "findings": [
+    "Attachment capture is wired only to history payload parsing; Qwen does not refetch chat history after a send, so a live turn has no file info until reload/SPA switch.",
+    "The export intentionally omits the attachment body (marker only) while counting its tokens.",
+    "After reload the same turn restores correctly: 1 marker, texts=1, pending=0, attachTokens=4, no duplicates.",
+    "qwen-history full-history-fail err=api Not_Found for this chat (extension requests a full-history URL that the server rejects); may affect P5."
+  ],
+  "result": "FAIL",
+  "severity": "data completeness (P4 category), not cosmetic",
+  "note": "UI screenshot not stored locally: sidebar contains personal chat titles.",
+  "capturedAt": "2026-12-11"
+}

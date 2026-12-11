@@ -1,0 +1,96 @@
+﻿{
+    "step":  "P1",
+    "title":  "Cold history",
+    "chatId":  "194ea955-\u003credacted\u003e",
+    "model":  "Qwen3.8-Max",
+    "stages":  [
+                   {
+                       "step":  "P1a",
+                       "turns":  1,
+                       "messages":  2,
+                       "reasoningTurns":  1,
+                       "badge":  {
+                                     "pct":  0,
+                                     "tokens":  70,
+                                     "source":  "live"
+                                 },
+                       "baseComplete":  true,
+                       "tailPending":  false,
+                       "dedup":  "dedup-skip",
+                       "network":  null,
+                       "result":  "PASS"
+                   },
+                   {
+                       "step":  "P1b",
+                       "turns":  2,
+                       "messages":  4,
+                       "reasoningTurns":  2,
+                       "badge":  {
+                                     "pct":  0,
+                                     "tokens":  331,
+                                     "source":  "live"
+                                 },
+                       "baseComplete":  true,
+                       "tailPending":  false,
+                       "dedup":  "dedup-skip",
+                       "network":  {
+                                       "domMsgs":  4,
+                                       "netMsgs":  4
+                                   },
+                       "result":  "PASS"
+                   },
+                   {
+                       "step":  "P1c",
+                       "turns":  3,
+                       "messages":  6,
+                       "reasoningTurns":  3,
+                       "badge":  {
+                                     "pct":  0.1,
+                                     "tokens":  856,
+                                     "source":  "live"
+                                 },
+                       "baseComplete":  true,
+                       "tailPending":  false,
+                       "dedup":  "dedup-skip",
+                       "network":  {
+                                       "domMsgs":  6,
+                                       "netMsgs":  6
+                                   },
+                       "result":  "PASS"
+                   },
+                   {
+                       "step":  "P1d",
+                       "turns":  4,
+                       "messages":  8,
+                       "reasoningTurns":  4,
+                       "badge":  {
+                                     "pct":  0.1,
+                                     "tokens":  954,
+                                     "source":  "live"
+                                 },
+                       "baseComplete":  true,
+                       "tailPending":  false,
+                       "dedup":  "dedup-skip",
+                       "network":  {
+                                       "domMsgs":  8,
+                                       "netMsgs":  8
+                                   },
+                       "result":  "PASS"
+                   }
+               ],
+    "final":  {
+                  "turns":  4,
+                  "messages":  8,
+                  "userMessages":  4,
+                  "assistantMessages":  4,
+                  "reasoningTurns":  4,
+                  "baseComplete":  true,
+                  "tailPending":  false,
+                  "dedup":  "dedup-skip",
+                  "badgeTokens":  954,
+                  "badgePct":  0.1
+              },
+    "result":  "PASS",
+    "note":  "Cold history restores from network + live tail; no duplicates; reasoning kept on every turn.",
+    "capturedAt":  "2026-12-11"
+}

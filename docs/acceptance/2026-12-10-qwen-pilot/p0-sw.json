@@ -1,0 +1,25 @@
+﻿{
+  "version": "2.4.7",
+  "qwenIds": ["ai-cm-qwen-intercept-v5"],
+  "qwen": {
+    "id": "ai-cm-qwen-intercept-v5",
+    "js": ["utils/debug.js", "core/qwen/pagination.js", "core/qwen/files.js", "core/qwen/intercept.js"],
+    "matches": ["https://chat.qwen.ai/*"],
+    "runAt": "document_start",
+    "world": "MAIN",
+    "allFrames": false
+  },
+  "oldIdsStillPresent": [],
+  "checks": {
+    "version247": true,
+    "idV5Present": true,
+    "order": true,
+    "matchesChatQwen": true,
+    "main": true,
+    "documentStart": true,
+    "allFramesFalse": true,
+    "oldAbsent": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

@@ -1,0 +1,43 @@
+{
+  "step": "P8",
+  "title": "F5 restore (long chat)",
+  "chatId": "56131c00-<redacted>",
+  "model": "Qwen3.7-Plus",
+  "before": {
+    "count": 376,
+    "turns": 188,
+    "fileMarkers": 12,
+    "duplicateUserKeys": 0,
+    "tailPending": false,
+    "widgetPct": 22.2,
+    "tokens": 222113
+  },
+  "after": {
+    "count": 376,
+    "turns": 188,
+    "fileMarkers": 12,
+    "duplicateUserKeys": 0,
+    "missingUserTurns": 0,
+    "tailPending": false,
+    "widgetPct": 22.2,
+    "tokens": 222113,
+    "chatIdMatchesUrl": true
+  },
+  "consoleEvidence": [
+    "[AI CM][diag] qwen-history event=emit nodes=395 messages=376 turns=188 reasonings=49 duplicates=0 thinking=3 filesOnly=0 applyMs=1347.8",
+    "[AI CM][diag] qwen-history-files event=enqueue chat=<id> source=user files=1",
+    "[AI CM][diag] qwen-badge event=badge-update pct=22.2 tokens=222113 stale=0 filesPending=0 baseCount=376",
+    "[AI CM][diag] qwen-history event=full-history-fail chat=<id> err=api Not_Found"
+  ],
+  "checks": {
+    "turnsNotLessThanBefore": true,
+    "countNotReduced": true,
+    "noDuplicateTurns": true,
+    "fileSectionsNotDuplicated": true,
+    "widgetPercentRestored": true,
+    "tailPendingFalse": true
+  },
+  "result": "PASS",
+  "note": "full-history-fail Not_Found repeats on every load; does not affect this chat because the first history page already contains the full 376 messages.",
+  "capturedAt": "2026-12-11"
+}

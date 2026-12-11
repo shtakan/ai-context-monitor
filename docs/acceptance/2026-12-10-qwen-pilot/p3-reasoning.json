@@ -1,0 +1,20 @@
+{
+  "step": "P3",
+  "title": "Reasoning",
+  "chatId": "194ea955-<redacted>",
+  "model": "Qwen3.8-Max",
+  "evidence": {
+    "history": "qwen-history messages=8 turns=4 reasonings=4 duplicates=0 thinking=0",
+    "liveTail": "qwen-live-tail event=restore answerLen=9 reasoningLen=312",
+    "emit": "qwen-emit count=8 serverTokens=1856 reasoningTokens=122",
+    "export": "qwen-export-source msgs=8 users=4 assistants=4 runs=0 source=canonical"
+  },
+  "checks": {
+    "reasoningPerTurn": true,
+    "reasoningSurvivesHistoryRestore": true,
+    "reasoningNotDuplicated": true,
+    "reasoningInExportSnapshot": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

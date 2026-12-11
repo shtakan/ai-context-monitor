@@ -1,0 +1,23 @@
+﻿{
+  "step": "P1a",
+  "chatId": "194ea955-…",
+  "model": "Qwen3.8-Max",
+  "turns": 1,
+  "messages": 2,
+  "userMessages": 1,
+  "assistantMessages": 1,
+  "reasoningTurns": 1,
+  "badge": { "pct": 0, "tokens": 70, "source": "live" },
+  "baseComplete": true,
+  "tailPending": false,
+  "dedup": "dedup-skip",
+  "consoleEvidence": [
+    "[AI CM][svc-emit-trace] site=qwen msgs=2 domMsgs=2 netMsgs=2 histWritePath=network adapter=dom",
+    "[AI CM][diag] qwen-history messages=2 turns=1 reasonings=1 duplicates=0",
+    "[AI CM][diag] qwen-live-tail event=restore answerLen=24 reasoningLen=184",
+    "[AI CM][diag] qwen-export-snapshot msgs=2 tailPending=0",
+    "[AI CM][trace] badge-update pct=0% tokens=70 model=Qwen3.8-Max"
+  ],
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}
