@@ -17,8 +17,8 @@ const loadEsm = require('./helpers/load-esm.js');
 const Builders = loadEsm.loadEsmGlobal('utils/export-text-builders.ts', 'AiCmExportBuilders');
 const moduleSource = require('./helpers/content-source.js').moduleSource;
 
-const CLAUDE_SRC = readCore('core/claude-intercept.ts',
-  fs.readFileSync(path.join(__dirname, '..', 'core', 'claude-intercept.ts'), 'utf8'));
+const CLAUDE_SRC = readCore('core/claude/intercept.ts',
+  fs.readFileSync(path.join(__dirname, '..', 'core', 'claude', 'intercept.ts'), 'utf8'));
 const BASE_SRC = moduleSource('base-handler.ts');
 const CONTENT_SRC = moduleSource('content.ts');
 const MANAGER_SRC = moduleSource('export-manager.ts');

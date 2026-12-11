@@ -490,7 +490,7 @@ describe('O-1 R3: автоэкспорт не тронут', () => {
 
   test('R3: щит — только chatgpt, адаптеры и перехватчики прочих платформ не тронуты', () => {
     expect(fnDecl(CONTENT, 'aiCmBadgeHoldActive')).toContain("siteName !== 'chatgpt'");
-    ['core/claude-intercept.ts', 'core/deepseek/deepseek-intercept.js',
+    ['core/claude/intercept.ts', 'core/deepseek/deepseek-intercept.js',
       'core/google-search-intercept.ts', 'core/gemini/gemini-intercept.js'
     ].forEach(function (rel) {
       // Phase 3: ядро читается через concat-хелпер, прочие перехватчики — с диска

@@ -904,7 +904,7 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
       var r18 = rawMsgs18 ? ((rawMsgs18[d18] && rawMsgs18[d18].role) || '') : ((d18 % 2 === 0) ? 'user' : 'assistant');
       preDedupe18.push({
         // FIX (Claude md): ход пользователя парсера Claude приходит в снимок ролью 'human'
-        // (core/claude-intercept.js:parseHistory) — нормализуем её в 'user' ЗДЕСЬ, на записи
+        // (core/claude/intercept.js:parseHistory) — нормализуем её в 'user' ЗДЕСЬ, на записи
         // сетевой базы: иначе 'human' умирал бы в 'assistant' ДО точек collect/dedupe
         // (core/base-handler.js:54, core/export-manager.js:178 — те уже знают 'human', но
         // получали готовый 'assistant') и все ходы Claude шли под '## Ассистент'.

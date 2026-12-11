@@ -24,7 +24,7 @@
  * fetch() «Only fetch keepalive is allowed during onfreeze», когда страница
  * уходит в bfcache/freeze. Для перехватчика это ошибка ДАЛЬНЕГО вызова
  * (нативного fetch), поэтому она всплывала из нашей обёртки uncaught
- * (core/claude-intercept.js, ChatGPT/Claude). fetchGuarded гасит ровно этот
+ * (core/claude/intercept.js, ChatGPT/Claude). fetchGuarded гасит ровно этот
  * случай, остальные синхронные ошибки пробрасывает как раньше.
  */
 

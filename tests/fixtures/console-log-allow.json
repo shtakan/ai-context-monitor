@@ -116,7 +116,7 @@
       "reason": "264 — принтер diagLine после проверки aiCmDiagOn/gateOn; 804/1008 — под if (verbose) (настройка AI Studio); 1254 — локальный фолбэк aiCmAsLog в песочницах тестов."
     },
     {
-      "file": "core/claude-intercept.ts",
+      "file": "core/claude/intercept.ts",
       "category": "gated-printer",
       "lines": [
         26,

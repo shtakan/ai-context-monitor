@@ -292,11 +292,11 @@ describe('O-35 C: qwen-spa — событие смены разговора до
     // MAIN-мира (gemini/deepseek) остаются литералами — им запрещён import.
     const MARKER = {
       'core/page-intercept.ts': 'window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged))',
-      'core/claude-intercept.ts': 'window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged))',
+      'core/claude/intercept.ts': 'window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged))',
       'core/perplexity-intercept.ts': 'window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.conversationChanged))'
     };
     ['core/page-intercept.ts', 'core/gemini/gemini-intercept.js', 'core/deepseek/deepseek-intercept.js',
-      'core/claude-intercept.ts', 'core/perplexity-intercept.ts'].forEach(function (rel) {
+      'core/claude/intercept.ts', 'core/perplexity-intercept.ts'].forEach(function (rel) {
       // Phase 3: ядро читается через concat-хелпер, прочие перехватчики — с диска.
       // Step D.5: deepseek тоже декомпозирован (CONV ID + детектор смены чата уехали
       // в core/deepseek/deepseek-conv.js), поэтому его dispatch ищется в конкатенации модулей+ядра.

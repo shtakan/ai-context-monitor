@@ -3,7 +3,7 @@
  *
  * DOM-контракт вакуумный по дизайну; §п.8-B отложен до сбора снимков.
  *
- * Почему так. Рабочий путь захвата Claude — сетевой перехватчик (core/claude-intercept.js,
+ * Почему так. Рабочий путь захвата Claude — сетевой перехватчик (core/claude/intercept.js,
  * 95 671 Б) плюс архив: adapters/claude-adapter.ts:71-76 НАМЕРЕННО возвращает пустой массив
  * («Запасной DOM-парсинг: всегда пустой (основной источник — сеть)»), потому что разметка
  * claude.ai нестабильна (React, нет data-testid). Пин держит ПРИОРИТЕТ intercept-пути:
@@ -47,7 +47,7 @@ describe('§п.8-A: ClaudeAdapter — C-zero (DOM пуст по дизайну, 
     expect(adapter.extractMessages()).toEqual([]);
 
     // рабочий путь на месте: сетевой перехватчик существует и не пуст
-    const intercept = path.join(REPO_ROOT, 'core', 'claude-intercept.ts');
+    const intercept = path.join(REPO_ROOT, 'core', 'claude', 'intercept.ts');
     expect(fs.existsSync(intercept)).toBe(true);
     expect(fs.statSync(intercept).size).toBeGreaterThan(10000);
     expect(fs.readFileSync(intercept, 'utf8')).toContain('claude');

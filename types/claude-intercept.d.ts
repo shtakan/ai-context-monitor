@@ -1,5 +1,5 @@
 /**
- * Типы MAIN-перехватчика Claude (core/claude-intercept.ts).
+ * Типы MAIN-перехватчика Claude (core/claude/intercept.ts).
  *
  * Ambient: без import/export, чтобы модуль оставался classic-скриптом
  * (ESM-import уже превращает сборку в IIFE-бандл) и его type-stripped текст

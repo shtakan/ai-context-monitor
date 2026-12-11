@@ -1,4 +1,4 @@
-// core/claude-intercept.js — перехватчик Claude (claude.ai) в MAIN world, document_start.
+// core/claude/intercept.js — перехватчик Claude (claude.ai) в MAIN world, document_start.
 // Паттерн: как page-intercept.js (ChatGPT) — виртуальный F5 после стрима.
 //
 // Реальные данные (DevTools, 11.08.2026):
@@ -11,9 +11,9 @@
 //   Ответ ассистента приходит только через completion.
 
 // ESM (Roadmap Ph2): setIntervalVisible втягивается сборкой в MAIN-бандл перехватчика.
-import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
+import { setIntervalVisible, fetchGuarded } from '../../utils/intercept-common.ts';
 // P2-3: имена cross-world событий — из общего каталога.
-import { AI_CM_EVENTS } from '../utils/events.ts';
+import { AI_CM_EVENTS } from '../../utils/events.ts';
 (function () {
   if (window.__aiCmClaudeInterceptInstalled) return;
   window.__aiCmClaudeInterceptInstalled = true;

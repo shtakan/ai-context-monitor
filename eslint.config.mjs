@@ -295,7 +295,7 @@ export default [
       'core/background.ts',
       'core/content.ts',
       'core/page-intercept.js',
-      'core/claude-intercept.js',
+      'core/claude/intercept.js',
       'core/perplexity-intercept.js',
       'core/google-search-intercept.js',
       'core/qwen/intercept.ts',

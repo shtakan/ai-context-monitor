@@ -18,8 +18,8 @@ const path = require('path');
 const { readCore } = require('./helpers/core-src.js');
 
 const ROOT = path.join(__dirname, '..');
-const SRC = readCore('core/claude-intercept.ts',
-  fs.readFileSync(path.join(ROOT, 'core', 'claude-intercept.ts'), 'utf8'));
+const SRC = readCore('core/claude/intercept.ts',
+  fs.readFileSync(path.join(ROOT, 'core', 'claude', 'intercept.ts'), 'utf8'));
 
 function fnDecl(src, name) {
   const start = src.indexOf('function ' + name + '(');

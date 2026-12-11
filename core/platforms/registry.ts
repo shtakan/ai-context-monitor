@@ -164,11 +164,12 @@ export const PLATFORM_REGISTRY: PlatformDescriptor[] = [
     "registrationId": "ai-cm-claude-intercept",
     "scripts": [
       "utils/debug.js",
-      "core/claude-intercept.js"
+      "core/claude/intercept.js"
     ],
     "runAt": "document_start",
     "world": "MAIN",
     "allFrames": false,
-    "unregisterIds": []
+    "unregisterIds": [],
+    "entry": "core/claude/intercept.ts"
   }
 ];

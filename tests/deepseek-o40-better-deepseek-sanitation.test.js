@@ -102,7 +102,7 @@ const F1 = [
   "core/",
   "core/background.js",
   "core/base-handler.ts",
-  "core/claude-intercept.ts",
+  "core/claude/intercept.ts",
   "core/content.ts",
   "core/deepseek/deepseek-intercept.js",
   // --- артефакт, строки 26-50 ---
@@ -1160,7 +1160,7 @@ const F5 = '<original_task>' + '\n' + [
   "core/",
   "core/background.js",
   "core/base-handler.ts",
-  "core/claude-intercept.ts",
+  "core/claude/intercept.ts",
   "core/content.ts",
   "core/deepseek/deepseek-intercept.js",
   // --- артефакт, строки 1024-1048 ---
@@ -1365,7 +1365,7 @@ const F6 = '<original_task>' + '\n' + [
   "core/",
   "core/background.js",
   "core/base-handler.ts",
-  "core/claude-intercept.ts",
+  "core/claude/intercept.ts",
   "core/content.ts",
   "core/deepseek/deepseek-intercept.js",
   // --- артефакт, строки 1248-1272 ---

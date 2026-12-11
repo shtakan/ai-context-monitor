@@ -7,7 +7,7 @@
  * DRAW-ПРОПУСК, виджет 0.0% и попап «Откройте поддерживаемый сайт» до F5 (13:11:24);
  * после F5 всё работает (emit-channel=received → pct=53.6% → fired).
  *
- * Эти тесты грузят РЕАЛЬНЫЙ core/claude-intercept.js в jsdom и гоняют его через
+ * Эти тесты грузят РЕАЛЬНЫЙ core/claude/intercept.js в jsdom и гоняют его через
  * подменённый window.fetch (bootstrap → emitSnapshot → ai-cm-full-history). Порядок
  * шагов в файле — это и есть таймлайн гонки:
  *   1) bootstrap-эмит уходит, когда слушателя ЕЩЁ НЕТ (тест «гонка»);
@@ -22,7 +22,7 @@ const { readCore } = require('./helpers/core-src.js');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const INTERCEPT = path.join(ROOT, 'core', 'claude-intercept.ts');
+const INTERCEPT = path.join(ROOT, 'core', 'claude', 'intercept.ts');
 const CONTENT_SRC = require('./helpers/content-source.js').contentSource;
 const INTERCEPT_SRC = fs.readFileSync(INTERCEPT, 'utf8');
 const { interceptSource } = require('./helpers/main-intercept.js');
@@ -78,7 +78,7 @@ beforeAll(() => {
   global.__aiCmSetDebugLogs = jest.fn();
   global.__aiCmDebugLogs = false;
   // Ph2: перехватчик — ESM; мост разворачивает import intercept-common в classic-код.
-  (0, eval)(interceptSource('core/claude-intercept.ts'));
+  (0, eval)(interceptSource('core/claude/intercept.ts'));
 });
 
 describe('H23 (a) гонка: снимок ушёл ДО регистрации слушателя', () => {

@@ -1,6 +1,6 @@
 /**
  * Изолированный хелпер парсера SSE-стрима Claude (POST /completion).
- * Логика извлечена из core/claude-intercept.js (parseSSEStream).
+ * Логика извлечена из core/claude/intercept.js (parseSSEStream).
  * @param {string} raw - сырой текст SSE-потока (строки event:/data:)
  * @returns {{ model: string, text: string, stopped: boolean, rateLimit5h: number }}
  */

@@ -6,7 +6,7 @@
  * снятый перехватом BSK debug на claude.ai (Free, claude-haiku-5-5, диалог из 4 реплик).
  * В конверте лежит проводной JSON без правок (organization/conversation UUID не являются
  * персональными данными), поэтому тест проверяет РОВНО ту форму, которую читает
- * core/claude-intercept.js:parseHistory (tests/helpers/parse-claude-conversation.js — его
+ * core/claude/intercept.js:parseHistory (tests/helpers/parse-claude-conversation.js — его
  * извлечённая копия).
  *
  * ГЛАВНЫЙ ФАКТ ПРОВОДА: поле `chat_messages[i].text` приходит ПУСТОЙ строкой, а текст реплики

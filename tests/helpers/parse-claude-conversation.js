@@ -1,6 +1,6 @@
 /**
  * Изолированный хелпер парсера истории Claude (GET /chat_conversations/).
- * Логика извлечена из core/claude-intercept.js (parseHistory).
+ * Логика извлечена из core/claude/intercept.js (parseHistory).
  * @param {object} json - распарсенный JSON ответа истории Claude
  * @returns {{ model: string, messages: Array<{role: string, text: string}> }}
  */

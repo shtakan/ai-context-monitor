@@ -2,7 +2,7 @@
  * P2-2 (2.4.7): golden-поведение processPostBody/findPastedInValue/applyFoundPasted.
  *
  * Тест behavior-only: он НЕ читает исходники и не режет функции по скобкам.
- * Загружается реальный `core/claude-intercept.ts` (esbuild-трансформ Jest), затем
+ * Загружается реальный `core/claude/intercept.ts` (esbuild-трансформ Jest), затем
  * тело POST проходит через штатный fetch-хук — ровно тот путь, что в браузере:
  *
  *   window.fetch(POST /completion, body)
@@ -74,7 +74,7 @@ function makeHarness() {
 
   // Перехватчик гардится флагом; снимаем его, чтобы каждый тест ставил свежий.
   delete window.__aiCmClaudeInterceptInstalled;
-  jest.isolateModules(function () { require('../core/claude-intercept.ts'); });
+  jest.isolateModules(function () { require('../core/claude/intercept.ts'); });
 
   return {
     events: events,

@@ -82,7 +82,7 @@ describe('utils/intercept-common.ts — setIntervalVisible', () => {
  * Живая приёмка 2026-11-09: Chrome синхронно бросает из нативного fetch
  * «Only fetch keepalive is allowed during onfreeze», когда страница уходит в
  * bfcache. Бросок приходил из ДАЛЬНЕГО вызова в обёртке перехватчика и всплывал
- * в консоль uncaught (core/claude-intercept.js). fetchGuarded гасит ровно этот
+ * в консоль uncaught (core/claude/intercept.js). fetchGuarded гасит ровно этот
  * случай, остальные ошибки пробрасывает без изменений.
  */
 describe('utils/intercept-common.ts — fetchGuarded (onfreeze)', () => {

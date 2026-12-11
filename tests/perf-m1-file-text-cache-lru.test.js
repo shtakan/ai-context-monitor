@@ -1,6 +1,6 @@
 'use strict';
 /**
- * M1 (QUALITY_AUDIT): fileTextCache в core/claude-intercept.js — строгий LRU
+ * M1 (QUALITY_AUDIT): fileTextCache в core/claude/intercept.js — строгий LRU
  * на 50 записей.
  *
  * Кэш живёт внутри IIFE перехватчика и наружу не экспортируется (нет test-hook),
@@ -12,12 +12,12 @@ const fs = require('fs');
 const path = require('path');
 const { readCore } = require('./helpers/core-src.js');
 
-const CLAUDE_REL = 'core/claude-intercept.ts';
+const CLAUDE_REL = 'core/claude/intercept.ts';
 const START = '  var fileTextCache = {};';
 const END = '  var lastHistoryRaw = null;';
 
 const SRC = readCore(CLAUDE_REL,
-  fs.readFileSync(path.join(__dirname, '..', 'core', 'claude-intercept.ts'), 'utf8'))
+  fs.readFileSync(path.join(__dirname, '..', 'core', 'claude', 'intercept.ts'), 'utf8'))
   .replace(/^\uFEFF/, '');
 
 function loadFileTextCache() {
