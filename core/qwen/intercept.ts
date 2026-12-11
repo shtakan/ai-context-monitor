@@ -1849,6 +1849,7 @@ import { AI_CM_EVENTS } from '../../utils/events.ts';
       var histMeta = null;
       if (hit) {
         meta = { chatId: reqChatId || currentChatId || '', url: url, userPrompt: '', userKey: '', parentId: '', model: '' };
+        var userFiles: any[] | null = null;
         try {
           var bodyStr = (init && typeof init.body === 'string') ? init.body : '';
           // Тело Request читается асинхронно; синхронный путь его не трогает — ход без
@@ -1863,6 +1864,10 @@ import { AI_CM_EVENTS } from '../../utils/events.ts';
                 if (msgs[i] && msgs[i].role === 'user' && typeof msgs[i].content === 'string') {
                   meta.userPrompt = msgs[i].content;
                   meta.userKey = (typeof msgs[i].fid === 'string' && msgs[i].fid) ? msgs[i].fid : '';
+                  // Live-вложения: файлы хода лежат прямо в теле запроса (files[]).
+                  // Qwen перезапрашивает историю только на загрузке/создании чата, поэтому
+                  // без этого вложения следующих ходов не попадали в files-модуль до F5.
+                  userFiles = Array.isArray(msgs[i].files) ? msgs[i].files : null;
                   break;
                 }
               }
@@ -1871,6 +1876,22 @@ import { AI_CM_EVENTS } from '../../utils/events.ts';
         } catch (eBody) { swallow(eBody, 'qwen:fetch-body-parse'); }
         if (!meta.userKey) {
           meta.userKey = meta.parentId ? ('p:' + meta.parentId) : ('l:' + turnSeq);
+        }
+        // R2 live: вложения из тела запроса ставим в очередь сразу, не дожидаясь
+        // history-GET (его после отправки может не быть вовсе). Ключ совпадает с
+        // userKey хода: fid user-сообщения = key будущего user-турна.
+        if (userFiles && userFiles.length && meta.chatId && meta.userKey &&
+            aiCmQwenFiles && typeof aiCmQwenFiles.qfEnqueueUserFiles === 'function') {
+          try {
+            var enqLive = aiCmQwenFiles.qfEnqueueUserFiles(meta.chatId, meta.userKey, userFiles);
+            if (typeof diagTag === 'function') {
+              diagTag('qwen-files-live', {
+                chat: String(meta.chatId).slice(0, 8),
+                files: userFiles.length,
+                queued: enqLive
+              });
+            }
+          } catch (eQfLive) { if (typeof swallow === 'function') swallow(eQfLive, 'qwen:files-live-enqueue'); }
         }
         diagLine('request', {
           chat: String(meta.chatId || '').slice(0, 8),

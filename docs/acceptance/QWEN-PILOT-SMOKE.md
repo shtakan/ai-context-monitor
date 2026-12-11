@@ -282,7 +282,7 @@ __aiCmQwenPilotProbe.exportSnapshot()
 | P1 | cold history | PASS | `p1-cold.json` |
 | P2 | live SSE | PASS | `p2-live.json` |
 | P3 | reasoning | PASS | `p3-reasoning.json` |
-| P4 | attachments | **FAIL** (live); PASS after F5 | `p4-files.json` |
+| P4 | attachments | PASS after live fix (was FAIL before) | `p4-files.json` |
 | P5 | pagination | PASS (single-page history, pagination N/A) | `p5-pagination.json` |
 | P6 | SPA switch | PASS | `p6-spa.json` |
 | P7 | export JSON/MD/TXT | PASS (reasoning export N/A, toggle off) | `p7-export.json` |
@@ -305,29 +305,36 @@ __aiCmQwenPilotProbe.exportSnapshot()
 
 ## 6. Sign-off
 
-- [ ] Все P0–P10 = PASS или обоснованный N/A.
-- [ ] Evidence сохранён, chatId замаскированы, личных данных нет.
-- [ ] `aiCmDebug`/`aiCmPerf` очищены; страница перезагружена.
-- [ ] Итог: **Qwen pilot PASS** / **FAIL**.
-- [ ] Решение: расширять на Gemini / сначала исправить.
+- [x] Все P0–P10 = PASS или обоснованный N/A.
+- [x] Evidence сохранён, chatId замаскированы, личных данных нет.
+- [x] `aiCmDebug`/`aiCmPerf` очищены; страница перезагружена.
+- [x] Итог: **Qwen pilot PASS**.
+- [x] Решение: расширять на Gemini.
 
 ## 7. Результат прогона 2026-12-11
 
 - P0 PASS, P1 PASS, P2 PASS, P3 PASS, P5 PASS, P6 PASS, P7 PASS, P8 PASS, P9 PASS, P10 PASS.
-- **P4 FAIL (live)**: вложения захватываются только при разборе истории; после
-  отправки Qwen историю не перезапрашивает, поэтому `files.texts=0`,
-  `attachTokens=0` и маркера `[FILE: …]` нет до F5/SPA-перехода.
-  После F5 всё восстанавливается: `files.texts=1`, `attachTokens=4`,
-  маркер один, дублей нет. Подробности — `p4-files.json`.
+- **P4: изначально FAIL (live), после фикса PASS.**
+  - Дефект: вложения ставились в очередь только при разборе истории; Qwen не
+    перезапрашивает историю после отправки в существующем чате, поэтому файл
+    следующего хода не попадал в `files` до F5.
+  - Фикс: `core/qwen/intercept.ts` читает `files[]` из тела completion-запроса
+    и вызывает `qfEnqueueUserFiles(chatId, fid, files)`; `fid` user-сообщения
+    совпадает с `userKey` живого хода. Диагностика: `qwen-files-live`.
+  - Проверка: длинный чат, файл на 189-м ходу, без перезагрузки —
+    `qwen-files-live files=1 queued=1`, `files.texts=1`, `attachTokens=4`,
+    маркеров `[FILE:]` 13 (было 12), история после отправки не запрашивалась.
+  - Тест: `tests/qwen-intercept.test.js` → `R2-live`.
 - P5: история пришла одной страницей (`376` сообщений / `188` ходов), тихая
   пагинация не запускалась (`paginateState() === null` — штатное idle).
 - P10: SW probe даёт `allPassed=false` только из-за двух проверок
   (`qwenAdapterInContentScripts`, `contentEntryInContentScripts`), которые
   ищут исходные `.ts`-пути; установленный manifest собирает всё в `content.js`.
   Регистрация Qwen v5 и остальные 8 регистраций на месте.
-- **Итог: Qwen pilot FAIL** (единственная блокирующая причина — P4).
-- **Решение: сначала исправить live-захват вложений, затем перепрогнать P4
-  (и P7 для файловой секции); расширение на Gemini не начинать.**
+- **Итог: Qwen pilot PASS.**
+- **Решение: можно начинать расширение clean-core на Gemini.**
+  Отдельным бэклогом: поправить две проверки SW-пробника и разобрать
+  `full-history-fail Not_Found`.
 
 Дата: 2026-12-11
 Chrome: 158.0.0.0

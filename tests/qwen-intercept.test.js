@@ -430,3 +430,42 @@ describe('O-35 (анти-фабрикация): слаг модели не вы�
     expect(INTERCEPT_SRC).not.toContain("s.model || MODEL_DEFAULT");
   });
 });
+
+// R2-live: attachments from the completion request body. Qwen does not refetch history
+// after a send in an existing chat, so the files must be queued from the request itself.
+describe('R2-live: files[] in the completion request', function () {
+  test('queues request files with the fid of the user message', function () {
+    const enq = jest.fn(function () { return 1; });
+    window.AiCmQwenFiles = {
+      __bind: function () { return window.AiCmQwenFiles; },
+      qfEnqueueUserFiles: enq,
+      qfPendingCount: function () { return 0; },
+      qfStats: function () { return { active: 0, chats: [], messages: [], pending: 0, queued: 0, texts: 0 }; },
+      qfSectionLength: function () { return 0; },
+      qfMarkerSectionsFor: function () { return ''; },
+      qfAttachTokensFor: function () { return 0; },
+      qfReset: function () { }
+    };
+    try {
+      installStand({});
+      const file = {
+        id: 'file-1', name: 'pilot-note.txt', url: 'https://cdn.example/q',
+        status: 'uploaded', size: 17, type: 'file'
+      };
+      const body = JSON.stringify({
+        stream: true, version: '2.1', incremental_output: true,
+        chatId: CHAT_ID, chat_id: CHAT_ID, parentId: '',
+        messages: [{ id: null, fid: FID, role: 'user', content: PROMPT, files: [file] }],
+        timestamp: 1789638252
+      });
+      window.fetch(URL_QWEN, { method: 'POST', headers: { 'content-type': 'application/json' }, body: body });
+      expect(enq).toHaveBeenCalledTimes(1);
+      expect(enq.mock.calls[0][0]).toBe(CHAT_ID);
+      expect(enq.mock.calls[0][1]).toBe(FID);
+      expect(enq.mock.calls[0][2]).toHaveLength(1);
+      expect(enq.mock.calls[0][2][0].name).toBe('pilot-note.txt');
+    } finally {
+      delete window.AiCmQwenFiles;
+    }
+  });
+});

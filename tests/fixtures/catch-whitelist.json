@@ -1506,9 +1506,9 @@
         80,
         83,
         151,
-        1968,
-        2000,
-        2015
+        1989,
+        2021,
+        2036
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: for (var i = 0; i < diagRing.length; i++) printDiag(diagRing[i][0], diag"
     },
@@ -1516,8 +1516,8 @@
       "file": "core/qwen/intercept.ts",
       "category": "event-guard",
       "lines": [
-        2053,
-        2075
+        2074,
+        2096
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); dis"
     },
@@ -1542,9 +1542,9 @@
       "file": "core/qwen/intercept.ts",
       "category": "local-helper-guard",
       "lines": [
-        2083,
-        2087,
-        2088
+        2104,
+        2108,
+        2109
       ],
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkChatChange();"
     },
