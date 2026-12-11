@@ -1,0 +1,36 @@
+{
+  "step": "G4b",
+  "title": "DeepSeek live attachments after D3 fix",
+  "date": "2026-12-11",
+  "scenario": "extension reloaded, page F5, then a new file message sent without any reload",
+  "beforeSend": {
+    "fileTextsByMsgKeys": ["8874c621-<redacted>\\u00003"],
+    "note": "ids 3/7/9 were hydrated by the F5 history pass"
+  },
+  "afterSend": {
+    "fileTextsByMsgKeys": [
+      "8874c621-<redacted>\\u00003",
+      "8874c621-<redacted>\\u00007",
+      "8874c621-<redacted>\\u00009",
+      "8874c621-<redacted>\\u000011"
+    ],
+    "textLens": [15, 15, 15, 15],
+    "newKey": "\\u000011",
+    "queue": { "pending": 0, "queued": 0 },
+    "snapshot": { "msgs": 10, "baseComplete": true, "reachedStart": true },
+    "pct": "0.0%"
+  },
+  "fix": {
+    "detect": "completion request ref_file_ids in both fetch and XHR wrappers",
+    "refetch": "on ai-cm-deepseek-sse-finished, refetchFullHistory(lastHistoryUrl, lastAuthHeaders, convId) after 300ms; 20s fallback timer",
+    "ingest": "history FILE fragments enqueue to files module as on F5"
+  },
+  "checks": {
+    "newFileCapturedWithoutReload": true,
+    "oldFilesStillPresent": true,
+    "queueDrained": true,
+    "baseComplete": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

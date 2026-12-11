@@ -1,6 +1,6 @@
-# D3 (open): DeepSeek live attachments are not captured until reload
+# D3 (fixed): DeepSeek live attachments are not captured until reload
 
-Дата: 2026-12-11. Статус: **open** (диагностика запроса не завершена).
+Дата: 2026-12-11. Статус: **fixed** (84d55bc + XHR-ветка). Evidence: docs/acceptance/2026-12-11-deepseek-smoke/g4b-live-files.json.
 
 ## Симптом
 
@@ -41,3 +41,13 @@
 
 - live-экспорт без файла (метка/текст появляются только после F5);
 - блокирует G4 DeepSeek-smoke.
+
+
+## Фикс и проверка
+
+- completion-запрос ловит `ref_file_ids` в fetch- и XHR-обёртках;
+- после `ai-cm-deepseek-sse-finished` (или 20-с фолбэка) вызывается `refetchFullHistory`;
+- ingest истории раскладывает FILE-фрагменты в files-модуль, как при F5.
+
+Проверка: после F5 отправлен новый файл без перезагрузки. Появился ключ
+`8874c621…\u000011` с текстом 15 символов; `msgs=10`, `baseComplete=true`, очередь пуста.
