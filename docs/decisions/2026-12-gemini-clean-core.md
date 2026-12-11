@@ -25,6 +25,10 @@
 
 ### 6.1 — SSOT + wiring (эта задача)
 
+**Статус: PASS 2026-12-11.** Evidence: `docs/acceptance/2026-12-11-gemini-registry/p0-registry.json`.
+Регистрация реально прогнана через registry-ветку: сняли v20 → reload → `allPassed: true`,
+22 скрипта в точном порядке, Gemini-виджет после F5 показывает 37.9%.
+
 - Добавить `gemini` в `core/platforms/registry.json`: matches, registrationId v20,
   unregisterIds v1–v19, 22 скрипта, `world: MAIN`, `document_start`.
 - Сделать `entry` необязательным в схеме registry/gen/build: у Gemini нет

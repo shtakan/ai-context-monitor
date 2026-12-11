@@ -1,0 +1,63 @@
+{
+  "step": "6.1",
+  "title": "Gemini registry SSOT (no bundle entry)",
+  "date": "2026-12-11",
+  "version": "2.4.7",
+  "whatChanged": [
+    "core/platforms/registry.json: gemini descriptor (registrationId v20, 22 classic scripts, matches gemini+aistudio)",
+    "registry schema: entry is optional (classic-only platforms)",
+    "build.mjs: registry loop skips platforms without entry, scripts still copied as runtime files",
+    "core/background.ts: hardcoded gemini registration block removed; registry loop registers it",
+    "tests: gemini module S-pins and qwen-provider-wiring now assert the registry descriptor; whitelists repinned"
+  ],
+  "activation": "unregistered ai-cm-gemini-intercept-v20 via SW console, then reloaded the extension so the registry branch actually ran",
+  "probe": {
+    "schema": "ai-cm/gemini-registry-probe@1",
+    "allPassed": true,
+    "checks": {
+      "singleRegistration": true,
+      "idV20": true,
+      "matchesGemini": true,
+      "matchesAistudio": true,
+      "scriptsExactOrder": true,
+      "worldMain": true,
+      "runAtDocumentStart": true,
+      "allFramesFalse": true,
+      "oldGeminiIdsAbsent": true,
+      "qwenV5Intact": true
+    },
+    "gemini": {
+      "id": "ai-cm-gemini-intercept-v20",
+      "scripts": 22,
+      "world": "MAIN",
+      "runAt": "document_start",
+      "allFrames": false
+    },
+    "allIds": [
+      "ai-cm-pdf-bytes-v1",
+      "ai-cm-page-intercept",
+      "ai-cm-deepseek-intercept-v12",
+      "ai-cm-claude-intercept",
+      "ai-cm-perplexity-intercept",
+      "ai-cm-google-search-intercept",
+      "ai-cm-qwen-intercept-v5",
+      "ai-cm-gemini-intercept-v20",
+      "ai-cm-aistudio-intercept-v2"
+    ]
+  },
+  "pageCheck": {
+    "after": "Gemini tab F5",
+    "widgetVisible": true,
+    "widgetPct": 37.9,
+    "adapterAlive": true,
+    "note": "Widget shows a real percentage on a restored conversation, so the 22 classic scripts loaded and bound."
+  },
+  "gates": {
+    "jest": "344 suites / 5133 passed",
+    "tscStrict": "clean",
+    "genCheck": "OK (2 platforms)",
+    "build": "ok"
+  },
+  "result": "PASS",
+  "rollback": "restore the hardcoded block in core/background.ts and drop the gemini descriptor"
+}
