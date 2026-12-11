@@ -153,7 +153,7 @@
       "category": "gated-printer",
       "lines": [
         144,
-        2423
+        2439
       ],
       "reason": "144 — fallback-принтер printDiag, вызывается только из gated-путей (aiCmDiagLine отсутствует в песочницах); 2402 — локальный фолбэк aiCmQwenPrintLog."
     },

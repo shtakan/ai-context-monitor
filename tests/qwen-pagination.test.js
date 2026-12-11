@@ -380,7 +380,8 @@ function flushAsync() {
 }
 
 describe('O-58: ensureFullHistory — ошибка конверта не ставит fh=done', function () {
-  const BASE_ROOT = pageOf({ has_more_older: false }, {});
+  // O-58b: база с has_more_older=false теперь пропускает полный GET, поэтому
+  // путь запроса/фолбэка проверяем на базе с живым курсором (корень не доказан).
   const BASE_ALIVE = pageOf({ oldest_id: CUR, has_more_older: true }, {});
 
   test('success:false (Not_Found) → failed + фолбэк на базовую страницу', async function () {
@@ -388,14 +389,14 @@ describe('O-58: ensureFullHistory — ошибка конверта не ста�
       payload: { success: false, data: { code: 'Not_Found' } },
       startResult: false
     });
-    expect(p.ensure(CHAT, BASE_URL, BASE_ROOT, { chatId: CHAT, url: BASE_URL }, 1)).toBe('pending');
+    expect(p.ensure(CHAT, BASE_URL, BASE_ALIVE, { chatId: CHAT, url: BASE_URL }, 1)).toBe('pending');
     await flushAsync();
 
     expect(p.state.fh[CHAT]).toBe('failed');
     expect(p.state.applied.length).toBe(0);          // ошибочный конверт не применялся
     expect(p.state.started.length).toBe(1);          // пагинация/фолбэк получили базу
     expect(p.state.emitted.length).toBe(1);
-    expect(p.state.emitted[0].complete).toBe(true);  // база: has_more_older=false
+    expect(p.state.emitted[0].complete).toBe(false); // база с курсором: корень не доказан
     expect(p.state.diag.some(function (d) {
       return d.event === 'full-history-fail' && String(d.err).indexOf('Not_Found') !== -1;
     })).toBe(true);
@@ -420,13 +421,13 @@ describe('O-58: ensureFullHistory — ошибка конверта не ста�
       applyResult: { added: 0, messages: 0 },
       startResult: false
     });
-    p.ensure(CHAT, BASE_URL, BASE_ROOT, { chatId: CHAT, url: BASE_URL }, 1);
+    p.ensure(CHAT, BASE_URL, BASE_ALIVE, { chatId: CHAT, url: BASE_URL }, 1);
     await flushAsync();
 
     expect(p.state.fh[CHAT]).toBe('failed');
     expect(p.state.applied.length).toBe(1);          // пустой документ дошёл до apply
     expect(p.state.started.length).toBe(1);
-    expect(p.state.emitted[0].complete).toBe(true);
+    expect(p.state.emitted[0].complete).toBe(false);
   });
 
   test('валидный непустой ответ → done, fallback не запускается', async function () {
@@ -434,7 +435,7 @@ describe('O-58: ensureFullHistory — ошибка конверта не ста�
       payload: pageOf({ has_more_older: false }, {}),
       applyResult: { added: 3, messages: 6 }
     });
-    p.ensure(CHAT, BASE_URL, BASE_ROOT, { chatId: CHAT, url: BASE_URL }, 1);
+    p.ensure(CHAT, BASE_URL, BASE_ALIVE, { chatId: CHAT, url: BASE_URL }, 1);
     await flushAsync();
 
     expect(p.state.fh[CHAT]).toBe('done');
@@ -447,7 +448,7 @@ describe('O-58: ensureFullHistory — ошибка конверта не ста�
       payload: pageOf({ has_more_older: false }, {}),
       applyResult: { added: 0, messages: 6 }
     });
-    p.ensure(CHAT, BASE_URL, BASE_ROOT, { chatId: CHAT, url: BASE_URL }, 1);
+    p.ensure(CHAT, BASE_URL, BASE_ALIVE, { chatId: CHAT, url: BASE_URL }, 1);
     await flushAsync();
 
     expect(p.state.fh[CHAT]).toBe('done');
@@ -456,7 +457,7 @@ describe('O-58: ensureFullHistory — ошибка конверта не ста�
 
   test('HTTP-ошибка → failed + фолбэк', async function () {
     const p = makeFullHistoryStore({ payload: {}, httpFail: true, startResult: false });
-    p.ensure(CHAT, BASE_URL, BASE_ROOT, { chatId: CHAT, url: BASE_URL }, 1);
+    p.ensure(CHAT, BASE_URL, BASE_ALIVE, { chatId: CHAT, url: BASE_URL }, 1);
     await flushAsync();
 
     expect(p.state.fh[CHAT]).toBe('failed');
@@ -1422,5 +1423,14 @@ describe('P1 perf: payload -> history emit metric', function () {
     expect(emit.length).toBe(1);
     expect(typeof emit[0].obj.applyMs).toBe('number');
     expect(emit[0].obj.applyMs).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('O-58b: root-proven history skips the full-history GET', function () {
+  test('ensureFullHistory returns done before originalFetch on has_more_older=false', function () {
+    const src = fnDecl(INTERCEPT_SRC, 'ensureFullHistory');
+    expect(src).toContain("event: 'full-history-skip'");
+    expect(src).toContain('infoRoot.hasMoreOlder === false');
+    expect(src.indexOf('full-history-skip')).toBeLessThan(src.indexOf('originalFetch.call'));
   });
 });

@@ -2344,6 +2344,22 @@ import { AI_CM_EVENTS } from '../../utils/events.ts';
     if (state === 'pending') return 'pending';
     if (state === 'done') return 'done';
     if (state === 'failed') return false;                   // уже пробовали — старый путь
+    // O-58b: если базовая страница уже доказывает корень (нет старшей истории),
+    // полный GET не нужен: Qwen отвечает на него Not_Found (api), это лишний запрос
+    // и шум в диагностике. Корень доказан — пагинация/полнота уже в базовой ветке.
+    try {
+      var apiRoot = qwenPaginationApi();
+      var infoRoot = (apiRoot && typeof apiRoot.paginationInfo === 'function')
+        ? apiRoot.paginationInfo(payload) : null;
+      if (infoRoot && infoRoot.found && infoRoot.hasMoreOlder === false) {
+        fh[chatId] = 'done';
+        diagTag('qwen-history', {
+          ts: Date.now(), event: 'full-history-skip',
+          chat: String(chatId).slice(0, 8), reason: 'root-proven'
+        });
+        return 'done';
+      }
+    } catch (eRoot) { swallow(eRoot, 'qwen:full-history-root'); }
     if (!qwenAuthHeaders['authorization']) return false;    // заголовков ещё нет
     var url = fullHistoryUrlOf(pageUrl, chatId);
     if (!url) return false;
