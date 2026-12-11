@@ -1,0 +1,41 @@
+{
+  "step": "G6",
+  "title": "SPA switch: chat → new chat → chat (AI Studio)",
+  "date": "2026-12-11",
+  "before": {
+    "chat": "synthetic PONG chat",
+    "badge": "0.1% контекста использовано",
+    "historiesForAistudio": 1,
+    "messages": 10
+  },
+  "emptyChat": {
+    "title": "Google AI Studio",
+    "badge": "Открыть панель порога контекста",
+    "runDisabled": true,
+    "newHistoryRecord": false
+  },
+  "afterSwitchBack": {
+    "title": "The Pong Response. | Google AI Studio",
+    "badge": "0.1% контекста использовано",
+    "historiesForAistudio": 1,
+    "messages": 10,
+    "roles": { "user": 5, "assistant": 5 }
+  },
+  "crossPlatform": {
+    "deepseek": 10,
+    "qwen": 373,
+    "gemini": 132,
+    "google_search": 4,
+    "chatgpt": 42,
+    "claude": 13
+  },
+  "checks": {
+    "noCrossChatContamination": true,
+    "noEmptyChatHistory": true,
+    "badgeRestoredWithoutReload": true,
+    "otherPlatformsUnchanged": true
+  },
+  "result": "PASS",
+  "note": "Aggregates only; no message text or chat titles other than the synthetic PONG chat.",
+  "capturedAt": "2026-12-11"
+}

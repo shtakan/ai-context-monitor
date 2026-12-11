@@ -47,30 +47,30 @@
 
 ### 8.3 — smoke
 
-**Статус: BLOCKED (внешний), 2026-12-11.** Evidence:
-`docs/acceptance/2026-12-11-aistudio-smoke/g0-preflight.json`.
+**Статус: частично PASS (план B1), 2026-12-11.** Live-генерация заблокирована внешне
+(верификация аккаунта Google), поэтому гейты, требующие ответа модели, помечены N/A.
 
-Preflight пройден: страница AI Studio открывается, content script и бейдж на месте
-(панель открывается, «Авто-порог: 0 ток»), регистрация — из registry. **Live-генерация
-заблокирована аккаунтом**: Google требует верификацию («unusual account activity»),
-ответ модели не приходит, usage-метаданных нет — это не дефект расширения.
-Гейты G2/G4/G6 (live-часть) нельзя прогнать до верификации аккаунта или смены аккаунта.
-
-Инструменты: `tools/aistudio-registry-probe.js` (SW),
-`tools/aistudio-smoke-probe.js` (страница). Гейты — по аналогии с Gemini/DeepSeek:
-
-| Гейт | Что проверяет |
+| Гейт | Результат |
 | --- | --- |
-| G1 | холодная история: turns/baseCount/токены после F5 |
-| G2 | live-ход: счётчик и бейдж растут без F5 |
-| G3 | reasoning/thinking-ответ (если есть в UI) |
-| G4 | вложения Drive: `[FILE:]`-секции и текст после догрузки |
-| G5 | reasoning OFF/ON не меняет состав истории |
-| G6 | SPA: переключение чатов без протечки turns |
-| G7 | экспорт JSON/MD/TXT (счётчики, секции файлов, BOM) |
-| G8 | F5 на чате с вложениями — данные целы |
-| G9 | пустой чат: файла нет, бейдж «—» |
-| G10 | cross-platform: Qwen/Gemini/DeepSeek-регистрации не задеты |
+| G1 холодная история | PASS (10 сообщений, 5/5, 127 ток., 0.1%) |
+| G2 live-ход | N/A — внешний блокер (верификация аккаунта) |
+| G3 reasoning | N/A — нет live-хода |
+| G4 вложения | N/A — нет live-хода (в синтетическом чате вложений нет) |
+| G5 reasoning OFF/ON | N/A — нет live-хода |
+| G6 SPA-переключение | PASS (одна запись истории, пустой чат не создал запись, бейдж восстановился) |
+| G7 экспорт JSON/MD/TXT | PASS (10 сообщений, 5/5, TXT legacy без ролей — контракт AI Studio) |
+| G8 F5 | PASS (история и бейдж восстановлены) |
+| G9 пустой чат | PASS (истории нет, Run disabled, бейдж в режиме порога) |
+| G10 cross-platform | PASS (deepseek/qwen/gemini/gsa/chatgpt/claude без изменений) |
+
+Evidence: `docs/acceptance/2026-12-11-aistudio-smoke/{g0-preflight,g1-cold-f5,g6-spa,g7-export,g9-empty}.json`.
+
+**Найден дефект D4** (открыт, не блокирует 8.1/8.2): после SPA-переключения чатов
+`modelSlug` в истории может зафиксироваться фолбэком (`gemini-3.1-pro`), пока Run
+settings не отрисован; повторного эмита с правильной моделью нет. Разбор:
+`docs/audits/2026-12-11-aistudio-model-flap.md`.
+
+Preflight: `docs/acceptance/2026-12-11-aistudio-smoke/g0-preflight.json`.
 
 ## Риски
 

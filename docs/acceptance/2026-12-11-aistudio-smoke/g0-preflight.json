@@ -24,6 +24,7 @@
   "conclusion": {
     "productDefect": false,
     "externalBlocker": true,
+    "secondAccount": "switched account: same unusual-activity verification requirement; Build applets additionally show a region restriction",
     "note": "Registry wiring and the in-page widget work on AI Studio. Live gates (G2/G4/G6 live part) cannot run until the account can generate."
   },
   "evidence": {

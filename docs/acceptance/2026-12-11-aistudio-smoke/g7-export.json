@@ -1,0 +1,48 @@
+{
+  "step": "G7",
+  "title": "Export JSON / MD / TXT (AI Studio)",
+  "date": "2026-12-11",
+  "chat": "synthetic PONG1..PONG4 + OK (5 turns), no attachments",
+  "files": {
+    "json": { "name": "ai-context-monitor-aistudio-Gemini-3.8-Flash-2026-12-11-22-07.json", "bytes": 1156 },
+    "md": { "name": "ai-context-monitor-aistudio-Gemini-3.8-Flash-2026-12-11-22-07.md", "bytes": 899 },
+    "txt": { "name": "ai-context-monitor-aistudio-Gemini-3.8-Flash-2026-12-11-22-07.txt", "bytes": 306 }
+  },
+  "json": {
+    "platform": "aistudio",
+    "messages": 10,
+    "roles": { "user": 5, "assistant": 5 },
+    "tokens": 136,
+    "limit": 128000,
+    "percent": 0.1,
+    "model": "Gemini 3.8 Flash",
+    "fileSections": 0,
+    "partialFlag": false,
+    "lowConfidenceFlag": false
+  },
+  "md": {
+    "headersUser": 5,
+    "headersAssistant": 5,
+    "legacyHeaders": true,
+    "qwenStyleHeaders": false
+  },
+  "txt": {
+    "bom": true,
+    "paragraphs": 10,
+    "fileMarkers": 0,
+    "roleMarkers": false,
+    "roleMarkersNote": "AI Studio is not in TXT_ROLE_MARKER_SITES: legacy contract (no USER:/ASSISTANT:)"
+  },
+  "checks": {
+    "jsonMessagesMatchTurns": true,
+    "rolesOrder": true,
+    "modelAndTokensPresent": true,
+    "mdReadable": true,
+    "txtBom": true,
+    "txtLegacyFormatByDesign": true,
+    "fileNameConvention": true
+  },
+  "result": "PASS",
+  "note": "Exports are synthetic (PONG chat) and kept in this folder for reproducibility.",
+  "capturedAt": "2026-12-11"
+}

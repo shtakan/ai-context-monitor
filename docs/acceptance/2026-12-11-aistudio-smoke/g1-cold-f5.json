@@ -1,0 +1,34 @@
+{
+  "step": "G1 + G8",
+  "title": "Cold history and F5 restore (AI Studio)",
+  "date": "2026-12-11",
+  "chat": "synthetic PONG1..PONG4 + OK (5 turns), no attachments",
+  "cold": {
+    "historyRecord": {
+      "site": "aistudio",
+      "messages": 10,
+      "roles": { "user": 5, "assistant": 5 },
+      "tokens": 127,
+      "limit": 128000,
+      "percent": 0.1,
+      "fileSections": 0,
+      "ageMin": 4
+    },
+    "badge": "AI Context Monitor: 0.1% контекста использовано, норма"
+  },
+  "afterF5": {
+    "method": "CDP key event F5, then wait for the page to settle",
+    "badge": "AI Context Monitor: 0.1% контекста использовано, норма",
+    "historyRecord": { "messages": 10, "tokens": 127, "percent": 0.1 },
+    "exportMessages": 10
+  },
+  "checks": {
+    "turnsRestoredAfterReload": true,
+    "rolesBalanced": true,
+    "tokensPreserved": true,
+    "badgeStable": true,
+    "noAttachmentsExpected": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

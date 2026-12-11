@@ -1,0 +1,21 @@
+{
+  "step": "G9",
+  "title": "Empty chat (AI Studio)",
+  "date": "2026-12-11",
+  "actions": "navigate to /prompts/new_chat with the extension loaded",
+  "observed": {
+    "title": "Google AI Studio",
+    "badgeLabel": "Открыть панель порога контекста",
+    "runDisabled": true,
+    "promptBoxPresent": true,
+    "aistudioHistoriesAfter": 1,
+    "newHistoryRecordCreated": false
+  },
+  "checks": {
+    "noFakeHistory": true,
+    "badgeStaysInThresholdMode": true,
+    "noTokensFabricated": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

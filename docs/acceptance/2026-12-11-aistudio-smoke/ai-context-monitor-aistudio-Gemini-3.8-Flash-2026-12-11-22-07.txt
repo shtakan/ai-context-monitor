@@ -1,0 +1,19 @@
+﻿TS-STAGE15-1: Reply with exactly PONG1 and nothing else.
+
+PONG1
+
+TS-STAGE15-2: Reply with exactly PONG2 and nothing else.
+
+PONG2
+
+TS-STAGE15-3: Reply with exactly PONG3 and nothing else.
+
+PONG3
+
+TS-STAGE15-4: Reply with exactly PONG4 and nothing else.
+
+PONG4
+
+TS-CHROME-COUNT: Reply with exactly OK.
+
+OK

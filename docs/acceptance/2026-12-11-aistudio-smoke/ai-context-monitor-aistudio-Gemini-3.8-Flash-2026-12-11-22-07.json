@@ -1,0 +1,57 @@
+{
+  "platform": "aistudio",
+  "model": "Gemini 3.8 Flash",
+  "exportedAt": "2026-12-11T17:07:35.411Z",
+  "tokens": 136,
+  "limit": 128000,
+  "percent": 0.1,
+  "modelWindow": 1048576,
+  "displayLimit": 128000,
+  "accountLimit": null,
+  "limitWarnings": [
+    "account-limit-unknown"
+  ],
+  "src": "server",
+  "messages": [
+    {
+      "role": "user",
+      "text": "TS-STAGE15-1: Reply with exactly PONG1 and nothing else."
+    },
+    {
+      "role": "assistant",
+      "text": "PONG1"
+    },
+    {
+      "role": "user",
+      "text": "TS-STAGE15-2: Reply with exactly PONG2 and nothing else."
+    },
+    {
+      "role": "assistant",
+      "text": "PONG2"
+    },
+    {
+      "role": "user",
+      "text": "TS-STAGE15-3: Reply with exactly PONG3 and nothing else."
+    },
+    {
+      "role": "assistant",
+      "text": "PONG3"
+    },
+    {
+      "role": "user",
+      "text": "TS-STAGE15-4: Reply with exactly PONG4 and nothing else."
+    },
+    {
+      "role": "assistant",
+      "text": "PONG4"
+    },
+    {
+      "role": "user",
+      "text": "TS-CHROME-COUNT: Reply with exactly OK."
+    },
+    {
+      "role": "assistant",
+      "text": "OK"
+    }
+  ]
+}
