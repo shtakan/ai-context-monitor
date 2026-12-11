@@ -7,7 +7,7 @@
     "adapters"
   ],
   "definition": "Молчаливый catch = тело после вырезания комментариев содержит только пробелы, ИЛИ ровно один no-op (void 0; / return; / continue; / break;). Комментарий-только тело тоже молчаливое (комментарии маскируются в пробелы).",
-  "totalEntries": 420,
+  "totalEntries": 419,
   "groups": [
     {
       "file": "core/content-qwen.ts",
@@ -130,9 +130,9 @@
       "file": "core/background.ts",
       "category": "debug-instrumentation",
       "lines": [
-        398,
-        1119,
-        1137
+        385,
+        1106,
+        1124
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: chrome.action.setBadgeText({ text: '', tabId: tabIdR }); debugLog('log',"
     },
@@ -140,7 +140,7 @@
       "file": "core/background.ts",
       "category": "defensive-assignment",
       "lines": [
-        964
+        951
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: errText = await response.text();"
     },
@@ -148,7 +148,7 @@
       "file": "core/background.ts",
       "category": "guard-clause",
       "lines": [
-        776
+        763
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: for (var k in (all || {})) { if (k.indexOf(AI_CM_FIRED_SESSION_PREFIX) ="
     },
@@ -162,10 +162,9 @@
         95,
         98,
         315,
-        327,
-        517,
-        593,
-        595
+        504,
+        580,
+        582
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: void chrome.runtime.lastError;"
     },

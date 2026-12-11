@@ -115,6 +115,26 @@
       "runAt": "document_start",
       "world": "MAIN",
       "allFrames": false
+    },
+    {
+      "id": "aistudio",
+      "label": "AI Studio",
+      "adapter": "aistudio-adapter",
+      "matches": [
+        "https://aistudio.google.com/*"
+      ],
+      "registrationId": "ai-cm-aistudio-intercept-v2",
+      "unregisterIds": [
+        "ai-cm-aistudio-intercept"
+      ],
+      "scripts": [
+        "utils/debug.js",
+        "core/aistudio-intercept.js",
+        "core/aistudio-files.js"
+      ],
+      "runAt": "document_start",
+      "world": "MAIN",
+      "allFrames": false
     }
   ]
 }

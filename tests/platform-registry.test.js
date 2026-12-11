@@ -85,6 +85,23 @@ describe('platform registry', () => {
     expect(deepseek.runAt).toBe('document_start');
   });
 
+  test('AI Studio-descriptor: classic cluster, 3 scripts, id v2', () => {
+    const report = runCheck();
+    const aistudio = report.descriptors.find((p) => p.id === 'aistudio');
+    expect(aistudio).toBeTruthy();
+    expect(aistudio.registrationId).toBe('ai-cm-aistudio-intercept-v2');
+    expect(aistudio.matches).toEqual(['https://aistudio.google.com/*']);
+    expect(aistudio.scripts).toEqual([
+      'utils/debug.js',
+      'core/aistudio-intercept.js',
+      'core/aistudio-files.js',
+    ]);
+    expect(aistudio.entry).toBeUndefined();
+    expect(aistudio.unregisterIds).toEqual(['ai-cm-aistudio-intercept']);
+    expect(aistudio.world).toBe('MAIN');
+    expect(aistudio.runAt).toBe('document_start');
+  });
+
   test('runtime-слой: descriptor → registration без ручного литерала', () => {
     const report = runCheck();
     const runtime = platformRuntimes(report.descriptors)[0];

@@ -319,22 +319,9 @@ async function ensureInterceptor() {
         ' (' + platform.registrationId + ') зарегистрирован (мир сайта, document_start)');
     }
 
-    // AI Studio: сетевой перехватчик истории ($rpc) + вложения (Drive API). Отдельный
-    // id: core/gemini/gemini-intercept здесь историю не разбирает. Порядок — ПОСЛЕ gemini.
-    // v2: js[] изменился (core/aistudio-files.js); MV3 не перезаписывает js[] под
-    // старым id — поэтому id -v2 и снятие -v1; модуль грузится ПОСЛЕ, bind ленивый (§8).
-    if (ids.indexOf('ai-cm-aistudio-intercept-v2') === -1) {
-      try { await chrome.scripting.unregisterContentScripts({ ids: ['ai-cm-aistudio-intercept'] }); } catch (eUnregAistudio) { }
-      await registerSafe('ai-cm-aistudio-intercept-v2', {
-        id: 'ai-cm-aistudio-intercept-v2',
-        matches: ['https://aistudio.google.com/*'],
-        js: ['utils/debug.js', 'core/aistudio-intercept.js', 'core/aistudio-files.js'],
-        runAt: 'document_start',
-        world: 'MAIN',
-        allFrames: false
-      });
-      debugLog('log', 'AI Context Monitor: перехватчик AI Studio (v2, история + вложения) зарегистрирован (мир сайта, document_start)');
-    }
+    // Перехватчик AI Studio: регистрация в core/platforms/registry.json (clean core 8.1).
+    // id -v2, 3 classic-скрипта (intercept + files; __bind без with), MAIN/document_start.
+    // Любая правка scripts[] требует нового registrationId.
   } catch (err) {
     console.warn('AI Context Monitor: не удалось зарегистрировать перехватчик:', err);
   }

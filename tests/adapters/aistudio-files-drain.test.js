@@ -340,12 +340,17 @@ describe('AI Studio: статические пины проводки', () => {
       .toContain("site === 'deepseek' || site === 'qwen' || site === 'aistudio'");
   });
 
-  test('background регистрирует модуль после перехватчика', () => {
-    const bg = read('core/background.ts');
-    expect(bg).toContain("'ai-cm-aistudio-intercept-v2'");
-    expect(bg).toContain("unregisterContentScripts({ ids: ['ai-cm-aistudio-intercept'] })");
-    expect(bg).toContain("'core/aistudio-files.js'");
-    expect(bg.indexOf("'core/aistudio-intercept.js'")).toBeLessThan(bg.indexOf("'core/aistudio-files.js'"));
+  test('registry регистрирует модуль после перехватчика', () => {
+    // 8.1: регистрация в core/platforms/registry.json (SSOT).
+    const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'core', 'platforms', 'registry.json'), 'utf8'));
+    const as = reg.platforms.find((p) => p.id === 'aistudio');
+    expect(as).toBeTruthy();
+    expect(as.registrationId).toBe('ai-cm-aistudio-intercept-v2');
+    expect(as.unregisterIds).toEqual(['ai-cm-aistudio-intercept']);
+    const iIntercept = as.scripts.indexOf('core/aistudio-intercept.js');
+    const iFiles = as.scripts.indexOf('core/aistudio-files.js');
+    expect(iIntercept).toBeGreaterThanOrEqual(0);
+    expect(iFiles).toBeGreaterThan(iIntercept);
   });
 
   test('адаптер дописывает секции после _cleanText (оба пути)', () => {
