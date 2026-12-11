@@ -39,12 +39,21 @@
   });
   var q = qwen.length === 1 ? qwen[0] : null;
   var contentScripts = manifest.content_scripts || [];
-  var hasQwenAdapter = contentScripts.some(function (cs) {
-    return (cs.js || []).indexOf('adapters/qwen-adapter.ts') !== -1;
+  // Installed manifest bundles the content side into a single content.js; source
+  // paths like adapters/qwen-adapter.ts never appear there. Check the bundle itself.
+  var hasContentBundle = contentScripts.some(function (cs) {
+    return (cs.js || []).indexOf('content.js') !== -1;
   });
-  var hasContentEntry = contentScripts.some(function (cs) {
-    return (cs.js || []).indexOf('core/content.ts') !== -1;
-  });
+  var bundleHasQwen = false;
+  var bundleError = null;
+  try {
+    var resp = await fetch(chrome.runtime.getURL('content.js'));
+    var bundleText = await resp.text();
+    bundleHasQwen = bundleText.indexOf('QwenAdapter') !== -1 &&
+      bundleText.indexOf('chat.qwen.ai') !== -1;
+  } catch (eBundle) {
+    bundleError = String(eBundle && eBundle.message || eBundle);
+  }
 
   var checks = {
     manifestIs247: manifest.version === '2.4.7',
@@ -58,8 +67,8 @@
     oldQwenIdsAbsent: OLD_QWEN_IDS.every(function (id) {
       return !list.some(function (s) { return s.id === id; });
     }),
-    qwenAdapterInContentScripts: hasQwenAdapter,
-    contentEntryInContentScripts: hasContentEntry,
+    contentBundlePresent: hasContentBundle,
+    contentBundleHasQwen: bundleHasQwen,
     registrationReadOk: error === null
   };
   var allPassed = Object.keys(checks).every(function (key) {
@@ -71,6 +80,7 @@
     at: new Date().toISOString(),
     version: manifest.version,
     error: error,
+    bundleError: bundleError,
     checks: checks,
     allPassed: allPassed,
     qwen: q ? {
