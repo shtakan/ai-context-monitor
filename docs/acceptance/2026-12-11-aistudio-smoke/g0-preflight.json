@@ -1,0 +1,34 @@
+{
+  "step": "8.3",
+  "title": "AI Studio smoke preflight",
+  "date": "2026-12-11",
+  "version": "2.4.7",
+  "checks": {
+    "pageLoads": true,
+    "contentScriptPresent": true,
+    "badgeVisible": true,
+    "badgePanelOpens": true,
+    "autoThresholdLabel": "Авто-порог: 0 ток (= 100% в поле)",
+    "registrationFromRegistry": true
+  },
+  "liveAttempt": {
+    "prompt": "Synthetic AI CM test 8.3: reply with the single word ok",
+    "uiAcceptedPrompt": true,
+    "uiShowsPromptTokens": 16,
+    "modelResponse": "blocked",
+    "blockedBy": "Google account verification (aistudio.google.com/verify-account)",
+    "message": "Failed to generate content, due to unusual account activity. Account verification required to restore access.",
+    "extensionTokenCount": 0,
+    "extensionTokenCountReason": "no usage metadata: generation refused before the model call"
+  },
+  "conclusion": {
+    "productDefect": false,
+    "externalBlocker": true,
+    "note": "Registry wiring and the in-page widget work on AI Studio. Live gates (G2/G4/G6 live part) cannot run until the account can generate."
+  },
+  "evidence": {
+    "registryProbe": "docs/acceptance/2026-12-11-aistudio-registry/p0-registry.json"
+  },
+  "result": "BLOCKED (external)",
+  "capturedAt": "2026-12-11"
+}

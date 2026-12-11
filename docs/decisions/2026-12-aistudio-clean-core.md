@@ -16,7 +16,9 @@
 
 ### 8.1 — SSOT + wiring
 
-**Статус: PASS 2026-12-11** (commit `59f7510`).
+**Статус: PASS 2026-12-11** (commit `59f7510`). Evidence:
+`docs/acceptance/2026-12-11-aistudio-registry/p0-registry.json` — SW-проба
+`allPassed: true`, id v2, 3 скрипта в порядке, старый id снят, Qwen/Gemini/DeepSeek целы.
 
 - `aistudio` добавлен в `core/platforms/registry.json` (scripts 3, id v2,
   `unregisterIds: ['ai-cm-aistudio-intercept']`, без `entry`).
@@ -45,7 +47,16 @@
 
 ### 8.3 — smoke
 
-**Статус: PENDING.** Инструменты: `tools/aistudio-registry-probe.js` (SW),
+**Статус: BLOCKED (внешний), 2026-12-11.** Evidence:
+`docs/acceptance/2026-12-11-aistudio-smoke/g0-preflight.json`.
+
+Preflight пройден: страница AI Studio открывается, content script и бейдж на месте
+(панель открывается, «Авто-порог: 0 ток»), регистрация — из registry. **Live-генерация
+заблокирована аккаунтом**: Google требует верификацию («unusual account activity»),
+ответ модели не приходит, usage-метаданных нет — это не дефект расширения.
+Гейты G2/G4/G6 (live-часть) нельзя прогнать до верификации аккаунта или смены аккаунта.
+
+Инструменты: `tools/aistudio-registry-probe.js` (SW),
 `tools/aistudio-smoke-probe.js` (страница). Гейты — по аналогии с Gemini/DeepSeek:
 
 | Гейт | Что проверяет |

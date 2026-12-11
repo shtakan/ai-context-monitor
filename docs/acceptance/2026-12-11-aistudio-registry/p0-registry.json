@@ -1,0 +1,59 @@
+{
+  "step": "8.1/8.2",
+  "title": "AI Studio registry SSOT + cluster move",
+  "date": "2026-12-11",
+  "version": "2.4.7",
+  "activation": "extension reloaded from a clean dist build (build:prod) so the registry branch registered the platform",
+  "changes": [
+    "core/platforms/registry.json: aistudio descriptor (id v2, 3 classic scripts, no bundle entry, unregister legacy v1)",
+    "core/background.ts: hardcoded AI Studio block removed; registry loop registers it",
+    "core/aistudio/{intercept,files,dualrun}.ts: cluster moved from core/aistudio-*.ts; scripts[] updated, registrationId unchanged",
+    "architecture-lint: AI Studio removed from flat-grandfathered",
+    "tests/whitelists repinned"
+  ],
+  "probe": {
+    "schema": "ai-cm/aistudio-registry-probe@1",
+    "at": "2026-12-11T16:24:42.602Z",
+    "allPassed": true,
+    "checks": {
+      "singleRegistration": true,
+      "idV2": true,
+      "matchesAistudio": true,
+      "scriptsExactOrder": true,
+      "worldMain": true,
+      "runAtDocumentStart": true,
+      "allFramesFalse": true,
+      "oldAistudioIdsAbsent": true,
+      "qwenV5Intact": true,
+      "geminiV21Intact": true,
+      "deepseekV13Intact": true
+    },
+    "aistudio": {
+      "id": "ai-cm-aistudio-intercept-v2",
+      "scripts": [
+        "utils/debug.js",
+        "core/aistudio/intercept.js",
+        "core/aistudio/files.js"
+      ],
+      "world": "MAIN",
+      "runAt": "document_start",
+      "allFrames": false
+    },
+    "candidates": [
+      "ai-cm-aistudio-intercept-v2"
+    ],
+    "allIds": [
+      "ai-cm-pdf-bytes-v1",
+      "ai-cm-page-intercept",
+      "ai-cm-claude-intercept",
+      "ai-cm-perplexity-intercept",
+      "ai-cm-google-search-intercept",
+      "ai-cm-qwen-intercept-v5",
+      "ai-cm-gemini-intercept-v21",
+      "ai-cm-deepseek-intercept-v13",
+      "ai-cm-aistudio-intercept-v2"
+    ]
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}
