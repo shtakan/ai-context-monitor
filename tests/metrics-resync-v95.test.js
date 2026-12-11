@@ -55,6 +55,7 @@ function sliceFunction(src, name) {
 function runResync(over) {
   const logs = [];
   const sent = [];
+  const historyWrites = [];
   let snapshotCalls = 0;
   const ctx = {
     baseSeen: true,
@@ -68,6 +69,8 @@ function runResync(over) {
       return over.msgs;
     },
     processAndSend: function () { sent.push(1); },
+    // D5: ресинк обязан сам зафиксировать срез (на холодном пути Claude записи ещё нет).
+    aiCmWriteCurrentHistory: function () { historyWrites.push(1); },
     aiCmDiagLine: function () { },
     debugLog: function (lvl, msg) { logs.push(String(msg)); },
     swallowSoft: function () { }
@@ -77,7 +80,7 @@ function runResync(over) {
     sliceFunction(RESYNC, 'aiCmResyncMetricsAfterFlush');
   const fn = new Function('ctx', 'with (ctx) { ' + body + '\n return aiCmResyncMetricsAfterFlush; }')(ctx);
   const ret = fn(over.cid === undefined ? CID : over.cid, over.reason || 'loader-stop');
-  return { ctx, logs, sent, ret, snapshotCalls };
+  return { ctx, logs, sent, ret, snapshotCalls, historyWrites };
 }
 
 function msgs(n) {
@@ -96,6 +99,7 @@ describe('v95 metrics-resync: pct/histKey по финальному срезу',
     expect(r.ctx.lastHistoryWroteKey).toBe('120|' + r.ctx.baseText.length);
     expect(r.ctx.lastHistoryWroteKey).not.toBe('101|6');
     expect(r.sent).toHaveLength(1); // processAndSend → пересчёт pct и бейджа
+    expect(r.historyWrites).toHaveLength(1); // D5: срез сразу записан, а не только помечен ключом
     expect(r.logs.join('\n')).toContain('metrics-resync');
     expect(r.logs.join('\n')).toContain('msgs=101->120');
   });
@@ -107,6 +111,7 @@ describe('v95 metrics-resync: pct/histKey по финальному срезу',
     expect(r.ret).toBe(false);
     expect(r.ctx.baseCount).toBe(101);
     expect(r.sent).toEqual([]);
+    expect(r.historyWrites).toEqual([]);
     expect(r.logs.join('\n')).toContain('metrics-resync skip reason=same');
   });
 

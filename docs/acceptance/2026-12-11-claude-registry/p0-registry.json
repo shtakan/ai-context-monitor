@@ -1,0 +1,54 @@
+{
+  "step": "9.1/9.2",
+  "title": "Claude registry SSOT + cluster move",
+  "date": "2026-12-11",
+  "version": "2.4.7",
+  "activation": "extension reloaded from a fresh build so the registry branch registered the platform",
+  "changes": [
+    "core/platforms/registry.json: claude descriptor (id v2, debug + bundled intercept, entry core/claude/intercept.ts, unregister legacy v1)",
+    "core/background.ts: hardcoded Claude block removed; registry loop registers it",
+    "core/claude/intercept.ts: cluster moved from core/claude-intercept.ts; entry moved out of MAIN_INTERCEPTS",
+    "architecture-lint: Claude removed from flat-grandfathered",
+    "tests/whitelists repinned"
+  ],
+  "probe": {
+    "schema": "ai-cm/claude-registry-probe@1",
+    "at": "2026-12-11T18:47:58.196Z",
+    "allPassed": true,
+    "checks": {
+      "singleRegistration": true,
+      "idV2": true,
+      "matchesClaude": true,
+      "scriptsExactOrder": true,
+      "worldMain": true,
+      "runAtDocumentStart": true,
+      "allFramesFalse": true,
+      "qwenV5Intact": true,
+      "geminiV21Intact": true,
+      "deepseekV13Intact": true,
+      "aistudioV2Intact": true
+    },
+    "claude": {
+      "id": "ai-cm-claude-intercept-v2",
+      "matches": ["https://claude.ai/*"],
+      "scripts": ["utils/debug.js", "core/claude/intercept.js"],
+      "world": "MAIN",
+      "runAt": "document_start",
+      "allFrames": false
+    },
+    "candidates": ["ai-cm-claude-intercept-v2"],
+    "allIds": [
+      "ai-cm-pdf-bytes-v1",
+      "ai-cm-page-intercept",
+      "ai-cm-perplexity-intercept",
+      "ai-cm-google-search-intercept",
+      "ai-cm-qwen-intercept-v5",
+      "ai-cm-gemini-intercept-v21",
+      "ai-cm-deepseek-intercept-v13",
+      "ai-cm-aistudio-intercept-v2",
+      "ai-cm-claude-intercept-v2"
+    ]
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

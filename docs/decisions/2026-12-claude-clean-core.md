@@ -15,13 +15,19 @@
 
 ### 9.1 — SSOT + wiring
 
-- `claude` добавлен в `core/platforms/registry.json`: id v1, 2 скрипта,
-  `unregisterIds: []`.
+**Статус: PASS 2026-12-11.** Evidence: `docs/acceptance/2026-12-11-claude-registry/p0-registry.json`
+— SW-проба `allPassed: true`, id v2, 2 скрипта, v1 снят, Qwen/Gemini/DeepSeek/AI Studio целы.
+
+- `claude` добавлен в `core/platforms/registry.json`: id v2, 2 скрипта,
+  `unregisterIds: ['ai-cm-claude-intercept']`.
 - Ручной блок регистрации удалён из `core/background.ts`; регистрация — общим циклом.
 - `platform-registry.test.js` — дескриптор Claude; `qwen-provider-wiring.test.js` R-пин
   сокращён до пяти оставшихся hardcoded-регистраций.
 
 ### 9.2 — перенос кластера
+
+**Статус: PASS 2026-12-11** (commit `8b70c50`, id bump `f0d58c2`). Evidence — та же
+SW-проба: `scripts = ['utils/debug.js','core/claude/intercept.js']`.
 
 - `core/claude-intercept.ts` → `core/claude/intercept.ts`; относительные импорты
   пересчитаны (`../../utils/…`).
