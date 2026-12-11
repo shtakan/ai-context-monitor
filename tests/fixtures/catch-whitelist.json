@@ -674,7 +674,7 @@
       "file": "core/deepseek/deepseek-net.js",
       "category": "debug-instrumentation",
       "lines": [
-        233
+        235
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (this.__aiCmDs && this.__aiCmDs.headers) { this.__aiCmDs.headers[name"
     },

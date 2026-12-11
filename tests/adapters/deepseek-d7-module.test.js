@@ -96,7 +96,7 @@ const MOVED_BLOCKS = [
     name: 'fetch-хук', zone: 'bind',
     start: '  if (typeof originalFetch === \'function\') {',
     end: '  if (originalXHROpen && originalXHRSend) {',
-    sha: '772370bdda10fce05b33185926854cf4d660bb98e7d3a482c8e58d67d0fa09cd'
+    sha: 'e405928a43c6662b23e803f64fe52815d2c24b3a642a04aa4d805113bb8733c1'
   },
   {
     name: 'СЕКЦИЯ 12 (заголовок)', zone: 'pure',
@@ -112,7 +112,7 @@ const MOVED_BLOCKS = [
     name: 'XHR-хук', zone: 'bind',
     start: '  if (originalXHROpen && originalXHRSend) {',
     end: '    }\n  }\n  Fn.__bind = __bind;',
-    sha: 'a56a017c3c36c2e2bd6f3219d56a8a905d8e32486357cca481fbf1797f56ee40'
+    sha: '9f164174161e9a0a4234a6aedecbd6da3e0509abea0f83e5493ae99ed8ce2232'
   }
 ];
 

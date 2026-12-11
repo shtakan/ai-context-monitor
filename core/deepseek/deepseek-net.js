@@ -119,14 +119,7 @@
             completionConvId = payload.chat_session_id || '';
             // D3: вложения есть — после конца потока дозапросим историю.
             var liveRefIds = Array.isArray(payload.ref_file_ids) ? payload.ref_file_ids : [];
-            if (liveRefIds.length && completionConvId) {
-              pendingFileConvId = completionConvId;
-              if (pendingFileTimer) { clearTimeout(pendingFileTimer); pendingFileTimer = null; }
-              pendingFileTimer = setTimeout(function () {
-                try { refetchAfterLiveFiles(); } catch (eLiveTimer) { swallowSoft(eLiveTimer, 'deepseek:live-files-timer'); }
-              }, 20000);
-              if (diagOn()) diagMark('live-files-pending', { conv: String(completionConvId).slice(0, 8), files: liveRefIds.length });
-            }
+            if (liveRefIds.length) armLiveFilesRefetch(completionConvId, liveRefIds.length);
           }
         } catch (e) { swallowSoft(e, 'deepseek:fetch-completion-body'); }
       }
@@ -200,6 +193,15 @@
   }
 
   // D3: дозапрос истории после завершения потока при live-вложениях (ref_file_ids).
+  function armLiveFilesRefetch(convId, refCount) {
+    if (!convId || !refCount) return;
+    pendingFileConvId = convId;
+    if (pendingFileTimer) { clearTimeout(pendingFileTimer); pendingFileTimer = null; }
+    pendingFileTimer = setTimeout(function () {
+      try { refetchAfterLiveFiles(); } catch (eLiveTimer) { if (typeof swallowSoft === 'function') swallowSoft(eLiveTimer, 'deepseek:live-files-timer'); }
+    }, 20000);
+    try { if (typeof diagOn === 'function' && diagOn() && typeof diagMark === 'function') diagMark('live-files-pending', { conv: String(convId).slice(0, 8), files: refCount }); } catch (eLiveDiag) { if (typeof swallowSoft === 'function') swallowSoft(eLiveDiag, 'deepseek:live-files-diag'); }
+  }
   function refetchAfterLiveFiles() {
     var conv = pendingFileConvId;
     pendingFileConvId = '';
@@ -276,6 +278,9 @@
             sseUserPrompt = payload.prompt || '';
             sseParentMessageId = payload.parent_message_id || null;
             sseThinkingEnabled = payload.thinking_enabled;
+            // D3: completions могут идти через XHR — тот же live-детект вложений.
+            var xhrRefIds = Array.isArray(payload.ref_file_ids) ? payload.ref_file_ids : [];
+            if (xhrRefIds.length) armLiveFilesRefetch(info.completionConvId, xhrRefIds.length);
           }
         } catch (e) { swallowSoft(e, 'deepseek:xhr-send'); }
       }
