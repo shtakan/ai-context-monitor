@@ -41,7 +41,7 @@
 
   var checks = {
     singleRegistration: gem.length === 1,
-    idV20: !!g && g.id === 'ai-cm-gemini-intercept-v21',
+    idV21: !!g && g.id === 'ai-cm-gemini-intercept-v21',
     matchesGemini: !!g && (g.matches || []).indexOf('https://gemini.google.com/*') !== -1,
     matchesAistudio: !!g && (g.matches || []).indexOf('https://aistudio.google.com/*') !== -1,
     scriptsExactOrder: !!g && JSON.stringify(g.js) === JSON.stringify(EXPECTED),

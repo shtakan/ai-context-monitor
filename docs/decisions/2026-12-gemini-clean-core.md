@@ -42,6 +42,15 @@
 
 ### 6.2 — перенос кластера
 
+**Статус: PASS 2026-12-11** (commit `1aff615`). Evidence:
+`docs/acceptance/2026-12-11-gemini-registry/p1-move-v21.json`.
+
+- 17 файлов перенесены в `core/gemini/` (имена сохранены);
+- `scripts[]` → `core/gemini/gemini-*.js`, id `v20 → v21` (v20 в `unregisterIds`);
+- архитектурный lint: Gemini убран из flat-grandfathered, 0 нарушений;
+- SW probe: v21, 22 скрипта в точном порядке, старые id сняты, Qwen цел;
+- Gemini после F5: виджет 38.7%, live-источник.
+
 - `core/gemini-*.js` → `core/gemini/` (по образцу `core/qwen/`), обновить `scripts[]`.
 - Смена путей в `js[]` требует бампа id (MV3 не перечитывает `js[]` под старым id):
   v20 → v21, v20 в `unregisterIds`.

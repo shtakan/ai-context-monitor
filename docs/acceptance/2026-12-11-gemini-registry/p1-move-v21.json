@@ -1,0 +1,54 @@
+{
+  "step": "6.2",
+  "title": "Gemini cluster moved into core/gemini/",
+  "date": "2026-12-11",
+  "commit": "1aff615",
+  "changes": [
+    "17 files moved: core/gemini-*.js|ts -> core/gemini/gemini-*.js|ts",
+    "registry scripts[] updated to core/gemini/gemini-*.js",
+    "registrationId bumped v20 -> v21 (MV3 does not re-read js[] under the same id); v20 added to unregisterIds",
+    "architecture-lint: gemini flats removed from PLATFORM_FLAT_GRANDFATHERED",
+    "path references rewritten in product/tests/tools (149 files, then normalized to core/gemini/gemini-*)"
+  ],
+  "probe": {
+    "schema": "ai-cm/gemini-registry-probe@1",
+    "allPassed": true,
+    "version": "2.4.7",
+    "checks": {
+      "singleRegistration": true,
+      "idV21": true,
+      "matchesGemini": true,
+      "matchesAistudio": true,
+      "scriptsExactOrder": true,
+      "worldMain": true,
+      "runAtDocumentStart": true,
+      "allFramesFalse": true,
+      "oldGeminiIdsAbsent": true,
+      "qwenV5Intact": true
+    },
+    "gemini": {
+      "id": "ai-cm-gemini-intercept-v21",
+      "scripts": 22,
+      "world": "MAIN",
+      "runAt": "document_start",
+      "allFrames": false
+    }
+  },
+  "pageCheck": {
+    "after": "Gemini F5",
+    "widget": "38.7%",
+    "model": "Gemini 3.6 Flash Расширенная",
+    "tokens": 49549,
+    "source": "live (сеть/DOM)",
+    "attachments": "2 064 tokens (2 files)"
+  },
+  "gates": {
+    "jest": "344 suites / 5134 passed",
+    "tscStrict": "clean",
+    "architectureLint": "0 violations",
+    "genCheck": "OK",
+    "build": "53 js files (5 bundles + 48 runtime-registered)"
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}
