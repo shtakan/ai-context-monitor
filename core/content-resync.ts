@@ -16,9 +16,6 @@
  *   - выросший сырой счётчик при том же histKey снимает ключ (resync-raw).
  */
 
-// D5: общий classic-скоуп content-скрипта (export-manager.ts объявляет функцию раньше).
-declare function aiCmWriteCurrentHistory(): void;
-
 interface AiCmResyncDecisionInput {
   /** Число сообщений в финальном срезе. */
   finalCount: number;
@@ -185,15 +182,12 @@ function aiCmResyncMetricsAfterFlush(cid: string, reason?: string): boolean {
     // v96 (баг 34.6%): сырой счётчик вырос, а дедуп вернул ПРЕЖНИЙ срез (histKey совпал) —
     // ключ СНИМАЕМ, чтобы следующий processAndSend не отсеялся дедупом histKey и пересчитал
     // метрики. Для нормального роста ключ обновляется как раньше (лишней записи истории нет).
-    lastHistoryWroteKey = (decision.rawUnchanged || !decision.keyRepeated) ? newKey : null;
-    // D5 (2026-12-12): ключ выше означает «срез записан», но на холодном пути Claude
-    // (снимок → resync → первый processAndSend) записи ещё не было: dedup сравнивал ключ
-    // с только что выставленным и пропускал единственную запись — в storage оставался
-    // старый чат. Поэтому фиксируем срез сразу, не полагаясь на следующий processAndSend.
-    // typeof-гард: срез-песочницы tests/metrics-resync-v95 не включают export-manager.
-    try {
-      if (typeof aiCmWriteCurrentHistory === 'function') aiCmWriteCurrentHistory();
-    } catch (eWh) { swallowSoft(eWh, 'content:metrics-resync-history-write'); }
+    // D5 (2026-12-12): на холодном пути Claude (снимок → resync → первый processAndSend)
+    // записи ещё НЕ было, а прежняя строка уже выставляла newKey — следующий processAndSend
+    // видел histKey == lastHistoryWroteKey и навсегда пропускал запись (в storage оставался
+    // старый чат). Снимаем ключ всегда: следующий processAndSend запишет срез уже с
+    // посчитанными токенами/моделью (direct-write до метрик давал tokens=0/model="").
+    lastHistoryWroteKey = null;
     if (rawKnown) aiCmNetRawCountUsed = rawCount;
     debugLog('log', '[AI CM][export] metrics-resync reason=' + (reason || '(none)') + ' convId=' + cid +
       ' msgs=' + prevCount + '->' + msgs.length + ' histKey=' + newKey +

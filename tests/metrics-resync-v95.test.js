@@ -96,10 +96,10 @@ describe('v95 metrics-resync: pct/histKey по финальному срезу',
     expect(r.ctx.baseCount).toBe(120);
     expect(r.ctx.lastBaseTexts).toHaveLength(120);
     expect(r.ctx.lastBaseTexts[119]).toBe('m119');
-    expect(r.ctx.lastHistoryWroteKey).toBe('120|' + r.ctx.baseText.length);
-    expect(r.ctx.lastHistoryWroteKey).not.toBe('101|6');
     expect(r.sent).toHaveLength(1); // processAndSend → пересчёт pct и бейджа
-    expect(r.historyWrites).toHaveLength(1); // D5: срез сразу записан, а не только помечен ключом
+    // D5: ключ снят, чтобы следующий processAndSend записал срез с метриками
+    // (прямая запись здесь давала tokens=0/model="").
+    expect(r.ctx.lastHistoryWroteKey).toBeNull();
     expect(r.logs.join('\n')).toContain('metrics-resync');
     expect(r.logs.join('\n')).toContain('msgs=101->120');
   });
@@ -193,14 +193,15 @@ describe('v95 metrics-resync: pct/histKey по финальному срезу',
     expect(r.logs.join('\n')).toContain('metrics-resync skip reason=same');
   });
 
-  test('R8: сырой счётчик вырос И срез реально дорос — ключ обновляется, лишней записи нет', () => {
+  test('R8: сырой счётчик вырос И срез реально дорос — ключ снимается, запись делает publish', () => {
     const r = runResync({
       msgs: msgs(120),
       ctx: { aiCmNetRawCount: 120, aiCmNetRawCountUsed: 101 }
     });
     expect(r.ret).toBe(true);
     expect(r.ctx.baseCount).toBe(120);
-    expect(r.ctx.lastHistoryWroteKey).toBe('120|' + r.ctx.baseText.length); // НЕ null
+    // D5: ключ снят всегда — следующий processAndSend запишет срез с метриками.
+    expect(r.ctx.lastHistoryWroteKey).toBeNull();
     expect(r.ctx.aiCmNetRawCountUsed).toBe(120);
     expect(r.sent).toHaveLength(1);
   });
