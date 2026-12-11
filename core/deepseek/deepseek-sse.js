@@ -588,6 +588,11 @@
   function finishSseStream() {
     if (sseRequestMessageId && sseResponseMessageId) finalizeRealtimeTurn();
     diagMark('sse-finish', {});   // O-18 (ИЗМЕРЕНИЕ)
+    // D3: сигнал конца потока — net-слой по нему дозапрашивает историю, если
+    // completion-запрос нёс ref_file_ids (live-вложения иначе не попадают в files).
+    try {
+      window.dispatchEvent(new CustomEvent('ai-cm-deepseek-sse-finished'));
+    } catch (eFin) { swallowSoft(eFin, 'deepseek:sse-finished-dispatch'); }
   }
 
   // v10 (O-16): синхронный мост ISOLATED → MAIN (тот же приём, что у Gemini-моста

@@ -166,7 +166,7 @@ const MOVED_BLOCKS = [
     // Step E.2c-B2b-2 (swallowSoft): те же два catch переведены на канал B —
     // `swallowSoft(e, 'deepseek:parseSSELines')` / `swallowSoft(eFlush, 'deepseek:streamFlushBridge')`;
     // pin пересчитан по новой версии.
-    sha: 'b3960c8aac8f8793e11b80071df4161a665d8baaf08323d38c1f0176d05f2362'
+    sha: '4635e0b8531c35494c8fcf18598acb54280a70e2378e99d64c4161084ca83fde'
   },
   {
     name: 'спан 10 (1065-1136) parseSSE + consumeSseResponse', zone: 'bind',
@@ -742,7 +742,7 @@ describe('Step D.9: core/deepseek/deepseek-sse.js — контракт моду�
     // 2026-12-10 console-hygiene: локальный гейт aiCmDsCoreLog в ядре — +9 строк.
     expect(KERNEL_SRC.split('\n').length).toBe(1227);
     expect(KERNEL_SRC.split('\n').length).toBeLessThan(1700);
-    expect(MODULE_SRC.trimEnd().split('\n').length).toBe(702);
+    expect(MODULE_SRC.trimEnd().split('\n').length).toBe(707);
     expect(MODULE_SRC.trimEnd().split('\n').length).toBeGreaterThan(600);
 
     // модуль: UTF-8 без BOM, LF, хвостовой \n; каркас и гард повторной загрузки

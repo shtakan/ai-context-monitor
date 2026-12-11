@@ -674,7 +674,7 @@
       "file": "core/deepseek/deepseek-net.js",
       "category": "debug-instrumentation",
       "lines": [
-        196
+        233
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (this.__aiCmDs && this.__aiCmDs.headers) { this.__aiCmDs.headers[name"
     },
@@ -722,7 +722,7 @@
       "file": "core/deepseek/deepseek-sse.js",
       "category": "best-effort-guard",
       "lines": [
-        661
+        666
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: reader.cancel();"
     },
@@ -731,8 +731,8 @@
       "category": "event-guard",
       "lines": [
         163,
-        602,
-        612
+        607,
+        617
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: var snap = streamStateSnapshot(); snap.reason = reason || ''; window.dis"
     },

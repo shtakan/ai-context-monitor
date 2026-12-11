@@ -70,6 +70,11 @@
   // Зависимости ядра. Заполняется один раз через __bind(...) из core/deepseek/deepseek-intercept.js.
   var D = null;
   var Fn = {};
+  // D3: live-вложения. Completion-запрос несёт ref_file_ids, но имена/signed_path и
+  // id сообщения появляются только в history. После конца SSE дозапрашиваем историю —
+  // ingest разложит FILE-фрагменты в files-модуль (как при F5, без перезагрузки).
+  var pendingFileConvId = '';
+  var pendingFileTimer = null;
 
   // ---- PURE-зона: байтовые заголовки СЕКЦИЙ 11 и 12 (тела K9 читают состояние ядра) ----
   // ===== СЕКЦИЯ 11: ПЕРЕХВАТ FETCH (v5: тихий catch + устранение висячих Promise.reject) =====
@@ -112,6 +117,16 @@
             sseParentMessageId = payload.parent_message_id || null;
             sseThinkingEnabled = payload.thinking_enabled;        // сохраняем для getModelSlug
             completionConvId = payload.chat_session_id || '';
+            // D3: вложения есть — после конца потока дозапросим историю.
+            var liveRefIds = Array.isArray(payload.ref_file_ids) ? payload.ref_file_ids : [];
+            if (liveRefIds.length && completionConvId) {
+              pendingFileConvId = completionConvId;
+              if (pendingFileTimer) { clearTimeout(pendingFileTimer); pendingFileTimer = null; }
+              pendingFileTimer = setTimeout(function () {
+                try { refetchAfterLiveFiles(); } catch (eLiveTimer) { swallowSoft(eLiveTimer, 'deepseek:live-files-timer'); }
+              }, 20000);
+              if (diagOn()) diagMark('live-files-pending', { conv: String(completionConvId).slice(0, 8), files: liveRefIds.length });
+            }
           }
         } catch (e) { swallowSoft(e, 'deepseek:fetch-completion-body'); }
       }
@@ -183,6 +198,28 @@
       return promise;
     };
   }
+
+  // D3: дозапрос истории после завершения потока при live-вложениях (ref_file_ids).
+  function refetchAfterLiveFiles() {
+    var conv = pendingFileConvId;
+    pendingFileConvId = '';
+    if (pendingFileTimer) { clearTimeout(pendingFileTimer); pendingFileTimer = null; }
+    if (!conv || conv !== currentConvId) return;
+    try {
+      if (typeof diagMark === 'function') diagMark('live-files-refetch', { conv: String(conv).slice(0, 8) });
+      refetchFullHistory(lastHistoryUrl, lastAuthHeaders, conv);
+    } catch (eLiveRefetch) { swallowSoft(eLiveRefetch, 'deepseek:live-files-refetch'); }
+  }
+  try {
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('ai-cm-deepseek-sse-finished', function () {
+        if (!pendingFileConvId) return;
+        setTimeout(function () {
+          try { refetchAfterLiveFiles(); } catch (eLiveFin) { if (typeof swallowSoft === 'function') swallowSoft(eLiveFin, 'deepseek:live-files-finish'); }
+        }, 300);
+      });
+    }
+  } catch (eLiveBind) { if (typeof swallowSoft === 'function') swallowSoft(eLiveBind, 'deepseek:live-files-bind'); }
 
   if (originalXHROpen && originalXHRSend) {
     // Обёртка setRequestHeader — копим заголовки для повторного запроса при MERGE

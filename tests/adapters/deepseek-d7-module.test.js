@@ -91,10 +91,12 @@ const MOVED_BLOCKS = [
     // стали диагностируемыми (`swallow(e, 'deepseek:fetch-*')`); прочие строки блока — байт-в-байт.
     // Step E.2c-B2b-1 (swallowSoft): те же 5 вызовов переведены на канал B
     // (`swallowSoft(e, 'deepseek:fetch-*')`), pin пересчитан по новой версии.
+    // D3 (2026-12-11): в fetch-хук добавлены ref_file_ids-детект и дозапрос истории
+    // после SSE-finish; pin пересчитан по новой версии.
     name: 'fetch-хук', zone: 'bind',
     start: '  if (typeof originalFetch === \'function\') {',
     end: '  if (originalXHROpen && originalXHRSend) {',
-    sha: 'e1555ec4582901d28a86e5a32a7fc70cab11b86d557c2f90688c07498ddb970f'
+    sha: '772370bdda10fce05b33185926854cf4d660bb98e7d3a482c8e58d67d0fa09cd'
   },
   {
     name: 'СЕКЦИЯ 12 (заголовок)', zone: 'pure',
@@ -632,5 +634,16 @@ describe('Step D.7: core/deepseek/deepseek-net.js — контракт моду�
     });
     // гард повторной загрузки модуля (как у D.1-D.6)
     expect(MODULE_SRC).toContain('if (typeof window !== \'undefined\' && window.AiCmDeepseekNet) return;');
+  });
+});
+
+describe('D3: live ref_file_ids refetch', function () {
+  test('net detects ref_file_ids and sse signals stream finish', function () {
+    const net = DS.readSource('core/deepseek/deepseek-net.js');
+    expect(net).toContain('ref_file_ids');
+    expect(net).toContain("'ai-cm-deepseek-sse-finished'");
+    expect(net).toContain('refetchAfterLiveFiles');
+    const sse = DS.readSource('core/deepseek/deepseek-sse.js');
+    expect(sse).toContain("'ai-cm-deepseek-sse-finished'");
   });
 });
