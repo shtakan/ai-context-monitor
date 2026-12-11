@@ -1,0 +1,25 @@
+{
+  "step": "G6",
+  "title": "SPA chat switch (DeepSeek)",
+  "date": "2026-12-11",
+  "chats": {
+    "A": "8874c621-<redacted> (10 msgs, 4 file messages)",
+    "B": "9848db3f-<redacted> (4 msgs)"
+  },
+  "afterSwitchToB": { "url": "/a/chat/s/9848db3f...", "msgs": 4, "baseComplete": true },
+  "afterSwitchBackToA": {
+    "url": "/a/chat/s/8874c621...",
+    "msgs": 10,
+    "baseComplete": true,
+    "reachedStart": true,
+    "fileKeys": ["\\u00003", "\\u00007", "\\u00009", "\\u000011"],
+    "pct": "0.0%"
+  },
+  "checks": {
+    "turnsRestoredPerChat": true,
+    "noCrossChatContamination": true,
+    "fileTextsSurvived": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}

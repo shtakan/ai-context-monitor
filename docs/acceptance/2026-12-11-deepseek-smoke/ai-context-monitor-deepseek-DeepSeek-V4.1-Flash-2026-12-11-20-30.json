@@ -1,0 +1,58 @@
+{
+  "platform": "deepseek",
+  "model": "DeepSeek V4.1 Flash",
+  "exportedAt": "2026-12-11T15:30:41.514Z",
+  "tokens": 403,
+  "limit": 1000000,
+  "percent": 0,
+  "modelWindow": 1000000,
+  "displayLimit": 1000000,
+  "accountLimit": null,
+  "limitWarnings": [
+    "account-limit-unknown"
+  ],
+  "src": "server",
+  "bodyProjection": true,
+  "messages": [
+    {
+      "role": "user",
+      "text": "Тестовый ход DeepSeek smoke: перечисли два цвета."
+    },
+    {
+      "role": "assistant",
+      "text": "Красный и синий."
+    },
+    {
+      "role": "user",
+      "text": "Что в файле pilot-note.txt? Ответь одной строкой.\n\n[FILE: pilot-note.txt]\nalpha beta gamma\n"
+    },
+    {
+      "role": "assistant",
+      "text": "В файле pilot-note.txt находится строка: `alpha beta gamma`."
+    },
+    {
+      "role": "user",
+      "text": "Третий тест файла\n\n[FILE: pilot-note.txt]\nalpha beta gamma\n"
+    },
+    {
+      "role": "assistant",
+      "text": "Третий тест принят: в `pilot-note.txt` — `alpha beta gamma`."
+    },
+    {
+      "role": "user",
+      "text": "Четвёртый тест файла.\n\n[FILE: pilot-note.txt]\nalpha beta gamma\n"
+    },
+    {
+      "role": "assistant",
+      "text": "Четвёртый тест принят: в `pilot-note.txt` — `alpha beta gamma`."
+    },
+    {
+      "role": "user",
+      "text": "Пятый тест файла.\n\n[FILE: pilot-note.txt]\nalpha beta gamma\n"
+    },
+    {
+      "role": "assistant",
+      "text": "Пятый тест принят: в `pilot-note.txt` — `alpha beta gamma`."
+    }
+  ]
+}

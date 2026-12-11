@@ -44,6 +44,21 @@
 
 ### 7.3 — smoke
 
+**Статус: PASS 2026-12-11.** Evidence: `docs/acceptance/2026-12-11-deepseek-smoke/`.
+
+| Шаг | Результат |
+| --- | --- |
+| G1 холодная история | PASS (baseComplete, reachedStart) |
+| G2 live-SSE | PASS (новый чат, 2 сообщения, 0.0%) |
+| G4 вложения | PASS после D3 (live-дозапрос истории по ref_file_ids) |
+| G6 SPA-переключение | PASS (10↔4 сообщения, файлы целы) |
+| G7 экспорт JSON/MD/TXT | PASS (4 секции [FILE] с телом; TXT без ролей — legacy) |
+| G8 F5 | PASS (использован в G1/G4) |
+| G9 пустой чат | PASS (новый чат: —) |
+
+Отдельно исправлен D3: live-вложения DeepSeek не попадали в files до F5 —
+теперь после SSE-finish делается history-дозапрос (fetch+XHR детект `ref_file_ids`).
+
 - Аналог Qwen/Gemini: холодная история, live-SSE, reasoning, вложения, SPA, экспорт,
   F5, пустой чат, cross-platform.
 

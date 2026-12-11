@@ -1,0 +1,37 @@
+﻿[AI-CM projection: applied]
+
+Тестовый ход DeepSeek smoke: перечисли два цвета.
+
+Красный и синий.
+
+Что в файле pilot-note.txt? Ответь одной строкой.
+
+[FILE: pilot-note.txt]
+alpha beta gamma
+
+
+В файле pilot-note.txt находится строка: alpha beta gamma.
+
+Третий тест файла
+
+[FILE: pilot-note.txt]
+alpha beta gamma
+
+
+Третий тест принят: в pilot-note.txt — alpha beta gamma.
+
+Четвёртый тест файла.
+
+[FILE: pilot-note.txt]
+alpha beta gamma
+
+
+Четвёртый тест принят: в pilot-note.txt — alpha beta gamma.
+
+Пятый тест файла.
+
+[FILE: pilot-note.txt]
+alpha beta gamma
+
+
+Пятый тест принят: в pilot-note.txt — alpha beta gamma.

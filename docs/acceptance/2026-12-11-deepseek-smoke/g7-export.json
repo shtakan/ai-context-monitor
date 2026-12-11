@@ -1,0 +1,33 @@
+{
+  "step": "G7",
+  "title": "Export JSON / MD / TXT (DeepSeek)",
+  "date": "2026-12-11",
+  "chat": "8874c621-<redacted> (10 messages, 4 file messages)",
+  "files": {
+    "json": { "name": "ai-context-monitor-deepseek-DeepSeek-V4.1-Flash-2026-12-11-20-30.json", "bytes": 1690 },
+    "md": { "name": "ai-context-monitor-deepseek-DeepSeek-V4.1-Flash-2026-12-11-20-30.md", "bytes": 1411 },
+    "txt": { "name": "ai-context-monitor-deepseek-DeepSeek-V4.1-Flash-2026-12-11-20-30.txt", "bytes": 810 }
+  },
+  "json": {
+    "messages": 10,
+    "fileSections": 4,
+    "fileBodyIncluded": true,
+    "tokens": 403,
+    "pct": 0,
+    "src": "server",
+    "partial": false,
+    "lowConfidencePrefix": false
+  },
+  "md": { "roleHeaders": 10, "fileMarkers": 4 },
+  "txt": { "bom": true, "fileMarkers": 4, "roleMarkers": "none (legacy TXT format contract)" },
+  "checks": {
+    "jsonMessagesMatchTurns": true,
+    "rolesOrder": true,
+    "fileSectionOncePerMessage": true,
+    "mdReadable": true,
+    "txtBom": true,
+    "fileNameConvention": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-11"
+}
