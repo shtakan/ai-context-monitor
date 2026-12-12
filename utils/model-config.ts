@@ -262,6 +262,16 @@ export const ModelConfig: ModelConfig = {
       // Источник: https://ai.google.dev/gemini-api/docs/models (снят 2026-10-04)
       // Источник тарифов веба: https://support.google.com/gemini/answer/16275805 (снят 2026-10-04)
     },
+    // 2026-12-12: статический ключ для дефолта AI Studio. До этого 3.8-flash
+    // появлялся только рантайм-генерацией из сети; на холодном старте getModel()
+    // возвращал null → фолбэк окна 128k вместо 1M (см. аудит каталога P1).
+    'gemini-3.8-flash': {
+      name: 'Gemini 3.8 Flash',
+      provider: 'Google',
+      contextLimit: 1048576,
+      description: 'Gemini 3.8 Flash — окно 1 048 576 (API/веб)',
+      // Источник: живой UI AI Studio 2026-12-12 (gemini-3.8-flash, model-window 1 048 576)
+    },
     'gemini-3.5-flash': {
       name: 'Gemini 3.5 Flash',
       provider: 'Google',
@@ -575,14 +585,16 @@ export const ModelConfig: ModelConfig = {
   },
   /** @type {SiteDefaults} */
   siteDefaults: {
-    'chatgpt': 'gpt-5.5',
-    'gemini': 'gemini-2.5-flash',
-    'aistudio': 'gemini-2.5-pro',
+    // 2026-12-12 (аудит каталога, P1): дефолты = наблюдаемые в UI модели.
+    // Claude/DeepSeek материальны: старые дефолты давали окно 500k/128k вместо 1M.
+    'chatgpt': 'gpt-6',
+    'gemini': 'gemini-3.6-flash',
+    'aistudio': 'gemini-3.8-flash',
     'google_search': 'gemini-search-default',
-    'deepseek': 'deepseek-v3',
-    'claude': 'claude-sonnet-4-6',
+    'deepseek': 'deepseek-v4.1-flash',
+    'claude': 'claude-sonnet-5',
     'perplexity': 'turbo',
-    'qwen': 'qwen3.7-plus'
+    'qwen': 'qwen3.8-max'
   },
   // v49: реальные семейные дефолты веб-UI Gemini (кнопка button.input-area-switch
   // не несёт номера версии). Пункт (c) приоритета DOM-сигнала — когда ни кэш меню,

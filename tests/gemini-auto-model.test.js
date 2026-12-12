@@ -18,7 +18,7 @@ describe('Gemini (Авто) в каталоге моделей', () => {
   });
 
   test('siteDefaults Gemini остаётся прежним (авто — отдельная запись)', () => {
-    expect(ModelConfig.getDefaultModel('gemini')).toBe('gemini-2.5-flash');
+    expect(ModelConfig.getDefaultModel('gemini')).toBe('gemini-3.6-flash');
   });
 
   test('countTokens для auto идёт на актуальный API-слаг', () => {

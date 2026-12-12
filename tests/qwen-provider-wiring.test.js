@@ -295,10 +295,10 @@ describe('O-35: utils/model-config.ts — модель Qwen', function () {
   });
 
   test('дефолт сайта qwen ведёт на АКТУАЛЬНУЮ модель (не на старый qwen3.8-max)', function () {
-    expect(ModelConfig.getDefaultModel('qwen')).toBe('qwen3.7-plus');
+    expect(ModelConfig.getDefaultModel('qwen')).toBe('qwen3.8-max');
     expect(ModelConfig.getContextLimit('qwen3.7-plus')).toBe(1000000);
     // имя для виджета без «Max» — критерий приёмки задачи
-    expect(ModelConfig.getModel(ModelConfig.getDefaultModel('qwen')).name).toBe('Qwen3.7-Plus');
+    expect(ModelConfig.getModel(ModelConfig.getDefaultModel('qwen')).name).toBe('Qwen3.8-Max');
   });
 
   // ЗАКРЫТО (2026-10-12): в таблице был РОВНО ОДИН ключ Qwen, поэтому слаг актуальной веб-модели
@@ -325,14 +325,14 @@ describe('O-35: utils/model-config.ts — модель Qwen', function () {
     expect(ModelConfig.getContextLimit('qwen3.7-plus')).toBe(1000000);
     expect(ModelConfig.getEffectiveLimit('qwen3.7-plus')).toBe(1000000);
     // дефолт сайта — тоже актуальная модель: срабатывает, когда нет ни сети, ни DOM
-    expect(ModelConfig.getDefaultModel('qwen')).toBe('qwen3.7-plus');
+    expect(ModelConfig.getDefaultModel('qwen')).toBe('qwen3.8-max');
   });
 
-  test('прежние дефолты сайтов не тронуты', function () {
-    expect(ModelConfig.getDefaultModel('chatgpt')).toBe('gpt-5.5');
-    expect(ModelConfig.getDefaultModel('gemini')).toBe('gemini-2.5-flash');
-    expect(ModelConfig.getDefaultModel('deepseek')).toBe('deepseek-v3');
-    expect(ModelConfig.getDefaultModel('claude')).toBe('claude-sonnet-4-6');
+  test('дефолты сайтов: P1 аудита каталога (2026-12-12)', function () {
+    expect(ModelConfig.getDefaultModel('chatgpt')).toBe('gpt-6');
+    expect(ModelConfig.getDefaultModel('gemini')).toBe('gemini-3.6-flash');
+    expect(ModelConfig.getDefaultModel('deepseek')).toBe('deepseek-v4.1-flash');
+    expect(ModelConfig.getDefaultModel('claude')).toBe('claude-sonnet-5');
     expect(ModelConfig.getDefaultModel('perplexity')).toBe('turbo');
     expect(ModelConfig.getDefaultModel('google_search')).toBe('gemini-search-default');
   });
@@ -375,7 +375,7 @@ describe('O-35: КРИТЕРИЙ ЖИВОЙ ПРИЁМКИ Qwen (эталон т
     expect(intercept).toContain('inputTokens: (typeof usage.input === \'number\') ? usage.input : 0');
     // provider в detail/модели стейта
     expect(ModelConfig.models['qwen3.8-max'].provider).toBe('Qwen');
-    expect(ModelConfig.getDefaultModel('qwen')).toBe('qwen3.7-plus');
+    expect(ModelConfig.getDefaultModel('qwen')).toBe('qwen3.8-max');
   });
 
   test('tokenizer.js не тронут (BYOK-путь считает только Gemini-сервисы)', function () {

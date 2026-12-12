@@ -105,7 +105,7 @@ describe('D4: AI Studio — чат-локальный кэш модели', func
     });
     const run = makeResolve(ctx);
 
-    expect(run()).toBe('gemini-2.5-pro'); // дефолт сайта, не фолбэк-константа 3.1
+    expect(run()).toBe('gemini-3.8-flash'); // дефолт сайта (2026-12-12 P1), не фолбэк-константа 3.1
     expect(ctx.lastSnapshotModelName).toBe('');
     expect(ctx.aiCmModelByConv['aistudio|chat-b']).toBeUndefined();
   });

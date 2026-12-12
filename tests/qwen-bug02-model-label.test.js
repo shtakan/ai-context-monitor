@@ -44,7 +44,7 @@ const SCOPE = 'with (ctx) { ' + fnDecl(CONTENT_MODEL, 'resolveModelDecision') + 
 const makeResolve = new Function('ctx', SCOPE);
 
 const QWEN = 'qwen';
-const QWEN_DEFAULT = 'qwen3.7-plus';
+const QWEN_DEFAULT = 'qwen3.8-max';
 
 function qwenCtx(over) {
   const ctx = {

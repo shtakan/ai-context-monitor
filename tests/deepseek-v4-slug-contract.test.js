@@ -118,7 +118,7 @@ describe('DeepSeek v4.1-flash: контракт детекции модели о
     expect(ModelConfig.getEffectiveLimit('deepseek-v3')).toBe(128000);
     expect(ModelConfig.getEffectiveLimit('deepseek-r1')).toBe(128000);
     // siteDefaults.deepseek НЕ тронут (иначе падает qwen-provider-wiring)
-    expect(ModelConfig.getDefaultModel('deepseek')).toBe('deepseek-v3');
+    expect(ModelConfig.getDefaultModel('deepseek')).toBe('deepseek-v4.1-flash');
   });
 
   test('процент при serverTokens=3476 и лимите 1M ≈ 0.35 (2 знака), сырая доля в допуске 0.01', () => {

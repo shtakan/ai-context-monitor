@@ -170,8 +170,8 @@ describe('resolveCurrentModel: лестница попап → DOM → сеть 
       window: { location: { hostname: 'chat.deepseek.com' } }
     });
 
-    expect(makeResolve(t.ctx).run()).toBe('deepseek-v3');
-    expect(t.ctx.lastModelSourceSig).toBe('snapshot|deepseek-v3');
+    expect(makeResolve(t.ctx).run()).toBe('deepseek-v4.1-flash');
+    expect(t.ctx.lastModelSourceSig).toBe('snapshot|deepseek-v4.1-flash');
     expect(t.debugs.join('\n')).toContain('путь=дефолт');
     // Gemini-ветка не выполнялась: DOM-меню есть, но кэш остался пустым
     expect(t.ctx.geminiUiModelByFamily).toEqual({});
