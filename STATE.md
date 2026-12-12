@@ -1,7 +1,7 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-10 (release 2.4.7).
+Обновлено 2026-12-12 (release 2.5.0 prep; релиз не начат).
 
 > **2026-12-10: история переписана** (`git filter-repo`, удалён `docs/videos/*.mp4`).
 > SHA коммитов/тегов в старых записях ниже — из прежней истории и недействительны.
@@ -29,6 +29,12 @@
   Гейты: Jest **340/5109/7**, tsc 0,
   eslint 0/0, catch 13/13 (51/422), arch 7/**240**/0, build:prod 53 `.js`,
   size budget content 407 858/412 000, permissions 4 + 10.
+- **release 2.5.0 — подготовка, НЕ начата** (2026-12-12): HEAD `3a54421`,
+  version 2.4.7, tag `v2.4.7`, CI Lint #756 success; release-handoff —
+  `SESSION-HANDOFF-2026-12-12-release-2.5.0.md`. Desktop: DeepSeek 1.3.12
+  `6f746f0` (tag `v1.3.12`), Google 1.2.12 `7b3ae4e` (tag `v1.2.12`).
+  `desktop:check` ожидаемо красный: по 36 stale/missing + 7 changed на app —
+  нужен prune/sync после сборки 2.5.0.
 - release **2.4.6** published 2026-12-06: tag `v2.4.6` → **`d1bc5a9`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.6.zip`,
   `ai-context-monitor-firefox-v2.4.6.zip`, `source-code-2.4.6.zip`,
@@ -212,7 +218,8 @@
   Дальнейшее укрепление архитектуры — `docs/decisions/2026-12-architecture-hardening-roadmap.md`
   (шаги №1–6: manifest из registry, reconciliation регистраций, AST-гейты, content ESM,
   lazy-платформы, схемы сообщений). Контекст-перенос сессии —
-  `SESSION-HANDOFF-2026-12-12-phase6.md`.
+  `SESSION-HANDOFF-2026-12-12-phase6.md`; релизный перенос —
+  `SESSION-HANDOFF-2026-12-12-release-2.5.0.md`.
 - **Handoff 2026-12-10:** direct-import coverage и `git filter-repo` выполнены;
   детали и карта SHA — `docs/HISTORY-REWRITE-2026-12-10.md`,
   `docs/audits/2026-12-10-adapters-coverage.md`.
