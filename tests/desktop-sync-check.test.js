@@ -34,7 +34,7 @@ function appFiles(bundle) {
     'ai-context-monitor/manifest.json': JSON.stringify({ version: VERSION }),
     'ai-context-monitor/content.js': "console.log('ext');\n",
     'ai-context-monitor/polyfill.js': "var flag = { version: '" + VERSION + "' };\n",
-    ['ai-context-monitor/' + bundle]: 'console.log(1);\n',
+    ['ai-context-monitor/' + bundle]: 'console.log(1);\nwindow.AiCmPdf = {};\n',
     'ai-context-monitor/LICENSE': 'MIT\n'
   };
 }
@@ -111,6 +111,15 @@ describe('P2-6: sync-desktop-apps --check', function () {
     const res = runCheck(tmp);
     expect(res.status).toBe(1);
     expect(res.stdout).toContain('stale files in app (1): stale.js');
+  });
+
+  test('в бандле нет PDF-хелпера — DRIFT и exit 1', function () {
+    fs.writeFileSync(path.join(tmp, 'deepseek', 'ai-context-monitor', 'pake-bundle.deepseek.js'),
+      'console.log(1);\n', 'utf8');
+
+    const res = runCheck(tmp);
+    expect(res.status).toBe(1);
+    expect(res.stdout).toContain('is missing window.AiCmPdf =');
   });
 
   test('провал общего check-version-sync — DRIFT и exit 1', function () {

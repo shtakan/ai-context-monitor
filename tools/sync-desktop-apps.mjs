@@ -39,6 +39,7 @@ const APPS = [
     label: 'DeepSeek-Monitor',
     dir: path.join(os.homedir(), 'Desktop', '~AI~', 'ai-desktop-app'),
     bundle: 'pake-bundle.deepseek.js',
+    bundleSymbols: ['window.AiCmPdf ='],
     pake: {
       url: 'https://chat.deepseek.com',
       name: 'DeepSeek-Monitor',
@@ -296,6 +297,12 @@ function checkApp(app, distDir, extVersion, opts) {
     if (syntax.status !== 0) {
       issues.push('bundle ' + app.bundle + ' does not parse: ' +
         String(syntax.stderr || syntax.stdout || '').trim().split('\n')[0]);
+    }
+    const bundleText = readText(bundlePath);
+    for (const symbol of app.bundleSymbols || []) {
+      if (!bundleText.includes(symbol)) {
+        issues.push('bundle ' + app.bundle + ' is missing ' + symbol);
+      }
     }
   }
 
