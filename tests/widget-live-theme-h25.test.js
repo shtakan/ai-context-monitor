@@ -309,12 +309,14 @@ describe('H25: живой перекрас палитры виджета при 
     });
 
     it('структурные пины H22: наблюдатель атрибутов и matchMedia не тронуты', () => {
-      expect(CONTENT).toContain("const themeObserver = new MutationObserver(() => applyNativeStyles(container));");
+      expect(CONTENT).toContain("const themeObserver = new MutationObserver(() => {");
+      expect(CONTENT).toContain("aiCmThemeObserver = themeObserver;");
       expect(CONTENT).toContain("themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });");
       expect(CONTENT).toContain("themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });");
       expect(CONTENT).toContain("const themeHostEl = document.querySelector('.theme-host');");
       expect(CONTENT).toContain("themeObserver.observe(themeHostEl, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });");
-      expect(CONTENT).toContain("if (mqlTheme && mqlTheme.addEventListener) mqlTheme.addEventListener('change', () => applyNativeStyles(container));");
+      expect(CONTENT).toContain("const mqlHandler = () => {");
+      expect(CONTENT).toContain("mqlTheme.addEventListener('change', mqlHandler);");
     });
 
     it('THEME_CONFIGS-значения не тронуты (байтовый паритет H22/H24)', () => {

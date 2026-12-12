@@ -581,6 +581,12 @@ function isDarkMode(): boolean {
 let aiCmWidgetAppliedTheme: boolean | null = null; // true=dark, false=light, null=палитра ещё не применялась
 let aiCmThemePollTimer: ReturnType<typeof setInterval> | null = null;
 const AI_CM_THEME_POLL_MS = 5000;
+// Lifecycle (аудит 2026-12-12, §6.4): themeObserver H22 и matchMedia change-слушатель
+// живут вместе с контейнером виджета. Держим ссылки, чтобы повторный createWidget не
+// оставлял старый observer на detached-контейнере (утечка до этого teardown не было).
+let aiCmThemeObserver: MutationObserver | null = null;
+let aiCmThemeMql: MediaQueryList | null = null;
+let aiCmThemeMqlHandler: (() => void) | null = null;
 function applyNativeStyles(container: HTMLElement): void {
   const serviceKey = getServiceKey();
   const isDark = isDarkMode();
@@ -625,6 +631,28 @@ function aiCmStartThemePoll(): void {
 }
 function aiCmStopThemePoll(): void {
   if (aiCmThemePollTimer) { clearInterval(aiCmThemePollTimer); aiCmThemePollTimer = null; }
+}
+// Audit 2026-12-12 §6.4: единый teardown ресурсов, привязанных к текущему контейнеру.
+// Вызывается перед повторным созданием виджета (createWidget), из обработчиков при
+// отвязке контейнера и доступен вызывающей стороне как aiCmWidgetTeardown().
+// DOM-узел не удаляет и widgetElement не обнуляет — это делает владелец (content.js).
+function aiCmWidgetTeardown(): void {
+  if (aiCmThemeObserver) {
+    try { aiCmThemeObserver.disconnect(); } catch (eThemeDisconnect) {
+      if (typeof swallowSoft === 'function') swallowSoft(eThemeDisconnect, 'widget:theme-observer-disconnect');
+    }
+    aiCmThemeObserver = null;
+  }
+  if (aiCmThemeMql && aiCmThemeMqlHandler && typeof aiCmThemeMql.removeEventListener === 'function') {
+    try { aiCmThemeMql.removeEventListener('change', aiCmThemeMqlHandler); } catch (eThemeMqlRemove) {
+      if (typeof swallowSoft === 'function') swallowSoft(eThemeMqlRemove, 'widget:theme-mql-remove');
+    }
+  }
+  aiCmThemeMql = null;
+  aiCmThemeMqlHandler = null;
+  // H25 poll и сторож safe-bottom тоже привязаны к контейнеру — гасим их вместе с темой.
+  if (typeof aiCmStopThemePoll === 'function') aiCmStopThemePoll();
+  if (typeof aiCmStopWidgetSafeBottomWatch === 'function') aiCmStopWidgetSafeBottomWatch();
 }
 
 // ===== O-1: показ виджета только после первой записи базы =====
@@ -912,6 +940,10 @@ function aiCmLoadRingThresholds(): void {
 // ========== ВИДЖЕТ (со стрелками ▲▼) ==========
 function createWidget(): void {
   if (document.getElementById('ai-context-widget')) return;
+  // Audit 2026-12-12 §6.4: DOM-узел прошлого виджета мог быть уже удалён (showWidget=false),
+  // но observer/matchMedia-слушатель прошлого контейнера ещё живы — снимаем их до создания
+  // новых. Гард typeof — песочницы тестов режут createWidget без соседних хелперов.
+  if (typeof aiCmWidgetTeardown === 'function') aiCmWidgetTeardown();
   // M-4.2: строки разметки виджета — из _locales (ключи content_*); в изолированной
   // песочнице регрессии хелпера локали нет — остаются прежние русские литералы.
   const t = (typeof aiCmI18nMessage === 'function') ? aiCmI18nMessage : function (key: string, fallback: string) { return fallback; };
@@ -962,7 +994,14 @@ function createWidget(): void {
   if (upBtn) upBtn.addEventListener('click', () => stepSafePct(+1));
   if (dnBtn) dnBtn.addEventListener('click', () => stepSafePct(-1));
   updatePanel();
-  const themeObserver = new MutationObserver(() => applyNativeStyles(container));
+  const themeObserver = new MutationObserver(() => {
+    if (container.isConnected === false) { // виджет снят — ресурсы гасим (гард для срез-песочниц)
+      if (typeof aiCmWidgetTeardown === 'function') aiCmWidgetTeardown();
+      return;
+    }
+    applyNativeStyles(container);
+  });
+  aiCmThemeObserver = themeObserver;
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
   themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
   // H22: тема сервиса может жить на элементе-хосте .theme-host — следим и за ним
@@ -973,7 +1012,18 @@ function createWidget(): void {
   // H22: пересчёт палитры при смене темы ОС/браузера (in-app смена темы ловится наблюдателем выше)
   try {
     const mqlTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-    if (mqlTheme && mqlTheme.addEventListener) mqlTheme.addEventListener('change', () => applyNativeStyles(container));
+    if (mqlTheme && mqlTheme.addEventListener) {
+      const mqlHandler = () => {
+        if (container.isConnected === false) { // виджет снят — ресурсы гасим (гард для срез-песочниц)
+          if (typeof aiCmWidgetTeardown === 'function') aiCmWidgetTeardown();
+          return;
+        }
+        applyNativeStyles(container);
+      };
+      aiCmThemeMql = mqlTheme;
+      aiCmThemeMqlHandler = mqlHandler;
+      mqlTheme.addEventListener('change', mqlHandler);
+    }
   } catch (eMq) { }
   aiCmStartThemePoll(); // H25: медленный дубль-страховка (атрибутов и matchMedia может не хватить)
   processAndSend();
@@ -1406,6 +1456,7 @@ function aiCmDrawBadgeStage(input: AiCmBadgeStageInput): AiCmBadgeStageResult {
   Api.aiCmRefreshThemeIfNeeded = aiCmRefreshThemeIfNeeded;
   Api.aiCmStartThemePoll = aiCmStartThemePoll;
   Api.aiCmStopThemePoll = aiCmStopThemePoll;
+  Api.aiCmWidgetTeardown = aiCmWidgetTeardown;
   Api.aiCmComputeWidgetSafeBottom = aiCmComputeWidgetSafeBottom;
   Api.aiCmUpdateWidgetSafeBottom = aiCmUpdateWidgetSafeBottom;
   Api.aiCmStartWidgetSafeBottomWatch = aiCmStartWidgetSafeBottomWatch;
@@ -1471,6 +1522,7 @@ interface AiCmWidgetApi {
   aiCmRefreshThemeIfNeeded: typeof aiCmRefreshThemeIfNeeded;
   aiCmStartThemePoll: typeof aiCmStartThemePoll;
   aiCmStopThemePoll: typeof aiCmStopThemePoll;
+  aiCmWidgetTeardown: typeof aiCmWidgetTeardown;
   aiCmComputeWidgetSafeBottom: typeof aiCmComputeWidgetSafeBottom;
   aiCmUpdateWidgetSafeBottom: typeof aiCmUpdateWidgetSafeBottom;
   aiCmStartWidgetSafeBottomWatch: typeof aiCmStartWidgetSafeBottomWatch;

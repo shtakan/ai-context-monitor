@@ -227,7 +227,7 @@ describe('H22: виджет следует in-app теме Gemini (core/content.
     it('наблюдатель атрибутов html/body остаётся, добавлен matchMedia change', () => {
       expect(CONTENT).toContain("themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });");
       expect(CONTENT).toContain("themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });");
-      expect(CONTENT).toContain("if (mqlTheme && mqlTheme.addEventListener) mqlTheme.addEventListener('change', () => applyNativeStyles(container));");
+      expect(CONTENT).toContain("mqlTheme.addEventListener('change', mqlHandler);");
     });
 
     it('элемент-хост .theme-host тоже под наблюдением (если тема живёт не на body)', () => {
