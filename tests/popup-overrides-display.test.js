@@ -164,7 +164,7 @@ describe('model-config — защитные ветки дефолтов и ли�
     expect(ModelConfig.resolveModelId('GPT-5.5')).toBe('gpt-5.5');
     expect(ModelConfig.resolveModelId('gpt_5.5')).toBe('gpt-5.5');
     expect(ModelConfig.resolveModelId('claude-sonnet-4.6')).toBe('claude-sonnet-4-6');
-    expect(ModelConfig.resolveModelId('3.6 Flash')).toBe('3.6 Flash');
+    expect(ModelConfig.resolveModelId('3.7 Flash')).toBe('3.7 Flash');
   });
 
   test('resolvePopupModelId: имя модели (не slug) резолвится в канонический ключ', () => {
@@ -174,9 +174,9 @@ describe('model-config — защитные ветки дефолтов и ли�
 
 describe('model-config — семейные дефолты и проценты (краевые ветки)', () => {
   test('getFamilyDefaultModelId: lite-вариант уводит в группу *-lite', () => {
-    expect(ModelConfig.getFamilyDefaultModelId('flash', '')).toBe('3.6 Flash');
-    expect(ModelConfig.getFamilyDefaultModelId('flash', 'Lite')).toBe('3.5 Flash Lite');
-    expect(ModelConfig.getFamilyDefaultModelId('FLASH', 'LITE')).toBe('3.5 Flash Lite');
+    expect(ModelConfig.getFamilyDefaultModelId('flash', '')).toBe('3.7 Flash');
+    expect(ModelConfig.getFamilyDefaultModelId('flash', 'Lite')).toBe('3.7 Flash Lite');
+    expect(ModelConfig.getFamilyDefaultModelId('FLASH', 'LITE')).toBe('3.7 Flash Lite');
   });
 
   test('getFamilyDefaultModelId: неизвестная семья/пустые аргументы → null', () => {
@@ -187,9 +187,9 @@ describe('model-config — семейные дефолты и проценты (
   });
 
   test('getFamilyDefaultModelId: вариант «Расширенная/Extended/fast» не уводит в lite', () => {
-    expect(ModelConfig.getFamilyDefaultModelId('flash', 'Расширенная')).toBe('3.6 Flash');
-    expect(ModelConfig.getFamilyDefaultModelId('flash', 'Extended')).toBe('3.6 Flash');
-    expect(ModelConfig.getFamilyDefaultModelId('flash', 'fast')).toBe('3.6 Flash');
+    expect(ModelConfig.getFamilyDefaultModelId('flash', 'Расширенная')).toBe('3.7 Flash');
+    expect(ModelConfig.getFamilyDefaultModelId('flash', 'Extended')).toBe('3.7 Flash');
+    expect(ModelConfig.getFamilyDefaultModelId('flash', 'fast')).toBe('3.7 Flash');
   });
 
   test('calculatePercentage: нулевой и отрицательный лимит → 0 (без деления на 0)', () => {
