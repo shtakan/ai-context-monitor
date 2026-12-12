@@ -54,7 +54,7 @@ jobs:
 
       - name: Open or update the coverage issue
         if: steps.coverage.outcome == 'failure'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const title = 'coverage: ratchet is below the pinned floor';
@@ -90,7 +90,7 @@ jobs:
 
       - name: Close the coverage issue when green
         if: steps.coverage.outcome == 'success'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const { data: open } = await github.rest.issues.listForRepo({
