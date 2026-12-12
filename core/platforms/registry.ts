@@ -9,6 +9,7 @@ export interface PlatformDescriptor {
   label: string;
   adapter: string;
   matches: string[];
+  contentMatches?: string[];
   registrationId: string;
   unregisterIds: string[];
   scripts: string[];
@@ -201,6 +202,9 @@ export const PLATFORM_REGISTRY: PlatformDescriptor[] = [
     "adapter": "google-search-adapter",
     "matches": [
       "https://www.google.com/*"
+    ],
+    "contentMatches": [
+      "https://www.google.com/search*"
     ],
     "registrationId": "ai-cm-google-search-intercept-v2",
     "unregisterIds": [

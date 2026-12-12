@@ -31,8 +31,8 @@
     "dom:replay": "node tools/dom-replay.mjs",
     "dom:replay:update": "node tools/dom-replay.mjs --update",
     "profile:adapters": "node tools/adapter-profile.mjs",
-    "gen:platforms": "node tools/gen-platform-registry.mjs",
-    "gen:check": "node tools/gen-platform-registry.mjs --check",
+    "gen:platforms": "node tools/gen-platform-registry.mjs && node tools/gen-manifest.mjs",
+    "gen:check": "node tools/gen-platform-registry.mjs --check && node tools/gen-manifest.mjs --check",
     "spike:qwen-snapshot": "node tools/qwen-snapshot-spike.mjs",
     "test:mutation": "node tools/mutation-check.js"
   },

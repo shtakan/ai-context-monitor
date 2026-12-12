@@ -41,7 +41,7 @@ function scriptSourcePath(listed) {
   return null;
 }
 
-function loadRegistry() {
+export function loadRegistry() {
   const file = abs(JSON_REL);
   if (!fs.existsSync(file)) fail(`${JSON_REL} is missing`);
   let data;
@@ -72,6 +72,19 @@ function loadRegistry() {
         fail(`${JSON_REL}: ${p.id}: invalid match: ${match}`);
       }
     }
+    // contentMatches — необязательное сужение/расширение для ISOLATED-контент-скрипта,
+    // когда MAIN-регистрация и контент-скрипт должны матчиться по-разному
+    // (например, Google Search AI: MAIN — www.google.com/*, контент — /search*).
+    if (p.contentMatches !== undefined) {
+      if (!Array.isArray(p.contentMatches) || p.contentMatches.length === 0) {
+        fail(`${JSON_REL}: ${p.id}: contentMatches[] must be non-empty when present`);
+      }
+      for (const match of p.contentMatches) {
+        if (typeof match !== 'string' || !/^https?:\/\//.test(match)) {
+          fail(`${JSON_REL}: ${p.id}: invalid contentMatch: ${match}`);
+        }
+      }
+    }
     if (!p.registrationId || typeof p.registrationId !== 'string') {
       fail(`${JSON_REL}: ${p.id}: registrationId is required`);
     }
@@ -96,6 +109,26 @@ function loadRegistry() {
     if (!WORLD.has(p.world)) fail(`${JSON_REL}: ${p.id}: invalid world: ${p.world}`);
     if (typeof p.allFrames !== 'boolean') fail(`${JSON_REL}: ${p.id}: allFrames must be boolean`);
   }
+
+  // manifestExtras — хосты/сайты, которые нужны манифесту, но не описаны
+  // платформенной регистрацией: ChatGPT (page-intercept без динамической
+  // регистрации) и BYOK-эндпоинт Google. Генератор manifest.json читает блок
+  // отсюда, чтобы ручных списков в манифесте не оставалось.
+  if (data.manifestExtras !== undefined) {
+    const extras = data.manifestExtras;
+    if (!extras || typeof extras !== 'object' || Array.isArray(extras)) {
+      fail(`${JSON_REL}: manifestExtras must be an object`);
+    }
+    for (const key of ['contentScriptMatches', 'hostPermissions']) {
+      if (extras[key] === undefined) continue;
+      if (!Array.isArray(extras[key])) fail(`${JSON_REL}: manifestExtras.${key} must be an array`);
+      for (const match of extras[key]) {
+        if (typeof match !== 'string' || !/^https?:\/\//.test(match)) {
+          fail(`${JSON_REL}: manifestExtras.${key}: invalid pattern: ${match}`);
+        }
+      }
+    }
+  }
   return data;
 }
 
@@ -113,6 +146,7 @@ function render(data) {
     '  label: string;',
     '  adapter: string;',
     '  matches: string[];',
+    '  contentMatches?: string[];',
     '  registrationId: string;',
     '  unregisterIds: string[];',
     '  scripts: string[];',
@@ -174,6 +208,7 @@ function main() {
       id: p.id,
       registrationId: p.registrationId,
       matches: p.matches,
+      contentMatches: p.contentMatches,
       scripts: p.scripts,
       unregisterIds: p.unregisterIds,
       entry: p.entry,

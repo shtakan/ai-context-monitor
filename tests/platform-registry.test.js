@@ -2,8 +2,12 @@
  * Clean core Phase 2: registry SSOT (core/platforms/registry.json) и
  * generated-снимок registry.ts должны быть синхронны.
  *
- * Тест намеренно не читает продуктовые исходники: он гоняет CLI-генератор
- * в режиме --check и проверяет его JSON-отчёт (behavior-only gate).
+ * Architecture hardening, шаг 1: manifest.json (host_permissions и
+ * content_scripts[0].matches) тоже выводится из registry — проверяется через
+ * tools/gen-manifest.mjs --check.
+ *
+ * Тест намеренно не читает продуктовые исходники: он гоняет CLI-генераторы
+ * в режиме --check и проверяет их JSON-отчёты (behavior-only gate).
  */
 
 'use strict';
@@ -14,10 +18,22 @@ const { spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const GEN = path.join(ROOT, 'tools', 'gen-platform-registry.mjs');
+const GEN_MANIFEST = path.join(ROOT, 'tools', 'gen-manifest.mjs');
 const { platformRuntimes } = require('../core/platforms/runtime.ts');
 
 function runCheck() {
   const result = spawnSync(process.execPath, [GEN, '--check', '--json'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    timeout: 20000,
+  });
+  expect(result.error).toBeUndefined();
+  expect(result.status).toBe(0);
+  return JSON.parse(result.stdout);
+}
+
+function runManifestCheck() {
+  const result = spawnSync(process.execPath, [GEN_MANIFEST, '--check', '--json'], {
     cwd: ROOT,
     encoding: 'utf8',
     timeout: 20000,
@@ -169,6 +185,35 @@ describe('platform registry', () => {
       world: 'MAIN',
       allFrames: false,
     });
+  });
+
+  test('manifest.json: host_permissions и content matches выведены из registry', () => {
+    const report = runManifestCheck();
+    expect(report.changed).toBe(false);
+    expect(report.platforms).toBe(7);
+    expect(report.contentMatches).toHaveLength(9);
+    expect(report.hostPermissions).toHaveLength(10);
+  });
+
+  test('manifest.json: Google Search — узкий content match, MAIN — широкий', () => {
+    const registry = runCheck();
+    const gsa = registry.descriptors.find((p) => p.id === 'google-search');
+    expect(gsa.matches).toEqual(['https://www.google.com/*']);
+    expect(gsa.contentMatches).toEqual(['https://www.google.com/search*']);
+
+    const report = runManifestCheck();
+    expect(report.contentMatches).toContain('https://www.google.com/search*');
+    expect(report.hostPermissions).toContain('https://www.google.com/search*');
+    expect(report.contentMatches).not.toContain('https://www.google.com/*');
+  });
+
+  test('manifest.json: extras — ChatGPT content script и BYOK host', () => {
+    const report = runManifestCheck();
+    expect(report.contentMatches).toContain('https://chatgpt.com/*');
+    expect(report.hostPermissions).toContain('https://chatgpt.com/*');
+    expect(report.hostPermissions).toContain('https://generativelanguage.googleapis.com/*');
+    expect(report.missing).toEqual([]);
+    expect(report.stale).toEqual([]);
   });
 
   test('ESLint ESM-список платформ выводится из registry, без ручных путей', () => {

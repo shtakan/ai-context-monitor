@@ -184,6 +184,9 @@
       "matches": [
         "https://www.google.com/*"
       ],
+      "contentMatches": [
+        "https://www.google.com/search*"
+      ],
       "registrationId": "ai-cm-google-search-intercept-v2",
       "unregisterIds": [
         "ai-cm-google-search-intercept"
@@ -198,5 +201,13 @@
       "allFrames": false,
       "entry": "core/google-search/intercept.ts"
     }
-  ]
+  ],
+  "manifestExtras": {
+    "contentScriptMatches": [
+      "https://chatgpt.com/*"
+    ],
+    "hostPermissions": [
+      "https://generativelanguage.googleapis.com/*"
+    ]
+  }
 }
