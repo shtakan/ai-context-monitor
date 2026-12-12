@@ -138,8 +138,9 @@ describe('O-14 D1: структурный пин — remove живёт в resetC
     // host берётся из того же источника, что в записи core/content.ts (statePatch-ключ)
     const contentSrc = H.moduleSource('content-publish.ts');
     expect(contentSrc).toContain("statePatch['aiCmState:' + window.location.hostname] = stateSnapshot;");
-    // никакой другой чистки storage в resetConversationState не появилось
-    expect(decl.match(/storage\.local\.remove/g)).toHaveLength(1);
+    // сброс снимает снимок попапа и BYOK-кэш с полным текстом чата
+    expect(decl.match(/storage\.local\.remove/g)).toHaveLength(2);
+    expect(decl).toContain("chrome.storage.local.remove('ai-cm-byok-cache')");
     expect(decl).not.toContain("chrome.storage.sync.remove");
     // в код-строках функции нет обращений к истории (комментарий не в счёт)
     const declCode = decl.replace(/\/\/[^\n]*/g, '');
@@ -154,8 +155,9 @@ describe('O-14 D3/R3: реальный resetConversationState — удалён �
     const s = makeWidgetSandbox();
     s.api.reset();
 
-    expect(s.removed).toHaveLength(1);
-    expect(s.removed[0]).toEqual(['aiCmState', 'aiCmState:' + HOST]);
+    expect(s.removed).toHaveLength(2);
+    expect(s.removed[0]).toBe('ai-cm-byok-cache');
+    expect(s.removed[1]).toEqual(['aiCmState', 'aiCmState:' + HOST]);
     expect(s.store['aiCmState']).toBeUndefined();
     expect(s.store['aiCmState:' + HOST]).toBeUndefined();
     // чужие снимки и история не тронуты (R3)

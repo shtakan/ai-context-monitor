@@ -416,7 +416,7 @@ describe('O-34 D1: переход с /c/<id> на URL без /c/<id> сбрас�
     expect(h.st.ctx.lastWidgetData).toBeNull();
     expect(h.st.el.querySelector('.ai-widget-text').textContent).toBe('—');
     // снимок попапа (O-14) снят: остаточных «71 / 50992 / 39.8%» нет
-    expect(h.st.removed).toEqual([SNAPSHOT_KEYS]);
+    expect(h.st.removed).toEqual(['ai-cm-byok-cache', SNAPSHOT_KEYS]);
   });
 
   test('D1: после сброса дорисовки остатков нет (супрессия — первая ветвь DRAW)', () => {
@@ -460,7 +460,7 @@ describe('O-34 D2: прямой вход на URL без /c/<id> даёт пус
     expect(h.st.ctx.lastPercentage).toBe(-1);
     expect(h.st.ctx.baseSeen).toBe(false);
     expect(h.st.ctx.lastWidgetData).toBeNull();
-    expect(h.st.removed).toEqual([SNAPSHOT_KEYS]);
+    expect(h.st.removed).toEqual(['ai-cm-byok-cache', SNAPSHOT_KEYS]);
     expect(h.st.el.querySelector('.ai-widget-text').textContent).toBe('—');
     expect(h.logs.join('\n')).toContain('O-34: URL без /c/<id>');
   });
@@ -487,7 +487,7 @@ describe('O-34 D2: прямой вход на URL без /c/<id> даёт пус
     expect(home.run()).toBe(true);
     expect(home.resets).toEqual(['/']);
     expect(home.badgeResets).toEqual(['BADGE_RESET']);
-    expect(home.st.removed).toEqual([SNAPSHOT_KEYS]);
+    expect(home.st.removed).toEqual(['ai-cm-byok-cache', SNAPSHOT_KEYS]);
     expect(home.st.el.querySelector('.ai-widget-text').textContent).toBe('—');
 
     const chat = makeChatless({ site: 'qwen', pathname: '/c/' + ID1 });
@@ -582,7 +582,7 @@ describe('O-34 R1: смена валидного id работает как пр
     expect(h.st.ctx.baseCount).toBe(0);
     expect(h.st.ctx.maxTokenCount).toBe(0);
     expect(h.st.ctx.badgeSuppressed).toBe(true);
-    expect(h.st.removed).toEqual([SNAPSHOT_KEYS]);
+    expect(h.st.removed).toEqual(['ai-cm-byok-cache', SNAPSHOT_KEYS]);
   });
 
   test('R1: на НЕПУСТОМ новом id решение 1:1 прежнему предикату (байтовая идентичность)', () => {

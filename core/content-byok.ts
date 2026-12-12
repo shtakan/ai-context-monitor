@@ -10,6 +10,9 @@
 type AiCmSwCountTokensRequest = import('../types/messages').AiCmSwCountTokensRequest;
 type AiCmSwCountTokensResponse = import('../types/messages').AiCmSwCountTokensResponse;
 
+/** Кэш точного значения — только на час и только для текущего чата. */
+var BYOK_CACHE_TTL_MS = 60 * 60 * 1000;
+
 function requestExactTokens(fullText: string, modelId: string | null): void {
   if (!isExtensionValid()) return;
   // Firefox: BYOK выключен в SW (AMO) — точный счёт недоступен. Движок определяется по
@@ -195,9 +198,13 @@ function loadByokCache(): void {
   if (!isExtensionValid()) return;
   var currentConvId = getCurrentConvId();
   if (!currentConvId) return;
-  chrome.storage.local.get(['ai-cm-byok-cache'], function (data: Record<string, { convId?: string | null; text?: string; count?: number } | undefined>) {
+  chrome.storage.local.get(['ai-cm-byok-cache'], function (data: Record<string, { convId?: string | null; text?: string; count?: number; ts?: number } | undefined>) {
     var entry = data['ai-cm-byok-cache'];
     if (!entry || entry.convId !== currentConvId) return;
+    if (!entry.ts || Date.now() - entry.ts > BYOK_CACHE_TTL_MS) {
+      try { chrome.storage.local.remove('ai-cm-byok-cache'); } catch (eTtl) { swallowSoft(eTtl, 'content:byok-cache-ttl'); }
+      return;
+    }
     if (!entry.text || typeof entry.count !== 'number' || entry.count <= 0) return;
     lastCountTokensText = entry.text;
     lastCountTokensCache = entry.count;

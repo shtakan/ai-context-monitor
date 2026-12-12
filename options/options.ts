@@ -1535,11 +1535,34 @@ function aiCmApplyArchiveImport() {
       return;
     }
     try {
-      chrome.storage.local.set(report.patch, function () {
-        var doneReport = formatArchiveReport(report);
-        aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_done', 'готово · ' + doneReport, [doneReport]));
-        aiCmRenderArchiveList();
-      });
+      var patchBytes = 0;
+      try { patchBytes = new Blob([JSON.stringify(report.patch)]).size; } catch (eSize) { patchBytes = 0; }
+      var writePatch = function () {
+        chrome.storage.local.set(report.patch, function () {
+          var lastErr = chrome.runtime && chrome.runtime.lastError;
+          if (lastErr) {
+            var lostErr = String(lastErr.message || lastErr);
+            aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_set_error', 'ошибка записи в хранилище: ' + lostErr, [lostErr]), true);
+            return;
+          }
+          var doneReport = formatArchiveReport(report);
+          aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_done', 'готово · ' + doneReport, [doneReport]));
+          aiCmRenderArchiveList();
+        });
+      };
+      if (patchBytes > 0 && chrome.storage.local.getBytesInUse) {
+        chrome.storage.local.getBytesInUse(null, function (used) {
+          if (chrome.runtime && chrome.runtime.lastError) { writePatch(); return; }
+          if ((used || 0) + patchBytes > 9 * 1024 * 1024) {
+            var quotaErr = String(patchBytes) + ' B patch, ' + String(used || 0) + ' B used';
+            aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_set_error', 'ошибка записи в хранилище: ' + quotaErr, [quotaErr]), true);
+            return;
+          }
+          writePatch();
+        });
+      } else {
+        writePatch();
+      }
     } catch (eSet) {
       var setErr = String(eSet && eSet.message || eSet);
       aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_set_error', 'ошибка записи в хранилище: ' + setErr, [setErr]), true);

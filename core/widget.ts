@@ -315,6 +315,12 @@ function resetConversationState(): void {
   lastCountTokensCache = 0;
   lastCountTokensConvId = ''; // Шаг 2: авторитет точного числа принадлежит чату — при смене чата снят
   lastCountTokensErrorText = ''; // Шаг 4: отказ API относился к тексту прошлого чата
+  // Приватность/квота: полный текст прошлого чата в BYOK-кэше больше не нужен.
+  try {
+    if (isExtensionValid() && typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+      chrome.storage.local.remove('ai-cm-byok-cache');
+    }
+  } catch (eByokCache) { swallowSoft(eByokCache, 'widget:reset-byok-cache'); }
   // I6: процент прошлого разговора не держим; процент того же чата reset не сбрасывает.
   if (!aiCmResetKeepSnap) lastPercentage = -1;
   lastResolvedModelId = null;

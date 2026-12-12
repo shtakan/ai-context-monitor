@@ -1013,6 +1013,16 @@ function aiCmPruneHistory() {
   }
 }
 
+// Каждый publish пишет aiCmHistory:<host>; полный get(null) на каждое изменение
+// дорог при больших архивах. Сверка раз в минуту достаточна для TTL-очистки.
+var aiCmLastHistoryPruneAt = 0;
+function aiCmPruneHistoryThrottled(): void {
+  var now = Date.now();
+  if (now - aiCmLastHistoryPruneAt < 60 * 1000) return;
+  aiCmLastHistoryPruneAt = now;
+  aiCmPruneHistory();
+}
+
 // BUG-25: sweep журнала live-tail (aiCmLiveTail:<site>:<convId>).
 // Content-скрипт Qwen пишет запись на ход и удаляет её при чтении текущего
 // чата, opt-out и финализации. Записи чатов, которые больше не открывались,
@@ -1133,7 +1143,7 @@ if (chrome.storage && chrome.storage.onChanged && chrome.storage.onChanged.addLi
       if (changedKeys[i].indexOf('aiCmHistory:') === 0) { touched = true; break; }
     }
     if (changedKeys.length) aiCmHistWinCount(changes, changedKeys);
-    if (touched) aiCmPruneHistory();
+    if (touched) aiCmPruneHistoryThrottled();
   });
 }
 

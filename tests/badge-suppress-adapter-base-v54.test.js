@@ -328,7 +328,8 @@ describe('v54 R: шесть платформ — гейт и бейдж при �
     // O-14: reset по-прежнему удаляет ровно aiCmState и aiCmState:<host>, истории не касается
     const reset = fnDecl(WIDGET_SRC, 'resetConversationState');
     expect(reset).toContain("chrome.storage.local.remove(['aiCmState', 'aiCmState:' + window.location.hostname])");
-    expect(reset.match(/storage\.local\.remove/g)).toHaveLength(1);
+    expect(reset.match(/storage\.local\.remove/g)).toHaveLength(2);
+    expect(reset).toContain("chrome.storage.local.remove('ai-cm-byok-cache')");
     expect(reset.replace(/\/\/[^\n]*/g, '')).not.toContain('aiCmHistory');
   });
 });
