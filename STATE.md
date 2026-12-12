@@ -1,7 +1,8 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-12 (release 2.5.0 опубликован; AMO и MSI — в работе).
+Обновлено 2026-12-12 (release 2.5.0 опубликован, AMO и desktop-релизы закрыты;
+Wave 2 завершена, Wave 3 в работе).
 
 > **2026-12-10: история переписана** (`git filter-repo`, удалён `docs/videos/*.mp4`).
 > SHA коммитов/тегов в старых записях ниже — из прежней истории и недействительны.
@@ -47,6 +48,10 @@
   Детали — `docs/decisions/2026-12-12-wave1-p0-fixes.md`.
   `desktop:check` сейчас красный намеренно: `dist/` новее опубликованного
   2.5.0, sync — со следующим релизом расширения.
+- **Wave 3 (2026-12-12):** quota-aware `aiCmStorageSet` (22 сайта),
+  обязательный конверт fullHistory, widget teardown, strict-core,
+  coverage на PR, docs/CI/зависимости. Детали —
+  `docs/decisions/2026-12-12-wave3-hardening.md`.
 - **Wave 2 (2026-12-12):** `1f1b87c` — proactive-политика вынесена в
   `utils/proactive.ts` (SW −26 081 B) и parser-зеркала в `*-publish.ts`
   (content −12 338 B); `3c45e69` — desktop `pake-main-world.json` из registry,
@@ -326,6 +331,18 @@
 - P2 Claude paste-queue (2026-12-02): `9a028da` — узкий single-blob fallback;
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
+
+## 2. Метрики (2026-12-12, post-release Wave 3)
+
+- **350 suites / 5 220 passed / 7 skipped / 0 failed**; coverage
+  statements 86,22 %, functions 93,26 % (floors pass); tsc 0
+  (default/strict/strict-core/unused); eslint 0; arch 8/**255**/0;
+  content **399 415** / 412 000 (headroom 12 585), background
+  **37 138** / 63 000 (headroom 25 862), options **75 406** / 76 000
+  (headroom 594).
+- Coverage теперь проверяется на каждом PR/push (`test:coverage` в lint),
+  weekly остаётся отчётом.
+- `desktop:check` красный на 9 changed до следующего sync (dist новее 2.5.0).
 
 ## 2. Метрики (2026-12-12, post-release Wave 2)
 

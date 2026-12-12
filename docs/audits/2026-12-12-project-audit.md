@@ -32,6 +32,18 @@
 
 Детали — `docs/decisions/2026-12-12-wave2-bundle-and-registry.md`.
 
+### Волна 3 (2026-12-12)
+
+| Пункт | Статус |
+|---|---|
+| Storage quota/lastError (22 сайта) | ✅ |
+| Обязательный fullHistory envelope | ✅ |
+| Widget lifecycle (observer/mql) | ✅ |
+| Strict-core + coverage на PR | ✅ |
+| Docs/CI/зависимости | ✅ |
+
+Детали — `docs/decisions/2026-12-12-wave3-hardening.md`.
+
 ## 1. Резюме
 
 Проект в хорошей форме: сборка SSOT-driven, релизы воспроизводимы, тестов
