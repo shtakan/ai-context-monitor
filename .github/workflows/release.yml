@@ -251,7 +251,7 @@ jobs:
           sha256sum -c SHA256SUMS.txt
 
       - name: Upload to release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event.release.tag_name || format('v{0}', steps.version.outputs.VERSION) }}
           files: |
