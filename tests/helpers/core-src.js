@@ -52,7 +52,7 @@ const STRIPPED = new Set([
   'core/qwen/pagination.ts',
   'core/gemini/gemini-parse.ts',
   'core/gemini/gemini-rpc.ts',
-  'core/perplexity-intercept.ts',
+  'core/perplexity/intercept.ts',
   'core/page-intercept.ts',
   // Stage 20: classic MAIN-модули вложений переведены на TypeScript in-place;
   // тесты исполняют их в vm/new Function и потому читают stripped-текст.

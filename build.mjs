@@ -194,7 +194,6 @@ const BACKGROUND_PRELUDE = [
 // путь в dist больше не существует.
 const MAIN_INTERCEPTS = [
   'core/page-intercept.ts',
-  'core/perplexity-intercept.ts',
   'core/google-search-intercept.ts',
 ];
 
@@ -279,7 +278,7 @@ function contentEntry(manifest) {
   // Ph2, шаг model-config.ts: модуль ESM — его втягивает статический import из
   // core/content.js; из манифеста строка удалена, фильтр держит SSOT устойчивым.
   // Ph2, шаг perplexity-parser.ts: модуль ESM — его втягивают статические import'ы
-  // core/perplexity-intercept.js (MAIN-бандл) и options/options.ts; как строку
+  // core/perplexity/intercept.js (MAIN-бандл) и options/options.ts; как строку
   // конкатенации content-скрипта не берём.
   // Ph2, шаг chatgpt-conversation-parser.ts: модуль ESM — его втягивают статические
   // import'ы core/page-intercept.js (MAIN-бандл) и options/options.ts; как строку

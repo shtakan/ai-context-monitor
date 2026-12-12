@@ -4,7 +4,7 @@
  * DOM-контракт вакуумный по дизайну; §п.8-B отложен до сбора снимков.
  *
  * Почему так. Рабочий путь захвата Perplexity — сетевой перехватчик
- * (core/perplexity-intercept.js, 29 815 Б) плюс архив: adapters/perplexity-adapter.ts:72-76
+ * (core/perplexity/intercept.js, 29 815 Б) плюс архив: adapters/perplexity-adapter.ts:72-76
  * НАМЕРЕННО возвращает пустой массив («Запасной DOM-парсинг: всегда пустой (основной источник —
  * сеть)»). Пин держит ПРИОРИТЕТ intercept-пути: если кто-то начнёт реализовывать DOM-путь и
  * сломает этот приоритет (или уронит контракт адаптера), тест падает. Невакуумность обеспечена
@@ -48,7 +48,7 @@ describe('§п.8-A: PerplexityAdapter — C-zero (DOM пуст по дизайн
     expect(adapter.extractMessages()).toEqual([]);
 
     // рабочий путь на месте: сетевой перехватчик существует и не пуст
-    const intercept = path.join(REPO_ROOT, 'core', 'perplexity-intercept.ts');
+    const intercept = path.join(REPO_ROOT, 'core', 'perplexity', 'intercept.ts');
     expect(fs.existsSync(intercept)).toBe(true);
     expect(fs.statSync(intercept).size).toBeGreaterThan(10000);
     expect(fs.readFileSync(intercept, 'utf8')).toContain('perplexity');

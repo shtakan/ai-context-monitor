@@ -24,7 +24,7 @@ const { TextDecoder } = require('util');
 if (typeof global.TextDecoder === 'undefined') global.TextDecoder = TextDecoder;
 
 const ROOT = path.join(__dirname, '..');
-const INTERCEPT_SRC = fs.readFileSync(path.join(ROOT, 'core', 'perplexity-intercept.ts'), 'utf8');
+const INTERCEPT_SRC = fs.readFileSync(path.join(ROOT, 'core', 'perplexity', 'intercept.ts'), 'utf8');
 const ADAPTER_SRC = fs.readFileSync(path.join(ROOT, 'adapters', 'perplexity-adapter.ts'), 'utf8');
 const { interceptSource } = require('./helpers/main-intercept.js');
 const P = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');
@@ -87,7 +87,7 @@ function installIntercept(pathname, handler) {
   const onHist = function (ev) { events.push(ev.detail); };
   window.addEventListener('ai-cm-full-history', onHist);
   delete window.__aiCmPerplexityInterceptInstalled;
-  eval(interceptSource('core/perplexity-intercept.ts'));
+  eval(interceptSource('core/perplexity/intercept.ts'));
   return {
     fetchMock: fetchMock,
     events: events,

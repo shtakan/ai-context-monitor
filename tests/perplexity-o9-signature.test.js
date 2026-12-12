@@ -336,7 +336,7 @@ describe('O-9-подпись: source-пины правки', () => {
     // Step D.1: ядро DeepSeek декомпозировано (диагностика — в core/deepseek/deepseek-diag.js),
   // поэтому читаем конкатенацию модулей и ядра.
   const ds = require('./helpers/deepseek-intercept-source.js').deepseekSource;
-    const perp = readSource('core/perplexity-intercept.ts');
+    const perp = readSource('core/perplexity/intercept.ts');
     expect(gem).toContain("new CustomEvent('ai-cm-turns-snap-response', { detail: diagSnap })");
     expect(ds).toContain("new CustomEvent('ai-cm-turns-snap-response', { detail: turnsSnapshot() })");
     expect(perp).not.toContain('ai-cm-turns-snap-request');

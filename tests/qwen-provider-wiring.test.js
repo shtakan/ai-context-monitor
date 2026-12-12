@@ -243,7 +243,7 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
     expect(claudePlatform.scripts).toEqual(['utils/debug.js', 'core/claude/intercept.js']);
     // 10.1: Perplexity — в registry (entry добавится на шаге переноса 10.2).
     const perplexityPlatform = registry.platforms.find(function (p) { return p.id === 'perplexity'; });
-    expect(perplexityPlatform.scripts).toEqual(['utils/debug.js', 'core/perplexity-intercept.js']);
+    expect(perplexityPlatform.scripts).toEqual(['utils/debug.js', 'core/perplexity/intercept.js']);
     expect(background).toContain("js: ['utils/debug.js', 'utils/google-search-folwr-parser.js', 'core/google-search-intercept.js']");
   });
 });

@@ -141,7 +141,7 @@
       "reason": "Локальный фолбэк aiCmPageIntLog: aiCmPageLog отсутствует только в песочницах тестов."
     },
     {
-      "file": "core/perplexity-intercept.ts",
+      "file": "core/perplexity/intercept.ts",
       "category": "test-fallback",
       "lines": [
         606

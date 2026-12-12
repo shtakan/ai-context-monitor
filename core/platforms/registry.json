@@ -164,15 +164,18 @@
         "https://www.perplexity.ai/*",
         "https://perplexity.ai/*"
       ],
-      "registrationId": "ai-cm-perplexity-intercept",
-      "unregisterIds": [],
+      "registrationId": "ai-cm-perplexity-intercept-v2",
+      "unregisterIds": [
+        "ai-cm-perplexity-intercept"
+      ],
       "scripts": [
         "utils/debug.js",
-        "core/perplexity-intercept.js"
+        "core/perplexity/intercept.js"
       ],
       "runAt": "document_start",
       "world": "MAIN",
-      "allFrames": false
+      "allFrames": false,
+      "entry": "core/perplexity/intercept.ts"
     }
   ]
 }

@@ -1,6 +1,6 @@
 /**
  * Адаптер для Perplexity (perplexity.ai).
- * Основной источник данных — сетевой перехватчик (core/perplexity-intercept.js).
+ * Основной источник данных — сетевой перехватчик (core/perplexity/intercept.js).
  * DOM-адаптер — запасной (страховка).
  *
  * Типизация (шаг 4 Фазы 1): формы — из types/adapter.d.ts. Литеральный `import type`
@@ -72,7 +72,7 @@ class PerplexityAdapter extends BaseAdapter {
    * Запасной DOM-парсинг: всегда пустой (основной источник — сеть).
    */
   extractMessages(): Message[] {
-    // Запасной DOM-парсинг. Основной источник — сеть (core/perplexity-intercept.js).
+    // Запасной DOM-парсинг. Основной источник — сеть (core/perplexity/intercept.js).
     // v2.0.34: пустой массив — штатное поведение, поэтому debug и один раз на разговор.
     var stubConvId = '';
     try {

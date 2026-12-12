@@ -262,7 +262,7 @@ async function ensureInterceptor() {
     // id -v2 (v1 снят: сменился путь intercept), 2 скрипта, MAIN/document_start.
 
     // Перехватчик Perplexity: регистрация в core/platforms/registry.json (clean core 10.1).
-    // id ai-cm-perplexity-intercept, 2 classic-скрипта (debug + intercept), MAIN/document_start.
+    // id -v2 (v1 снят: сменился путь intercept), 2 скрипта, MAIN/document_start.
 
     // перехватчик Google Search AI
     if (ids.indexOf('ai-cm-google-search-intercept') === -1) {

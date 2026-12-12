@@ -1,5 +1,5 @@
 /**
- * M-12 (v1.19.2): гейт сниффинг→EMIT в core/perplexity-intercept.js — снимок истории
+ * M-12 (v1.19.2): гейт сниффинг→EMIT в core/perplexity/intercept.js — снимок истории
  * эмитится в бейдж/историю ТОЛЬКО если его slug доказуемо совпал со slug страницы
  * (/search/<id> или /thread/<id>).
  *
@@ -24,7 +24,7 @@ const { TextDecoder } = require('util');
 
 if (typeof global.TextDecoder === 'undefined') global.TextDecoder = TextDecoder;
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'perplexity-intercept.ts'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'perplexity', 'intercept.ts'), 'utf8');
 const { interceptSource } = require('./helpers/main-intercept.js');
 
 const OWN = '5fe65fcb';        // slug страницы
@@ -114,7 +114,7 @@ function installIntercept(pathname, handler, xhr) {
   delete window.__aiCmPerplexityInterceptInstalled;
 
   // Ph2: перехватчик — ESM; мост втягивает intercept-common в classic-исходник.
-  eval(interceptSource('core/perplexity-intercept.ts'));
+  eval(interceptSource('core/perplexity/intercept.ts'));
   return {
     fetchMock: fetchMock,
     events: events,

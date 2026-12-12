@@ -1,4 +1,4 @@
-// core/perplexity-intercept.ts — перехватчик Perplexity (perplexity.ai) в MAIN world, document_start.
+// core/perplexity/intercept.ts — перехватчик Perplexity (perplexity.ai) в MAIN world, document_start.
 // Паттерн: как claude-intercept.js — пассивный снимок + виртуальный F5 после стрима.
 //
 // Реальные данные (DevTools, 12.08.2026):
@@ -13,12 +13,12 @@
 //   usage НЕТ — токены считаются эвристикой на стороне расширения.
 
 // ESM (Roadmap Ph2): setIntervalVisible втягивается сборкой в MAIN-бандл перехватчика.
-import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
+import { setIntervalVisible, fetchGuarded } from '../../utils/intercept-common.ts';
 // ESM (Roadmap Ph2): парсер Perplexity — тоже ES-модуль; window.parsePerplexityThread больше нет,
 // именованные экспорты втягиваются сборкой (esbuild) в этот же MAIN-бандл.
-import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../utils/perplexity-parser.ts';
+import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../../utils/perplexity-parser.ts';
 // P2-3: имена cross-world событий — из общего каталога.
-import { AI_CM_EVENTS } from '../utils/events.ts';
+import { AI_CM_EVENTS } from '../../utils/events.ts';
 (function () {
   if (window.__aiCmPerplexityInterceptInstalled) return;
   window.__aiCmPerplexityInterceptInstalled = true;

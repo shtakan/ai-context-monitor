@@ -61,7 +61,6 @@ const MAIN_INTERCEPT_RE = /^core\/(?:[a-z0-9-]+\/)?(?:page|[a-z0-9-]+-intercept|
 const PLATFORM_PREFIXES = ['aistudio', 'claude', 'deepseek', 'gemini', 'google-search', 'perplexity', 'qwen'];
 const PLATFORM_FLAT_GRANDFATHERED = new Set([
   'core/google-search-intercept.ts',
-  'core/perplexity-intercept.ts',
 ]);
 
 /** Платформа плоского core-файла по префиксу; null — shared-файл или подкаталог. */

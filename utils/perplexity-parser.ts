@@ -1,7 +1,7 @@
 /**
  * Чистая функция парсинга истории Perplexity (GET треда).
  * ESM-модуль (Roadmap Ph2): потребители импортируют именованные экспорты
- *   import { parsePerplexityThread } from './perplexity-parser.ts' (core/perplexity-intercept.js,
+ *   import { parsePerplexityThread } from './perplexity-parser.ts' (core/perplexity/intercept.js,
  *   options/options.js, тесты).
  * Источник ассистентских сообщений: entry.blocks (workflow/web_results) и, при
  * их отсутствии, fallback entry.text — живой REST /rest/thread/{slug} отдаёт

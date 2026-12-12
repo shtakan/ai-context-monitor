@@ -260,7 +260,7 @@ export default [
       // втягивается import'ом из options/options.ts.
       'utils/archive-import.ts',
       // Ph2, шаг perplexity-parser.ts: модуль переведён на ESM (UMD-хвост снят) и
-      // втягивается import'ами из core/perplexity-intercept.js и options/options.ts.
+      // втягивается import'ами из core/perplexity/intercept.js и options/options.ts.
       'utils/perplexity-parser.ts',
       // Ph2, шаг chatgpt-conversation-parser.ts: модуль переведён на ESM (UMD-хвост
       // снят) и втягивается import'ами из core/page-intercept.js и options/options.ts.
@@ -296,7 +296,7 @@ export default [
       'core/content.ts',
       'core/page-intercept.js',
       'core/claude/intercept.js',
-      'core/perplexity-intercept.js',
+      'core/perplexity/intercept.js',
       'core/google-search-intercept.js',
       'core/qwen/intercept.ts',
       'core/platforms/registry.ts',

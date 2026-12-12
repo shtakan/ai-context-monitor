@@ -287,7 +287,7 @@ export function safeSeg(s: unknown): string {
 // Идентификатор диалога из pathname. Возвращает '' если надёжного id нет —
 // идентификаторы НЕ выдумываем.
 // v1.19.1 (M-11): Perplexity живёт по ДВУМ формам URL — живой диалог /search/<id>
-// и старые/шаблонные ссылки /thread/<slug> (см. шапку core/perplexity-intercept.js).
+// и старые/шаблонные ссылки /thread/<slug> (см. шапку core/perplexity/intercept.js).
 // Долго была распознана только вторая: на живом /search/<id> convId был '' и
 // maybeAutoExport() молча выходил на «if (!cid) return;» при зелёных гейтах.
 // /search матчится ТОЛЬКО с id-сегментом ([A-Za-z0-9_-]{8,}) — путь

@@ -1441,7 +1441,7 @@
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiInterceptLogic && type"
     },
     {
-      "file": "core/perplexity-intercept.ts",
+      "file": "core/perplexity/intercept.ts",
       "category": "debug-instrumentation",
       "lines": [
         27
@@ -1449,7 +1449,7 @@
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDeb"
     },
     {
-      "file": "core/perplexity-intercept.ts",
+      "file": "core/perplexity/intercept.ts",
       "category": "event-guard",
       "lines": [
         269,
@@ -1458,7 +1458,7 @@
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
     },
     {
-      "file": "core/perplexity-intercept.ts",
+      "file": "core/perplexity/intercept.ts",
       "category": "local-helper-guard",
       "lines": [
         280,
@@ -1468,7 +1468,7 @@
       "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
     },
     {
-      "file": "core/perplexity-intercept.ts",
+      "file": "core/perplexity/intercept.ts",
       "category": "parse-guard",
       "lines": [
         116,
