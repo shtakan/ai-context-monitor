@@ -8,9 +8,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,6 +23,17 @@ jobs:
       - name: Read version
         id: version
         run: echo "VERSION=$(node -p "require('./manifest.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Check tag matches version
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="${{ steps.version.outputs.VERSION }}"
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::release tag $TAG does not match v$VERSION (manifest.json)"
+            exit 1
+          fi
 
       - name: Setup Node 22
         uses: actions/setup-node@v4
@@ -27,6 +43,21 @@ jobs:
       - name: Install dependencies
         run: |
           npm ci
+
+      - name: Tests (blocking)
+        run: npm test
+
+      - name: Generated files drift (blocking)
+        run: npm run gen:check
+
+      - name: Architecture lint (blocking)
+        run: npm run lint:arch
+
+      - name: ESLint baseline (blocking)
+        run: npm run lint:baseline
+
+      - name: Type check (blocking)
+        run: npx tsc --noEmit
 
       - name: Manifest permissions allow-list (blocking)
         run: npm run check:permissions
@@ -147,7 +178,8 @@ jobs:
           # PK1 (аудит 2026-08-26): контроль не-JS служебных артефактов — тот же принцип, что
           # и у проверки состава в шаге Verify ZIP contents: ручаемся по фактическому архиву,
           # а не по симуляции фильтра. Запрещены черновики .diff, любые .txt (LICENSE.txt
-          # допускается, если появится) и demo-видео из docs/videos/.          echo "--- (6) служебные артефакты: .diff / .txt / docs/videos/ ---"
+          # допускается, если появится) и demo-видео из docs/videos/.
+          echo "--- (6) служебные артефакты: .diff / .txt / docs/videos/ ---"
           ARTIFACTS=$(unzip -Z1 "$ZIP" | grep -E '\.diff$|\.txt$|^docs/videos/' | grep -vx 'LICENSE\.txt' || true)
           if [ -n "$ARTIFACTS" ]; then
             printf '%s\n' "$ARTIFACTS" | while IFS= read -r f; do

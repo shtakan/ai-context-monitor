@@ -108,10 +108,11 @@ export function bumpVersion(root, version, date, options) {
   const writes = new Map(); // absPath -> text
   const readText = (abs) => (writes.has(abs) ? writes.get(abs) : fs.readFileSync(abs, 'utf8'));
 
-  // 1) JSON-версии — точная подстрока, чтобы не переписать чужие поля.
+  // 1) JSON-версии.
+  // manifest.json / package.json — точная подстрока, чтобы не переписать чужие поля.
   const versionPair = '"version": "' + oldVersion + '"';
   const versionNext = '"version": "' + version + '"';
-  for (const abs of [manifestPath, pkgPath, lockPath]) {
+  for (const abs of [manifestPath, pkgPath]) {
     const text = readText(abs);
     if (text.indexOf(versionPair) === -1) {
       result.errors.push(path.relative(root, abs) + ': нет "version": "' + oldVersion + '"');
@@ -119,6 +120,35 @@ export function bumpVersion(root, version, date, options) {
     }
     writes.set(abs, replaceAll(text, versionPair, versionNext));
     result.changed.push(path.relative(root, abs));
+  }
+
+  // package-lock.json — только корневые поля. Глобальный replaceAll задел бы
+  // version транзитивных пакетов, оставив их resolved/integrity на старой
+  // версии; остальные поля лока обязаны остаться байт-в-байт по смыслу.
+  {
+    const rel = path.relative(root, lockPath);
+    let lock = null;
+    try {
+      lock = JSON.parse(readText(lockPath));
+    } catch (e) {
+      result.errors.push(rel + ': некорректный JSON (' + (e && e.message ? e.message : e) + ')');
+    }
+    if (lock) {
+      const rootPkg = lock.packages && lock.packages[''];
+      if (lock.version !== oldVersion) {
+        result.errors.push(rel + ': lock.version = "' + String(lock.version) + '", ожидалось "' + oldVersion + '"');
+      }
+      if (!rootPkg || rootPkg.version !== oldVersion) {
+        result.errors.push(rel + ': packages[""].version = "' +
+          (rootPkg ? String(rootPkg.version) : 'нет') + '", ожидалось "' + oldVersion + '"');
+      }
+      if (lock.version === oldVersion && rootPkg && rootPkg.version === oldVersion) {
+        lock.version = version;
+        rootPkg.version = version;
+        writes.set(lockPath, JSON.stringify(lock, null, 2) + '\n');
+        result.changed.push(rel);
+      }
+    }
   }
 
   // 2) Текстовые доки — все литералы текущей версии.
@@ -204,7 +234,16 @@ export function bumpVersion(root, version, date, options) {
       if (!fs.existsSync(abs)) return;
       if (fs.readFileSync(abs, 'utf8').indexOf(oldVersion) !== -1) stale.push(rel);
     };
-    for (const rel of ['manifest.json', 'package.json', 'package-lock.json', ...PLAIN_FILES]) checkText(rel);
+    for (const rel of ['manifest.json', 'package.json', ...PLAIN_FILES]) checkText(rel);
+    // package-lock.json: транзитивные пакеты и resolved-URL могут легально
+    // содержать старую версию, поэтому проверяем только корневые поля.
+    if (writes.has(lockPath)) {
+      const lockNow = readJson(lockPath);
+      const lockRoot = lockNow.packages && lockNow.packages[''];
+      if (lockNow.version === oldVersion || (lockRoot && lockRoot.version === oldVersion)) {
+        stale.push('package-lock.json');
+      }
+    }
     for (const abs of listTestFiles(root)) {
       const rel = path.relative(root, abs).split(path.sep).join('/');
       if (fs.readFileSync(abs, 'utf8').indexOf(oldVersion) !== -1) stale.push(rel);

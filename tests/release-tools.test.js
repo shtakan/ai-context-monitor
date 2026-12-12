@@ -70,7 +70,25 @@ function makeBumpFixture() {
   const root = makeTemp();
   write(root, 'manifest.json', '{\n  "name": "x",\n  "version": "1.2.3"\n}\n');
   write(root, 'package.json', '{\n  "name": "x",\n  "version": "1.2.3"\n}\n');
-  write(root, 'package-lock.json', '{\n  "name": "x",\n  "version": "1.2.3",\n  "lockfileVersion": 3,\n  "packages": {\n    "": {\n      "version": "1.2.3"\n    }\n  }\n}\n');
+  write(root, 'package-lock.json', JSON.stringify({
+    name: 'x',
+    version: '1.2.3',
+    lockfileVersion: 3,
+    packages: {
+      '': {
+        version: '1.2.3'
+      },
+      'node_modules/cacheable': {
+        version: '1.2.3',
+        resolved: 'https://registry.npmjs.org/cacheable/-/cacheable-1.2.3.tgz',
+        integrity: 'sha512-fixture-transitive-integrity',
+        dev: true,
+        dependencies: {
+          '@cacheable/utils': '^1.2.3'
+        }
+      }
+    }
+  }, null, 2) + '\n');
   write(root, 'README.md', '# X 1.2.3\n\nDownload ai-context-monitor-v1.2.3.zip\n');
   write(root, 'README.en.md', '# X 1.2.3\n');
   write(root, 'BUILD_INSTRUCTIONS.md', '# Build 1.2.3\n\nsource-code-1.2.3.zip\n');
@@ -112,6 +130,20 @@ describe('P1-3: bump-version', () => {
     expect(test).toContain("expect(topEntry.date).toBe('2026-02-02')");
     expect(test).toContain("expect(top).toBe('## [1.3.0] - 2026-02-02')");
     expect(test).not.toContain('1.2.3');
+  });
+
+  test('package-lock: транзитивные пакеты с той же версией не переписываются', function () {
+    const before = JSON.parse(read(root, 'package-lock.json'));
+    const res = runNode(BUMP, ['1.3.0', '--date', '2026-02-02', '--root', root]);
+    expect(res.status).toBe(0);
+    const lock = JSON.parse(read(root, 'package-lock.json'));
+    expect(lock.version).toBe('1.3.0');
+    expect(lock.packages[''].version).toBe('1.3.0');
+    const transitive = lock.packages['node_modules/cacheable'];
+    expect(transitive).toEqual(before.packages['node_modules/cacheable']);
+    expect(transitive.version).toBe('1.2.3');
+    expect(transitive.resolved).toBe('https://registry.npmjs.org/cacheable/-/cacheable-1.2.3.tgz');
+    expect(transitive.integrity).toBe('sha512-fixture-transitive-integrity');
   });
 
   test('dry-run не пишет файлы', function () {
