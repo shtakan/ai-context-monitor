@@ -229,8 +229,10 @@ allow-list и regex MAIN-перехватчиков в arch-lint; сначала
 scripts, entry, порядок, unregisterIds); `core/platforms/registry.ts` —
 generated-снимок; `core/platforms/runtime.ts` — типизированный
 `PlatformRegistration`/`PlatformRuntime` и descriptor → registration маппинг;
-`npm run gen:check` в CI ловит drift. В `core/background.ts` и `build.mjs`
-ручных платформенных списков нет.
+`manifest.json` (`host_permissions` и `content_scripts[0].matches`) выводится из
+registry через `tools/gen-manifest.mjs`; `npm run gen:check` в CI ловит drift
+обоих артефактов. В `core/background.ts`, `build.mjs` и `manifest.json` ручных
+платформенных списков нет.
 
 ## Границы TypeScript
 - **Дата:** 2026-11-10 (аппендикс v133 handoff, спайк MAIN-мира `49c4157`).
