@@ -8,6 +8,7 @@
 
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -168,5 +169,17 @@ describe('platform registry', () => {
       world: 'MAIN',
       allFrames: false,
     });
+  });
+
+  test('ESLint ESM-список платформ выводится из registry, без ручных путей', () => {
+    const ESLINT_CONFIG = fs.readFileSync(path.join(ROOT, 'eslint.config.mjs'), 'utf8');
+    expect(ESLINT_CONFIG).toContain('core/platforms/registry.json');
+    expect(ESLINT_CONFIG).toContain('...PLATFORM_ESM_ENTRIES');
+    // Ручные пути платформенных перехватчиков не должны вернуться в конфиг.
+    ['core/qwen/intercept.ts', 'core/claude/intercept.js',
+      'core/perplexity/intercept.js', 'core/google-search/intercept.js']
+      .forEach(function (p) {
+        expect(ESLINT_CONFIG.indexOf("'" + p + "'")).toBe(-1);
+      });
   });
 });

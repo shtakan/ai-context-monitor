@@ -187,8 +187,8 @@
   GSA PASS (все гейты, G6/G9 — user-assisted), AI Studio PASS (G2/G7 live
   2026-12-12; G3–G5 N/A — reasoning-текст не отдаётся, Drive-файла нет). Evidence — `docs/acceptance/2026-12-1*`,
   аудиты — `docs/audits/2026-12-1*`. Гейты: Jest **345/5150/7**,
-  tsc 0, eslint 0/0, arch **8/259/0**, build:prod OK, size content
-  409 467/412 000 (запас 2,5 КБ), background 60 469/63 000. CI #735 green.
+  tsc 0, eslint 0/0, arch **8/259/0**, build:prod OK, size content 409 467/412 000, background 60 469/63 000. CI #735 green.
+  ESLint ESM-список платформенных перехватчиков выводится из registry (2026-12-12).
 - **Handoff 2026-12-10:** direct-import coverage и `git filter-repo` выполнены;
   детали и карта SHA — `docs/HISTORY-REWRITE-2026-12-10.md`,
   `docs/audits/2026-12-10-adapters-coverage.md`.

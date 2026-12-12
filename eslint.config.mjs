@@ -17,6 +17,17 @@ import globals from 'globals';
 // esbuild уже devDep сборки; здесь он нужен, чтобы линт видел JS в .ts-файлах
 // (см. блок для `**/*.ts` в конце конфига).
 import * as esbuild from 'esbuild';
+import fs from 'node:fs';
+
+// 2026-12-12: ESM-перехватчики платформ берём из registry (SSOT), а не держим
+// ручной список путей. Любая новая платформа с `entry` автоматически попадает
+// в module-scope (top-level import), без правки eslint.config.mjs.
+const PLATFORM_REGISTRY = JSON.parse(
+  fs.readFileSync(new URL('./core/platforms/registry.json', import.meta.url), 'utf8')
+);
+const PLATFORM_ESM_ENTRIES = PLATFORM_REGISTRY.platforms
+  .map((p) => p.entry)
+  .filter((entry) => typeof entry === 'string' && entry.length > 0);
 
 // Единый набор правил для всех линтуемых исходников.
 //
@@ -295,10 +306,8 @@ export default [
       'core/background.ts',
       'core/content.ts',
       'core/page-intercept.js',
-      'core/claude/intercept.js',
-      'core/perplexity/intercept.js',
-      'core/google-search/intercept.js',
-      'core/qwen/intercept.ts',
+      // Платформенные ESM-перехватчики — из registry (entry), без ручных путей.
+      ...PLATFORM_ESM_ENTRIES,
       'core/platforms/registry.ts',
       'options/options.ts',
     ],
