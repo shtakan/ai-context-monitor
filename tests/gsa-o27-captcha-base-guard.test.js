@@ -5,7 +5,7 @@
  *
  * Инспекция (read-only, до фикса):
  *   (а) базу из сетевого тела пишут writers перехватчика MAIN-мира
- *       (core/google-search-intercept.js: applyTurns / mergeTurns, ветки folwr-open,
+ *       (core/google-search/intercept.js: applyTurns / mergeTurns, ветки folwr-open,
  *       passive folwr/folif, XHR) и взводят baseComplete через buildDetail.historyComplete
  *       (content.js: `const newBaseComplete = !!detail.historyComplete;`). Валидация была
  *       только «turns.length > 0»: тело с контейнером без содержимого (или пустой payload)
@@ -46,7 +46,7 @@ const Parser = require('./helpers/load-esm.js').loadEsmModule('utils/google-sear
 const ROOT = path.join(__dirname, '..');
 const CONTENT = require('./helpers/content-source.js').contentSource;
 const PIPELINE_SRC = fs.readFileSync(path.join(ROOT, 'utils', 'export-emit-pipeline.ts'), 'utf8');
-const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
 // P2-3: в бандле AI_CM_EVENTS живёт в общем скоупе; песочница получает его явно.
 const { AI_CM_EVENTS } = require('./helpers/ai-cm-events.js');
 const FOLWR_FIXTURE = fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'google-folwr-open.html'), 'utf8');

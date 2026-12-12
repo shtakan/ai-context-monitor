@@ -134,18 +134,19 @@ describe('platform registry', () => {
     expect(pplx.runAt).toBe('document_start');
   });
 
-  test('Google Search AI-descriptor: bundle-entry + classic parser, id v1', () => {
+  test('Google Search AI-descriptor: bundle-entry + classic parser, id v2', () => {
     const report = runCheck();
     const gsa = report.descriptors.find((p) => p.id === 'google-search');
     expect(gsa).toBeTruthy();
-    expect(gsa.registrationId).toBe('ai-cm-google-search-intercept');
+    expect(gsa.registrationId).toBe('ai-cm-google-search-intercept-v2');
     expect(gsa.matches).toEqual(['https://www.google.com/*']);
     expect(gsa.scripts).toEqual([
       'utils/debug.js',
       'utils/google-search-folwr-parser.js',
-      'core/google-search-intercept.js',
+      'core/google-search/intercept.js',
     ]);
-    expect(gsa.unregisterIds).toEqual([]);
+    expect(gsa.entry).toBe('core/google-search/intercept.ts');
+    expect(gsa.unregisterIds).toEqual(['ai-cm-google-search-intercept']);
     expect(gsa.world).toBe('MAIN');
     expect(gsa.runAt).toBe('document_start');
   });

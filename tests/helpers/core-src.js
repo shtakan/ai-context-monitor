@@ -66,7 +66,7 @@ const STRIPPED = new Set([
   // Stage 23a: ESM MAIN-перехватчик Qwen; vm/eval-тесты читают stripped-текст.
   'core/qwen/intercept.ts',
   // Stage 24a: ESM MAIN-перехватчик Google Search AI; vm/eval-тесты читают stripped-текст.
-  'core/google-search-intercept.ts'
+  'core/google-search/intercept.ts'
 ]);
 
 /**

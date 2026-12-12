@@ -21,7 +21,7 @@
  *   S1 source-пины: foreignOpen вычисляется ДО folwrRunPermit/markFolwrRunGain, оба
  *      хвоста начинаются с гарда isForeignThread, диаг-поля foreign/tail на месте.
  *
- * Стенд D1/D2 — РЕАЛЬНЫЙ core/google-search-intercept.js в jsdom (порядок загрузки как в
+ * Стенд D1/D2 — РЕАЛЬНЫЙ core/google-search/intercept.js в jsdom (порядок загрузки как в
  * core/background.ts:155), D3/D4 — песочница реальных функций перехватчика.
  */
 
@@ -38,14 +38,14 @@ const ROOT = path.join(__dirname, '..');
 
 const DIAG_PREFIX = '[AI CM][diag]';
 // Путь обязан содержать «/async/folwr» — именно так перехватчик распознаёт open-запрос
-// (core/google-search-intercept.js:1663). Живой URL: /search/async/folwr?udm=50.
+// (core/google-search/intercept.js:1663). Живой URL: /search/async/folwr?udm=50.
 const FOLWR_URL = 'https://www.google.com/search/async/folwr?udm=50';
 const CURSOR = 'CURSOR-OPEN';
 
 // ---------- стенд jsdom (D1/D2) ----------
 const DEBUG_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/debug.ts');
 const PARSER_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/google-search-folwr-parser.ts');
-const MAIN_SRC = require('./helpers/main-intercept.js').interceptSource('core/google-search-intercept.ts');
+const MAIN_SRC = require('./helpers/main-intercept.js').interceptSource('core/google-search/intercept.ts');
 const FIXTURE = fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'google-folwr-open.html'), 'utf8');
 
 // threadId самого снимка фикстуры — «чужой» ответ из живого лога.

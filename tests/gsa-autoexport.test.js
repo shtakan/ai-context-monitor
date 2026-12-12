@@ -30,7 +30,7 @@ const Builders = require('./helpers/load-esm.js').loadEsmGlobal('utils/export-te
 const ROOT = path.join(__dirname, '..');
 const CONTENT = require('./helpers/content-source.js').contentSource;
 const CONTENT_MODEL = require('./helpers/content-source.js').moduleSource('content-model.ts');
-const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
 const OPTIONS_HTML = fs.readFileSync(path.join(ROOT, 'options', 'options.html'), 'utf8');
 const OPTIONS_JS = fs.readFileSync(path.join(ROOT, 'options', 'options.ts'), 'utf8');
 

@@ -1,6 +1,6 @@
 /**
  * Изолированный хелпер парсера ответа Google Search AI (folwr).
- * Выделен из core/google-search-intercept.js, не зависит от DOM/браузерного API.
+ * Выделен из core/google-search/intercept.js, не зависит от DOM/браузерного API.
  * @param {object} folwrJson - распарсенный JSON ответа /folwr
  * @returns {{ messages: Array<{role:string, content:string}>, model: string, tokens: number }}
  */

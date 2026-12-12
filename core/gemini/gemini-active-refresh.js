@@ -19,7 +19,7 @@
 // ПОЧЕМУ ВЫНЕСЕНО. Шаг 4 плана — кластер активного дозапроса и emit-обёрток. Его
 // «отправка снапшотов» уехала раньше: тело emitBaseSnapshot целиком живёт в
 // core/gemini/gemini-ingest.js (шаг 12), а buildDetail в Gemini-ядре не существовал вовсе —
-// он есть только в core/google-search-intercept.js (GSA). Здесь остаётся то, что
+// он есть только в core/google-search/intercept.js (GSA). Здесь остаётся то, что
 // действительно принадлежит кластеру: сам дозапрос и дедуп выходящего массива.
 // Форвардеры aiCmIngestFwd/aiCmEmitBaseSnapshotFwd/aiCmHandleOuterFwd НЕ переезжают: их
 // значения раздают __bind-блоки rpc/parse/sse/pagination, стоящие ВЫШЕ места связки.

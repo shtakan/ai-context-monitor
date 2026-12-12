@@ -1,5 +1,5 @@
 /**
- * Типы MAIN-перехватчика Google Search AI (core/google-search-intercept.ts).
+ * Типы MAIN-перехватчика Google Search AI (core/google-search/intercept.ts).
  *
  * Ambient: без import/export, чтобы модуль оставался classic-скриптом
  * (ESM-import'ы уже превращают сборку в IIFE-бандл).

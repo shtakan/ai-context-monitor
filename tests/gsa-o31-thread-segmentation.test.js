@@ -9,7 +9,7 @@
  * mergeTurns брал `currentThreadId || emittedThreadId`, threadId самого ответа не сверял;
  * applyTurns (probe/пагинация, стартовавшие ДО переключения) применял снимок старого
  * треда к активной базе; checkThreadSwitch сбрасывал накопитель только в ветке «кэша
- * нет» (core/google-search-intercept.js:843-852 старой нумерации). А content.js принимал
+ * нет» (core/google-search/intercept.js:843-852 старой нумерации). А content.js принимал
  * любой снимок: lastBaseTexts = detail.messageTexts без сверки с открытым разговором
  * (core/content.ts:394), поэтому чужой снимок подменял и базу (pct), и файл экспорта.
  *
@@ -33,7 +33,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const CONTENT = require('./helpers/content-source.js').contentSource;
-const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
 // P2-3: в бандле AI_CM_EVENTS живёт в общем скоупе; песочница получает его явно.
 const { AI_CM_EVENTS } = require('./helpers/ai-cm-events.js');
 const P = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');

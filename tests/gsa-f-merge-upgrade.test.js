@@ -32,7 +32,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const loadEsmModule = require('./helpers/load-esm.js').loadEsmModule;
 const Parser = loadEsmModule('utils/google-search-folwr-parser.ts');
-const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
 const FIXTURE = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'gsa-f-merge-upgrade.json'), 'utf8'));
 // Байты 11-48 (18 ходов / 34 сообщения) — для гарда «нет синтеза» (T5).
 const FIXTURE_E = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'gsa-e-tail-question.json'), 'utf8'));

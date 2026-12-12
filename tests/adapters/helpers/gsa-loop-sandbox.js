@@ -1,5 +1,5 @@
 /**
- * Песочница РЕАЛЬНЫХ функций перехватчика GSA (core/google-search-intercept.js) для тестов
+ * Песочница РЕАЛЬНЫХ функций перехватчика GSA (core/google-search/intercept.js) для тестов
  * петли GSA (tests/adapters/gsa-loop-guard.test.js).
  *
  * Функции вырезаются из исходника по балансу фигурных скобок и собираются в один скоуп
@@ -20,7 +20,7 @@ const Parser = require('../../helpers/load-esm.js').loadEsmModule('utils/google-
 const { AI_CM_EVENTS } = require('../../helpers/ai-cm-events.js');
 
 const ROOT = path.join(__dirname, '..', '..', '..');
-const INTERCEPT = require('../../helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+const INTERCEPT = require('../../helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
 
 // Рез по балансу фигурных скобок (как в tests/o32-gsa-canonical-thread-invariant.test.js).
 // ОГРАНИЧЕНИЕ: счётчик не различает скобки в строках/комментариях, поэтому функции с

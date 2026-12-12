@@ -191,7 +191,7 @@ describe('H23 (d) пины контракта (каналы только CustomE
     expect(CONTENT_SRC).toContain('if (!aiCmH23Site()) return; // прочие сервисы — байтово прежнее поведение');
     // handshake-событие H23 объявлено ТОЛЬКО в claude-intercept.js (MAIN) и content.js
     const others = ['core/gemini/gemini-intercept.js', 'core/deepseek/deepseek-intercept.js', 'core/perplexity/intercept.ts',
-      'core/google-search-intercept.ts', 'core/page-intercept.ts', 'adapters/gemini-adapter.ts',
+      'core/google-search/intercept.ts', 'core/page-intercept.ts', 'adapters/gemini-adapter.ts',
       'adapters/chatgpt-adapter.ts', 'adapters/deepseek-adapter.ts', 'adapters/perplexity-adapter.ts',
       'adapters/google-search-adapter.ts', 'adapters/claude-adapter.ts'];
     others.forEach(function (rel) {
@@ -203,7 +203,7 @@ describe('H23 (d) пины контракта (каналы только CustomE
       expect(src).not.toContain('ai-cm-request-emit');
     });
     // GSA-handshake (другой контракт) не тронут
-    const gsa = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+    const gsa = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
     expect(gsa).toContain("window.addEventListener(AI_CM_EVENTS.googleSearchReady, function () {");
   });
 

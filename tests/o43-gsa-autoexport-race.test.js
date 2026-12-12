@@ -41,7 +41,7 @@ const ROOT = HELPER.ROOT;
 const CONTENT = HELPER.contentSource;
 const MGR_SRC = read('core/export-manager.ts');
 const WIDGET_SRC = HELPER.readSource('core/widget.ts');
-const INTERCEPT_SRC = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+const INTERCEPT_SRC = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
 
 // Рез по балансу фигурных скобок (как в tests/gsa-autoexport.test.js).
 function fnDecl(src, name) {

@@ -47,7 +47,7 @@ const { readModuleSource } = require('./helpers/read-module-source.js');
 const BASE_SRC = readModuleSource(path.join(ROOT, 'adapters', 'base-adapter.ts'))
   .replace(/if \(typeof module[\s\S]*$/, '');
 const ADAPTER_SRC = readModuleSource(path.join(ROOT, 'adapters', 'google-search-adapter.ts'));
-const INTERCEPT_SRC = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+const INTERCEPT_SRC = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
 const MGR_SRC = read('core/export-manager.ts');
 const STATE_SRC = readSource('core/state.ts');
 

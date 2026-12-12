@@ -202,15 +202,18 @@ export const PLATFORM_REGISTRY: PlatformDescriptor[] = [
     "matches": [
       "https://www.google.com/*"
     ],
-    "registrationId": "ai-cm-google-search-intercept",
-    "unregisterIds": [],
+    "registrationId": "ai-cm-google-search-intercept-v2",
+    "unregisterIds": [
+      "ai-cm-google-search-intercept"
+    ],
     "scripts": [
       "utils/debug.js",
       "utils/google-search-folwr-parser.js",
-      "core/google-search-intercept.js"
+      "core/google-search/intercept.js"
     ],
     "runAt": "document_start",
     "world": "MAIN",
-    "allFrames": false
+    "allFrames": false,
+    "entry": "core/google-search/intercept.ts"
   }
 ];

@@ -265,7 +265,7 @@ async function ensureInterceptor() {
     // id -v2 (v1 снят: сменился путь intercept), 2 скрипта, MAIN/document_start.
 
     // Перехватчик Google Search AI: регистрация в core/platforms/registry.json (clean core 11.1).
-    // id ai-cm-google-search-intercept, 3 classic-скрипта (debug + parser + intercept), MAIN/document_start.
+    // id -v2 (v1 снят: сменился путь intercept), 3 скрипта, MAIN/document_start.
 
     // Clean core Phase 3: descriptor → runtime маппинг типизирован в
     // core/platforms/runtime.ts; здесь не собираем объект регистрации вручную.

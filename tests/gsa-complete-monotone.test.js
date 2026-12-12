@@ -10,7 +10,7 @@
  *      — сайт с моста, а не только currentAdapter;
  *   2) core/content.ts: обработчик ai-cm-full-history передаёт emitSite явно
  *      (currentAdapter || google-хост), прочие сайты остаются no-op;
- *   3) core/google-search-intercept.js:buildDetail — монотонный вердикт по треду
+ *   3) core/google-search/intercept.js:buildDetail — монотонный вердикт по треду
  *      (completedTids): поздний open с historyComplete=0 не откатывает доказанную полноту.
  *
  * НЕ ТРОГАЕТСЯ: aiCmGsaNetworkCompleteIs, probe watchdog/TTL/foreign, orderTurnsByDom,
@@ -24,7 +24,7 @@ const HELPER = require('./helpers/content-source.js');
 const ROOT = HELPER.ROOT;
 const CONTENT = HELPER.contentSource;
 const MGR_SRC = HELPER.readSource('core/export-manager.ts');
-const INTERCEPT_SRC = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+const INTERCEPT_SRC = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
 
 // Рез по балансу фигурных скобок (как в tests/o43-gsa-autoexport-race.test.js).
 function fnDecl(src, name) {

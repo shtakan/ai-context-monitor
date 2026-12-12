@@ -125,7 +125,7 @@
       "reason": "26 — traceLog под window.__aiCmDebugLogs; 2000 — локальный фолбэк aiCmClaudeLog в песочницах тестов."
     },
     {
-      "file": "core/google-search-intercept.ts",
+      "file": "core/google-search/intercept.ts",
       "category": "test-fallback",
       "lines": [
         2421

@@ -21,7 +21,7 @@
  *   S1 source-пин: строка печатается ровно ПОСЛЕ получения response и ДО чтения тела
  *      (resp.clone().text()), внутри блока folwr/folif; поля и вердикт — по контракту.
  *
- * Стенд: РЕАЛЬНЫЙ файл core/google-search-intercept.js + РЕАЛЬНЫЕ utils/debug.ts,
+ * Стенд: РЕАЛЬНЫЙ файл core/google-search/intercept.js + РЕАЛЬНЫЕ utils/debug.ts,
  * utils/google-search-folwr-parser.ts и utils/intercept-common.ts в jsdom — порядок и
  * способ загрузки ровно как в core/background.ts:155 (MAIN-мир, классические скрипты в
  * одном глобальном скоупе; поэтому исходники исполняются непрямым eval, а не new Function).
@@ -32,12 +32,12 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const INTERCEPT_SRC = require('../helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+const INTERCEPT_SRC = require('../helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
 // R1 (Ph2): utils/debug.ts — ESM-модуль; песочнице нужен classic-срез.
 const DEBUG_SRC = require('../helpers/load-esm.js').loadAsClassic('utils/debug.ts');
 const PARSER_SRC = require('../helpers/load-esm.js').loadAsClassic('utils/google-search-folwr-parser.ts');
 // Ph2: перехватчик — ESM; мост втягивает intercept-common в тот же classic-исходник.
-const MAIN_SRC = require('../helpers/main-intercept.js').interceptSource('core/google-search-intercept.ts');
+const MAIN_SRC = require('../helpers/main-intercept.js').interceptSource('core/google-search/intercept.ts');
 // Живой артефакт базы GSA (4 сообщения / 2 хода, threadId SYNTHETIC-THREAD-1).
 const FIXTURE = fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'google-folwr-open.html'), 'utf8');
 

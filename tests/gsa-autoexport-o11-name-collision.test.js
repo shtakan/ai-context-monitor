@@ -483,7 +483,7 @@ describe('O-11-2: пины единственной точки старта ск
   const prepare = fnDecl(CONTENT, 'aiCmAutoExportPrepareRun');
   const runDownload = fnDecl(CONTENT, 'aiCmAutoExportRunDownload');
   const MGR_SRC = read('core/export-manager.ts');
-  const GSA_SRC = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+  const GSA_SRC = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
   const GSA_ADAPTER_SRC = fs.readFileSync(path.join(ROOT, 'adapters', 'google-search-adapter.ts'), 'utf8');
 
   test('точка: консультация реестра → СИНХРОННЫЙ резерв имени → старт скачивания', () => {

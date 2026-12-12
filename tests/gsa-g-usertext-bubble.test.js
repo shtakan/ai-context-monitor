@@ -329,7 +329,7 @@ describe('BUG-G T8: fillUserTextFromLiveDom — добор только из с�
 // T9: сквозной пин на РЕАЛЬНЫХ байтах треда + порядок вызовов в перехватчике
 // =====================================================================================
 // Песочница предоставляет НАСТОЯЩИЕ mergeTurns/fillUserTextFromLiveDom/messagesFromTurns
-// из core/google-search-intercept.js — поведение, не чтение исходника.
+// из core/google-search/intercept.js — поведение, не чтение исходника.
 
 
 function interceptCtx(over) {

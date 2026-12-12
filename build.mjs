@@ -194,7 +194,6 @@ const BACKGROUND_PRELUDE = [
 // путь в dist больше не существует.
 const MAIN_INTERCEPTS = [
   'core/page-intercept.ts',
-  'core/google-search-intercept.ts',
 ];
 
 // Clean core Phase 2: MAIN-entry платформ добавляются из registry, а не
@@ -605,7 +604,7 @@ const GSA_PARSER_CLASSIC = 'utils/google-search-folwr-parser.js';
  * dist/utils/google-search-folwr-parser.js: classic-артефакт того же модуля.
  *
  * GSA-перехватчик работает в world:'MAIN' и получает парсер отдельным classic-скриптом
- * (core/google-search-intercept.js читает window.GoogleFolwrUtils). classic-скрипт не
+ * (core/google-search/intercept.js читает window.GoogleFolwrUtils). classic-скрипт не
  * может содержать import/export, поэтому снимаем префиксы объявлений и заворачиваем
  * тело в IIFE — так внутренние имена не протекают в общий скоуп MAIN-мира.
  *

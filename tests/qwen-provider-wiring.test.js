@@ -246,7 +246,7 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
     // 11.1: Google Search AI — в registry (debug + classic parser + intercept).
     const gsaPlatform = registry.platforms.find(function (p) { return p.id === 'google-search'; });
     expect(gsaPlatform.scripts).toEqual([
-      'utils/debug.js', 'utils/google-search-folwr-parser.js', 'core/google-search-intercept.js'
+      'utils/debug.js', 'utils/google-search-folwr-parser.js', 'core/google-search/intercept.js'
     ]);
   });
 });

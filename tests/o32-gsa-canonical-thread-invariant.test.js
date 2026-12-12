@@ -31,7 +31,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const { contentSource: CONTENT, readSource } = require('./helpers/content-source.js');
-const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
 const HYBRID = read('core/hybrid-tail.ts');
 const BASE_HANDLER = read('core/base-handler.ts');
 const Parser = require('./helpers/load-esm.js').loadEsmModule('utils/google-search-folwr-parser.ts');

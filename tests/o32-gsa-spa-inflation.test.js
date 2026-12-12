@@ -29,7 +29,7 @@ const H = require('./helpers/content-source.js');
 
 const ROOT = H.ROOT;
 const CONTENT = fs.readFileSync(path.join(ROOT, 'core', 'content.ts'), 'utf8');
-const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
 const Parser = require('./helpers/load-esm.js').loadEsmModule('utils/google-search-folwr-parser.ts');
 
 /** Тело функции по имени: от `function name(` до парной закрывающей скобки. */

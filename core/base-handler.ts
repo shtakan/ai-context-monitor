@@ -49,7 +49,7 @@ function aiCmDedupeExportSource(messages: AiCmExportMessage[]): AiCmDedupeResult
     // Живой дефект (лог 2026-09-23 16:47:48): один и тот же ход треда лежал в базе двумя
     // формами текста, file/метрики получали 18 сообщений вместо 12 (textLen 24764 против
     // reference 12255, бейдж 9% против 4.4%). Идентичность ходов чинится в писателях базы
-    // (core/google-search-intercept.js + utils/google-search-folwr-parser.js: canonicalTurnKey),
+    // (core/google-search/intercept.js + utils/google-search-folwr-parser.js: canonicalTurnKey),
     // а здесь — ПОСЛЕДНИЙ рубеж: та же подготовка пайплайна, что у Gemini (intra → inter →
     // cross-raw → гигиена остатков разметки), поэтому дубль-копия одного хода до потребителей
     // (метрики/бейдж/pct/экспорт) не доезжает. Для прочих не-Gemini сайтов путь прежний.

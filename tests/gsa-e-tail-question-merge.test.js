@@ -39,7 +39,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const Parser = require('./helpers/load-esm.js').loadEsmModule('utils/google-search-folwr-parser.ts');
 const Pipeline = require('./helpers/load-esm.js').loadEsmModule('utils/export-emit-pipeline.ts');
-const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search-intercept.ts'), 'utf8'));
+const INTERCEPT = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(ROOT, 'core', 'google-search', 'intercept.ts'), 'utf8'));
 const FIXTURE = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'gsa-e-tail-question.json'), 'utf8'));
 
 const TID = FIXTURE.threadId;

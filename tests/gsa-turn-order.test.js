@@ -490,7 +490,7 @@ describe('BUG-J: выравнивание порядка по живому DOM',
 
   // ---- 4.3 пин исходника: вызов ДО applyTurns, без исполнения перехватчика ----
   test('пин open-пути: orderTurnsByDom вызывается после fillMissingUserText и до applyTurns', () => {
-    const src = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(__dirname, '..', 'core', 'google-search-intercept.ts'), 'utf8'));
+    const src = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(__dirname, '..', 'core', 'google-search', 'intercept.ts'), 'utf8'));
     const fillAt = src.indexOf('fillMissingUserText(mergedTurns, domTurns)');
     const orderAt = src.indexOf('orderTurnsByDom(mergedTurns, domTurns)');
     const applyAt = src.indexOf("applyTurns(mergedTurns, tid, historyComplete, txt, 'append')");
@@ -565,7 +565,7 @@ describe('BUG-J: выравнивание порядка по живому DOM',
 
   // ---- 4.5 пин исходника probe-пути и диагностики O-43 ----
   test('пин probe: normalizeOrder и последняя база при addedTotal===0', () => {
-    const src = require('./helpers/core-src.js').readCore('core/google-search-intercept.ts', fs.readFileSync(path.join(__dirname, '..', 'core', 'google-search-intercept.ts'), 'utf8'));
+    const src = require('./helpers/core-src.js').readCore('core/google-search/intercept.ts', fs.readFileSync(path.join(__dirname, '..', 'core', 'google-search', 'intercept.ts'), 'utf8'));
     expect(src).toContain('function probeFolwrCompleteness(startUrl, startTurns, tid, firstCursor, gainedIn, domTurnsIn)');
     expect(src).toContain('probeFolwrCompleteness(url, mergedTurns, tid, folwrCursor, openGained, domTurns)');
     expect(src).toContain('function normalizeOrder(list)');

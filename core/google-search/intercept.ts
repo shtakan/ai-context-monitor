@@ -1,4 +1,4 @@
-// core/google-search-intercept.js
+// core/google-search/intercept.js
 // Перехватчик Google Search AI (udm=50) в MAIN world.
 // Регистрируется через background.js.
 //
@@ -16,9 +16,9 @@
 //     (см. activateThread/absorbForeignSnapshot).
 
 // ESM (Roadmap Ph2): setIntervalVisible втягивается сборкой в MAIN-бандл перехватчика.
-import { setIntervalVisible, fetchGuarded } from '../utils/intercept-common.ts';
+import { setIntervalVisible, fetchGuarded } from '../../utils/intercept-common.ts';
 // P2-3: имена cross-world событий — из общего каталога.
-import { AI_CM_EVENTS } from '../utils/events.ts';
+import { AI_CM_EVENTS } from '../../utils/events.ts';
 (function () {
   if (window.__aiCmGoogleSearchInterceptInstalled) return;
   window.__aiCmGoogleSearchInterceptInstalled = true;
