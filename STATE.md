@@ -23,8 +23,8 @@
   `adb2fba7…8304`, Firefox 3 446 491 B / `72156cce…4fab`, source 3 717 958 B /
   `dd7bafcc…77c3`, `SHA256SUMS.txt` 288 B; скачанные ассеты сверены с
   опубликованным `SHA256SUMS.txt` — PASS. CI: Lint (3e1505c) **success**,
-  Release ZIP #64 **success**. AMO 2.5.0 — **ждёт загрузки владельцем**
-  (Firefox/source ZIP скачаны из Release в `C:\Temp\opencode\release-2.5.0\`).
+  Release ZIP #64 **success**. AMO 2.5.0 — **одобрена и опубликована**
+  2026-12-12 (0 errors / 5 warnings), версия видна в AMO.
   Гейты: Jest **347/5199/7**, tsc 0, eslint 0, arch **8/261/0**, build:prod OK,
   size content 410 045/412 000, background 62 224/63 000, permissions 4 + 10.
   Desktop: DeepSeek **1.3.13** `bf82080` (tag `v1.3.13`), Google **1.2.13**
@@ -34,6 +34,8 @@
   `ec5c6efa…5c69`; sha256 сверен с `latest.json` и `SHA256SUMS.txt`,
   signature в `latest.json` совпадает с `.sig` — PASS. Canary:
   5 % (tag push) → 25 % (Release #16) → 100 % (Release #17), все success.
+  Обновление установлено: DeepSeek 1.3.13 / Google 1.2.13 (DisplayVersion,
+  2026-12-12).
   Пост-релиз: лёгкий промоушен `Rollout` (`tools/promote-rollout.mjs`,
   workflow `.github/workflows/rollout.yml`) — DeepSeek `d284eff`, Google
   `7469242`, теги не двигались; проверено на v1.3.13 / v1.2.13: `latest.json`
