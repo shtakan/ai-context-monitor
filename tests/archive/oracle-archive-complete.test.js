@@ -314,9 +314,13 @@ describe('T1: options.ts — импорт архива и индикатор и�
         storage: {
           sync: { get: function (keys, cb) { cb({}); }, set: function () { } },
           local: {
+            // Счётчик полных чтений: fallback списка архивов не должен звать
+            // get(null) на каждом рендере (только миграция индекса — один раз).
+            getNullCalls: 0,
             get: function (keys, cb) {
               const out = {};
               if (keys === null || keys === undefined) {
+                this.getNullCalls++;
                 Object.keys(store).forEach(function (k) { out[k] = store[k]; });
               } else {
                 (typeof keys === 'string' ? [keys] : keys).forEach(function (k) {
@@ -325,7 +329,6 @@ describe('T1: options.ts — импорт архива и индикатор и�
               }
               cb(out);
             },
-            getKeys: function (cb) { cb(Object.keys(store)); },
             set: function (obj, cb) { Object.assign(store, obj); if (cb) cb(); },
             remove: function (keys, cb) {
               (typeof keys === 'string' ? [keys] : keys || []).forEach(function (k) { delete store[k]; });
@@ -447,6 +450,75 @@ describe('T1: options.ts — импорт архива и индикатор и�
         } catch (e) { reject(e); }
       }, 0);
     });
+  });
+
+  // ===================================================================================
+  // И) aiCmArchiveIndex: Firefox/старые браузеры без getKeys — список по одному ключу,
+  //    а не через get(null) со всеми телами архивов (MB).
+  // ===================================================================================
+  test('список не использует getKeys (индекс — единственный источник)', () => {
+    expect(fnSource(OPTIONS_JS, 'aiCmListArchiveSourceKeys')).not.toContain('getKeys');
+  });
+
+  test('импорт архива добавляет convId в aiCmArchiveIndex (dedupe + sort)', (done) => {
+    mock.store.aiCmArchiveIndex = ['9ab31d77c0f2e614']; // уже есть, новый импорт даст дубль
+    const text = fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'archive', 'gemini-takeout.json'), 'utf8');
+    const file = new File([text], 'MyActivity.json', { type: 'application/json' });
+    const input = document.getElementById('archive-file');
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    document.getElementById('archive-import').click();
+    const started = Date.now();
+    (function waitIndex() {
+      const idx = mock.store.aiCmArchiveIndex;
+      if (Array.isArray(idx) && mock.store['aiCmArchive:7c1f4a9b2e8d3a05']) {
+        try {
+          expect(idx).toEqual(['7c1f4a9b2e8d3a05', '9ab31d77c0f2e614']);
+          expect(mock.store['aiCmArchive:9ab31d77c0f2e614']).toBeTruthy();
+          done();
+        } catch (e) { done(e); }
+        return;
+      }
+      if (Date.now() - started > 2000) { done(new Error('импорт архива не завершился')); return; }
+      setTimeout(waitIndex, 5);
+    })();
+  });
+
+  test('удаление архива убирает convId из aiCmArchiveIndex (get(null) не нужен)', () => {
+    mock.store.aiCmArchiveIndex = ['a1', 'b2'];
+    mock.store['aiCmArchive:a1'] = { count: 1 };
+    mock.store['aiCmConvSource:a1'] = { kind: 'archive', label: 'A' };
+    mock.store['aiCmArchive:b2'] = { count: 1 };
+    mock.store['aiCmConvSource:b2'] = { kind: 'archive', label: 'B' };
+    mod.aiCmDeleteArchive('a1');
+    expect(mock.store.aiCmArchiveIndex).toEqual(['b2']);
+    expect(mock.store['aiCmArchive:a1']).toBeUndefined();
+    expect(mock.store['aiCmConvSource:a1']).toBeUndefined();
+    expect(mock.chrome.storage.local.getNullCalls).toBe(0);
+  });
+
+  test('список читает aiCmArchiveIndex, get(null) не зовётся', () => {
+    mock.store.aiCmArchiveIndex = ['a1', 'b2'];
+    mock.store['aiCmArchive:a1'] = { count: 1 };
+    mock.store['aiCmArchive:b2'] = { count: 1 };
+    const calls = [];
+    mod.aiCmListArchiveSourceKeys(function (ids) { calls.push(ids); });
+    mod.aiCmListArchiveSourceKeys(function (ids) { calls.push(ids); });
+    expect(calls).toEqual([['a1', 'b2'], ['a1', 'b2']]);
+    expect(mock.chrome.storage.local.getNullCalls).toBe(0);
+  });
+
+  test('индекса нет → одна миграция через get(null), затем список по индексу', () => {
+    mock.store['aiCmArchive:b2'] = { count: 1 };
+    mock.store['aiCmArchive:a1'] = { count: 1 };
+    mock.store['aiCmConvSource:a1'] = { kind: 'archive', label: 'A' };
+    const calls = [];
+    mod.aiCmListArchiveSourceKeys(function (ids) { calls.push(ids); });
+    expect(calls[0]).toEqual(['a1', 'b2']);
+    expect(mock.chrome.storage.local.getNullCalls).toBe(1);
+    expect(mock.store.aiCmArchiveIndex).toEqual(['a1', 'b2']);
+    mod.aiCmListArchiveSourceKeys(function (ids) { calls.push(ids); });
+    expect(calls[1]).toEqual(['a1', 'b2']);
+    expect(mock.chrome.storage.local.getNullCalls).toBe(1);
   });
 });
 

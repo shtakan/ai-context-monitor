@@ -1310,6 +1310,37 @@ const archiveListEl = document.getElementById('archive-list');
 // Защита от случайного выбора огромной папки: за один импорт не больше N файлов.
 const AI_ARCHIVE_MAX_FILES = 20;
 
+// ---- индекс импортированных архивов (aiCmArchiveIndex) ----
+// На Firefox/старых браузерах нет chrome.storage.local.getKeys, а get(null)
+// вычитывает тела всех архивов (MB). Индекс — отсортированный массив convId без
+// дублей: список строится по одному ключу, тела в попап не тянутся.
+const AI_ARCHIVE_INDEX_KEY = 'aiCmArchiveIndex';
+
+// Ключи хранилища → convId: оставляем только записи архива.
+function aiCmArchiveIds(keys) {
+  var ids = [];
+  (keys || []).forEach(function (k) {
+    if (k.indexOf(AI_ARCHIVE_PREFIX) === 0) ids.push(k.slice(AI_ARCHIVE_PREFIX.length));
+  });
+  return ids;
+}
+
+// cb(ids|null): null — индекса ещё нет (хранилище старой версии), нужна миграция.
+function aiCmReadArchiveIndex(cb) {
+  try {
+    chrome.storage.local.get(AI_ARCHIVE_INDEX_KEY, function (data) {
+      var ids = data && data[AI_ARCHIVE_INDEX_KEY];
+      cb(Array.isArray(ids) ? ids : null);
+    });
+  } catch (eIdx) { cb(null); }
+}
+
+function aiCmWriteArchiveIndex(ids, cb?) {
+  var patch = {};
+  patch[AI_ARCHIVE_INDEX_KEY] = ids;
+  aiCmStorageSet(patch, cb);
+}
+
 // Шов «API импорта доступен» — единственная точка, где options.ts берёт модуль.
 // Ph2 (ESM): модуль втянут статическим import'ом (тег <script> из options.html
 // удалён), поэтому null здесь означает не «модуль не долетел по сети», а
@@ -1452,24 +1483,21 @@ function formatArchiveReport(report) {
   return parts.join(' · ');
 }
 
-// ---- список импортированных архивов (по метаданным aiCmConvSource:<convId>) ----
+// ---- список импортированных архивов по индексу aiCmArchiveIndex ----
 // Тела архивов (aiCmArchive:<convId>) здесь НЕ читаются: MB-историю в попап не тянем.
+// Архивы пишет/удаляет только options, поэтому поддерживаемого индекса достаточно:
+// getKeys и попутное обновление не нужны. Индекса нет — ровно одна миграция get(null).
 function aiCmListArchiveSourceKeys(cb) {
-  try {
-    if (chrome.storage.local.getKeys) {
-      chrome.storage.local.getKeys(function (keys) {
-        cb((keys || []).filter(function (k) { return k.indexOf(AI_ARCHIVE_PREFIX) === 0; })
-          .map(function (k) { return k.slice(AI_ARCHIVE_PREFIX.length); }));
+  aiCmReadArchiveIndex(function (ids) {
+    if (ids) { cb(ids); return; }
+    try {
+      chrome.storage.local.get(null, function (all) {
+        var migrated = aiCmArchiveIds(Object.keys(all || {})).sort();
+        aiCmWriteArchiveIndex(migrated);
+        cb(migrated);
       });
-      return;
-    }
-  } catch (eKeys) { aiCmPopupDiagLine('aiCmListArchiveSourceKeys', { err: String(eKeys) }); }
-  try {
-    chrome.storage.local.get(null, function (all) {
-      cb(Object.keys(all || {}).filter(function (k) { return k.indexOf(AI_ARCHIVE_PREFIX) === 0; })
-        .map(function (k) { return k.slice(AI_ARCHIVE_PREFIX.length); }));
-    });
-  } catch (eAll) { cb([]); }
+    } catch (eAll) { cb([]); }
+  });
 }
 
 function aiCmRenderArchiveList() {
@@ -1508,15 +1536,22 @@ function aiCmRenderArchiveList() {
   });
 }
 
-// Удаление архива чата: снимаются ОБА ключа T1 (данные + источник).
+// Удаление архива чата: снимаются ОБА ключа T1 (данные + источник) и id из индекса.
 function aiCmDeleteArchive(convId) {
   const API = aiCmArchiveApi();
   if (!API || !convId) return;
   try {
     chrome.storage.local.remove([API.archiveStorageKey(convId), API.convSourceStorageKey(convId)], function () {
-      var shortId = String(convId).slice(0, 8);
-      aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_deleted', 'архив ' + shortId + ' удалён', [shortId]));
-      aiCmRenderArchiveList();
+      aiCmReadArchiveIndex(function (ids) {
+        var done = function () {
+          var shortId = String(convId).slice(0, 8);
+          aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_deleted', 'архив ' + shortId + ' удалён', [shortId]));
+          aiCmRenderArchiveList();
+        };
+        // Индекса нет — не создаём: миграция в aiCmListArchiveSourceKeys построит его.
+        if (!ids) { done(); return; }
+        aiCmWriteArchiveIndex(ids.filter(function (id) { return id !== convId; }), done);
+      });
     });
   } catch (eDel) {
     var delErr = String(eDel && eDel.message || eDel);
@@ -1537,32 +1572,39 @@ function aiCmApplyArchiveImport() {
       return;
     }
     try {
-      var patchBytes = 0;
-      try { patchBytes = new Blob([JSON.stringify(report.patch)]).size; } catch (eSize) { patchBytes = 0; }
-      var writePatch = function () {
-        aiCmStorageSet(report.patch, function (lastErr) {
-          if (lastErr) {
-            aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_set_error', 'ошибка записи в хранилище: ' + lastErr, [lastErr]), true);
-            return;
-          }
-          var doneReport = formatArchiveReport(report);
-          aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_done', 'готово · ' + doneReport, [doneReport]));
-          aiCmRenderArchiveList();
-        });
-      };
-      if (patchBytes > 0 && chrome.storage.local.getBytesInUse) {
-        chrome.storage.local.getBytesInUse(null, function (used) {
-          if (chrome.runtime && chrome.runtime.lastError) { writePatch(); return; }
-          if ((used || 0) + patchBytes > 9 * 1024 * 1024) {
-            var quotaErr = String(patchBytes) + ' B patch, ' + String(used || 0) + ' B used';
-            aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_set_error', 'ошибка записи в хранилище: ' + quotaErr, [quotaErr]), true);
-            return;
-          }
+      var importedIds = aiCmArchiveIds(keys);
+      aiCmReadArchiveIndex(function (prev) {
+        // Индекс уже есть — обновляем тем же set'ом, что и тела (атомарно с импортом).
+        // Индекса нет — его построит миграция в aiCmListArchiveSourceKeys после записи,
+        // иначе старые архивы (до индекса) выпали бы из списка.
+        if (prev) report.patch[AI_ARCHIVE_INDEX_KEY] = Array.from(new Set(prev.concat(importedIds))).sort();
+        var patchBytes = 0;
+        try { patchBytes = new Blob([JSON.stringify(report.patch)]).size; } catch (eSize) { patchBytes = 0; }
+        var writePatch = function () {
+          aiCmStorageSet(report.patch, function (lastErr) {
+            if (lastErr) {
+              aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_set_error', 'ошибка записи в хранилище: ' + lastErr, [lastErr]), true);
+              return;
+            }
+            var doneReport = formatArchiveReport(report);
+            aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_done', 'готово · ' + doneReport, [doneReport]));
+            aiCmRenderArchiveList();
+          });
+        };
+        if (patchBytes > 0 && chrome.storage.local.getBytesInUse) {
+          chrome.storage.local.getBytesInUse(null, function (used) {
+            if (chrome.runtime && chrome.runtime.lastError) { writePatch(); return; }
+            if ((used || 0) + patchBytes > 9 * 1024 * 1024) {
+              var quotaErr = String(patchBytes) + ' B patch, ' + String(used || 0) + ' B used';
+              aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_set_error', 'ошибка записи в хранилище: ' + quotaErr, [quotaErr]), true);
+              return;
+            }
+            writePatch();
+          });
+        } else {
           writePatch();
-        });
-      } else {
-        writePatch();
-      }
+        }
+      });
     } catch (eSet) {
       var setErr = String(eSet && eSet.message || eSet);
       aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_set_error', 'ошибка записи в хранилище: ' + setErr, [setErr]), true);
@@ -1611,6 +1653,8 @@ if (typeof module !== 'undefined' && module.exports) {
     isChatHome: isChatHome,
     buildArchiveStoragePatch: buildArchiveStoragePatch,
     aiCmImportArchiveFiles: aiCmImportArchiveFiles,
+    aiCmListArchiveSourceKeys: aiCmListArchiveSourceKeys,
+    aiCmDeleteArchive: aiCmDeleteArchive,
     formatArchiveReport: formatArchiveReport,
     buildJsonText: buildJsonText,
     // S5 (I3c'): MD-дорога того же нажатия нужна тесту на равенство тел MD/JSON.
