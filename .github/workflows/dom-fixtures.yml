@@ -14,9 +14,14 @@ permissions:
   contents: read
   issues: write
 
+concurrency:
+  group: dom-fixtures-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   replay:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4

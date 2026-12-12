@@ -5,9 +5,14 @@ on:
     branches: [ main ]
   pull_request:
 
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   syntax-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,9 +30,14 @@ jobs:
           fi
           echo "OK: docs/videos is absent from all refs"
 
-      - name: Check JS syntax
+      - name: Check JS/MJS syntax
         run: |
           for f in $(find . -name "*.js" -not -path "./.git/*"); do
+            echo "Checking $f"
+            node --check "$f" || exit 1
+          done
+          # Bounded .mjs list: build script and tooling, parsed as ESM.
+          for f in build.mjs tools/*.mjs; do
             echo "Checking $f"
             node --check "$f" || exit 1
           done
@@ -40,6 +50,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Install dependencies
         run: |
@@ -91,11 +102,14 @@ jobs:
       - name: Strict adapters (blocking)
         run: npm run lint:strict
 
+      - name: Strict core seams (blocking)
+        run: npm run lint:strict:core
+
       - name: Build extension bundles
         run: npm run build
 
-      - name: Run tests
-        run: npm test
+      - name: Run tests + coverage floors
+        run: npm run test:coverage
 
       - name: Build production bundles
         run: npm run build:prod

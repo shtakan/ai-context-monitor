@@ -33,7 +33,7 @@
 
 ## Релизные инструменты
 
-- `npm run release:bump -- 2.5.0 --date 2026-12-03` — версии manifest/package/lock,
+- `npm run release:bump -- 2.5.0 --date 2026-12-12` — версии manifest/package/lock,
   README/BUILD/docs, версионные литералы тестов, CHANGELOG-скелет и обязательный
   `catch:repin`.
 - `npm run catch:repin` — проверка `catch-whitelist` по AST-ключам

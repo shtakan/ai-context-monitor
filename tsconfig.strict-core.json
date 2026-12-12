@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.strict.json",
+  "include": [
+    "types/**/*.d.ts",
+    "types/**/*.ts",
+    "utils/proactive.ts",
+    "utils/event-contracts.ts",
+    "utils/storage-keys.ts",
+    "core/content-threshold-policy.ts",
+    "core/content-snapshot-policy.ts",
+    "core/platforms/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "tests",
+    "docs",
+    "deepseek_test"
+  ]
+}

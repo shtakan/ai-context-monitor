@@ -100,9 +100,10 @@ Automated cell = representative test name; `manual (Chrome)` = verified by hand 
 ## How to run
 
 ```bash
-npm install
+npm ci
 npm test        # Jest - as of v2.2.0 (2026-11-24): 300 suites / 4653 tests (release snapshot)
-                # current after 2.3 Stage 1: 301 suites / 4656 tests
+                # dated v2.2.0-era snapshot (2.3 Stage 1): 301 suites / 4656 tests; not current
+                # actual totals: the `Tests: ... total` line printed by npm test
 ```
 
 CI (`.github/workflows/lint.yml`) additionally runs `node --check` over all JS files and validates `manifest.json` before executing the test suite.

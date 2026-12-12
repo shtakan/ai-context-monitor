@@ -1109,8 +1109,8 @@ async function copyAssets() {
 /* ------------------------------------------------------------------ *
  * 3b. pdf.js assets (v2.0.37)
  *
- * Версия pdfjs-dist закреплена точно (4.8.69): 3.x снят с поддержки и уязвим
- * (CVE-2024-4367), а 4.x поставляется только как ESM. Пути не произвольные —
+ * Версия pdfjs-dist закреплена точно (6.5.438): 3.x снят с поддержки и уязвим
+ * (CVE-2024-4367), а 4.x+ поставляется только как ESM. Пути не произвольные —
  * их ждёт рантайм: lib/pdf.min.mjs грузится dynamic import'ом из parser/pdf-host.js,
  * воркер подключается отдельным ESM-файлом pdf.worker.js.
  * ------------------------------------------------------------------ */
@@ -1156,7 +1156,7 @@ async function copyPdfjsAssets() {
   for (const [fromRel, toRel] of PDFJS_ASSETS) {
     const from = abs(path.join('node_modules', PDFJS_MODULE, fromRel));
     if (!fs.existsSync(from)) {
-      fail(`pdf.js asset "node_modules/${PDFJS_MODULE}/${fromRel}" is missing (run npm i)`);
+      fail(`pdf.js asset "node_modules/${PDFJS_MODULE}/${fromRel}" is missing (run npm ci)`);
     }
     const to = path.join(DIST, toRel);
     await fsp.mkdir(path.dirname(to), { recursive: true });

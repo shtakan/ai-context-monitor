@@ -12,9 +12,10 @@
 
 ## For AMO reviewers (English)
 
-Requirements: Node.js 20.x LTS or 24.x (verified on 24.18.0), npm 10.x or newer (verified on
-12.2.0). Dependencies are installed from the committed `package-lock.json`; no network access is
-needed beyond the npm registry, and no build step downloads or generates code.
+Requirements: Node.js 22 or newer (`package.json` `engines`: `>=22`; verified on 24.18.0),
+npm 10.x or newer (verified on 12.2.0). Dependencies are installed from the committed
+`package-lock.json`; no network access is needed beyond the npm registry, and no build step
+downloads code: the build only generates local intermediates (`.build/`) and the `dist/` bundles.
 
 ```
 npm ci
@@ -34,7 +35,7 @@ with `checkJs`). Neither is required to build.
 
 ## Требования
 
-- **Node.js**: 20.x LTS или 24.x. Проверено на Node **24.18.0**.
+- **Node.js**: 22 или новее (`engines` в `package.json`: `>=22`). Проверено на Node **24.18.0**.
 - **npm**: 10.x или новее. Проверено на npm **12.2.0**.
 - `package-lock.json` закоммичен и используется как единственный источник версий
   (`npm ci` ставит ровно зафиксированное дерево; `npm install` не нужен).
@@ -106,7 +107,7 @@ tar -tf source-code-2.5.0.zip | Select-String -Pattern 'videos|PROJECT_HANDOFF|n
 ## Проверки (опционально, но так проверялся пакет)
 
 ```bash
-npx jest                 # 332 suites / 4 959 passed / 7 skipped
+npx jest                 # числа печатает Jest; срез — STATE.md, раздел «Метрики»
 npx tsc --noEmit         # exit 0 (JavaScript под checkJs)
 ```
 
