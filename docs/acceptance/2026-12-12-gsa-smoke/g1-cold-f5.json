@@ -1,0 +1,29 @@
+{
+  "step": "G1 + G8",
+  "title": "Cold history and F5 (Google Search AI)",
+  "date": "2026-12-12",
+  "chat": "AI Mode thread: first query 'what is the capital of France' (AI Overview) + synthetic 'Synthetic AI CM test 11.3 …'",
+  "historyRecord": {
+    "site": "google_search",
+    "convId": "3P4ca7nx",
+    "messages": 4,
+    "roles": { "user": 2, "assistant": 2 },
+    "tokens": 255,
+    "limit": 128000,
+    "percent": 0.2,
+    "model": "Gemini (Search AI)",
+    "msgOrder": 2,
+    "fileSections": 0
+  },
+  "badgeAfterF5": "0.2%",
+  "note": "An earlier probe (1 assistant message, 22 tokens) was taken before the full base merged; after merge the record carries both turns.",
+  "checks": {
+    "turnsRestored": true,
+    "rolesBalanced": true,
+    "tokensPreserved": true,
+    "modelPresent": true,
+    "badgeRestored": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

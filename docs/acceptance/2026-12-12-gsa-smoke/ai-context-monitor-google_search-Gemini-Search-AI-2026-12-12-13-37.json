@@ -1,0 +1,38 @@
+{
+  "platform": "google_search",
+  "model": "Gemini (Search AI)",
+  "exportedAt": "2026-12-12T08:37:08.825Z",
+  "tokens": 255,
+  "limit": 128000,
+  "percent": 0.2,
+  "modelWindow": 1048576,
+  "displayLimit": 128000,
+  "accountLimit": null,
+  "limitWarnings": [
+    "account-limit-unknown"
+  ],
+  "src": "net",
+  "bodyProjection": true,
+  "messages": [
+    {
+      "role": "user",
+      "text": "what is the capital of France",
+      "id": "F7nWPb_0_user"
+    },
+    {
+      "role": "assistant",
+      "text": "The capital of France is Paris, located along the Seine River in the north-central part of the country.\n\nIt is France's largest city and a major global hub for culture, fashion, art, and commerce.\n\nAre you looking for travel tips, history, or quick facts about Paris?\n\n- Wikipedia Paris - Wikipedia # Paris This article is about the capital city of France. For other uses, see Paris (disambiguation). \"Parisien\" redirects here. F...\n- Britannica What is the capital city of France and why is it famous? - Britannica # What is the capital city of France and why is it famous? Actions The Editors of Encyclopaedia Britannica Encyclopaedia Britannic...\n- Mapy.com Paris (Capital) - Mapy.com Paris (Capital) • Mapy.com administrative unit Metropolitan France, district Arrondissement of Paris, France Paris, capital of Fra...",
+      "id": "F7nWPb_0_assistant"
+    },
+    {
+      "role": "user",
+      "text": "Synthetic AI CM test 11.3: reply with the single word OK",
+      "id": "F7nWPb_2_user"
+    },
+    {
+      "role": "assistant",
+      "text": "OK",
+      "id": "F7nWPb_2_assistant"
+    }
+  ]
+}

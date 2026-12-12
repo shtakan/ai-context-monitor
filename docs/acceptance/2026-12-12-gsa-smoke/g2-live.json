@@ -1,0 +1,15 @@
+{
+  "step": "G2",
+  "title": "Live AI Mode turn (Google Search AI)",
+  "date": "2026-12-12",
+  "prompt": "Synthetic AI CM test 11.3: reply with the single word OK",
+  "answer": "OK",
+  "badgeBefore": "Открыть панель порога контекста",
+  "badgeAfter": "AI Context Monitor: 0.0% (later 0.2% after the base merged)",
+  "checks": {
+    "answerRendered": true,
+    "badgeUpdatedWithoutReload": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

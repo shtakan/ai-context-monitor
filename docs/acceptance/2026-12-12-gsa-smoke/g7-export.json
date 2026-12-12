@@ -1,0 +1,38 @@
+{
+  "step": "G7",
+  "title": "Export JSON / MD / TXT (Google Search AI)",
+  "date": "2026-12-12",
+  "files": {
+    "json": { "name": "ai-context-monitor-google_search-Gemini-Search-AI-2026-12-12-13-37.json", "bytes": 1620 },
+    "md": { "name": "ai-context-monitor-google_search-Gemini-Search-AI-2026-12-12-13-37.md", "bytes": 1383 },
+    "txt": { "name": "ai-context-monitor-google_search-Gemini-Search-AI-2026-12-12-13-37.txt", "bytes": 942 }
+  },
+  "json": {
+    "platform": "google_search",
+    "messages": 4,
+    "roles": ["user", "assistant", "user", "assistant"],
+    "textLengths": [29, 821, 56, 2],
+    "tokens": 255,
+    "limit": 128000,
+    "percent": 0.2,
+    "model": "Gemini (Search AI)",
+    "fileSections": 0
+  },
+  "md": { "headersUser": 2, "headersAssistant": 2, "qwenStyle": false },
+  "txt": {
+    "bom": true,
+    "paragraphs": 8,
+    "roleMarkers": false,
+    "roleMarkersNote": "GSA is not in TXT_ROLE_MARKER_SITES: legacy contract"
+  },
+  "checks": {
+    "jsonMessagesMatchTurns": true,
+    "bothUserTurnsPresent": true,
+    "modelAndTokensPresent": true,
+    "mdReadable": true,
+    "txtBom": true,
+    "fileNameConvention": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}
