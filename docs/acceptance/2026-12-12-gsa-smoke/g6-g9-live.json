@@ -1,0 +1,23 @@
+{
+  "step": "G6 + G9",
+  "title": "SPA switch and empty state (Google Search AI) — user-assisted live",
+  "date": "2026-12-12",
+  "method": "пользователь открыл сайдбар AI Mode и выполнил переходы; агент зафиксировал значения по скриншотам",
+  "g9": {
+    "action": "«Новый чат» в сайдбаре AI Mode",
+    "popup": "Сайт: Нет данных; Модель: Автоопределение; Токены: —",
+    "newHistoryRecord": false,
+    "result": "PASS"
+  },
+  "g6": {
+    "before": { "thread": "Capital of France", "badge": "0.1%", "tokens": 184, "model": "Gemini (Search AI)", "window": 1048576 },
+    "afterReturn": { "badge": "0.1%", "withoutReload": true },
+    "result": "PASS"
+  },
+  "checks": {
+    "noFakeHistoryOnEmpty": true,
+    "badgeRestoredOnSpaReturn": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}
