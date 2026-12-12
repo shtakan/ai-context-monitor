@@ -570,5 +570,9 @@
   "tests/helpers/deepseek-registration.js": {
     "count": 1,
     "reason": "static-linter"
+  },
+  "tests/file-queue-site-scope.test.js": {
+    "count": 1,
+    "reason": "vm-harness"
   }
 }

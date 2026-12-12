@@ -48,7 +48,7 @@ const BRIDGES = [
   {
     event: 'ai-cm-deepseek-files-drain',
     from: 'core/base-handler.ts',
-    payload: ['requestId: reqId, timeoutMs: cap'],
+    payload: ['requestId: reqId, timeoutMs: cap, site: site'],
     key: 'requestId'
   },
   {
@@ -91,7 +91,7 @@ const BRIDGES = [
 /** Пять MAIN-миров: где лежит хелпер и как он встроен в потребителя. */
 const MAIN_WORLDS = [
   { file: 'core/deepseek/deepseek-netsync.js', call: 'var d = aiCmBridgeDetail(ev) || {};', count: 1, event: 'ai-cm-deepseek-net-sync' },
-  { file: 'core/deepseek/deepseek-files.js', call: 'filesDrainHandle(aiCmBridgeDetail(ev));', count: 1, event: 'ai-cm-deepseek-files-drain' },
+  { file: 'core/deepseek/deepseek-files.js', call: 'var d = aiCmBridgeDetail(ev);', count: 2, event: 'ai-cm-deepseek-files-drain' },
   { file: 'core/gemini/gemini-archive.js', call: 'var detail = aiCmBridgeDetail(ev);', count: 3, event: 'ai-cm-archive-restore' },
   { file: 'core/gemini/gemini-hidden-scroll.js', call: 'var dFired = aiCmBridgeDetail(ev);', count: 1, event: 'ai-cm-auto-export-fired' },
   { file: 'core/gemini/gemini-loader-scroll.js', call: 'var dFired = aiCmBridgeDetail(ev);', count: 1, event: 'ai-cm-auto-export-fired' }

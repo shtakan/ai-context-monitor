@@ -282,6 +282,23 @@ describe('AiCmAistudioFiles: A-лайт drain-протокол', () => {
     expect(ev.detail).toMatchObject({ pending: 1, active: 1, queued: 1, texts: 0 });
   });
 
+  test('state-request чужого site игнорируется; свой site отвечает с site', () => {
+    const h = makeHarness();
+    h.dispatch('ai-cm-deepseek-files-state-request', JSON.stringify({ site: 'gemini' }));
+    expect(h.lastEvent('ai-cm-deepseek-files-state-response')).toBeNull();
+
+    h.dispatch('ai-cm-deepseek-files-state-request', JSON.stringify({ site: 'aistudio' }));
+    const ev = h.lastEvent('ai-cm-deepseek-files-state-response');
+    expect(ev.detail).toMatchObject({ pending: 0, site: 'aistudio' });
+  });
+
+  test('drain чужого site игнорируется', () => {
+    const h = makeHarness();
+    h.dispatch('ai-cm-deepseek-files-drain',
+      JSON.stringify({ requestId: 'r-foreign', timeoutMs: 5000, site: 'gemini' }));
+    expect(h.lastEvent('ai-cm-deepseek-files-drain-done')).toBeNull();
+  });
+
   test('drain без очереди отвечает idle сразу', () => {
     const h = makeHarness();
     h.dispatch('ai-cm-deepseek-files-drain', { requestId: 'r-idle', timeoutMs: 5000 });

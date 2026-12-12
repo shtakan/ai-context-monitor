@@ -728,7 +728,7 @@ describe('Step D.10: A-лайт — состояние очереди и ожи�
     h.dispatch('ai-cm-deepseek-files-state-request');
     let st = h.findEvents('ai-cm-deepseek-files-state-response');
     expect(st).toHaveLength(1);
-    expect(st[0].detail).toEqual({ pending: 0, active: 0, queued: 0, texts: 0 });
+    expect(st[0].detail).toEqual({ pending: 0, active: 0, queued: 0, texts: 0, site: 'deepseek' });
 
     h.Fn.enqueueChainFiles([msg('m1', 'ASSISTANT', [fileFrag('f1')])], {});
     h.dispatch('ai-cm-deepseek-files-state-request');

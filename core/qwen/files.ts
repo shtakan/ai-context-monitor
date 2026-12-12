@@ -64,6 +64,7 @@
   var QF_TIMEOUT_MS = 10000;       // запрос тела файла
   var QF_EMIT_DEBOUNCE_MS = 250;   // ре-эмит базы после прихода текста
   var QF_DRAIN_TIMEOUT_MS = 6000;  // ожидание опустошения очереди у экспорта
+  var QF_SITE = 'qwen';
   var QF_BODY_MAX = 8 * 1024 * 1024; // body-max (content-length): больше — не читаем
   // v2.0.37 (PDF): файл PDF (в пределах 10 МиБ) скачивает и разбирает pdf.js —
   // байты идут через MAIN-хелпер core/pdf-bytes.js, текст возвращается как текст.
@@ -355,7 +356,8 @@
           pending: qfPendingCount(),
           active: qfActive,
           queued: qfQueue.length,
-          texts: qfTextsCount()
+          texts: qfTextsCount(),
+          site: QF_SITE
         }
       }));
     } catch (eState) {
@@ -365,7 +367,7 @@
 
   function qfDrainRespond(requestId, detail) {
     try {
-      var payload = { requestId: requestId };
+      var payload = { requestId: requestId, site: QF_SITE };
       var keys = Object.keys(detail || {});
       for (var i = 0; i < keys.length; i++) payload[keys[i]] = detail[keys[i]];
       if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
@@ -414,8 +416,16 @@
   // Слушатели ставятся на загрузке модуля (до __bind): A-лайт спрашивает состояние
   // СИНХРОННО, потому что CustomEvent в DOM доставляется синхронно в оба мира.
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('ai-cm-deepseek-files-state-request', function () { qfStateRespond(); });
-    window.addEventListener('ai-cm-deepseek-files-drain', function (ev) { qfDrainHandle(qfBridgeDetail(ev)); });
+    window.addEventListener('ai-cm-deepseek-files-state-request', function (ev) {
+      var d = qfBridgeDetail(ev);
+      if (d && d.site && d.site !== QF_SITE) return;
+      qfStateRespond();
+    });
+    window.addEventListener('ai-cm-deepseek-files-drain', function (ev) {
+      var d = qfBridgeDetail(ev);
+      if (d && d.site && d.site !== QF_SITE) return;
+      qfDrainHandle(d);
+    });
   }
 
   // ===== СЕКЦИЯ 6: ЗАГРУЗКА ТЕЛА ФАЙЛА =====

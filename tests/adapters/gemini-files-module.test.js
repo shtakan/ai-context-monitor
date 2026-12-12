@@ -883,6 +883,20 @@ describe('R2: протокол ожидания и сброс', function () {
     });
   });
 
+  test('state/drain чужого site игнорируются, свой site отвечает с site', function () {
+    const h = makeHarness();
+    h.dispatch('ai-cm-deepseek-files-state-request', JSON.stringify({ site: 'aistudio' }));
+    expect(h.lastEvent('ai-cm-deepseek-files-state-response')).toBeNull();
+
+    h.dispatch('ai-cm-deepseek-files-state-request', JSON.stringify({ site: 'gemini' }));
+    expect(h.lastEvent('ai-cm-deepseek-files-state-response').detail)
+      .toMatchObject({ pending: 0, site: 'gemini' });
+
+    h.dispatch('ai-cm-deepseek-files-drain',
+      JSON.stringify({ requestId: 'rq-foreign', timeoutMs: 6000, site: 'aistudio' }));
+    expect(h.lastEvent('ai-cm-deepseek-files-drain-done')).toBeNull();
+  });
+
   test('gfReset очищает карту и очередь; поздний ответ не попадает в новый чат', async function () {
     const h = makeHarness();
     const ref = h.Fn.collectTurnFiles(turnWith([textNode('old.txt')]))[0];

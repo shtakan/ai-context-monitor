@@ -60,6 +60,7 @@
   var GF_TIMEOUT_MS = 15000;
   var GF_EMIT_DEBOUNCE_MS = 250;
   var GF_DRAIN_TIMEOUT_MS = 6000;
+  var GF_SITE = 'gemini';
   // v2.3 (A3): жёсткого лимита по content-length (было 200 КБ) больше нет — DOCX
   // на 500 КБ отбрасывался как too-large. Текст читается потоком до GF_TEXT_CAP
   // символов, поэтому GF_BODY_MAX остался только потолком ПАМЯТИ для бинарных
@@ -377,7 +378,8 @@
           pending: gfPendingCount(),
           active: gfActive,
           queued: gfQueue.length,
-          texts: gfTextsCount()
+          texts: gfTextsCount(),
+          site: GF_SITE
         }
       }));
     } catch (eState) {
@@ -387,7 +389,7 @@
 
   function gfDrainRespond(requestId, detail) {
     try {
-      var payload = { requestId: requestId };
+      var payload = { requestId: requestId, site: GF_SITE };
       var keys = Object.keys(detail || {});
       for (var i = 0; i < keys.length; i++) payload[keys[i]] = detail[keys[i]];
       if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
@@ -432,8 +434,16 @@
   }
 
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('ai-cm-deepseek-files-state-request', function () { gfStateRespond(); });
-    window.addEventListener('ai-cm-deepseek-files-drain', function (ev) { gfDrainHandle(gfBridgeDetail(ev)); });
+    window.addEventListener('ai-cm-deepseek-files-state-request', function (ev) {
+      var d = gfBridgeDetail(ev);
+      if (d && d.site && d.site !== GF_SITE) return;
+      gfStateRespond();
+    });
+    window.addEventListener('ai-cm-deepseek-files-drain', function (ev) {
+      var d = gfBridgeDetail(ev);
+      if (d && d.site && d.site !== GF_SITE) return;
+      gfDrainHandle(d);
+    });
   }
 
   // ===== СЕКЦИЯ 6: СКАЧИВАНИЕ И РАЗБОР ТЕЛА =====

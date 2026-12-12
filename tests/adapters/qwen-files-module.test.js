@@ -501,7 +501,7 @@ describe('R2: протокол ожидания очереди (A-лайт)', fu
     const h = makeHarness();
     h.dispatch('ai-cm-deepseek-files-state-request', {});
     const idle = h.lastEvent('ai-cm-deepseek-files-state-response');
-    expect(idle.detail).toEqual({ pending: 0, active: 0, queued: 0, texts: 0 });
+    expect(idle.detail).toEqual({ pending: 0, active: 0, queued: 0, texts: 0, site: 'qwen' });
 
     h.Fn.enqueueUserFiles(CHAT, 'u-1', [textFile()]);
     h.dispatch('ai-cm-deepseek-files-state-request', {});
@@ -514,7 +514,7 @@ describe('R2: протокол ожидания очереди (A-лайт)', fu
     const h = makeHarness();
     h.dispatch('ai-cm-deepseek-files-drain', { requestId: 'rq-idle', timeoutMs: 6000 });
     const done = h.lastEvent('ai-cm-deepseek-files-drain-done');
-    expect(done.detail).toEqual({ requestId: 'rq-idle', ok: true, drained: true, reason: 'idle', pending: 0, waitedMs: 0 });
+    expect(done.detail).toEqual({ requestId: 'rq-idle', ok: true, drained: true, reason: 'idle', pending: 0, waitedMs: 0, site: 'qwen' });
   });
 
   test('drain ждёт очередь и отвечает drained после ре-эмита', async function () {

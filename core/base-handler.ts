@@ -345,17 +345,31 @@ function scheduleStaleCheck(): void {
 // turnsMap: состав/байты уже снятой базы от него не меняются, а «дождались» и «не дождались»
 // различимы в логе. Мост — те же window-CustomEvent, что у probe/flush O-16 и net-sync O-18.
 var aiCmFilesDrainSeq = 0;
+function aiCmFilesQueueSite(): string {
+  try {
+    if (typeof currentAdapter !== 'undefined' && currentAdapter &&
+      typeof currentAdapter.siteName === 'string') {
+      return currentAdapter.siteName;
+    }
+  } catch (eSite) { return ''; }
+  return '';
+}
 function aiCmFilesQueuePending(): number {
   var pending = -1;
+  var site = aiCmFilesQueueSite();
   var handler: ((ev: Event) => void) | null = null;
   try {
     if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return 0;
     handler = function (ev: Event) {
       var d = (ev as CustomEvent).detail;
-      if (d && typeof d.pending === 'number') pending = d.pending;
+      if (!d || typeof d.pending !== 'number') return;
+      if (site && d.site !== site) return;
+      pending = d.pending;
     };
     window.addEventListener('ai-cm-deepseek-files-state-response', handler);
-    window.dispatchEvent(new CustomEvent('ai-cm-deepseek-files-state-request'));
+    window.dispatchEvent(new CustomEvent('ai-cm-deepseek-files-state-request', {
+      detail: JSON.stringify({ site: site })
+    }));
   } catch (eState) {
     debugLog('log', '[AI CM][file-queue] state bridge: ' + aiCmErrText(eState));
   } finally {
@@ -384,6 +398,7 @@ function aiCmLogFilesDrain(convId: string | null, info: AiCmFilesDrainInfo): voi
 }
 function aiCmExportFilesDrainThen(convId: string | null, cb: ((info: AiCmFilesDrainInfo) => void) | null, timeoutMs?: number): void {
   var cap = (typeof timeoutMs === 'number' && timeoutMs > 0) ? timeoutMs : 2000;
+  var site = aiCmFilesQueueSite();
   var pending = aiCmFilesQueuePending();
   if (pending <= 0) {
     // Очередь пуста либо модуль не загружен (старая версия перехватчика) — не тормозим.
@@ -407,6 +422,7 @@ function aiCmExportFilesDrainThen(convId: string | null, cb: ((info: AiCmFilesDr
     handler = function (ev: Event) {
       var d = ev ? (ev as CustomEvent).detail : null;
       if (!d || String(d.requestId || '') !== reqId) return;
+      if (site && d.site !== site) return;
       finish(d);
     };
     window.addEventListener('ai-cm-deepseek-files-drain-done', handler);
@@ -418,7 +434,7 @@ function aiCmExportFilesDrainThen(convId: string | null, cb: ((info: AiCmFilesDr
     // v2.0.29 (Xray/Firefox): detail — СТРОКОЙ JSON (тот же Xray-барьер, что у net-sync выше);
     // MAIN разбирает её aiCmBridgeDetail (core/deepseek/deepseek-files.js).
     window.dispatchEvent(new CustomEvent('ai-cm-deepseek-files-drain', {
-      detail: JSON.stringify({ requestId: reqId, timeoutMs: cap })
+      detail: JSON.stringify({ requestId: reqId, timeoutMs: cap, site: site })
     }));
   } catch (eBridge) {
     finish({ ok: false, drained: false, reason: 'bridge-error', pending: pending, waitedMs: Date.now() - startedAt });

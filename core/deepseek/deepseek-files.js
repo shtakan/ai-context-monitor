@@ -75,6 +75,7 @@
   var FILES_PDF_TIMEOUT_MS = 15000;
   var FILES_EMIT_DEBOUNCE_MS = 250;   // ре-эмит базы после прихода текста
   var FILES_DRAIN_TIMEOUT_MS = 2000;  // A-лайт: ожидание опустошения очереди у экспорта
+  var FILES_SITE = 'deepseek';
   // Файловый хост DeepSeek (проверено по бандлу сайта и трафику): тело вложения отдаёт
   // files.deepseeksvc.com, а не chat.deepseek.com. Параметр файла — `file_id` (не `id`),
   // `ty=r` (raw) — дописываем, если типа в URL ещё нет; ty=p — превью картинки.
@@ -379,7 +380,7 @@
     try {
       if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
       window.dispatchEvent(new CustomEvent('ai-cm-deepseek-files-state-response', {
-        detail: { pending: filesPendingCount(), active: fileQueueActive, queued: fileQueue.length, texts: filesTextCount() }
+        detail: { pending: filesPendingCount(), active: fileQueueActive, queued: fileQueue.length, texts: filesTextCount(), site: FILES_SITE }
       }));
     } catch (eState) {
       filesWarn('deepseek:files:state', '[deepseek-intercept] состояние очереди вложений:', eState);
@@ -388,7 +389,7 @@
 
   function filesDrainRespond(requestId, detail) {
     try {
-      var payload = { requestId: requestId };
+      var payload = { requestId: requestId, site: FILES_SITE };
       var keys = Object.keys(detail || {});
       for (var i = 0; i < keys.length; i++) payload[keys[i]] = detail[keys[i]];
       if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
@@ -436,8 +437,16 @@
   // Слушатели ставятся на загрузке модуля (до __bind): A-лайт спрашивает состояние
   // СИНХРОННО, потому что CustomEvent в DOM доставляется синхронно в оба мира.
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('ai-cm-deepseek-files-state-request', function () { filesStateRespond(); });
-    window.addEventListener('ai-cm-deepseek-files-drain', function (ev) { filesDrainHandle(aiCmBridgeDetail(ev)); });
+    window.addEventListener('ai-cm-deepseek-files-state-request', function (ev) {
+      var d = aiCmBridgeDetail(ev);
+      if (d && d.site && d.site !== FILES_SITE) return;
+      filesStateRespond();
+    });
+    window.addEventListener('ai-cm-deepseek-files-drain', function (ev) {
+      var d = aiCmBridgeDetail(ev);
+      if (d && d.site && d.site !== FILES_SITE) return;
+      filesDrainHandle(d);
+    });
   }
 
   // ===== СЕКЦИЯ 15: ТЕЛА, КОТОРЫМ НУЖНО СОСТОЯНИЕ ЯДРА (BIND-зона) =====
