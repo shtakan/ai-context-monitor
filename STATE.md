@@ -34,6 +34,10 @@
   `ec5c6efa…5c69`; sha256 сверен с `latest.json` и `SHA256SUMS.txt`,
   signature в `latest.json` совпадает с `.sig` — PASS. Canary:
   5 % (tag push) → 25 % (Release #16) → 100 % (Release #17), все success.
+  Пост-релиз: лёгкий промоушен `Rollout` (`tools/promote-rollout.mjs`,
+  workflow `.github/workflows/rollout.yml`) — DeepSeek `d284eff`, Google
+  `7469242`, теги не двигались; проверено на v1.3.13 / v1.2.13: `latest.json`
+  меняется без пересборки MSI, sha/подпись сохраняются.
 - release **2.4.7** published 2026-12-10: tag `v2.4.7` → **`39d08ff`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.7.zip`,
   `ai-context-monitor-firefox-v2.4.7.zip`, `source-code-2.4.7.zip`,
