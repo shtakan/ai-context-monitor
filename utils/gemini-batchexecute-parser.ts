@@ -1204,7 +1204,7 @@ export interface GeminiBatchexecuteParserApi {
   parseGeminiHistory: typeof parseGeminiHistory; // Полный разбор истории.
 }
 
-var api: GeminiBatchexecuteParserApi = {
+export var api: GeminiBatchexecuteParserApi = {
   PARSER_VERSION: PARSER_VERSION,
   stripAttachmentTokens: stripAttachmentTokens,
   sanitizeGeminiText: sanitizeGeminiText,
@@ -1225,7 +1225,3 @@ var api: GeminiBatchexecuteParserApi = {
   __resetFileOwners: __resetFileOwners,
   parseGeminiHistory: parseGeminiHistory
 };
-
-if (typeof window !== 'undefined') {
-  window.GeminiBatchexecuteParser = api;
-}

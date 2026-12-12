@@ -20,6 +20,13 @@
 // Все входные поля необязательны: вызывающий код собирает их частично.
 // =====================================================================================
 
+import {
+  getProactiveThresholds,
+  normalizeProactiveThresholds,
+  pickProactiveThreshold,
+  PROACTIVE_THRESHOLDS,
+} from './proactive.ts';
+
 /** Запись пола (floor): монотонная граница уже известной истории диалога. */
 export interface FloorRecord {
   /** Сколько сообщений было известно на момент записи. */
@@ -1755,67 +1762,10 @@ export function shouldPollVf5(state: Vf5PollState | null, nowMs: number): boolea
   return true;
 }
 
-// ---- v55 / S2 (Фаза B): проактивные пороги (настраиваемые) ----
-// Дефолт [70,85,95]. Чистая функция выбора порога: максимальный T из порогов, такой
-// что pct >= T и T ещё не исполнен в этом разговоре (firedSet). Анти-спам латч ведёт
-// вызывающий код (SW, ключ 'aiCmThr:'+convId); здесь никакой мутируемой стейт не
-// хранится. thresholds — опциональный кастомный список (low<medium<high);
-// по умолчанию PROACTIVE_THRESHOLDS.
-export var PROACTIVE_THRESHOLDS: number[] = [70, 85, 95];
-
-// S2: валидация настроенных порогов (options 'aiCmProactiveThresholds').
-// Требования: ровно три числа 1–100 в строго возрастающем порядке (low<medium<high).
-// Возвращает нормализованный массив чисел или null (битое значение).
-export function normalizeProactiveThresholds(v: any): number[] | null {
-  try {
-    if (!Array.isArray(v) || v.length < 3) return null;
-    var out = [];
-    for (var i = 0; i < 3; i++) {
-      var n = parseInt(v[i], 10);
-      if (isNaN(n) || n < 1 || n > 100) return null;
-      out.push(n);
-    }
-    if (!(out[0] < out[1] && out[1] < out[2])) return null;
-    return out;
-  } catch (e) { return null; }
-}
-
-// S2: чтение настраиваемых порогов из chrome.storage.local ('aiCmProactiveThresholds').
-// Возвращает Promise<массив>: валидное значение — как есть; битое/отсутствующее или
-// недоступный storage — дефолт [70,85,95] (SW получает синхронный фолбэк на дефолт).
-export function getProactiveThresholds(): Promise<number[]> {
-  if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local ||
-      typeof chrome.storage.local.get !== 'function') {
-    return Promise.resolve(PROACTIVE_THRESHOLDS);
-  }
-  try {
-    return new Promise(function (resolve) {
-      chrome.storage.local.get(['aiCmProactiveThresholds'], function (data: Record<string, any>) {
-        try {
-          var raw = (data && typeof data === 'object') ? data.aiCmProactiveThresholds : undefined;
-          var t = normalizeProactiveThresholds(raw);
-          if (!t && raw !== undefined) {
-            try { console.warn('[AI CM][thresholds] битые aiCmProactiveThresholds → дефолт [70,85,95]', raw); } catch (eW) { }
-          }
-          resolve(t || PROACTIVE_THRESHOLDS);
-        } catch (eInner) { resolve(PROACTIVE_THRESHOLDS); }
-      });
-    });
-  } catch (e) { return Promise.resolve(PROACTIVE_THRESHOLDS); }
-}
-
-export function pickProactiveThreshold(pct: number, firedSet: any, thresholds: number[] | null | undefined): number | null {
-  if (typeof pct !== 'number' || !isFinite(pct)) return null;
-  var list = (thresholds && thresholds.length === 3) ? thresholds : PROACTIVE_THRESHOLDS;
-  var t = null;
-  for (var i = 0; i < list.length; i++) {
-    var cand = list[i];
-    if (pct >= cand && !(firedSet && typeof firedSet.has === 'function' && firedSet.has(cand))) {
-      t = cand;
-    }
-  }
-  return t;
-}
+// ---- v55 / S2 (Фаза B): проактивные пороги ----
+// Реализация переехала в utils/proactive.ts (Wave 2): SW импортирует
+// только её, не втягивая весь Gemini-кластер. Здесь символы остаются в api
+// для classic MAIN-потребителей и тестов; см. import в начале файла.
 
 // ---- v52: stream-ingest walkers (ходы из batchexecute генерации) ----
 // Источник — реальные фреймы wrb.fr из probe-логов:

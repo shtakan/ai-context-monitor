@@ -3,6 +3,7 @@
  * детектор обрезки истории в Gemini для спасательного pre-trim экспорта.
  */
 const L = require('./helpers/load-esm.js').loadEsmModule('utils/gemini-intercept-logic.ts');
+const P = require('./helpers/load-esm.js').loadEsmModule('utils/proactive.ts');
 
 describe('detectTrimState (v54: детектор обрезки истории Gemini)', () => {
   const mkIds = (n, off = 0) => Array.from({ length: n }, (_, i) => 'id-' + String(off + i).padStart(3, '0'));
@@ -77,7 +78,7 @@ describe('detectTrimState (v54: детектор обрезки истории G
 });
 
 // ========== Фаза B: pickProactiveThreshold (пороги 70/85/95, один раз на разговор) ==========
-const pick = L.pickProactiveThreshold;
+const pick = P.pickProactiveThreshold;
 
 describe('pickProactiveThreshold — проактивные пороги 70/85/95', () => {
   test('pct=75, fired=[] → 70 (но не 85/95)', () => {
@@ -134,7 +135,7 @@ describe('pickProactiveThreshold — защита от скачка pct (SW-по
     expect(pick(60, s)).toBe(null);          // ещё ниже первого порога
     const T = pick(92, s);                    // скачок сразу за 85
     expect(T).toBe(85);
-    L.PROACTIVE_THRESHOLDS.forEach((t) => { if (t <= 92) s.add(t); }); // как делает SW
+    P.PROACTIVE_THRESHOLDS.forEach((t) => { if (t <= 92) s.add(t); }); // как делает SW
     expect(Array.from(s).sort((a, b) => a - b)).toEqual([70, 85]);
     expect(pick(92, s)).toBe(null);           // тот же pct → ничего нового
   });

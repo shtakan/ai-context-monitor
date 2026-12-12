@@ -7,7 +7,7 @@
     "adapters"
   ],
   "definition": "Молчаливый catch = тело после вырезания комментариев содержит только пробелы, ИЛИ ровно один no-op (void 0; / return; / continue; / break;). Комментарий-только тело тоже молчаливое (комментарии маскируются в пробелы).",
-  "totalEntries": 419,
+  "totalEntries": 418,
   "groups": [
     {
       "file": "core/content-qwen.ts",
@@ -483,7 +483,6 @@
       "category": "guard-clause",
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiBatchexecuteParser &&",
       "keys": [
-        "geminiParserVersion#catch-empty#0",
         "<top>#catch-empty#0",
         "<top>#catch-empty#1",
         "<top>#catch-empty#4",

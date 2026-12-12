@@ -44,7 +44,7 @@ const CURSOR = 'CURSOR-OPEN';
 
 // ---------- стенд jsdom (D1/D2) ----------
 const DEBUG_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/debug.ts');
-const PARSER_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/google-search-folwr-parser.ts');
+const PARSER_SRC = require('./helpers/load-esm.js').loadAsClassic('utils/google-search-folwr-parser-publish.ts');
 const MAIN_SRC = require('./helpers/main-intercept.js').interceptSource('core/google-search/intercept.ts');
 const FIXTURE = fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'google-folwr-open.html'), 'utf8');
 

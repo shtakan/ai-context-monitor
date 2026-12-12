@@ -2003,44 +2003,41 @@ export function classifyFolwrContinuation(input: FolwrContinuationInput | null):
   };
 }
 
-// Универсальный экспорт: браузер (window-зеркало) и ES-модуль
-if (typeof window !== 'undefined') {
-  window.parseGoogleFolwrOpen = parseGoogleFolwrOpen;
-  /** @type {GoogleFolwrUtilsApi} */
-  window.GoogleFolwrUtils = {
-    countTurnContainers: countTurnContainers,
-    extractTurnsFromDocument: extractTurnsFromDocument,
-    mergeTurnsByKey: mergeTurnsByKey,
-    extractContinuationToken: extractContinuationToken,
-    mergeTurnsById: mergeTurnsById,
-    mergeTurnsMonotone: mergeTurnsMonotone,
-    classifyFolwrContinuation: classifyFolwrContinuation,
-    // O-32: каноническая идентичность/форма хода — ОДИН источник правды для сетевого пути,
-    // DOM-добора перехватчика и DOM-пути адаптера (см. блок «O-32» ниже по файлу).
-    canonicalTurnKeyOf: canonicalTurnKeyOf,
-    canonicalAnswerBody: canonicalAnswerBody,
-    canonicalizeTurnForThread: canonicalizeTurnForThread,
-    normalizeTurnKeyPart: normalizeTurnKeyPart,
-    // O-32 (фикс A/C): префикс-терпимая идентичность хода и дедуп списка перед кэшем.
-    turnIdentityParts: turnIdentityParts,
-    bodiesPrefixCompatible: bodiesPrefixCompatible,
-    dedupeTurns: dedupeTurns,
-    // BUG-M: probe разрешён только по курсору истории; folif-mstk курсором не считается.
-    isHistoryCursor: isHistoryCursor,
-    // BUG-G: A-only ход — вопрос из DOM-пузыря (эхо-валидация) и узкий fill-only добор
-    // userText по каноническому ключу; повторной копии алгоритма у адаптера/перехватчика нет.
-    resolveUserQuestionForTurn: resolveUserQuestionForTurn,
-    fillMissingUserText: fillMissingUserText,
-    // BUG-J: порядок ходов по живому DOM — эталон направления для open-пути перехватчика.
-    orderTurnsByDom: orderTurnsByDom,
-    // O-45: общий рендер код-блоков (```lang … ```) и отбор узлов DOM-пути —
-    // переиспользуются адаптером (adapters/google-search-adapter.js) и тестами.
-    renderCodeBlock: renderCodeBlock,
-    answerTextOf: answerTextOf,
-    answerDomNodes: answerDomNodes,
-    isCodeBlockElement: isCodeBlockElement,
-    // BUG-08/фаза 4: эхо-обёртки GSA снимаются только на проекции файла.
-    stripGsaUserEcho: stripGsaUserEcho,
-    stripGsaAssistantEcho: stripGsaAssistantEcho
-  };
-}
+// Публичный API для classic-артефакта (MAIN-мир). ISOLATED берёт только
+// конкретные функции; публикацию делает utils/google-search-folwr-parser-publish.ts.
+export var googleFolwrUtils: GoogleFolwrUtilsApi = {
+  countTurnContainers: countTurnContainers,
+  extractTurnsFromDocument: extractTurnsFromDocument,
+  mergeTurnsByKey: mergeTurnsByKey,
+  extractContinuationToken: extractContinuationToken,
+  mergeTurnsById: mergeTurnsById,
+  mergeTurnsMonotone: mergeTurnsMonotone,
+  classifyFolwrContinuation: classifyFolwrContinuation,
+  // O-32: каноническая идентичность/форма хода — ОДИН источник правды для сетевого пути,
+  // DOM-добора перехватчика и DOM-пути адаптера (см. блок «O-32» ниже по файлу).
+  canonicalTurnKeyOf: canonicalTurnKeyOf,
+  canonicalAnswerBody: canonicalAnswerBody,
+  canonicalizeTurnForThread: canonicalizeTurnForThread,
+  normalizeTurnKeyPart: normalizeTurnKeyPart,
+  // O-32 (фикс A/C): префикс-терпимая идентичность хода и дедуп списка перед кэшем.
+  turnIdentityParts: turnIdentityParts,
+  bodiesPrefixCompatible: bodiesPrefixCompatible,
+  dedupeTurns: dedupeTurns,
+  // BUG-M: probe разрешён только по курсору истории; folif-mstk курсором не считается.
+  isHistoryCursor: isHistoryCursor,
+  // BUG-G: A-only ход — вопрос из DOM-пузыря (эхо-валидация) и узкий fill-only добор
+  // userText по каноническому ключу; повторной копии алгоритма у адаптера/перехватчика нет.
+  resolveUserQuestionForTurn: resolveUserQuestionForTurn,
+  fillMissingUserText: fillMissingUserText,
+  // BUG-J: порядок ходов по живому DOM — эталон направления для open-пути перехватчика.
+  orderTurnsByDom: orderTurnsByDom,
+  // O-45: общий рендер код-блоков (```lang … ```) и отбор узлов DOM-пути —
+  // переиспользуются адаптером (adapters/google-search-adapter.js) и тестами.
+  renderCodeBlock: renderCodeBlock,
+  answerTextOf: answerTextOf,
+  answerDomNodes: answerDomNodes,
+  isCodeBlockElement: isCodeBlockElement,
+  // BUG-08/фаза 4: эхо-обёртки GSA снимаются только на проекции файла.
+  stripGsaUserEcho: stripGsaUserEcho,
+  stripGsaAssistantEcho: stripGsaAssistantEcho
+};

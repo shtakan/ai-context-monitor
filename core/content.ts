@@ -50,20 +50,37 @@ import AiCmExportBuilders from '../utils/export-text-builders.ts';
 // window-фолбэком (срезы-песочницы в тестах). MAIN-регистраций у модуля нет,
 // classic-артефакт не выводится.
 import * as AiCmExportEmitPipeline from '../utils/export-emit-pipeline.ts';
-// ESM (Roadmap Ph2): utils/gemini-batchexecute-parser.ts переведён на ES-модуль.
-// Именованных потребителей в content-скрипте нет, нужен его побочный эффект —
-// window-зеркало (window.GeminiBatchexecuteParser): из него читают
-// core/export-manager.js:sanitizeGeminiText и geminiParserVersion() ниже. Для
-// MAIN-мира (chrome.scripting не умеет import) build.mjs выводит classic-артефакт
-// того же модуля в dist/utils/gemini-batchexecute-parser.js.
-import '../utils/gemini-batchexecute-parser.ts';
-// ESM (Roadmap Ph2): utils/google-search-folwr-parser.js переведён на ES-модуль.
-// Именованных потребителей в content-скрипте нет, нужен его побочный эффект —
-// window-зеркало (window.GoogleFolwrUtils): из него читает
-// adapters/google-search-adapter.ts в ISOLATED-мире. Для MAIN-мира
-// (chrome.scripting не умеет import) build.mjs выводит classic-артефакт
-// того же модуля в dist/utils/google-search-folwr-parser.js.
-import '../utils/google-search-folwr-parser.ts';
+// Wave 2: парсеры больше не импортируются ради side-effect. В ISOLATED берём
+// только нужные функции (tree-shaking), а для classic-потребителей публикуем
+// узкий фасад под прежними именами. MAIN-мир получает полный api из
+// classic-артефактов utils/*-parser.js (build.mjs + *-publish.ts).
+import {
+  PARSER_VERSION as AI_CM_PARSER_VERSION,
+  sanitizeGeminiText as aiCmParserSanitizeGeminiText,
+} from '../utils/gemini-batchexecute-parser.ts';
+import {
+  answerDomNodes as aiCmGsaAnswerDomNodes,
+  answerTextOf as aiCmGsaAnswerTextOf,
+  resolveUserQuestionForTurn as aiCmGsaResolveUserQuestion,
+  stripGsaAssistantEcho as aiCmGsaStripAssistantEcho,
+  stripGsaUserEcho as aiCmGsaStripUserEcho,
+} from '../utils/google-search-folwr-parser.ts';
+
+if (typeof window !== 'undefined') {
+  Object.assign(window, {
+    GeminiBatchexecuteParser: {
+      PARSER_VERSION: AI_CM_PARSER_VERSION,
+      sanitizeGeminiText: aiCmParserSanitizeGeminiText,
+    },
+    GoogleFolwrUtils: {
+      answerTextOf: aiCmGsaAnswerTextOf,
+      answerDomNodes: aiCmGsaAnswerDomNodes,
+      resolveUserQuestionForTurn: aiCmGsaResolveUserQuestion,
+      stripGsaUserEcho: aiCmGsaStripUserEcho,
+      stripGsaAssistantEcho: aiCmGsaStripAssistantEcho,
+    },
+  });
+}
 // T1 (часть 1, docs/QUALITY_AUDIT.md): логика определения ВЫБРАННОЙ в UI модели Gemini
 // (v47–v50: regexp, checked-пункт меню [aria-checked], кнопка композера, семейный
 // резолвер) вынесена в чистый ES-модуль utils/gemini-ui-model.ts с DI — document,
@@ -134,12 +151,7 @@ const MAX_AGE_MS: number = 30 * 24 * 60 * 60 * 1000; // 30 дней
 // Версия логики парсинга Gemini (PARSER_VERSION из utils/gemini-batchexecute-parser.ts).
 // Ключ ленты включает версию: протухшие записи другой версии не читаются и не мигрируются.
 function geminiParserVersion(): string {
-  try {
-    if (typeof window !== 'undefined' && window.GeminiBatchexecuteParser && window.GeminiBatchexecuteParser.PARSER_VERSION) {
-      return window.GeminiBatchexecuteParser.PARSER_VERSION;
-    }
-  } catch (e) { }
-  return '';
+  return String(AI_CM_PARSER_VERSION || '');
 }
 // v34: индекс аккаунта из /u/N в URL — в ключе хранилища, чтобы ленты разных
 // аккаунтов (один и тот же convId теоретически возможен) не смешивались.

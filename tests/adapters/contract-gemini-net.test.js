@@ -52,6 +52,10 @@ function readDr() {
 function parsers() {
   const res = loadSource(['core/gemini/gemini-parse.ts', 'utils/gemini-batchexecute-parser.ts'], { returnExpr: 'null' });
   const win = res.sandbox.window;
+  // Wave 2: парсер больше не публикует window-side-effect; classic-артефакт
+  // публикует его через *-publish.ts, а тестовой песочнице даём namespace напрямую.
+  const parserApi = require('../helpers/load-esm.js').loadEsmModule('utils/gemini-batchexecute-parser.ts');
+  win.GeminiBatchexecuteParser = parserApi;
   expect(typeof win.AiCmGeminiParse.parseBatchExecute).toBe('function');
   expect(typeof win.GeminiBatchexecuteParser.parseGeminiHistory).toBe('function');
   // ядро — модуль с явной связкой диагностики (паттерн core/gemini/gemini-diag.js)

@@ -213,8 +213,8 @@ describe('options.ts — проактивные пороги (S2: aiCmProactiveT
   });
 });
 
-describe('utils/gemini-intercept-logic.ts — normalize/getProactiveThresholds (S2)', () => {
-  const L = require('./helpers/load-esm.js').loadEsmModule('utils/gemini-intercept-logic.ts');
+describe('utils/proactive.ts — normalize/getProactiveThresholds (S2)', () => {
+  const L = require('./helpers/load-esm.js').loadEsmModule('utils/proactive.ts');
 
   test('normalizeProactiveThresholds: валидные и битые значения', () => {
     expect(L.normalizeProactiveThresholds([60, 80, 90])).toEqual([60, 80, 90]);

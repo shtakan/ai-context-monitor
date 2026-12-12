@@ -464,7 +464,7 @@ function loaderForFile(file) {
 
 // The import directive esbuild.transform cannot resolve: it would be rewritten into
 // `require(...)`, and `require` does not exist in the MAIN world.
-const IMPORT_LINE_RE = /^[ \t]*import\s[^\n]*\bfrom\s*['"][^'"]+['"];?[ \t]*$/gm;
+const IMPORT_LINE_RE = /^[ \t]*import\s+(?:\{[\s\S]*?\}|[^\n]*?)\s*from\s*['"][^'"]+['"];?[ \t]*$/gm;
 
 // Namespace the debug classic artifact publishes into globalThis (see classicIife).
 const DEBUG_CLASSIC_NS = '__aiCmDebugClassic';
@@ -550,6 +550,7 @@ async function writeMessagesTurnsClassic() {
 // регистрации world:'MAIN' в core/background.ts (регистрация ai-cm-gemini-intercept-v18).
 const PARSER_SOURCE = 'utils/gemini-batchexecute-parser.ts';
 const PARSER_CLASSIC = 'utils/gemini-batchexecute-parser.js';
+const PARSER_PUBLISH_SOURCE = 'utils/gemini-batchexecute-parser-publish.ts';
 
 /**
  * Update (TypeScript migration, step 1): the `export` prefixes and the
@@ -572,7 +573,11 @@ const PARSER_CLASSIC = 'utils/gemini-batchexecute-parser.js';
  * попадает и в бандл content.js (core/content.js → core/export-manager.js), и сюда.
  */
 async function writeParserClassic() {
-  const src = fs.readFileSync(abs(PARSER_SOURCE), 'utf8').replace(/^\uFEFF/, '');
+  // Wave 2: window-зеркало вынесено в publish-модуль, чтобы ISOLATED-бандл
+  // мог импортировать отдельные функции без всего api (tree-shaking).
+  const parser = fs.readFileSync(abs(PARSER_SOURCE), 'utf8').replace(/^\uFEFF/, '');
+  const publish = fs.readFileSync(abs(PARSER_PUBLISH_SOURCE), 'utf8').replace(/^\uFEFF/, '');
+  const src = parser + '\n\n' + publish;
   // transform() never resolves imports, so the import line is the only piece
   // still stripped by a regex; export declarations and the IIFE come from esbuild.
   const classic = await classicIife(src.replace(IMPORT_LINE_RE, ''), PARSER_CLASSIC);
@@ -592,6 +597,7 @@ async function writeParserClassic() {
 // MAIN-регистрация ai-cm-google-search-intercept в core/background.ts.
 const GSA_PARSER_SOURCE = 'utils/google-search-folwr-parser.ts';
 const GSA_PARSER_CLASSIC = 'utils/google-search-folwr-parser.js';
+const GSA_PARSER_PUBLISH_SOURCE = 'utils/google-search-folwr-parser-publish.ts';
 
 /**
  * Update (TypeScript migration, step 1): the `export` prefixes and the
@@ -612,7 +618,10 @@ const GSA_PARSER_CLASSIC = 'utils/google-search-folwr-parser.js';
  * так и сюда.
  */
 async function writeGsaParserClassic() {
-  const src = fs.readFileSync(abs(GSA_PARSER_SOURCE), 'utf8').replace(/^\uFEFF/, '');
+  // Wave 2: window-зеркало вынесено в publish-модуль (см. writeParserClassic).
+  const parser = fs.readFileSync(abs(GSA_PARSER_SOURCE), 'utf8').replace(/^\uFEFF/, '');
+  const publish = fs.readFileSync(abs(GSA_PARSER_PUBLISH_SOURCE), 'utf8').replace(/^\uFEFF/, '');
+  const src = parser + '\n\n' + publish;
   // transform() never resolves imports, so the import line is the only piece
   // still stripped by a regex; export declarations and the IIFE come from esbuild.
   const classic = await classicIife(src.replace(IMPORT_LINE_RE, ''), GSA_PARSER_CLASSIC);
@@ -631,6 +640,7 @@ async function writeGsaParserClassic() {
 // Ph2, шаг gemini-intercept-logic.js: ESM-исходник и путь, под которым его ждёт
 // 21-скриптовая MAIN-регистрация ai-cm-gemini-intercept-v18 в core/background.ts.
 const GEMINI_LOGIC_SOURCE = 'utils/gemini-intercept-logic.ts';
+const PROACTIVE_SOURCE = 'utils/proactive.ts';
 const GEMINI_LOGIC_CLASSIC = 'utils/gemini-intercept-logic.js';
 
 /**
@@ -655,7 +665,12 @@ const GEMINI_LOGIC_CLASSIC = 'utils/gemini-intercept-logic.js';
  * window.GeminiInterceptLogic, поэтому ни один из них не меняется.
  */
 async function writeGeminiLogicClassic() {
-  const src = fs.readFileSync(abs(GEMINI_LOGIC_SOURCE), 'utf8').replace(/^\uFEFF/, '');
+  // Wave 2: proactive-пороги вынесены в отдельный ESM-модуль, который SW
+  // импортирует напрямую. classic-артефакт не умеет резолвить import, поэтому
+  // исходник proactive добавляется в тот же IIFE перед Gemini-логикой.
+  const proactive = fs.readFileSync(abs(PROACTIVE_SOURCE), 'utf8').replace(/^\uFEFF/, '');
+  const gemini = fs.readFileSync(abs(GEMINI_LOGIC_SOURCE), 'utf8').replace(/^\uFEFF/, '');
+  const src = proactive + '\n\n' + gemini;
   // transform() never resolves imports, so the import line is the only piece
   // still stripped by a regex; export declarations and the IIFE come from esbuild.
   const classic = await classicIife(src.replace(IMPORT_LINE_RE, ''), GEMINI_LOGIC_CLASSIC);

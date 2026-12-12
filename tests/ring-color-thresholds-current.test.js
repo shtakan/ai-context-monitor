@@ -17,7 +17,7 @@ const HELPERS = require('./helpers/content-source.js');
 
 const WIDGET_SRC = HELPERS.moduleSource('core/widget.ts');
 const BG_SRC = HELPERS.readSource('core/background.ts');
-const GIL_SRC = HELPERS.readSource('utils/gemini-intercept-logic.ts');
+const PROACTIVE_SRC = HELPERS.readSource('utils/proactive.ts');
 
 function extractFn(src, name) {
   const marker = 'function ' + name + '(';
@@ -216,10 +216,10 @@ describe('v2.0.13: неприкосновенные пути (do-not-touch)', ()
       "}");
   });
 
-  test('автоэкспорт: дефолт порогов в gemini-intercept-logic.ts не менялся', () => {
-    expect(GIL_SRC).toContain('export var PROACTIVE_THRESHOLDS: number[] = [70, 85, 95];');
-    expect(GIL_SRC).toContain('function getProactiveThresholds(): Promise<number[]>');
-    expect(GIL_SRC).toContain('function pickProactiveThreshold(pct: number, firedSet: any, thresholds: number[] | null | undefined)');
+  test('автоэкспорт: дефолт порогов в utils/proactive.ts не менялся', () => {
+    expect(PROACTIVE_SRC).toContain('export var PROACTIVE_THRESHOLDS: number[] = [70, 85, 95];');
+    expect(PROACTIVE_SRC).toContain('function getProactiveThresholds(): Promise<number[]>');
+    expect(PROACTIVE_SRC).toContain('function pickProactiveThreshold(pct: number, firedSet: any, thresholds: number[] | null | undefined)');
   });
 
   test('новых ключей storage нет: кольцо читает существующий aiCmProactiveThresholds', () => {
