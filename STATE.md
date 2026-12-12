@@ -47,6 +47,11 @@
   Детали — `docs/decisions/2026-12-12-wave1-p0-fixes.md`.
   `desktop:check` сейчас красный намеренно: `dist/` новее опубликованного
   2.5.0, sync — со следующим релизом расширения.
+- **Wave 2 (2026-12-12):** `1f1b87c` — proactive-политика вынесена в
+  `utils/proactive.ts` (SW −26 081 B) и parser-зеркала в `*-publish.ts`
+  (content −12 338 B); `3c45e69` — desktop `pake-main-world.json` из registry,
+  apps `b7a379d` / `d19a581`. Retry/stream-скелет отложен до behavior-теста.
+  Детали — `docs/decisions/2026-12-12-wave2-bundle-and-registry.md`.
 - release **2.4.7** published 2026-12-10: tag `v2.4.7` → **`39d08ff`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.7.zip`,
   `ai-context-monitor-firefox-v2.4.7.zip`, `source-code-2.4.7.zip`,
@@ -321,6 +326,16 @@
 - P2 Claude paste-queue (2026-12-02): `9a028da` — узкий single-blob fallback;
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
+
+## 2. Метрики (2026-12-12, post-release Wave 2)
+
+- **348 suites / 5 209 passed / 7 skipped / 0 failed**; tsc 0
+  (default/strict/unused); eslint 0; arch 8/**254**/0; content
+  **398 206** / 412 000 (headroom 13 794), background **36 208** / 63 000
+  (headroom 26 792), options 74 772 / 76 000. Catch-whitelist 418 entries.
+- Desktop `pake-main-world.json` генерируется из registry и проверяется
+  `--check`; приложения читают его в build-pake-bundle.
+- `desktop:check` красный на 9 changed до следующего sync (dist новее 2.5.0).
 
 ## 2. Метрики (2026-12-12, post-release Wave 1)
 
