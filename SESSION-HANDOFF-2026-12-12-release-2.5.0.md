@@ -1,16 +1,16 @@
 # Session handoff — release 2.5.0 + desktop + Firefox (2026-12-12)
 
-Статус: **подготовка, релиз НЕ начат.** Начинать только по прямой команде
-владельца. Этот файл — источник истины для следующей сессии; после его коммита
-сессию можно компактизировать.
+Статус: **выполнено 2026-12-12** (расширение 2.5.0 опубликовано, desktop
+1.3.13 / 1.2.13 запушены). Осталось внешнее: загрузка Firefox/source ZIP в AMO
+и проверка MSI/updater. Актуальные значения и SHA — в `STATE.md`; итог — раздел 9.
 
 ## 1. Снимок состояния
 
 | Объект | Ветка | HEAD / тег | Версия |
 |---|---|---|---|
-| `ai-context-monitor-clean` (расширение) | `main` | `3a54421`, tag `v2.4.7` | **2.4.7** |
-| DeepSeek-Monitor | `main` | `6f746f0`, tag `v1.3.12` | **1.3.12** |
-| Google-AI-Monitor | `master` | `7b3ae4e`, tag `v1.2.12` | **1.2.12** |
+| `ai-context-monitor-clean` (расширение) | `main` | `3e1505c`, tag `v2.5.0` | **2.5.0** |
+| DeepSeek-Monitor | `main` | `bf82080`, tag `v1.3.13` | **1.3.13** |
+| Google-AI-Monitor | `master` | `a246a56`, tag `v1.2.13` | **1.2.13** |
 
 Рабочие папки:
 
@@ -18,8 +18,8 @@
 - DeepSeek: `C:\Users\oleg\Desktop\~AI~\ai-desktop-app`
 - Google: `C:\Users\oleg\Desktop\~AI~\google-ai-desktop-app`
 
-CI расширения: **Lint #756 (3a54421) success**. Рабочее дерево расширения и оба
-desktop-репозитория чистые (на момент handoff).
+CI расширения: **Release ZIP #64** (3e1505c) success, **Lint** (3e1505c)
+success. Рабочие деревья чистые; релиз опубликован.
 
 Текущие гейты расширения:
 
@@ -255,3 +255,36 @@ disk-full.
   одноразовая ручная чистка.
 - Включать ли внутренние архитектурные изменения в пользовательский CHANGELOG.
 - Доступы AMO и готовность загрузить Firefox/source ZIP.
+
+## 9. Итог выполнения (2026-12-12)
+
+Расширение:
+
+- `chore(release): 2.5.0` — `3e1505c`; tag `v2.5.0` запушен.
+- `tools/sync-desktop-apps.mjs` получил prune stale-файлов (+ удаление пустых
+  каталогов) и тест; `catch/console` whitelists не сдвинулись.
+- Гейты: Jest 347/5199/7, tsc/strict/unused 0, eslint 0, arch 8/261/0,
+  content 410 045/412 000, background 62 224/63 000, permissions OK.
+- CI: Release ZIP #64 success; GitHub Release опубликован с 4 ассетами.
+  Chrome 3 446 406 B / `adb2fba7…8304`, Firefox 3 446 491 B /
+  `72156cce…4fab`, source 3 717 958 B / `dd7bafcc…77c3`.
+- Локальные ZIP +13 B к CI из-за CRLF `LICENSE`; для AMO скачаны CI-ассеты
+  в `C:\Temp\opencode\release-2.5.0\` и сверены с `SHA256SUMS.txt`.
+
+Desktop:
+
+- `build-pake-bundle.js` в обоих приложениях переведён на `core/<platform>/`
+  (после clean-core); guard сканирует новый каталог.
+- sync: 72 файла, pruned 36 в каждом; `desktop:check` — 0 drift.
+- DeepSeek **1.3.13** `bf82080` / tag `v1.3.13`; Google **1.2.13**
+  `a246a56` / tag `v1.2.13`.
+- Проверки: `check:version`, `npm test`, `check:bundle`, `check:updater`
+  (placeholder OK), `cargo test --lib` 8/8 — зелёные.
+- Запущены Release-workflow по тегам (MSI + `.sig` + `latest.json`), rollout
+  по `UPDATER_ROLLOUT` (по умолчанию 5).
+
+Осталось (внешнее):
+
+- AMO: загрузить `ai-context-monitor-firefox-v2.5.0.zip` и
+  `source-code-2.5.0.zip` (владелец), дождаться проверки.
+- Проверить ассеты desktop-релизов, затем canary 5 → 25 → 100.

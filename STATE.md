@@ -1,7 +1,7 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-12 (release 2.5.0 — bump и гейты).
+Обновлено 2026-12-12 (release 2.5.0 опубликован; AMO и MSI — в работе).
 
 > **2026-12-10: история переписана** (`git filter-repo`, удалён `docs/videos/*.mp4`).
 > SHA коммитов/тегов в старых записях ниже — из прежней истории и недействительны.
@@ -18,13 +18,18 @@
   `d1bc5a9`; release 2.4.5 = `551734f`; release 2.4.4 = `bde4d1f`;
   previous 2.4.3 = merge `5771c28` (post-rewrite SHA)
 - version: **`2.5.0`** (`manifest.json`, `package.json`, `package-lock.json`)
-- **release 2.5.0 — в работе** (2026-12-12): bump выполнен, база `ab4118c`
-  + prune/bump-коммит; tag `v2.5.0` — после гейтов и публикации GitHub Release.
-  Ожидаемые гейты: Jest **347/5199/7**, tsc 0, eslint 0, arch **8/261/0**,
-  build:prod OK, size content 410 045/412 000, background 62 224/63 000.
-  Desktop: DeepSeek 1.3.12 `6f746f0` (tag `v1.3.12`), Google 1.2.12
-  `7b3ae4e` (tag `v1.2.12`); sync/prune — после сборки 2.5.0. Handoff —
-  `SESSION-HANDOFF-2026-12-12-release-2.5.0.md`.
+- release **2.5.0** published 2026-12-12: tag `v2.5.0` → **`3e1505c`**;
+  GitHub Release + 4 assets from workflow: Chrome ZIP 3 446 406 B /
+  `adb2fba7…8304`, Firefox 3 446 491 B / `72156cce…4fab`, source 3 717 958 B /
+  `dd7bafcc…77c3`, `SHA256SUMS.txt` 288 B; скачанные ассеты сверены с
+  опубликованным `SHA256SUMS.txt` — PASS. CI: Lint (3e1505c) **success**,
+  Release ZIP #64 **success**. AMO 2.5.0 — **ждёт загрузки владельцем**
+  (Firefox/source ZIP скачаны из Release в `C:\Temp\opencode\release-2.5.0\`).
+  Гейты: Jest **347/5199/7**, tsc 0, eslint 0, arch **8/261/0**, build:prod OK,
+  size content 410 045/412 000, background 62 224/63 000, permissions 4 + 10.
+  Desktop: DeepSeek **1.3.13** `bf82080` (tag `v1.3.13`), Google **1.2.13**
+  `a246a56` (tag `v1.2.13`) — extension 2.5.0, `desktop:check` OK (72 files,
+  0 drift), cargo 8/8; MSI/updater — workflow по тегу.
 - release **2.4.7** published 2026-12-10: tag `v2.4.7` → **`39d08ff`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.7.zip`,
   `ai-context-monitor-firefox-v2.4.7.zip`, `source-code-2.4.7.zip`,
@@ -299,6 +304,18 @@
 - P2 Claude paste-queue (2026-12-02): `9a028da` — узкий single-blob fallback;
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
+
+## 2. Метрики (2026-12-12, release `2.5.0`)
+
+- release 2.5.0: **347 suites / 5 199 passed / 7 skipped / 0 failed**;
+  `tsc --noEmit` 0; `lint:strict` 0; `lint:unused` 0; eslint 0/0;
+  catch 13/13 (51/422); architecture-lint 8/**261**/0; `build:prod` 53 `.js`;
+  content 410 045 B (бюджет 412 000), background 62 224 B, options 73 994 B.
+- локальные ZIP 2.5.0: Chrome 3 446 419 B / Firefox 3 446 504 B / source
+  3 717 971 B — ровно +13 B к CI-ассетам из-за CRLF `LICENSE` (CI: 3 446 406 /
+  3 446 491 / 3 717 958 B); остальные файлы совпадают.
+- desktop 1.3.13 / 1.2.13: `desktop:check` OK (72 files, 0 drift),
+  `cargo test --lib` 8/8 в каждом.
 
 ## 2. Метрики (2026-12-10, release `2.4.7`)
 
