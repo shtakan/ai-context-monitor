@@ -52,6 +52,11 @@ Wave 2 завершена, Wave 3 в работе).
   обязательный конверт fullHistory, widget teardown, strict-core,
   coverage на PR, docs/CI/зависимости. Детали —
   `docs/decisions/2026-12-12-wave3-hardening.md`.
+- **Wave 4 (2026-12-12/13):** `95b780e` — общие retry/stream-хелперы
+  Claude/Perplexity; `6a8f580` — `aiCmArchiveIndex` вместо `get(null)` в
+  списке архивов; `43a335c` — coverage-полы для 6 core-файлов и игнор
+  мажорных Dependabot-обновлений. Детали —
+  `docs/decisions/2026-12-12-wave4-leftovers.md`.
 - **Wave 2 (2026-12-12):** `1f1b87c` — proactive-политика вынесена в
   `utils/proactive.ts` (SW −26 081 B) и parser-зеркала в `*-publish.ts`
   (content −12 338 B); `3c45e69` — desktop `pake-main-world.json` из registry,
@@ -331,6 +336,20 @@ Wave 2 завершена, Wave 3 в работе).
 - P2 Claude paste-queue (2026-12-02): `9a028da` — узкий single-blob fallback;
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
+
+## 2. Метрики (2026-12-12/13, post-release Wave 4)
+
+- **350 suites / 5 245 passed / 7 skipped / 0 failed**; coverage
+  88,18 % statements / 76,62 % branches / 93,77 % functions; tsc 0
+  (default/strict/strict-core/unused); eslint 0; arch 8/**255**/0;
+  content **399 415** / 412 000 (headroom 12 585), background
+  **37 138** / 63 000 (headroom 25 862), options **75 659** / 76 000
+  (headroom 341).
+- Retry/stream: общие `createRetryBackoff`/`consumeStream` в
+  `utils/intercept-common.ts`; Claude/Perplexity переведены, поведение
+  сохранено.
+- Архивы: `aiCmArchiveIndex`; fallback `get(null)` только при миграции.
+- Dependabot игнорирует semver-major для npm и github-actions.
 
 ## 2. Метрики (2026-12-12, post-release Wave 3)
 

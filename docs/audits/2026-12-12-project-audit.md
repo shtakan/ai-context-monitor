@@ -44,6 +44,17 @@
 
 Детали — `docs/decisions/2026-12-12-wave3-hardening.md`.
 
+### Волна 4 (2026-12-12/13)
+
+| Пункт | Статус | Коммит |
+|---|---|---|
+| Retry/stream-скелет Claude/Perplexity | ✅ | `95b780e` |
+| Индекс архивов вместо `get(null)` | ✅ | `6a8f580` |
+| Coverage-полы для core | ✅ | `43a335c` |
+| Dependabot: игнор мажоров | ✅ | `43a335c` |
+
+Детали — `docs/decisions/2026-12-12-wave4-leftovers.md`.
+
 ## 1. Резюме
 
 Проект в хорошей форме: сборка SSOT-driven, релизы воспроизводимы, тестов
