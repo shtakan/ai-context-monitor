@@ -57,16 +57,16 @@ npm run build:prod; npm run check:size
 npm run gen:check
 ```
 
-Текущие цифры: Jest **346 suites / 5177 passed / 7 skipped**; tsc 0 (3 варианта);
-eslint 0; arch 8 правил / 260 файлов / 0; size content **409 574 / 412 000**
-(headroom 2426), background 62 224 / 63 000 (headroom 776), options 73 994 / 76 000.
+Текущие цифры: Jest **347 suites / 5198 passed / 7 skipped**; tsc 0 (3 варианта);
+eslint 0; arch 8 правил / 261 файл / 0; size content **410 045 / 412 000**
+(headroom 1955), background 62 224 / 63 000 (headroom 776), options 73 994 / 76 000.
 
 **Грабли CI:** локально гонять `npm run lint:unused` — однажды пропустили
 `noUnusedParameters` (`win(v,f)`), CI покраснел. `gh` не установлен; непроверенный
 API check-runs без токена быстро упирается в rate limit — fallback — HTML-страница
 `https://github.com/shtakan/ai-context-monitor/actions`.
 
-## Следующая задача (roadmap №6, по желанию)
+## Следующая задача (roadmap закрыт по доступным данным)
 
 Шаги №1–3 выполнены 2026-12-12:
 - `tools/gen-manifest.mjs` выводит `host_permissions` и
@@ -92,9 +92,14 @@ API check-runs без токена быстро упирается в rate limit
 каскадную перестройку. Условия пересмотра — headroom < 1 КБ, профиль старта или
 готовая ESM-база после №4 (`docs/audits/2026-12-lazy-platforms-spike.md`).
 
-Дальше — **№6 (схемы сообщений/событий MAIN↔ISOLATED)** по желанию: если дрейф
-контрактов станет заметен. Критерии и порядок — в
-`docs/decisions/2026-12-architecture-hardening-roadmap.md`.
+№6: для `ai-cm-full-history` сделан runtime-гейт конверта (только под debug,
+один раз за сессию) и полная схема в тестах — `utils/event-contracts.ts`,
+`tests/event-contracts.test.js`, `docs/decisions/2026-12-event-contracts.md`.
+Остальные события/SW-сообщения — по мере дрейфа, отдельными схемами.
+
+Roadmap закрыт по доступным данным: №1–3 done, №4 — пилот/стоп, №5 — spike
+no-go, №6 — fullHistory. Дальше — релиз 2.5.0 по команде владельца или возврат
+к №4/№5 при изменении условий (headroom < 1 КБ, профиль старта, ESM-база).
 
 ## Рабочие заметки по среде
 

@@ -23,6 +23,7 @@ import { __aiCmSetDebugLogs, __aiCmGetLogRing, debugLog, swallow, swallowSoft, a
 // оценку именно через Tokenizer.*. Фолбэк «песочница без Tokenizer» ниже остаётся:
 // срезанные функции тестируются и без модуля (new Function без привязки).
 import { Tokenizer } from '../utils/tokenizer.ts';
+import { hasFullHistoryEnvelope } from '../utils/event-contracts.ts';
 // ESM (Roadmap Ph2): utils/model-config.ts переведён на ES-модуль и втягивается этим
 // import'ом в общий бандл контент-скрипта (в manifest.content_scripts отдельного
 // classic-скрипта больше нет). Идентификатор ModelConfig намеренно тот же: его
@@ -613,6 +614,15 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
   } catch (eO22b) { }
   const detail = ev && ev.detail;
   if (!detail || !detail.text) return;
+  // №6: debug-проверка обязательного конверта на первом реальном снимке.
+  // Полная схема — в utils/event-contracts.ts и тестах; здесь только дешёвый гейт.
+  if (!window.__aiCmFullHistoryContractChecked) {
+    window.__aiCmFullHistoryContractChecked = true;
+    if (typeof aiCmDiagOn === 'function' && aiCmDiagOn() &&
+      typeof hasFullHistoryEnvelope === 'function' && !hasFullHistoryEnvelope(detail)) {
+      if (typeof aiCmDiagWarn === 'function') aiCmDiagWarn('event-contract', 'full-history-envelope');
+    }
+  }
   // v98 (диагностика, ТОЛЬКО измерение): независимый замер DOM на том же эмите — сумма
   // innerText реплик + textContent скрытых MCP-панелей. Нужен, чтобы сравнить сетевой текст
   // с живым DOM в СИМВОЛАХ. P1: сбор работает ТОЛЬКО под aiCmDebug (38 мс FF / 242 мс Chrome).

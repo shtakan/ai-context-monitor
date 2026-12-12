@@ -303,6 +303,8 @@ interface Window {
   __aiCmTraceSeq?: number;
   /** v81 Step1: событие ai-cm-full-history дошло до content.js. */
   __aiCmEmitChannelSeen?: boolean;
+  /** №6: контракт fullHistory проверен на первом реальном снимке. */
+  __aiCmFullHistoryContractChecked?: boolean;
   /** page-intercept.js: гвард повторной установки IIFE. */
   __aiCmInterceptInstalled?: boolean;
   /** perplexity-intercept.ts: гвард повторной установки IIFE. */

@@ -177,6 +177,14 @@ Edge 153.0.4234.32, одинаковый результат). Минимальн
 - (а) session-латчи O3 в storage.session (TRUSTED_AND_UNTRUSTED_CONTEXTS) доступны content-скриптам всех сайтов — принято осознанно ради кросс-табового already-fired автоэкспорта.
 - (б) BYOK-ключ Gemini хранится в chrome.storage.local в открытом виде — стандартная практика BYOK-расширений, риск задокументирован. Честная альтернатива (прокси без хранения ключа) отклонена как невостребованная.
 
+## Cross-world event contracts (2026-12-12)
+- `ai-cm-full-history` — главный MAIN→ISOLATED контракт; схема в
+  `utils/event-contracts.ts`.
+- Runtime: дешёвый `hasFullHistoryEnvelope` на первом реальном снимке, только
+  под `aiCmDiagOn()`; полная `validateFullHistoryDetail` — в тестах.
+- Новые события получают схему только при реальном дрейфе, чтобы не раздувать
+  бандл.
+
 ## Source-гейты: AST-якоря (2026-12-12)
 - Whitelists молчаливых catch и bare console.* хранят ключ
   `<scope>#<kind>#<ordinal>` (`tools/ast-sites.cjs`), а не `file:line`.

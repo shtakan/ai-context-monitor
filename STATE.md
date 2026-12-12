@@ -186,8 +186,8 @@
   общие, не платформенные. Smoke: Gemini/DeepSeek/Claude/Perplexity PASS,
   GSA PASS (все гейты, G6/G9 — user-assisted), AI Studio PASS (G2/G7 live
   2026-12-12; G3–G5 N/A — reasoning-текст не отдаётся, Drive-файла нет). Evidence — `docs/acceptance/2026-12-1*`,
-  аудиты — `docs/audits/2026-12-1*`. Гейты: Jest **346/5177/7**,
-  tsc 0, eslint 0/0, arch **8/260/0**, build:prod OK, size content 409 574/412 000, background 62 224/63 000. CI #748 green.
+  аудиты — `docs/audits/2026-12-1*`. Гейты: Jest **347/5198/7**,
+  tsc 0, eslint 0/0, arch **8/261/0**, build:prod OK, size content 410 045/412 000, background 62 224/63 000. CI #748 green.
   ESLint ESM-список платформенных перехватчиков выводится из registry (2026-12-12).
   Manifest: `host_permissions` и `content_scripts[0].matches` генерируются из registry
   (`tools/gen-manifest.mjs`, шаг 1 roadmap); `gen:check` ловит drift обоих артефактов.
@@ -204,7 +204,11 @@
   состояние). DI-spike `content-observer` — no-go на полный перенос без
   behavior-теста и каскада prelude/qwen. №5 (lazy-платформы) — spike no-go:
   headroom 2,4 КБ, экономия ~100–150 КБ ценой каскадной перестройки.
-  Следующий — №6 (схемы сообщений) по желанию.
+  №6: fullHistory contract — runtime-гейт конверта (только под debug, один раз
+  за сессию) + полная схема в тестах (`utils/event-contracts.ts`,
+  `tests/event-contracts.test.js`); content 410 045/412 000 (+471),
+  headroom 1 955. Остальные события/SW — по мере дрейфа. Roadmap закрыт
+  по доступным данным; релиз 2.5.0 — по команде.
   Дальнейшее укрепление архитектуры — `docs/decisions/2026-12-architecture-hardening-roadmap.md`
   (шаги №1–6: manifest из registry, reconciliation регистраций, AST-гейты, content ESM,
   lazy-платформы, схемы сообщений). Контекст-перенос сессии —
