@@ -1,0 +1,27 @@
+{
+  "step": "G1 + G8",
+  "title": "Cold history and F5 (Perplexity)",
+  "date": "2026-12-12",
+  "chat": "synthetic 'Synthetic AI CM test 10.3' (1 user + 1 assistant 'OK')",
+  "historyRecord": {
+    "site": "perplexity",
+    "convId": "3ff7572e",
+    "messages": 2,
+    "roles": { "user": 1, "assistant": 1 },
+    "tokens": 23,
+    "limit": 128000,
+    "percent": 0,
+    "model": "Perplexity Sonar (turbo)",
+    "fileSections": 0,
+    "partial": false
+  },
+  "badgeAfter": "0.0%",
+  "checks": {
+    "turnsRestored": true,
+    "tokensPreserved": true,
+    "modelPresent": true,
+    "badgeRestored": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

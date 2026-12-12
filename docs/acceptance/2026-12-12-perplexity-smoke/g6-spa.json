@@ -1,0 +1,35 @@
+{
+  "step": "G6",
+  "title": "SPA switch home → thread (Perplexity)",
+  "date": "2026-12-12",
+  "method": "bsk debug capture in the user's logged-in browser (no manual DevTools)",
+  "scenario": [
+    "thread open, badge 0.0%",
+    "full navigate to https://www.perplexity.ai/ (badge reset to threshold mode)",
+    "open sidebar, click the synthetic thread (SPA, no reload)",
+    "badge returns to 0.0%"
+  ],
+  "capturedRequest": {
+    "method": "GET",
+    "url": "/rest/thread/3ff7572e-b0d5-47a4-8209-87284bc64ad6?…",
+    "status": 200,
+    "mime": "application/json",
+    "decodedBytes": 11043,
+    "initiator": "core/perplexity/intercept.js (fetchGuarded)"
+  },
+  "responseShape": {
+    "topKeys": ["background_entries", "entries", "first_entry", "has_next_page", "latest_entry", "next_cursor", "status", "thread_metadata"],
+    "entries": 1,
+    "entryHasQueryStr": true,
+    "entryBlocks": 4,
+    "parsedMessages": 2
+  },
+  "checks": {
+    "spaRestoresBadge": true,
+    "noReloadNeeded": true,
+    "historyRequestCaptured": true,
+    "parserGotTwoMessages": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

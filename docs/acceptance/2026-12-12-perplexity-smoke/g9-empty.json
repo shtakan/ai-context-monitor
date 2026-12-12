@@ -1,0 +1,19 @@
+{
+  "step": "G9",
+  "title": "Empty chat (Perplexity)",
+  "date": "2026-12-12",
+  "actions": "«Новый сеанс» с загруженным расширением",
+  "observed": {
+    "title": "Perplexity",
+    "badgeLabel": "Открыть панель порога контекста",
+    "runDisabled": true,
+    "historyRecordsForSiteAfter": 1,
+    "newRecordCreated": false
+  },
+  "checks": {
+    "noFakeHistory": true,
+    "badgeThresholdMode": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

@@ -34,21 +34,24 @@
 - Путь в `js[]` изменился → registrationId **v1 → v2**, v1 в `unregisterIds`.
 - Claude/AI Studio/DeepSeek/Gemini/Qwen не затронуты.
 
-### 10.3 — smoke (план)
+### 10.3 — smoke
 
-Инструменты: `tools/perplexity-registry-probe.js` (SW),
-`tools/perplexity-storage-probe.js` (SW), `tools/perplexity-smoke-probe.js` (страница).
+**Статус: PASS (2026-12-12).** Evidence: `docs/acceptance/2026-12-12-perplexity-smoke/`.
 
-| Гейт | Что проверяет |
+| Гейт | Результат |
 | --- | --- |
-| G1 | холодная история: turns/токены после F5 |
-| G2 | live-ход: счётчик/бейдж без F5 |
-| G4 | вложения (если есть в UI) |
-| G6 | SPA: переключение тредов без протечки |
-| G7 | экспорт JSON/MD/TXT |
-| G8 | F5 |
-| G9 | пустой чат |
-| G10 | cross-platform регистрации не задеты |
+| G1 холодная история | PASS (2 сообщения, 1/1, 23 токена, limit 128k, `Perplexity Sonar (turbo)`) |
+| G2 live-ход | PASS (ответ «OK», бейдж 0.0% без F5) |
+| G4 вложения | не прогонялся (синтетический чат без файлов) |
+| G6 SPA | PASS (главная → тред, бейдж восстановлен без reload; захват `GET /rest/thread/…` 200, entries:1) |
+| G7 экспорт JSON/MD/TXT | PASS (2 сообщения, MD 1+1, TXT BOM, роли не размечены — легаси) |
+| G8 F5 | PASS (история и бейдж восстановлены) |
+| G9 пустой чат | PASS (истории нет, бейдж «порог») |
+| G10 cross-platform | PASS (claude/aistudio/deepseek/qwen/gemini/gsa/chatgpt без изменений) |
+
+Найден и исправлен **D6**: сетевой снимок приходил до `isInitialized`, а контур
+делал только 3 ранние попытки `tryInit` и не поднимал observer. Разбор:
+`docs/audits/2026-12-12-perplexity-spa-init.md`.
 
 ## Риски
 

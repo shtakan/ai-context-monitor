@@ -1,0 +1,15 @@
+{
+  "step": "G2",
+  "title": "Live turn (Perplexity)",
+  "date": "2026-12-12",
+  "prompt": "Synthetic AI CM test 10.3: reply with the single word OK",
+  "answer": "OK",
+  "badgeBefore": "Открыть панель порога контекста",
+  "badgeAfter": "AI Context Monitor: 0.0% контекста использовано, норма",
+  "checks": {
+    "answerRendered": true,
+    "badgeUpdatedWithoutReload": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

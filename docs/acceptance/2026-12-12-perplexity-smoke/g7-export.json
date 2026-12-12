@@ -1,0 +1,36 @@
+{
+  "step": "G7",
+  "title": "Export JSON / MD / TXT (Perplexity)",
+  "date": "2026-12-12",
+  "files": {
+    "json": { "name": "ai-context-monitor-perplexity-Perplexity-Sonar-turbo-2026-12-12-12-48.json", "bytes": 528 },
+    "md": { "name": "ai-context-monitor-perplexity-Perplexity-Sonar-turbo-2026-12-12-12-48.md", "bytes": 443 },
+    "txt": { "name": "ai-context-monitor-perplexity-Perplexity-Sonar-turbo-2026-12-12-12-48.txt", "bytes": 63 }
+  },
+  "json": {
+    "platform": "perplexity",
+    "messages": 2,
+    "roles": ["user", "assistant"],
+    "tokens": 23,
+    "limit": 128000,
+    "percent": 0,
+    "model": "Perplexity Sonar (turbo)",
+    "fileSections": 0
+  },
+  "md": { "headersUser": 1, "headersAssistant": 1, "qwenStyle": false },
+  "txt": {
+    "bom": true,
+    "paragraphs": 2,
+    "roleMarkers": false,
+    "roleMarkersNote": "Perplexity is not in TXT_ROLE_MARKER_SITES: legacy contract"
+  },
+  "checks": {
+    "jsonMessagesMatchTurns": true,
+    "modelAndTokensPresent": true,
+    "mdReadable": true,
+    "txtBom": true,
+    "fileNameConvention": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

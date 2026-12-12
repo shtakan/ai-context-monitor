@@ -1,0 +1,27 @@
+{
+  "platform": "perplexity",
+  "model": "Perplexity Sonar (turbo)",
+  "exportedAt": "2026-12-12T07:48:41.068Z",
+  "tokens": 23,
+  "limit": 128000,
+  "percent": 0,
+  "modelWindow": 128000,
+  "displayLimit": 128000,
+  "accountLimit": null,
+  "limitWarnings": [
+    "account-limit-unknown"
+  ],
+  "src": "net",
+  "messages": [
+    {
+      "role": "user",
+      "text": "Synthetic AI CM test 10.3: reply with the single word OK",
+      "id": ""
+    },
+    {
+      "role": "assistant",
+      "text": "OK",
+      "id": ""
+    }
+  ]
+}
