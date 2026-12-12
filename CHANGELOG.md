@@ -1,5 +1,67 @@
 # Changelog
 
+## [2.5.0] - 2026-12-12
+
+Релиз-волна: пользовательские изменения формата TXT, каталога моделей и
+live-фиксы платформ, плюс clean-core Phase 6 и архитектурные гейты.
+**Пользовательские изменения поведения есть** — см. Added/Changed.
+
+### Added
+
+- **TXT-роли на всех 8 платформах.** Экспорт в TXT (`qwen`, `gemini`,
+  `deepseek`, `chatgpt`, `claude`, `perplexity`, `aistudio`, `google_search`)
+  помечает реплики `USER:` / `ASSISTANT:`; сообщения без роли остаются без
+  маркера. MD-контракт не менялся: `### USER`/`### ASSISTANT` — только Qwen.
+  Evidence: `docs/decisions/2026-12-txt-role-markers.md`.
+- **Каталог моделей: дефолты из UI и семейные правила.** `siteDefaults` для
+  AI Studio (`gemini-3.8-flash`), Claude (`Sonnet 5`), Perplexity (`turbo`),
+  DeepSeek (V4.1); `familyDefaults` Gemini 3.x (Pro/Flash/Flash Lite/Ultra);
+  `gemini-3.8-flash` — статическая запись (1 048 576), без рантайм-запроса.
+  Evidence: `docs/audits/2026-12-12-model-catalog-audit.md`.
+- **Архитектура: платформенный registry.** Все 7 сайтов описаны в
+  `core/platforms/registry.json`; `manifest.json` (`host_permissions`,
+  `content_scripts.matches`) генерируется из registry; регистрации
+  перехватчиков сверяются идемпотентно, старые id снимаются автоматически.
+- **AST-гейты для catch/console.** Whitelists привязаны к
+  `<scope>#<kind>#<ordinal>`, а не к номерам строк; добавлены
+  `tools/ast-sites.cjs` и repin-инструменты.
+- **Контракт `ai-cm-full-history`.** Схема `utils/event-contracts.ts`:
+  дешёвый runtime-гейт конверта на первом снимке (только под debug) и полная
+  проверка полей в тестах.
+
+### Changed
+
+- **Каталог моделей сокращён 144 → 121.** Удалены алиасы Gemini 1.5/2.0;
+  эффективный кап по умолчанию 128 000, исключения `capExempt` (Claude 1M,
+  DeepSeek V4.1, Qwen, новые Gemini).
+- **clean-core Phase 6 завершён:** кластеры всех платформ перенесены в
+  `core/<platform>/`, wiring идёт от registry; `content` — 410 045 / 412 000.
+- **`sync-desktop-apps.mjs` чистит stale-файлы.** После копирования `dist/`
+  удаляются файлы прошлых раскладок (кроме app-only `polyfill.js`,
+  `pake-bundle.*.js`, `LICENSE`) и опустевшие каталоги.
+- **ESM-пилот:** `content-diag.ts` и `content-snapshot-policy.ts` вынесены в
+  ESM-модули; stateful-модули и lazy-платформы — no-go по бюджету.
+
+### Fixed
+
+- **AI Studio (D4):** реальная модель сохраняется при SPA-восстановлении.
+- **DeepSeek (D3):** live-файлы: история перезапрашивается после отправки,
+  `ref_file_ids` определяется на XHR-пути завершения.
+- **Qwen:** вложения берутся из тела completion-запроса; full-history GET
+  пропускается, если корень подтверждён базой.
+- **Gemini (D1):** вложения и полнота сохраняются при SPA-восстановлении.
+- **Claude (D5):** metrics-resync пишет срез истории, а не только метку.
+- **Perplexity (D6):** повторная инициализация и запуск observer по
+  network-emit.
+
+### Tests
+
+- Jest: **347 suites / 5 199 passed / 7 skipped**.
+- Event contract: 21 сценарий на валидные формы и типовые расхождения.
+- Desktop sync: prune stale-файлов на temp-деревьях.
+- Offline DOM replay corpus и weekly fixtures.
+
+
 ## [2.4.7] - 2026-12-10
 
 Патч-релиз: производительность Gemini, тихий старт Service Worker и

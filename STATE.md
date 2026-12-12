@@ -1,7 +1,7 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-12 (release 2.5.0 prep; релиз не начат).
+Обновлено 2026-12-12 (release 2.5.0 — bump и гейты).
 
 > **2026-12-10: история переписана** (`git filter-repo`, удалён `docs/videos/*.mp4`).
 > SHA коммитов/тегов в старых записях ниже — из прежней истории и недействительны.
@@ -17,7 +17,14 @@
 - branch: `main` (release/updater docs; см. `git log`); release 2.4.6 =
   `d1bc5a9`; release 2.4.5 = `551734f`; release 2.4.4 = `bde4d1f`;
   previous 2.4.3 = merge `5771c28` (post-rewrite SHA)
-- version: **`2.4.7`** (`manifest.json`, `package.json`, `package-lock.json`)
+- version: **`2.5.0`** (`manifest.json`, `package.json`, `package-lock.json`)
+- **release 2.5.0 — в работе** (2026-12-12): bump выполнен, база `ab4118c`
+  + prune/bump-коммит; tag `v2.5.0` — после гейтов и публикации GitHub Release.
+  Ожидаемые гейты: Jest **347/5199/7**, tsc 0, eslint 0, arch **8/261/0**,
+  build:prod OK, size content 410 045/412 000, background 62 224/63 000.
+  Desktop: DeepSeek 1.3.12 `6f746f0` (tag `v1.3.12`), Google 1.2.12
+  `7b3ae4e` (tag `v1.2.12`); sync/prune — после сборки 2.5.0. Handoff —
+  `SESSION-HANDOFF-2026-12-12-release-2.5.0.md`.
 - release **2.4.7** published 2026-12-10: tag `v2.4.7` → **`39d08ff`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.7.zip`,
   `ai-context-monitor-firefox-v2.4.7.zip`, `source-code-2.4.7.zip`,
@@ -29,12 +36,6 @@
   Гейты: Jest **340/5109/7**, tsc 0,
   eslint 0/0, catch 13/13 (51/422), arch 7/**240**/0, build:prod 53 `.js`,
   size budget content 407 858/412 000, permissions 4 + 10.
-- **release 2.5.0 — подготовка, НЕ начата** (2026-12-12): HEAD `3a54421`,
-  version 2.4.7, tag `v2.4.7`, CI Lint #756 success; release-handoff —
-  `SESSION-HANDOFF-2026-12-12-release-2.5.0.md`. Desktop: DeepSeek 1.3.12
-  `6f746f0` (tag `v1.3.12`), Google 1.2.12 `7b3ae4e` (tag `v1.2.12`).
-  `desktop:check` ожидаемо красный: по 36 stale/missing + 7 changed на app —
-  нужен prune/sync после сборки 2.5.0.
 - release **2.4.6** published 2026-12-06: tag `v2.4.6` → **`d1bc5a9`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.6.zip`,
   `ai-context-monitor-firefox-v2.4.6.zip`, `source-code-2.4.6.zip`,
@@ -192,7 +193,7 @@
   общие, не платформенные. Smoke: Gemini/DeepSeek/Claude/Perplexity PASS,
   GSA PASS (все гейты, G6/G9 — user-assisted), AI Studio PASS (G2/G7 live
   2026-12-12; G3–G5 N/A — reasoning-текст не отдаётся, Drive-файла нет). Evidence — `docs/acceptance/2026-12-1*`,
-  аудиты — `docs/audits/2026-12-1*`. Гейты: Jest **347/5198/7**,
+  аудиты — `docs/audits/2026-12-1*`. Гейты: Jest **347/5199/7**,
   tsc 0, eslint 0/0, arch **8/261/0**, build:prod OK, size content 410 045/412 000, background 62 224/63 000. CI #748 green.
   ESLint ESM-список платформенных перехватчиков выводится из registry (2026-12-12).
   Manifest: `host_permissions` и `content_scripts[0].matches` генерируются из registry

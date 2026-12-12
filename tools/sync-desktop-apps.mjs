@@ -3,8 +3,9 @@
  * sync-desktop-apps.mjs — синхронизация собранного расширения в два Pake-приложения.
  *
  * Что делает (по каждому приложению):
- *   1) копирует содержимое dist/ в <app>/ai-context-monitor/ (перезапись, без удаления
- *      app-only файлов: polyfill.js, pake-bundle.*.js);
+ *   1) копирует содержимое dist/ в <app>/ai-context-monitor/ (перезапись) и удаляет
+ *      stale-файлы прошлых версий; app-only файлы (polyfill.js, pake-bundle.*.js,
+ *      LICENSE) сохраняются;
  *   2) обновляет версию расширения в polyfill.js и README/README.ru (Bundled extension);
  *   3) пересобирает Pake-бандл (build-pake-bundle.js) и проверяет синтаксис;
  *   4) запускает scripts/check-version-sync.mjs.
@@ -118,6 +119,33 @@ function countFiles(dir) {
     else n++;
   }
   return n;
+}
+
+/** Удаляет пустые каталоги внутри root (сам root не трогает). */
+function removeEmptyDirs(root) {
+  for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const abs = path.join(root, entry.name);
+    removeEmptyDirs(abs);
+    if (fs.readdirSync(abs).length === 0) fs.rmdirSync(abs);
+  }
+}
+
+/**
+ * Удаляет из appExt файлы, которых нет в dist: stale-файлы прошлых версий
+ * (например, после clean-core path moves). App-only файлы сохраняются.
+ * Возвращает список удалённых (или удаляемых в dry-run) путей.
+ */
+function pruneStale(distDir, appExt, dryRun) {
+  const distFiles = new Set(listFiles(distDir));
+  const removed = [];
+  for (const rel of listFiles(appExt)) {
+    if (isAppOnly(rel) || distFiles.has(rel)) continue;
+    removed.push(rel);
+    if (!dryRun) fs.rmSync(path.join(appExt, rel), { force: true });
+  }
+  if (!dryRun) removeEmptyDirs(appExt);
+  return removed;
 }
 
 // ---------------------------------------------------------------------------
@@ -364,6 +392,7 @@ function syncApp(app, distDir, extVersion, opts) {
   }
 
   const copied = copyContents(distDir, appExt, opts.dryRun);
+  const removed = pruneStale(distDir, appExt, opts.dryRun);
 
   const polyfill = replaceVersion(
     path.join(appExt, 'polyfill.js'),
@@ -394,6 +423,7 @@ function syncApp(app, distDir, extVersion, opts) {
     oldExt,
     extVersion,
     copied,
+    removed,
     versions: [polyfill, readme, readmeRu],
     bundleBuilt: false,
     versionSync: false,
@@ -479,7 +509,7 @@ function main() {
     const r = syncApp(app, distDir, extVersion, opts);
     results.push(r);
     console.log('  app ' + r.appVersion + ', extension ' + r.oldExt + ' → ' + r.extVersion +
-      ', files ' + r.copied);
+      ', files ' + r.copied + ', pruned ' + r.removed.length);
     for (const v of r.versions) {
       console.log('  ' + path.basename(v.file) + ': ' + v.before + ' → ' + v.after +
         (v.changed ? '' : ' (already)'));

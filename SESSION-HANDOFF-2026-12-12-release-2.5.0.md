@@ -24,7 +24,7 @@ desktop-репозитория чистые (на момент handoff).
 Текущие гейты расширения:
 
 ```text
-Jest        347 suites / 5198 passed / 7 skipped
+Jest        347 suites / 5199 passed / 7 skipped
 tsc         default / strict / lint:unused — 0
 eslint      0
 arch        8 rules / 261 file / 0
@@ -118,7 +118,7 @@ npm run check:permissions
 npm run gen:check
 ```
 
-Ожидаемо: Jest 347/5198/7, tsc 0, eslint 0, arch 8/261/0, content 410 045,
+Ожидаемо: Jest 347/5199/7, tsc 0, eslint 0, arch 8/261/0, content 410 045,
 background 62 224, options 73 994. `build:prod` собирает `dist/` и
 `dist-firefox/` с версией 2.5.0.
 

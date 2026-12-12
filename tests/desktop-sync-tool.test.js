@@ -45,7 +45,7 @@ function makeApp(name, bundle, oldExt) {
   write(path.join(ext, 'manifest.json'), JSON.stringify({ version: oldExt }, null, 2));
   write(path.join(ext, 'polyfill.js'), "return { version: '" + oldExt + "', manifest_version: 3 };\n");
   write(path.join(ext, 'docs', 'index.html'), '<span>Версия ' + oldExt + '</span>\n');
-  write(path.join(ext, 'app-only.txt'), 'keep me\n');
+  write(path.join(ext, 'LICENSE'), 'keep me\n');
   write(path.join(dir, 'README.md'), '- **Current version:** 1.0.0\n' +
     '- **Bundled extension:** ' + oldExt + ' - AI Context Monitor\n');
   write(path.join(dir, 'README.ru.md'), '- **Текущая версия:** 1.0.0\n' +
@@ -79,7 +79,7 @@ function versions(appDir, bundle) {
     readmeRu: /Bundled extension:\*\*\s*([0-9.]+)/.exec(fs.readFileSync(path.join(appDir, 'README.ru.md'), 'utf8'))[1],
     docs: new RegExp(EXT_VERSION.replace(/\./g, '\\.')).test(fs.readFileSync(path.join(ext, 'docs', 'index.html'), 'utf8')),
     bundle: fs.existsSync(path.join(ext, bundle)),
-    appOnly: fs.readFileSync(path.join(ext, 'app-only.txt'), 'utf8'),
+    appOnly: fs.readFileSync(path.join(ext, 'LICENSE'), 'utf8'),
   };
 }
 
@@ -133,5 +133,30 @@ describe('desktop sync tool', function () {
     expect(out).toContain('DRY-RUN');
     expect(versions(ds, 'pake-bundle.deepseek.js').manifest).toBe('2.4.2');
     expect(versions(ds, 'pake-bundle.deepseek.js').polyfill).toBe('2.4.2');
+  });
+
+  test('удаляет stale-файлы прошлой раскладки, сохраняя app-only и dist', function () {
+    const dist = makeDist();
+    const ds = makeApp('deepseek', 'pake-bundle.deepseek.js', '2.4.2');
+    const google = makeApp('google', 'pake-bundle.google.js', '2.4.2');
+    const ext = path.join(ds, 'ai-context-monitor');
+
+    write(path.join(ext, 'core', 'old-intercept.js'), 'stale\n');
+    write(path.join(ext, 'stale-top.js'), 'stale\n');
+    write(path.join(ext, 'polyfill.js'), "return { version: '2.4.2', manifest_version: 3 };\n");
+
+    // dry-run только сообщает, но не удаляет.
+    const dry = runSync(['--dry-run', '--dist', dist, '--deepseek', ds, '--google', google]);
+    expect(dry).toContain('pruned 2');
+    expect(fs.existsSync(path.join(ext, 'stale-top.js'))).toBe(true);
+
+    const out = runSync(['--dist', dist, '--deepseek', ds, '--google', google]);
+    expect(out).toContain('pruned 2');
+    expect(fs.existsSync(path.join(ext, 'stale-top.js'))).toBe(false);
+    expect(fs.existsSync(path.join(ext, 'core'))).toBe(false);          // пустой каталог удалён
+    expect(fs.existsSync(path.join(ext, 'content.js'))).toBe(true);     // dist скопирован
+    expect(fs.existsSync(path.join(ext, 'polyfill.js'))).toBe(true);    // app-only сохранён
+    expect(versions(ds, 'pake-bundle.deepseek.js').appOnly).toBe('keep me\n');
+    expect(versions(ds, 'pake-bundle.deepseek.js').manifest).toBe(EXT_VERSION);
   });
 });
