@@ -92,6 +92,220 @@ export function isOnFreezeError(error: unknown): boolean {
   }
 }
 
+/* ------------------------------------------------------------------------- *
+ * Retry-backoff (v31) — общий контроллер отложенного повтора для vf5-цикла.
+ *
+ * Claude и Perplexity держали почти построенную копию: один страховочный
+ * таймер, задержка 30s → 60s → 120s (кап 2 мин), сброс при успехе. Семантика
+ * сохранена дословно, включая порядок «задержка растёт сразу после постановки
+ * таймера»: колбэк, который читает delay(), видит уже удвоенное значение —
+ * именно это печатали прежние логи retry.
+ * ------------------------------------------------------------------------- */
+
+/** Опции createRetryBackoff (все необязательны). */
+export interface RetryBackoffOptions {
+  /** Стартовая задержка и значение после clear(), мс. По умолчанию 30000. */
+  baseMs?: number;
+  /** Множитель задержки после каждой постановки таймера. По умолчанию 2. */
+  factor?: number;
+  /** Потолок задержки, мс. По умолчанию 120000. */
+  capMs?: number;
+}
+
+/** Контроллер одного отложенного повтора (см. createRetryBackoff). */
+export interface RetryBackoff {
+  /**
+   * Поставить таймер, если его ещё нет (один таймер максимум). Задержка
+   * берётся из delay(), после постановки сразу умножается на factor (кап capMs).
+   * @param fn Колбэк срабатывания; его бросок НЕ гасится — как в прежних
+   *           перехватчиках, обёртка try/catch остаётся на стороне вызывающего.
+   */
+  schedule(fn: () => void): void;
+
+  /** Снять таймер (если есть) и вернуть задержку к baseMs. */
+  clear(): void;
+
+  /** Текущая задержка следующего таймера, мс. */
+  delay(): number;
+}
+
+/**
+ * Контроллер retry-backoff для vf5: 30s → 60s → 120s (кап 2 мин) по умолчанию.
+ * @param opts Переопределение baseMs/factor/capMs.
+ */
+export function createRetryBackoff(opts?: RetryBackoffOptions): RetryBackoff {
+  var baseMs = (opts && typeof opts.baseMs === 'number') ? opts.baseMs : 30000;
+  var factor = (opts && typeof opts.factor === 'number') ? opts.factor : 2;
+  var capMs = (opts && typeof opts.capMs === 'number') ? opts.capMs : 120000;
+  var timer: ReturnType<typeof setTimeout> | null = null;
+  var current = baseMs;
+
+  return {
+    schedule: function (fn: () => void): void {
+      if (timer) return; // один страховой интервал
+      var used = current;
+      timer = setTimeout(function () {
+        timer = null; // до колбэка: повторная schedule() из него ставит новый таймер
+        fn();
+      }, used);
+      current = Math.min(current * factor, capMs);
+    },
+    clear: function (): void {
+      if (timer) { clearTimeout(timer); timer = null; }
+      current = baseMs;
+    },
+    delay: function (): number {
+      return current;
+    }
+  };
+}
+
+/* ------------------------------------------------------------------------- *
+ * consumeStream — общий read-loop SSE-ответа (clone → reader → TextDecoder).
+ *
+ * Прежние копии в Claude и Perplexity совпадали построчно:
+ *   resp.clone().body.getReader(); TextDecoder('utf-8'); decode(value, {stream:true});
+ * Семантика сохранена, включая отсутствие финального flush декодера: хвостовой
+ * неполный многобайтный символ теряется ровно как раньше (вызывающий получает
+ * текст чанками и склеивает их сам).
+ * ------------------------------------------------------------------------- */
+
+/** Один результат reader.read() (структурный минимум). */
+export interface StreamChunkLike {
+  done: boolean;
+  value?: Uint8Array;
+}
+
+/** Ридер тела ответа (структурный минимум ReadableStreamDefaultReader). */
+export interface StreamReaderLike {
+  read(): Promise<StreamChunkLike>;
+}
+
+/** Response-подобный объект: достаточно clone()/body.getReader(). */
+export interface StreamResponseLike {
+  clone(): StreamResponseLike;
+  body?: { getReader(): StreamReaderLike } | null;
+}
+
+/** Настройки TextDecoder для consumeStream. */
+export interface ConsumeStreamDecodeOptions {
+  /** Метка кодировки для TextDecoder. По умолчанию 'utf-8' (как было). */
+  label?: string;
+  /** Опции конструктора TextDecoder (fatal/ignoreBOM). */
+  decoderOptions?: TextDecoderOptions;
+  /** Передавать { stream: true } в decode(). По умолчанию true (как было). */
+  stream?: boolean;
+}
+
+/** Колбэки consumeStream. */
+export interface ConsumeStreamOptions {
+  /** Текст очередного чанка (уже декодированный). */
+  onText?: (text: string) => void;
+  /** Поток завершён — вызывается один раз. */
+  onDone?: () => void;
+  /** Сбой чтения (reader.read() rejected или бросил синхронно). */
+  onError?: (error: unknown) => void;
+  /**
+   * Бросок из onText/onDone (и сбой decode): прежний код ловил его по-разному
+   * — Claude писал trace-лог, Perplexity планировал retry как при ошибке чтения.
+   */
+  onCallbackError?: (error: unknown) => void;
+  /** Настройки декодера. */
+  decodeOptions?: ConsumeStreamDecodeOptions;
+}
+
+/**
+ * Прочитать тело ответа и раздать его колбэками.
+ *
+ * Гарантии:
+ *  - never throw: синхронный сбой clone()/getReader()/TextDecoder гасится молча —
+ *    прежние перехватчики вызывали ту же цепочку в .then(...) под
+ *    .catch(function () {}), то есть тоже без лога и без retry;
+ *  - onDone — не более одного раза, onError — не более одного раза;
+ *  - бросок из onText/onDone уходит в onCallbackError (не в onError);
+ *  - ошибки самих onError/onCallbackError проглатываются через swallowSoft.
+ *
+ * @param resp Ответ fetch (клонируется; исходное тело не читается).
+ * @param opts Колбэки и настройки декодера.
+ */
+export function consumeStream(
+  resp: StreamResponseLike | null | undefined,
+  opts?: ConsumeStreamOptions
+): void {
+  var cfg = opts || {};
+  var decodeOpts = cfg.decodeOptions || {};
+  var streamMode = decodeOpts.stream !== false;
+
+  function safeNotify(fn: ((arg: any) => void) | undefined, arg?: unknown): void {
+    if (typeof fn !== 'function') return;
+    try {
+      fn(arg);
+    } catch (eNotify) {
+      swallowSoft(eNotify, 'intercept-common:consumeStream-callback');
+    }
+  }
+
+  var reader: StreamReaderLike;
+  try {
+    if (!resp || typeof resp.clone !== 'function') return;
+    var copy = resp.clone();
+    if (!copy || !copy.body || typeof copy.body.getReader !== 'function') return;
+    reader = copy.body.getReader();
+  } catch (eSetup) {
+    return; // тихо: как прежний .catch(function () {}) на цепочке fetch
+  }
+
+  var decoder: TextDecoder;
+  try {
+    decoder = decodeOpts.decoderOptions
+      ? new TextDecoder(decodeOpts.label, decodeOpts.decoderOptions)
+      : new TextDecoder(decodeOpts.label || 'utf-8');
+  } catch (eDecoder) {
+    return; // тихо: тот же .catch(function () {}) на цепочке fetch
+  }
+
+  var finished = false;
+
+  function readLoop(): void {
+    var pending: Promise<StreamChunkLike>;
+    try {
+      pending = reader.read();
+    } catch (eRead) {
+      if (finished) return;
+      finished = true;
+      safeNotify(cfg.onError, eRead);
+      return;
+    }
+    if (!pending || typeof pending.then !== 'function') return; // ридер не по контракту
+    pending.then(function (result) {
+      if (finished) return;
+      try {
+        if (result && result.done) {
+          finished = true;
+          if (typeof cfg.onDone === 'function') cfg.onDone();
+          return;
+        }
+        var text = decoder.decode(result ? result.value : undefined, streamMode ? { stream: true } : undefined);
+        if (typeof cfg.onText === 'function') cfg.onText(text);
+      } catch (eHandler) {
+        // decode()/onText()/onDone(): не путаем с ошибкой чтения
+        finished = true;
+        safeNotify(cfg.onCallbackError, eHandler);
+        return;
+      }
+      readLoop();
+    }, function (err) {
+      if (finished) return;
+      finished = true;
+      safeNotify(cfg.onError, err);
+    }).catch(function () {
+      // страховка: цепочка чтения не должна давать unhandled rejection
+    });
+  }
+
+  readLoop();
+}
+
 /**
  * Вызов оригинального fetch из обёртки window.fetch.
  *

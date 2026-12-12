@@ -14,7 +14,7 @@
  *                          контракт, что у debugSoftFacadePlugin в build.mjs);
  *   - interceptSource()  — commonSource() + исходник перехватчика без его
  *                          import'а intercept-common.ts, одной classic-областью;
- *   - loadCommon()       — namespace { setIntervalVisible } для юнит-теста.
+ *   - loadCommon()       — namespace intercept-common для юнит-теста.
  *
  * Тесты, которым нужны только строковые пины по исходнику, продолжают читать
  * файл напрямую — import для них просто текст.
@@ -117,7 +117,8 @@ function loadCommon() {
   return new Function(
     commonSource() +
     '\nreturn { setIntervalVisible: setIntervalVisible, fetchGuarded: fetchGuarded, ' +
-    'isOnFreezeError: isOnFreezeError, ONFREEZE_ERROR_RE: ONFREEZE_ERROR_RE };'
+    'isOnFreezeError: isOnFreezeError, ONFREEZE_ERROR_RE: ONFREEZE_ERROR_RE, ' +
+    'createRetryBackoff: createRetryBackoff, consumeStream: consumeStream };'
   )();
 }
 

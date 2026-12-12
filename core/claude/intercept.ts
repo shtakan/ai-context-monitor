@@ -11,7 +11,7 @@
 //   Ответ ассистента приходит только через completion.
 
 // ESM (Roadmap Ph2): setIntervalVisible втягивается сборкой в MAIN-бандл перехватчика.
-import { setIntervalVisible, fetchGuarded } from '../../utils/intercept-common.ts';
+import { setIntervalVisible, fetchGuarded, createRetryBackoff, consumeStream } from '../../utils/intercept-common.ts';
 // P2-3: имена cross-world событий — из общего каталога.
 import { AI_CM_EVENTS } from '../../utils/events.ts';
 (function () {
@@ -36,27 +36,23 @@ import { AI_CM_EVENTS } from '../../utils/events.ts';
   var refreshBusy: boolean = false;
   var activeDisabled: boolean = false;
   // v31: retry с backoff вместо вечного latch — при сбое vf5 планируем сброс 30s→60s→120s (кап 2 мин)
-  var activeRetryTimer: ReturnType<typeof setTimeout> | null = null;
-  var activeRetryDelay: number = 30000;
+  // Общий контроллер utils/intercept-common.ts: один таймер, задержка растёт после постановки.
+  var activeRetry = createRetryBackoff();
   var dirty: boolean = false;
   var loggedActiveStatus: boolean = false;
   var guardToken: string = '__aicm_claude__';
 
   function scheduleActiveRetry() {
-    if (activeRetryTimer) return; // один страховой интервал
     var retryConvId = currentConvId; // v37: retry чужого чата после смены — не наш
-    activeRetryTimer = setTimeout(function () {
-      activeRetryTimer = null;
+    activeRetry.schedule(function () {
       if (currentConvId !== retryConvId) { traceLog('vf5 retry skip (чат сменился)'); return; }
-      debugLog('log', '[claude-vf5] retry после сбоя (delay=' + activeRetryDelay + 'мс)');
+      debugLog('log', '[claude-vf5] retry после сбоя (delay=' + activeRetry.delay() + 'мс)');
       // v36: таймер вне promise-цепочки — бросок был бы uncaught
       try { activeRefresh('retry-backoff'); } catch (e) { debugLog('error', '[AI CM][Claude][error] vf5 retry timer: ' + e.message); }
-    }, activeRetryDelay);
-    activeRetryDelay = Math.min(activeRetryDelay * 2, 120000);
+    });
   }
   function clearActiveRetry() {
-    if (activeRetryTimer) { clearTimeout(activeRetryTimer); activeRetryTimer = null; }
-    activeRetryDelay = 30000;
+    activeRetry.clear();
   }
 
   // ---- bootstrap: активный снимок при загрузке (сервер рендерит HTML без fetch) ----
@@ -1350,7 +1346,7 @@ import { AI_CM_EVENTS } from '../../utils/events.ts';
           // v31: не вечный latch — активный режим отключаем до планового retry
           activeDisabled = true;
           scheduleActiveRetry();
-          debugLog('log', '[claude-vf5] не прошёл (статус ' + (resp ? resp.status : 'none') + ') → пассивная ловля, retry через ' + activeRetryDelay / 1000 + 'с');
+          debugLog('log', '[claude-vf5] не прошёл (статус ' + (resp ? resp.status : 'none') + ') → пассивная ловля, retry через ' + activeRetry.delay() / 1000 + 'с');
           return null;
         }
         clearActiveRetry(); // v31: успех — сбрасываем backoff
@@ -1375,7 +1371,7 @@ import { AI_CM_EVENTS } from '../../utils/events.ts';
         // v31: не вечный latch — активный режим отключаем до планового retry
         activeDisabled = true;
         scheduleActiveRetry();
-        debugLog('log', '[claude-vf5] ошибка: ' + err + ' → пассивная ловля, retry через ' + activeRetryDelay / 1000 + 'с');
+        debugLog('log', '[claude-vf5] ошибка: ' + err + ' → пассивная ловля, retry через ' + activeRetry.delay() / 1000 + 'с');
       })
       .finally(function () { refreshBusy = false; });
   }
@@ -1604,35 +1600,32 @@ import { AI_CM_EVENTS } from '../../utils/events.ts';
     if (isCompletion) {
       fetchPromise.then(function (resp) {
         if (!resp || !resp.ok || !resp.body) return;
-        var reader = resp.clone().body.getReader();
-        var decoder = new TextDecoder('utf-8');
-        var chunks = [];
-        function readLoop() {
-          reader.read().then(function (result) {
+        var chunks: string[] = [];
+        // Общая машинерия read-loop: clone → reader → TextDecoder, без финального flush.
+        consumeStream(resp, {
+          onText: function (text) { chunks.push(text); },
+          onDone: function () {
+            var fullText = chunks.join('');
+            var parsed: ClaudeSSEParsed | null = null;
+            var stopDetected = false;
             try {
-              if (result.done) {
-                var fullText = chunks.join('');
-                var parsed: ClaudeSSEParsed | null = null;
-                var stopDetected = false;
-                try {
-                  parsed = parseSSEWithEffects(fullText, m.full);
-                  stopDetected = parsed.stopDetected;
-                } catch (parseErr) {
-                  debugLog('error', '[AI CM][Claude][error] sse parse: ' + parseErr.message);
-                }
-                if (stopDetected) {
-                  scheduleActive('после стрима', 800);
-                }
-                return;
-              }
-              chunks.push(decoder.decode(result.value, { stream: true }));
-              readLoop();
-            } catch (eLoop) { debugLog('error', '[AI CM][Claude][error] sse readLoop: ' + eLoop.message); }
-          }).catch(function () {
+              parsed = parseSSEWithEffects(fullText, m.full);
+              stopDetected = parsed.stopDetected;
+            } catch (parseErr) {
+              debugLog('error', '[AI CM][Claude][error] sse parse: ' + parseErr.message);
+            }
+            if (stopDetected) {
+              scheduleActive('после стрима', 800);
+            }
+          },
+          onError: function () {
             scheduleActive('после стрима (err)', 1200);
-          });
-        }
-        readLoop();
+          },
+          // Прежний внутренний try/catch: бросок обработчика — trace-лог, retry не планируется.
+          onCallbackError: function (eLoop: any) {
+            debugLog('error', '[AI CM][Claude][error] sse readLoop: ' + eLoop.message);
+          }
+        });
       }).catch(function () {});
     }
 

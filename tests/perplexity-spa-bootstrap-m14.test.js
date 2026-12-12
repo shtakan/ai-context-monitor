@@ -26,7 +26,7 @@ const { TextDecoder } = require('util');
 if (typeof global.TextDecoder === 'undefined') global.TextDecoder = TextDecoder;
 
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'core', 'perplexity', 'intercept.ts'), 'utf8');
-const { interceptSource } = require('./helpers/main-intercept.js');
+const { interceptSource, commonSource } = require('./helpers/main-intercept.js');
 
 const OWN = '5fe65fcb';       // slug своего треда
 const FOREIGN = 'e2ffa178';   // чужой тред из лога дефекта
@@ -337,7 +337,11 @@ describe('M-14 (г): маркеры источника и неприкоснов
 
   test('латчи и backoff не тронуты', () => {
     expect(SRC).toContain('if (bootstrapAcceptJsonRetryCount >= 3) {');
-    expect(SRC).toContain('activeRetryDelay = Math.min(activeRetryDelay * 2, 120000);');
+    // Политика 30s→60s→120s переехала в utils/intercept-common.ts
+    // (createRetryBackoff, дефолты 30000/2/120000): в перехватчике остаётся
+    // делегирование и прежний вход scheduleActiveRetry с тем же логом.
+    expect(SRC).toContain('var activeRetry = createRetryBackoff();');
+    expect(commonSource()).toContain('current = Math.min(current * factor, capMs);');
     expect(SRC).toContain("var guardToken = '__aicm_perplexity__';");
     expect(SRC).toContain('function scheduleActiveRetry()');
   });

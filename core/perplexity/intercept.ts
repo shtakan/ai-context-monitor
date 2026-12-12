@@ -13,7 +13,7 @@
 //   usage НЕТ — токены считаются эвристикой на стороне расширения.
 
 // ESM (Roadmap Ph2): setIntervalVisible втягивается сборкой в MAIN-бандл перехватчика.
-import { setIntervalVisible, fetchGuarded } from '../../utils/intercept-common.ts';
+import { setIntervalVisible, fetchGuarded, createRetryBackoff, consumeStream } from '../../utils/intercept-common.ts';
 // ESM (Roadmap Ph2): парсер Perplexity — тоже ES-модуль; window.parsePerplexityThread больше нет,
 // именованные экспорты втягиваются сборкой (esbuild) в этот же MAIN-бандл.
 import { parsePerplexityThread, stripPerplexityHistoryTruncation } from '../../utils/perplexity-parser.ts';
@@ -38,24 +38,20 @@ import { AI_CM_EVENTS } from '../../utils/events.ts';
   var refreshBusy = false;
   var activeDisabled = false;
   // v31: retry с backoff вместо вечного latch — при сбое vf5 планируем сброс 30s→60s→120s (кап 2 мин)
-  var activeRetryTimer: any = null;
-  var activeRetryDelay = 30000;
+  // Общий контроллер utils/intercept-common.ts: один таймер, задержка растёт после постановки.
+  var activeRetry = createRetryBackoff();
   var dirty = false;
   var loggedActiveStatus = false;
   var guardToken = '__aicm_perplexity__';
 
   function scheduleActiveRetry(): void {
-    if (activeRetryTimer) return; // один страховой интервал
-    activeRetryTimer = setTimeout(function () {
-      activeRetryTimer = null;
-      debugLog('log', '[perplexity-vf5] retry после сбоя (delay=' + activeRetryDelay + 'мс)');
+    activeRetry.schedule(function () {
+      debugLog('log', '[perplexity-vf5] retry после сбоя (delay=' + activeRetry.delay() + 'мс)');
       activeRefresh('retry-backoff');
-    }, activeRetryDelay);
-    activeRetryDelay = Math.min(activeRetryDelay * 2, 120000);
+    });
   }
   function clearActiveRetry(): void {
-    if (activeRetryTimer) { clearTimeout(activeRetryTimer); activeRetryTimer = null; }
-    activeRetryDelay = 30000;
+    activeRetry.clear();
   }
   var snapshotReceived = false;
   var bootstrapTimer: any = null;
@@ -479,7 +475,7 @@ import { AI_CM_EVENTS } from '../../utils/events.ts';
           // v31: не вечный latch — активный режим отключаем до планового retry
           activeDisabled = true;
           scheduleActiveRetry();
-          debugLog('log', '[perplexity-vf5] не прошёл (статус ' + (resp ? resp.status : 'none') + ') → пассивная ловля, retry через ' + activeRetryDelay / 1000 + 'с');
+          debugLog('log', '[perplexity-vf5] не прошёл (статус ' + (resp ? resp.status : 'none') + ') → пассивная ловля, retry через ' + activeRetry.delay() / 1000 + 'с');
           return null;
         }
         clearActiveRetry(); // v31: успех — сбрасываем backoff
@@ -492,7 +488,7 @@ import { AI_CM_EVENTS } from '../../utils/events.ts';
         // v31: не вечный latch — активный режим отключаем до планового retry
         activeDisabled = true;
         scheduleActiveRetry();
-        debugLog('log', '[perplexity-vf5] ошибка: ' + err + ' → пассивная ловля, retry через ' + activeRetryDelay / 1000 + 'с');
+        debugLog('log', '[perplexity-vf5] ошибка: ' + err + ' → пассивная ловля, retry через ' + activeRetry.delay() / 1000 + 'с');
       })
       .finally(function () { refreshBusy = false; });
   }
@@ -570,17 +566,13 @@ import { AI_CM_EVENTS } from '../../utils/events.ts';
     if (isAsk) {
       fetchPromise.then(function (resp) {
         if (!resp || !resp.ok || !resp.body) return;
-        var reader = resp.clone().body.getReader();
-        var decoder = new TextDecoder('utf-8');
-        var chunks = [];
-        function readLoop() {
-          reader.read().then(function (result) {
-            if (result.done) { scheduleActive('после стрима', 800); return; }
-            chunks.push(decoder.decode(result.value, { stream: true }));
-            readLoop();
-          }).catch(function () { scheduleActive('после стрима (err)', 1200); });
-        }
-        readLoop();
+        // Тело ask-SSE не нужно: читаем до конца, чтобы поймать конец стрима.
+        consumeStream(resp, {
+          onDone: function () { scheduleActive('после стрима', 800); },
+          onError: function () { scheduleActive('после стрима (err)', 1200); },
+          // Прежний .catch ловил и бросок обработчика — поведение то же.
+          onCallbackError: function () { scheduleActive('после стрима (err)', 1200); }
+        });
       }).catch(function () {});
     }
 
