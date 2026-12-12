@@ -1,0 +1,99 @@
+# Session handoff — 2026-12-12, clean-core Phase 6 complete
+
+Контекст-перенос для следующей сессии. Читать вместе с `STATE.md`,
+`docs/decisions/2026-12-clean-core-strangler.md`,
+`docs/decisions/2026-12-architecture-hardening-roadmap.md`.
+
+## Итог сессии
+
+Phase 6 закрыт полностью: все 7 платформ на `core/platforms/registry.json` и в
+`core/<platform>/`.
+
+| Платформа | Clean-core | Smoke |
+|---|---|---|
+| Qwen | PASS | PASS (P0–P10) |
+| Gemini | PASS | PASS (D1/D2 fixed) |
+| DeepSeek | PASS | PASS (D3 fixed) |
+| AI Studio | PASS | PASS (G2/G7 live; G3–G5 N/A) |
+| Claude | PASS | PASS (D5 fixed) |
+| Perplexity | PASS | PASS (D6 fixed) |
+| GSA | PASS | PASS (G6/G9 user-assisted) |
+
+Registration ids: Claude/Perplexity/GSA — `-v2` (сменился путь в `js[]`),
+AI Studio — `-v2`; старые id в `unregisterIds`. Hardcoded-регистраций в
+`core/background.ts` не осталось, кроме ChatGPT page-intercept.
+
+Дополнительно закрыто:
+
+- **TXT-роли на всех платформах** (`USER:`/`ASSISTANT:`), MD не тронут —
+  `docs/decisions/2026-12-txt-role-markers.md`, коммит `a39275b`.
+- **Каталог моделей P1–P3** — дефолты из UI, `familyDefaults` 3.7, чистка
+  1.5/2.0 (144 → 121 запись), `gemini-3.8-flash` статический —
+  `docs/audits/2026-12-12-model-catalog-audit.md`, коммиты `baa21ec`, `bd55ce6`.
+- **ESLint ESM-список из registry** — `691dd6c`.
+- **Plan.md закрыт по Wave 1** (Wave 2 = no-go по spike).
+
+## Дефекты, найденные и исправленные
+
+- **D4** AI Studio: модель после SPA подменялась фолбэком — `detectModelSignal()`
+  + чат-локальный кэш; `docs/audits/2026-12-11-aistudio-model-flap.md`.
+- **D5** общий: `metrics-resync` помечал `histKey` записанным, не записав историю;
+  на холодном пути Claude первая запись терялась. Фикс: ключ снимается, publish
+  пишет срез с метриками; `docs/audits/2026-12-12-claude-history-dedup.md`.
+- **D6** общий: сетевой снимок до `isInitialized` — observer + поздний `tryInit`;
+  `docs/audits/2026-12-12-perplexity-spa-init.md`.
+
+## Гейты и команды
+
+```powershell
+npx jest --silent
+npx tsc --noEmit
+npx tsc -p tsconfig.strict.json --noEmit
+npm run lint:unused        # CI syntax-check гоняет и это — не забывать!
+npx eslint .
+node tools/architecture-lint.mjs
+npm run build
+npm run build:prod; npm run check:size
+npm run gen:check
+```
+
+Текущие цифры: Jest **345 suites / 5151 passed / 7 skipped**; tsc 0 (3 варианта);
+eslint 0; arch 8 правил / 259 файлов / 0; size content **409 672 / 412 000**
+(headroom 2328), background 60 469 / 63 000, options 73 994 / 76 000.
+
+**Грабли CI:** локально гонять `npm run lint:unused` — однажды пропустили
+`noUnusedParameters` (`win(v,f)`), CI покраснел. Проверять аннотации через
+`https://api.github.com/repos/shtakan/ai-context-monitor/check-runs/<sha>` —
+`gh` не установлен, API check-runs доступен без токена.
+
+## Следующая задача (roadmap №1)
+
+**Генерация `manifest.json` из registry.** Критерии и порядок — в
+`docs/decisions/2026-12-architecture-hardening-roadmap.md`.
+
+Кратко: content_scripts, host_permissions и MAIN js[] выводить из
+`core/platforms/registry.json`; `gen:check` должен ловить drift манифеста;
+поведение и id не меняются; Firefox-манифест согласовать. Откат — один коммит.
+
+## Рабочие заметки по среде
+
+- bsk работает в **отдельном Agent Window**; вкладки/сайдбары пользователя ему
+  не видны. Для сложных SPA (GSA AI Mode) просить пользователя один раз открыть
+  сайдбар и делать переходы, значения фиксировать по его шагам.
+- Экспорт из попапа читает **активную вкладку**. Был случай, когда экспорт
+  снялся с личного чата AI Studio — файлы сразу удалены, в evidence не попали.
+  Всегда проверять, что активна синтетическая вкладка.
+- `bsk debug start/requests/request --part response` — сетевые доказательства
+  без DevTools (использовано для Perplexity).
+- Line-based whitelists: после правок `core/background.ts`/`content.ts` запускать
+  `node tools/repin-catch-whitelist.mjs` и обновлять `console-log-allow` вручную.
+- `diagnostics`: `aiCmDebugLogs` включается через SW:
+  `chrome.storage.local.set({aiCmDebugLogs:true})`.
+
+## Открытые решения
+
+- **Релиз 2.5.0** — отложен владельцем; делать только по команде (bump, package,
+  checksums, финальный live-smoke).
+- Roadmap №2–6 — после №1; №4–5 отдельными R&D-волнами с правом no-go.
+- AI Studio G3/G4 опционально можно добить искусственно (модель с видимыми
+  thoughts / синтетический Drive-файл), но это не блокер.
