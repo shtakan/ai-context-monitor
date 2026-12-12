@@ -57,24 +57,28 @@ npm run build:prod; npm run check:size
 npm run gen:check
 ```
 
-Текущие цифры: Jest **345 suites / 5154 passed / 7 skipped**; tsc 0 (3 варианта);
-eslint 0; arch 8 правил / 259 файлов / 0; size content **409 666 / 412 000**
-(headroom 2334), background 60 519 / 63 000, options 73 994 / 76 000.
+Текущие цифры: Jest **346 suites / 5171 passed / 7 skipped**; tsc 0 (3 варианта);
+eslint 0; arch 8 правил / 260 файлов / 0; size content **409 666 / 412 000**
+(headroom 2334), background 62 224 / 63 000 (headroom 776), options 73 994 / 76 000.
 
 **Грабли CI:** локально гонять `npm run lint:unused` — однажды пропустили
-`noUnusedParameters` (`win(v,f)`), CI покраснел. Проверять аннотации через
-`https://api.github.com/repos/shtakan/ai-context-monitor/check-runs/<sha>` —
-`gh` не установлен, API check-runs доступен без токена.
+`noUnusedParameters` (`win(v,f)`), CI покраснел. `gh` не установлен; непроверенный
+API check-runs без токена быстро упирается в rate limit — fallback — HTML-страница
+`https://github.com/shtakan/ai-context-monitor/actions`.
 
-## Следующая задача (roadmap №2)
+## Следующая задача (roadmap №3)
 
-Шаг №1 выполнен 2026-12-12: `tools/gen-manifest.mjs` выводит
-`host_permissions` и `content_scripts[0].matches` из registry, `gen:check`
-проверяет drift. Детали — `docs/decisions/2026-12-manifest-from-registry.md`.
+Шаги №1–2 выполнены 2026-12-12:
+- `tools/gen-manifest.mjs` выводит `host_permissions` и
+  `content_scripts[0].matches` из registry, `gen:check` ловит drift
+  (`docs/decisions/2026-12-manifest-from-registry.md`);
+- `core/platforms/reconcile.ts` идемпотентно сверяет регистрации, изменение
+  `js[]`/`matches` перерегистрирует платформу на месте, старые id снимаются
+  автоматически (`docs/decisions/2026-12-platform-registration-reconciliation.md`).
 
-Следующий дешёвый шаг — **reconciliation регистраций (№2)**: идемпотентная
-сверка id/`js[]`, авто-снятие старых id. Критерии и порядок — в
-`docs/decisions/2026-12-architecture-hardening-roadmap.md`.
+Следующий шаг — **AST-гейты вместо line-пинов (№3)**: правки перестают двигать
+whitelists; проверки привязаны к конструкциям, а не строкам. Критерии и порядок —
+в `docs/decisions/2026-12-architecture-hardening-roadmap.md`.
 
 ## Рабочие заметки по среде
 

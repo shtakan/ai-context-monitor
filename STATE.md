@@ -186,11 +186,14 @@
   общие, не платформенные. Smoke: Gemini/DeepSeek/Claude/Perplexity PASS,
   GSA PASS (все гейты, G6/G9 — user-assisted), AI Studio PASS (G2/G7 live
   2026-12-12; G3–G5 N/A — reasoning-текст не отдаётся, Drive-файла нет). Evidence — `docs/acceptance/2026-12-1*`,
-  аудиты — `docs/audits/2026-12-1*`. Гейты: Jest **345/5154/7**,
-  tsc 0, eslint 0/0, arch **8/259/0**, build:prod OK, size content 409 666/412 000, background 60 519/63 000. CI #735 green.
+  аудиты — `docs/audits/2026-12-1*`. Гейты: Jest **346/5171/7**,
+  tsc 0, eslint 0/0, arch **8/260/0**, build:prod OK, size content 409 666/412 000, background 62 224/63 000. CI #748 green.
   ESLint ESM-список платформенных перехватчиков выводится из registry (2026-12-12).
   Manifest: `host_permissions` и `content_scripts[0].matches` генерируются из registry
   (`tools/gen-manifest.mjs`, шаг 1 roadmap); `gen:check` ловит drift обоих артефактов.
+  Регистрации платформ сверяются идемпотентно (`core/platforms/reconcile.ts`, шаг 2):
+  изменение `js[]`/`matches` перерегистрирует платформу на месте, старые id снимаются
+  автоматически — ручной бамп `registrationId` больше не обязателен.
   Дальнейшее укрепление архитектуры — `docs/decisions/2026-12-architecture-hardening-roadmap.md`
   (шаги №1–6: manifest из registry, reconciliation регистраций, AST-гейты, content ESM,
   lazy-платформы, схемы сообщений). Контекст-перенос сессии —

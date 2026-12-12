@@ -130,9 +130,9 @@
       "file": "core/background.ts",
       "category": "debug-instrumentation",
       "lines": [
-        355,
-        1076,
-        1094
+        381,
+        1102,
+        1120
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: chrome.action.setBadgeText({ text: '', tabId: tabIdR }); debugLog('log',"
     },
@@ -140,7 +140,7 @@
       "file": "core/background.ts",
       "category": "defensive-assignment",
       "lines": [
-        921
+        947
       ],
       "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: errText = await response.text();"
     },
@@ -148,7 +148,7 @@
       "file": "core/background.ts",
       "category": "guard-clause",
       "lines": [
-        733
+        759
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: for (var k in (all || {})) { if (k.indexOf(AI_CM_FIRED_SESSION_PREFIX) ="
     },
@@ -161,10 +161,10 @@
         93,
         95,
         98,
-        285,
-        474,
-        550,
-        552
+        199,
+        500,
+        576,
+        578
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: void chrome.runtime.lastError;"
     },
@@ -172,8 +172,8 @@
       "file": "core/background.ts",
       "category": "timing-guard",
       "lines": [
-        187,
-        188
+        130,
+        198
       ],
       "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(timer);"
     },

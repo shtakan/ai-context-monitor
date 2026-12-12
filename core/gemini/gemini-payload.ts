@@ -38,8 +38,8 @@
  *
  * ПОРЯДОК ПОДКЛЮЧЕНИЯ. js[] в core/background.js: модуль идёт ПЕРЕД
  * core/gemini/gemini-ingest.js (его связка использует эти функции) и, разумеется, перед ядром.
- * При добавлении сюда файла id регистрации обязан смениться: MV3 не перечитывает js[]
- * под уже зарегистрированным id (шаг поднял -v12 → -v13).
+ * При добавлении сюда файла reconcile (шаг 2) перерегистрирует платформу без ручного
+ * бампа id; исторически этот шаг поднял -v12 → -v13.
  *
  * PUBLIC API: window.AiCmGeminiPayload = { isIdLike, isFileLike, isUrlLike, isTokenLike,
  *   isMimeLike, isJunk, isThinking, collectAttachmentUrls, collectAttachments,

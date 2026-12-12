@@ -235,7 +235,7 @@ Registration id: Claude/Perplexity/GSA подняты до `-v2` из-за см�
 
 | Риск | Мера |
 | --- | --- |
-| Смена `js[]` под старым id не применится | id `v4 → v5`, снятие старых id, тест регистрации |
+| Смена `js[]` под старым id не применится | Закрыто шагом 2 (2026-12-12): reconcile перерегистрирует на месте; id можно не бампать. |
 | Импорты/бандлы после переноса | tsc, build:prod, size, `dom:replay`, Chrome smoke |
 | Потеря Qwen-поведения | существующие 343 suite + Qwen goldens + live smoke |
 | Source-пины/lines | `catch:repin`, точечная правка whitelist, не массовая |

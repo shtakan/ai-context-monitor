@@ -135,10 +135,10 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
   test('background: registry-driven loop и снятие прежних id', function () {
     expect(background).toContain("from './platforms/registry.ts'");
     expect(background).toContain("from './platforms/runtime.ts'");
-    expect(background).toContain('PLATFORM_REGISTRY');
     expect(background).toContain('platformRuntimes(PLATFORM_REGISTRY)');
+    expect(background).toContain('applyPlatformReconcile(runtime, existingById');
     expect(background).toContain('registerSafe(runtime.registration.id, runtime.registration)');
-    expect(background).toContain('unregisterContentScripts({ ids: platform.unregisterIds })');
+    expect(background).toContain('unregisterSafe(plan.unregister)');
     expect(background).not.toContain("js: ['utils/debug.js', 'core/qwen/pagination.js'");
     expect(qwenPlatform.unregisterIds).toEqual([
       'ai-cm-qwen-intercept',

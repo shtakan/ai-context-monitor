@@ -105,6 +105,8 @@ import { getProactiveThresholds, pickProactiveThreshold } from '../utils/gemini-
 import { PLATFORM_REGISTRY } from './platforms/registry.ts';
 import { platformRuntimes } from './platforms/runtime.ts';
 import type { PlatformRegistration } from './platforms/runtime.ts';
+import { applyPlatformReconcile } from './platforms/reconcile.ts';
+import type { RegisteredScriptLike } from './platforms/reconcile.ts';
 
 // v52: дубликаты регистраций после перезагрузки расширения гасим здесь:
 // при "Duplicate script ID" снимаем старую и регистрируем заново.
@@ -117,6 +119,15 @@ async function registerSafe(id: string, cfg: PlatformRegistration) {
       await chrome.scripting.registerContentScripts([cfg]);
     } else throw e;
   }
+}
+
+// Шаг 2: старые id могут отсутствовать (чистая установка) — снимаем пачкой,
+// ошибку не считаем фатальной: регистрация ниже всё равно выполнится.
+async function unregisterSafe(ids: string[]) {
+  if (!ids || ids.length === 0) return;
+  try {
+    await chrome.scripting.unregisterContentScripts({ ids: ids });
+  } catch (eUnreg) { }
 }
 
 var PDF_HELPER_ID = 'ai-cm-pdf-bytes-v1';
@@ -251,12 +262,12 @@ async function ensureInterceptor() {
     // (clean core 6.1). id -v20, 22 classic-скрипта, MAIN/document_start, matches:
     // gemini.google.com + aistudio.google.com. Контракт classic-скриптов (with в
     // core/gemini/gemini-intercept.js) запрещает bundle-entry, поэтому у записи registry
-    // нет поля entry. Любая правка scripts[] требует нового registrationId: MV3 не
-    // перечитывает js[] под уже зарегистрированным id.
+    // нет поля entry. Правку scripts[] подхватывает reconcile (шаг 2) без ручного
+    // бампа id; id остаётся для аудита и явного cache-bust.
 
     // Перехватчик DeepSeek: регистрация в core/platforms/registry.json (clean core 7.1).
     // id -v12, 12 classic-скриптов (with(D)-контракт), MAIN/document_start, matches
-    // chat.deepseek.com. Любая правка scripts[] требует нового registrationId.
+    // chat.deepseek.com. Правку scripts[] подхватывает reconcile (шаг 2).
 
     // Перехватчик Claude: регистрация в core/platforms/registry.json (clean core 9.1).
     // id -v2 (v1 снят: сменился путь intercept), 2 скрипта, MAIN/document_start.
@@ -269,29 +280,44 @@ async function ensureInterceptor() {
 
     // Clean core Phase 3: descriptor → runtime маппинг типизирован в
     // core/platforms/runtime.ts; здесь не собираем объект регистрации вручную.
-    // Qwen-пакет: debug.js → pagination → files → intercept; id, matches, порядок
-    // и старые unregisterIds живут в core/platforms/registry.json.
-    // MV3 не перечитывает js[] у уже зарегистрированного id, поэтому перед
-    // регистрацией снимаются все прежние id платформы из unregisterIds.
+    // Шаг 2: идемпотентная сверка (core/platforms/reconcile.ts). Если id уже
+    // есть, но js[]/matches/runAt/world изменились — перерегистрируем на месте,
+    // не требуя ручного бампа id. Старые versioned-id снимаются автоматически.
     var platformRuntime = platformRuntimes(PLATFORM_REGISTRY);
+    var existingById: { [id: string]: RegisteredScriptLike } = {};
+    for (var ei = 0; ei < existing.length; ei++) existingById[existing[ei].id] = existing[ei];
+    var reconcileIo = { unregister: unregisterSafe, register: registerSafe };
     for (var pi = 0; pi < platformRuntime.length; pi++) {
       var runtime = platformRuntime[pi];
       var platform = runtime.descriptor;
-      if (ids.indexOf(platform.registrationId) !== -1) continue;
-      if (platform.unregisterIds && platform.unregisterIds.length > 0) {
-        // Прежних id может не быть (чистая установка) — тихий catch без диагностики.
-        try {
-          await chrome.scripting.unregisterContentScripts({ ids: platform.unregisterIds });
-        } catch (eUnregPlatform) { }
+      var plan = await applyPlatformReconcile(runtime, existingById, reconcileIo);
+      if (plan.unregister.length > 0) {
+        await unregisterSafe(plan.unregister);
+        for (var ui = 0; ui < plan.unregister.length; ui++) delete existingById[plan.unregister[ui]];
       }
-      await registerSafe(runtime.registration.id, runtime.registration);
-      debugLog('log', 'AI Context Monitor: перехватчик ' + platform.label +
-        ' (' + platform.registrationId + ') зарегистрирован (мир сайта, document_start)');
+      if (plan.register) {
+        await registerSafe(runtime.registration.id, runtime.registration);
+        existingById[runtime.registration.id] = {
+          id: runtime.registration.id,
+          matches: runtime.registration.matches.slice(),
+          js: runtime.registration.js.slice(),
+          runAt: runtime.registration.runAt,
+          world: runtime.registration.world,
+          allFrames: runtime.registration.allFrames
+        };
+        debugLog('log', 'AI Context Monitor: перехватчик ' + platform.label +
+          ' (' + platform.registrationId + ') ' +
+          (plan.action === 'updated' ? 'перерегистрирован' : 'зарегистрирован') +
+          ' (мир сайта, document_start)');
+      } else if (plan.action === 'cleaned') {
+        debugLog('log', 'AI Context Monitor: сняты устаревшие id платформы ' +
+          platform.label + ': ' + plan.unregister.join(', '));
+      }
     }
 
     // Перехватчик AI Studio: регистрация в core/platforms/registry.json (clean core 8.1).
     // id -v2, 3 classic-скрипта (intercept + files; __bind без with), MAIN/document_start.
-    // Любая правка scripts[] требует нового registrationId.
+    // Правку scripts[] подхватывает reconcile (шаг 2).
   } catch (err) {
     console.warn('AI Context Monitor: не удалось зарегистрировать перехватчик:', err);
   }

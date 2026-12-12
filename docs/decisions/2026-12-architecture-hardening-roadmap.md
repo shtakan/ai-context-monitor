@@ -1,6 +1,6 @@
 # Architecture hardening roadmap (2026-12-12)
 
-Статус: **шаг 1 реализован (2026-12-12); шаги 2–6 не начаты.** Продолжение
+Статус: **шаги 1–2 реализованы (2026-12-12); шаги 3–6 не начаты.** Продолжение
 clean-core Phase 6: платформы уже на registry и в `core/<platform>/`, но
 архитектура остаётся хрупкой в известных местах.
 
@@ -27,7 +27,7 @@ clean-core Phase 6: платформы уже на registry и в `core/<platfor
 | # | Шаг | Что даёт | Риск | Оценка |
 |---|---|---|---|---|
 | 1 ✅ | Генерация `manifest.json` из registry | Убирает последний ручной дубль путей (content_scripts matches, host_permissions; MAIN js[] уже из registry) — `docs/decisions/2026-12-manifest-from-registry.md` | низкий | 0.5–1 день |
-| 2 | Reconciliation регистраций | Идемпотентная сверка id/`js[]`, авто-снятие старых id, меньше «забыли бампнуть v2» | низкий | 1 день |
+| 2 ✅ | Reconciliation регистраций | Идемпотентная сверка id/`js[]`, авто-снятие старых id, меньше «забыли бампнуть v2» — `docs/decisions/2026-12-platform-registration-reconciliation.md` | низкий | 1 день |
 | 3 | AST-гейты вместо line-пинов | Правки перестают двигать whitelists; проверки привязаны к конструкциям | средний | 1–2 дня |
 | 4 | Content ESM-strangler | Явные импорты вместо общего лексического скоупа; нет коллизий имён, лучше типы, возможен tree-shaking | высокий | 3–5 дней, по модулям |
 | 5 | Lazy-загрузка платформ | content-бандл меньше 409 КБ, быстрее старт на чужих сайтах | высокий (MV3 dynamic import, web_accessible) | 2–4 дня |
@@ -35,13 +35,14 @@ clean-core Phase 6: платформы уже на registry и в `core/<platfor
 
 ## Рекомендованный порядок
 
-1. **Сейчас: №2.** №1 закрыт (2026-12-12). Reconciliation регистраций —
-   следующий дешёвый шаг, убирает класс ошибок «забыли бампнуть id».
-2. **По желанию: №3.** Уменьшает шум правок; важно не ослабить гейты.
-3. **R&D-волны: №4–5.** Только с замерами и правом на no-go (прецедент —
+1. **Сейчас: №3.** №1–2 закрыты (2026-12-12). AST-гейты уменьшают шум
+   правок; важно не ослабить проверки.
+2. **R&D-волны: №4–5.** Только с замерами и правом на no-go (прецедент —
    Phase 4 single snapshot). Для №4 идти по швам: `utils/export`,
    `utils/metrics`, `utils/messages`, затем `content-*.ts`, `content.ts` последним.
    Classic MAIN-перехватчики остаются classic (контракт `with`/shared globals).
+3. **По желанию: №6.** Схемы сообщений/событий на границе MAIN↔ISOLATED —
+   после №3, если дрейф контрактов станет заметен.
 
 ## Критерии приёмки для №1 (выполнены 2026-12-12)
 
@@ -52,11 +53,22 @@ clean-core Phase 6: платформы уже на registry и в `core/<platfor
   build/build:prod, size — зелёные; регистрации 7 платформ на месте.
 - Откат: один коммит, без изменения runtime-id.
 
+## Критерии приёмки для №2 (выполнены 2026-12-12)
+
+- Повторный запуск сверки на неизменённом registry не вызывает
+  register/unregister (идемпотентность).
+- Изменение `js[]`/`matches`/`runAt`/`world`/`allFrames` под тем же id
+  перерегистрирует платформу, а не пропускает её.
+- Старые versioned-id снимаются даже без явного `unregisterIds`.
+- Чужие id (PDF-хелпер, ChatGPT page-intercept) не затрагиваются.
+
 ## Ссылки
 
 - `docs/decisions/2026-12-clean-core-strangler.md` — исходный план и Phase 6.
 - `docs/decisions/2026-12-manifest-from-registry.md` — шаг 1: источники,
   reconcile-контракт, что не генерируется.
+- `docs/decisions/2026-12-platform-registration-reconciliation.md` — шаг 2:
+  план сверки, интеграция в background, что не входит.
 - `docs/audits/2026-12-qwen-snapshot-spike.md` — пример no-go.
 - `docs/decisions/2026-12-txt-role-markers.md`, `docs/audits/2026-12-12-model-catalog-audit.md`
   — решения этой сессии.
