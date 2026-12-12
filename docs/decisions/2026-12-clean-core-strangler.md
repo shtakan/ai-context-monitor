@@ -1,7 +1,7 @@
 # Clean core через strangler — план (2026-12-10)
 
-Статус: **Phase 4 (single extraction snapshot) завершена 2026-12-10,
-no-go; Phase 5 (приёмка пилота) подготовлена, ожидает ручного Chrome smoke**.
+Статус: **Phase 6 завершена 2026-12-12 — все платформы на registry SSOT и в
+`core/<platform>/`; Phase 5 (приёмка Qwen) PASS; Phase 4 no-go**.
 Инвентаризация и baseline:
 [`2026-12-clean-core-phase0.md`](2026-12-clean-core-phase0.md).
 
@@ -196,6 +196,14 @@ pass-cache уже даёт **1,99–2,24×** против legacy; дополни
 Порядок: Gemini → DeepSeek → AI Studio → Claude/Perplexity/GSA. Один кластер
 = один коммит/фаза, без big-bang. Для каждой платформы повторяются Phase 1–3;
 Wave 2 — только если Qwen-пилот дал измеримый выигрыш.
+
+**Итог (2026-12-12): завершена.** Все семь платформ переведены на registry и
+в `core/<platform>/`: Qwen, Gemini, DeepSeek, AI Studio, Claude, Perplexity,
+Google Search AI. Hardcoded-регистраций в `core/background.ts` не осталось
+(кроме ChatGPT page-intercept); `PLATFORM_FLAT_GRANDFATHERED` пуст.
+Registration id: Claude/Perplexity/GSA подняты до `-v2` из-за смены пути в
+`js[]`. Детали по волнам — `2026-12-{gemini,deepseek,aistudio,claude,perplexity,gsa}-clean-core.md`;
+дефекты D4/D5/D6 — `docs/audits/2026-12-1*`.
 
 ## 6. Registry: минимальная схема
 

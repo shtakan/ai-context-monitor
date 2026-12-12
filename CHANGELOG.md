@@ -1,5 +1,37 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **Clean core Phase 6: все платформы на registry SSOT.** Qwen, Gemini,
+  DeepSeek, AI Studio, Claude, Perplexity и Google Search AI переведены на
+  `core/platforms/registry.json` и живут в `core/<platform>/`; ручные блоки
+  регистрации из `core/background.ts` удалены (остался только ChatGPT
+  page-intercept). Плоский список `PLATFORM_FLAT_GRANDFATHERED` пуст.
+- **Registration IDs обновлены там, где менялся `js[]`:** Claude
+  `-v2`, Perplexity `-v2`, GSA `-v2`; старые id снимаются через
+  `unregisterIds`. AI Studio — `-v2` (перенос без смены id).
+- **TXT-экспорт Gemini и DeepSeek — с ролями `USER:`/`ASSISTANT:`**
+  (`TXT_ROLE_MARKER_SITES`). MD-контракт не менялся.
+
+### Fixed
+
+- **AI Studio: модель чата после SPA-перехода** больше не подменяется
+  фолбэк-константой — `detectModelSignal()` + чат-локальный кэш модели.
+- **Метрики: первая запись `aiCmHistory` после resync** больше не теряется
+  (`lastHistoryWroteKey` снимается, запись делает publish с токенами/моделью).
+- **Инициализация на сетевом снимке:** если DOM ещё не готов, поднимается
+  observer и добавляется поздний `tryInit` (Perplexity F5/SPA, общий путь).
+
+### Tests
+
+- `345` suites / `5150` passed / `7` skipped; tsc (default + strict), eslint,
+  architecture-lint и `build:prod` — зелёные. Новые пины: `aistudio-model-sticky`,
+  D5-сценарии в `metrics-resync-v95`, registry-дескрипторы всех платформ.
+- Bundle size после Phase 6: content `409 467 / 412 000`, background
+  `60 469 / 63 000`, options `73 935 / 76 000` (запас content — 2,5 КБ).
+
 ## [2.4.7] - 2026-12-10
 
 Патч-релиз: производительность Gemini, тихий старт Service Worker и
