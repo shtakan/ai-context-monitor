@@ -858,11 +858,9 @@ export const ModelConfig: ModelConfig = {
   var S = ['', ' Lite', ' Расширенная', ' Extended'];
   /**
    * Окно авто-генерируемого ключа (все актуальные семейства — 1M).
-   * @param {string} v Версия ('2.5', '3.6', …).
-   * @param {string} f Семейство ('Flash', 'Pro', 'Ultra').
    * @returns {number} Окно контекста в токенах.
    */
-  function win(v: string, f: string): number { return 1048576; }
+  function win(): number { return 1048576; }
   V.forEach(function (v) {
     F.forEach(function (f) {
       S.forEach(function (s) {
@@ -871,7 +869,7 @@ export const ModelConfig: ModelConfig = {
           ModelConfig.models[key] = {
             name: 'Gemini ' + key,
             provider: 'Google',
-            contextLimit: win(v, f),
+            contextLimit: win(),
             description: 'Gemini (имя из данных сети, авто-ключ)'
           };
         }
