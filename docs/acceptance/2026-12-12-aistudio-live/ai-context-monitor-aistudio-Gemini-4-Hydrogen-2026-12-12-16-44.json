@@ -1,0 +1,33 @@
+{
+  "platform": "aistudio",
+  "model": "Gemini 4 Hydrogen",
+  "exportedAt": "2026-12-12T11:44:30.258Z",
+  "tokens": 124,
+  "limit": 128000,
+  "percent": 0.1,
+  "modelWindow": 1048576,
+  "displayLimit": 128000,
+  "accountLimit": null,
+  "limitWarnings": [
+    "account-limit-unknown"
+  ],
+  "src": "server",
+  "messages": [
+    {
+      "role": "user",
+      "text": "Synthetic AI CM test 8.3 live: reply with the single word OK"
+    },
+    {
+      "role": "assistant",
+      "text": "OK"
+    },
+    {
+      "role": "user",
+      "text": "Synthetic AI CM test 8.3 reasoning: which is bigger, 17^3 or 3^17? Reply with just the bigger number."
+    },
+    {
+      "role": "assistant",
+      "text": "3^17"
+    }
+  ]
+}

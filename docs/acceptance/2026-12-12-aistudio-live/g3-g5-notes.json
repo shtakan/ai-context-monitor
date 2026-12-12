@@ -1,0 +1,18 @@
+{
+  "step": "G3 / G4 / G5",
+  "title": "Reasoning and attachments notes (AI Studio live)",
+  "date": "2026-12-12",
+  "g3": {
+    "result": "N/A",
+    "note": "Thinking level High, но AI Studio не отдаёт текст размышлений ни в UI, ни в снимок/экспорт: reasoning/hiddenReasoning пусты, секций [REASONING]/[ANSWER] нет. Проверять нечего."
+  },
+  "g4": {
+    "result": "N/A",
+    "note": "Синтетического файла в Drive нет; ResolveDriveResource-путь уже покрыт B1 и тестами, live-вложение не создавалось."
+  },
+  "g5": {
+    "result": "N/A",
+    "note": "Нет reasoning-секций в источнике — переключателю «Включать reasoning в экспорт» нечего менять. Состав истории при OFF/ON проверен на других платформах (D-O41)."
+  },
+  "capturedAt": "2026-12-12"
+}

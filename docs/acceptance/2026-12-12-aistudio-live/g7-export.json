@@ -1,0 +1,40 @@
+{
+  "step": "G7",
+  "title": "Export JSON / MD / TXT (AI Studio live)",
+  "date": "2026-12-12",
+  "files": {
+    "json": { "name": "ai-context-monitor-aistudio-Gemini-4-Hydrogen-2026-12-12-16-44.json", "bytes": 712 },
+    "md": { "name": "ai-context-monitor-aistudio-Gemini-4-Hydrogen-2026-12-12-16-44.md", "bytes": 614 },
+    "txt": { "name": "ai-context-monitor-aistudio-Gemini-4-Hydrogen-2026-12-12-16-44.txt", "bytes": 210 }
+  },
+  "json": {
+    "platform": "aistudio",
+    "messages": 4,
+    "roles": ["user", "assistant", "user", "assistant"],
+    "textLengths": [60, 2, 101, 4],
+    "tokens": 124,
+    "limit": 128000,
+    "percent": 0.1,
+    "model": "Gemini 4 Hydrogen",
+    "modelWindow": 1048576,
+    "displayLimit": 128000,
+    "fileSections": 0
+  },
+  "md": { "headersUser": 2, "headersAssistant": 2, "qwenStyle": false },
+  "txt": {
+    "bom": true,
+    "paragraphs": 4,
+    "roleMarkers": true,
+    "roleMarkersNote": "TXT_ROLE_MARKER_SITES extended 2026-12-12 — AI Studio now gets USER:/ASSISTANT:"
+  },
+  "checks": {
+    "jsonMessagesMatchTurns": true,
+    "rolesOrder": true,
+    "modelAndTokensPresent": true,
+    "mdReadable": true,
+    "txtBom": true,
+    "txtRolesPresent": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

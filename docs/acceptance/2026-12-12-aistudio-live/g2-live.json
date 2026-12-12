@@ -1,0 +1,28 @@
+{
+  "step": "G2",
+  "title": "Live turns (AI Studio, unblocked account)",
+  "date": "2026-12-12",
+  "chat": "synthetic: 2 user turns (OK; 17^3 vs 3^17), 2 assistant turns",
+  "historyRecord": {
+    "site": "aistudio",
+    "convId": "18HGuy1q",
+    "messages": 4,
+    "roles": { "user": 2, "assistant": 2 },
+    "tokens": 124,
+    "limit": 128000,
+    "percent": 0.1,
+    "model": "Gemini 4 Hydrogen",
+    "fileSections": 0
+  },
+  "badge": "0.1%",
+  "thinkingLevel": "High",
+  "checks": {
+    "answerRendered": true,
+    "badgeUpdatedWithoutReload": true,
+    "bothTurnsInHistory": true,
+    "tokensPresent": true,
+    "modelPresent": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

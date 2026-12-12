@@ -1,6 +1,6 @@
 # AI Studio clean-core (Phase 8.1+)
 
-Статус: **8.1 и 8.2 — работы приняты (2026-12-11); 8.3 (smoke) — ожидает прогона**.
+Статус: **8.1, 8.2 и 8.3 — PASS (2026-12-11/12); D4 fixed.**
 
 ## Инвентарь
 
@@ -47,23 +47,25 @@
 
 ### 8.3 — smoke
 
-**Статус: частично PASS (план B1), 2026-12-11.** Live-генерация заблокирована внешне
-(верификация аккаунта Google), поэтому гейты, требующие ответа модели, помечены N/A.
+**Статус: PASS (2026-12-12).** Live-генерация разблокирована верификацией Google;
+G2/G7 пройдены на новом синтетическом чате, G3/G5 — N/A (AI Studio не отдаёт текст
+размышлений), G4 — N/A (нет синтетического Drive-файла).
 
 | Гейт | Результат |
 | --- | --- |
 | G1 холодная история | PASS (10 сообщений, 5/5, 127 ток., 0.1%) |
-| G2 live-ход | N/A — внешний блокер (верификация аккаунта) |
-| G3 reasoning | N/A — нет live-хода |
-| G4 вложения | N/A — нет live-хода (в синтетическом чате вложений нет) |
-| G5 reasoning OFF/ON | N/A — нет live-хода |
+| G2 live-ход | PASS (2 хода, 4 сообщения, 124 ток., 0.1%, `Gemini 4 Hydrogen`) |
+| G3 reasoning | N/A — Thinking High, но reasoning-текст не отдаётся в UI/снимок |
+| G4 вложения | N/A — синтетического Drive-файла нет |
+| G5 reasoning OFF/ON | N/A — нет reasoning-секций в источнике |
 | G6 SPA-переключение | PASS (одна запись истории, пустой чат не создал запись, бейдж восстановился) |
-| G7 экспорт JSON/MD/TXT | PASS (10 сообщений, 5/5, TXT legacy без ролей — контракт AI Studio) |
+| G7 экспорт JSON/MD/TXT | PASS (4 сообщения, роли 2/2, TXT BOM + роли) |
 | G8 F5 | PASS (история и бейдж восстановлены) |
 | G9 пустой чат | PASS (истории нет, Run disabled, бейдж в режиме порога) |
 | G10 cross-platform | PASS (deepseek/qwen/gemini/gsa/chatgpt/claude без изменений) |
 
-Evidence: `docs/acceptance/2026-12-11-aistudio-smoke/{g0-preflight,g1-cold-f5,g6-spa,g7-export,g9-empty}.json`.
+Evidence: `docs/acceptance/2026-12-11-aistudio-smoke/` (B1),
+`docs/acceptance/2026-12-12-aistudio-live/` (G2/G7, notes G3–G5).
 
 **Найден и исправлен дефект D4** (не блокирует 8.1/8.2): после SPA-переключения чатов
 `modelSlug` в истории фиксировался фолбэком (`gemini-3.1-pro`), пока Run settings не
