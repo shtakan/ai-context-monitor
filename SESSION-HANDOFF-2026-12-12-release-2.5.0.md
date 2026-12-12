@@ -1,8 +1,9 @@
 # Session handoff — release 2.5.0 + desktop + Firefox (2026-12-12)
 
 Статус: **выполнено 2026-12-12** (расширение 2.5.0 опубликовано, desktop
-1.3.13 / 1.2.13 запушены). Осталось внешнее: загрузка Firefox/source ZIP в AMO
-и проверка MSI/updater. Актуальные значения и SHA — в `STATE.md`; итог — раздел 9.
+1.3.13 / 1.2.13 опубликованы, rollout 100 %). Осталось внешнее: загрузка
+Firefox/source ZIP в AMO и локальная проверка установки обновления.
+Актуальные значения и SHA — в `STATE.md`; итог — раздел 9.
 
 ## 1. Снимок состояния
 
@@ -283,8 +284,15 @@ Desktop:
 - Запущены Release-workflow по тегам (MSI + `.sig` + `latest.json`), rollout
   по `UPDATER_ROLLOUT` (по умолчанию 5).
 
+Canary desktop: 5 % (tag push) → 25 % (Release #16) → 100 % (Release #17),
+все прогоны success. Финальные MSI: DeepSeek 2 838 528 B / `55c5e2c6…f60b`,
+Google 2 826 240 B / `ec5c6efa…5c69`; sha256 в `latest.json` и
+`SHA256SUMS.txt`, signature совпадает с `.sig` — PASS. `latest.json`:
+rollout 100, channel stable, disabled false.
+
 Осталось (внешнее):
 
 - AMO: загрузить `ai-context-monitor-firefox-v2.5.0.zip` и
   `source-code-2.5.0.zip` (владелец), дождаться проверки.
-- Проверить ассеты desktop-релизов, затем canary 5 → 25 → 100.
+- Локально получить 1.3.13 / 1.2.13 через «Проверить снова» → установить
+  (UAC) и убедиться, что версия в приложении обновилась.

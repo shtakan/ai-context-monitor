@@ -29,7 +29,11 @@
   size content 410 045/412 000, background 62 224/63 000, permissions 4 + 10.
   Desktop: DeepSeek **1.3.13** `bf82080` (tag `v1.3.13`), Google **1.2.13**
   `a246a56` (tag `v1.2.13`) — extension 2.5.0, `desktop:check` OK (72 files,
-  0 drift), cargo 8/8; MSI/updater — workflow по тегу.
+  0 drift), cargo 8/8. MSI-релизы опубликованы, rollout **100 %**:
+  DeepSeek MSI 2 838 528 B / `55c5e2c6…f60b`, Google 2 826 240 B /
+  `ec5c6efa…5c69`; sha256 сверен с `latest.json` и `SHA256SUMS.txt`,
+  signature в `latest.json` совпадает с `.sig` — PASS. Canary:
+  5 % (tag push) → 25 % (Release #16) → 100 % (Release #17), все success.
 - release **2.4.7** published 2026-12-10: tag `v2.4.7` → **`39d08ff`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.7.zip`,
   `ai-context-monitor-firefox-v2.4.7.zip`, `source-code-2.4.7.zip`,
@@ -315,7 +319,9 @@
   3 717 971 B — ровно +13 B к CI-ассетам из-за CRLF `LICENSE` (CI: 3 446 406 /
   3 446 491 / 3 717 958 B); остальные файлы совпадают.
 - desktop 1.3.13 / 1.2.13: `desktop:check` OK (72 files, 0 drift),
-  `cargo test --lib` 8/8 в каждом.
+  `cargo test --lib` 8/8 в каждом. MSI: DeepSeek 2 838 528 B /
+  `55c5e2c6…f60b`, Google 2 826 240 B / `ec5c6efa…5c69`; rollout 100 %;
+  хэши и подписи сверены с релизными `latest.json` / `SHA256SUMS.txt`.
 
 ## 2. Метрики (2026-12-10, release `2.4.7`)
 
