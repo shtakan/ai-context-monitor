@@ -160,7 +160,7 @@ export function markersMessageTextWithReasoning(msg: ExportMessage | null | unde
 // [REASONING]/[ANSWER] ниже), поэтому _locales не трогаются.
 // ===========================================================================
 /** @type {string[]} сайты с txt-маркерами роли */
-var TXT_ROLE_MARKER_SITES = ['qwen', 'gemini', 'deepseek'];
+var TXT_ROLE_MARKER_SITES = ['qwen', 'gemini', 'deepseek', 'chatgpt', 'claude', 'perplexity', 'aistudio', 'google_search'];
 /**
  * Роли-маркеры включает РОВНО тот сайт, чей живой источник — DOM-адаптер (qwen).
  * @param {ExportHistory} history история экспорта

@@ -329,10 +329,8 @@ describe('O-7/Qwen R4: ChatGPT/Gemini/Claude/Perplexity/GSA — OFF и ON бай
       const txtOff = txtOf(off, site);
       const txtOn = txtOf(on, site);
       expect(txtOn).toBe(txtOff);
-      const rolesMarked = (site === 'gemini' || site === 'deepseek');
-      expect(txtOff).toBe(rolesMarked
-        ? ('USER:\nвопрос ' + site + '\n\nASSISTANT:\nответ ' + site)
-        : ('вопрос ' + site + '\n\nответ ' + site));
+      // R1 (2026-12-12): TXT_ROLE_MARKER_SITES расширен на все платформы — роли везде.
+      expect(txtOff).toBe('USER:\nвопрос ' + site + '\n\nASSISTANT:\nответ ' + site);
       expect(countOccurrences(txtOff, '[REASONING]')).toBe(0);
 
       const mdOff = normStamp(mdOf(off, site, site));

@@ -31,7 +31,7 @@
     "paragraphs": 10,
     "fileMarkers": 0,
     "roleMarkers": false,
-    "roleMarkersNote": "AI Studio is not in TXT_ROLE_MARKER_SITES: legacy contract (no USER:/ASSISTANT:)"
+    "roleMarkersNote": "legacy at capture time; TXT_ROLE_MARKER_SITES extended 2026-12-12 — AI Studio now gets USER:/ASSISTANT:"
   },
   "checks": {
     "jsonMessagesMatchTurns": true,

@@ -22,7 +22,7 @@
     "bom": true,
     "paragraphs": 2,
     "roleMarkers": false,
-    "roleMarkersNote": "Perplexity is not in TXT_ROLE_MARKER_SITES: legacy contract"
+    "roleMarkersNote": "legacy at capture time; TXT_ROLE_MARKER_SITES extended 2026-12-12 — Perplexity now gets USER:/ASSISTANT:"
   },
   "checks": {
     "jsonMessagesMatchTurns": true,

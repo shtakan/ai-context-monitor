@@ -245,13 +245,13 @@ describe('O-37 C-R: DeepSeek и пять прочих платформ не за
     expect(txt).not.toContain('[REASONING]');
   });
 
-  test('сборщики: поле захвата у шести платформ секций не создаёт (R1)', () => {
-    ['chatgpt', 'gemini', 'deepseek', 'claude', 'perplexity', 'google_search'].forEach(function (site) {
-      const rolesMarked = (site === 'gemini' || site === 'deepseek');
+  test('сборщики: поле захвата у платформ секций не создаёт (R1), TXT-роли у всех', () => {
+    ['chatgpt', 'gemini', 'deepseek', 'claude', 'perplexity', 'google_search', 'aistudio'].forEach(function (site) {
       const txt = Builders.buildTxtFromHistory({
         site: site, messages: [{ role: 'assistant', text: ANSWER, hiddenReasoning: REASONING }]
       });
-      expect(txt).toBe(rolesMarked ? ('ASSISTANT:\n' + ANSWER) : ANSWER);
+      // 2026-12-12: все платформы в TXT_ROLE_MARKER_SITES.
+      expect(txt).toBe('ASSISTANT:\n' + ANSWER);
       expect(txt).not.toContain('[REASONING]');
       const md = Builders.buildMdFromHistory({ site: site, messages: [{ role: 'assistant', text: ANSWER, hiddenReasoning: REASONING }] }, 'X');
       expect(md).not.toContain('[REASONING]');

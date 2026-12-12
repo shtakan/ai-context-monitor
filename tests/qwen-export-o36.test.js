@@ -107,22 +107,16 @@ describe('O-36 D2: txt qwen — маркеры USER:/ASSISTANT: перед ка�
     expect(qwenTxt).not.toContain('**');
   });
 
-  test('R1: TXT-маркеры у gemini/deepseek; прочие платформы и без site — прежний «эталон»', function () {
+  test('R1: TXT-маркеры у всех платформ из списка; история без site — прежний «эталон»', function () {
     const messages = [
       { role: 'user', text: 'вопрос' },
       { role: 'assistant', text: 'ответ' }
     ];
     const reference = buildReferenceText(messages);
-    // TXT_ROLE_MARKER_SITES расширен: gemini/deepseek получают роли, как qwen
-    ['gemini', 'deepseek'].forEach(function (site) {
+    // 2026-12-12: TXT_ROLE_MARKER_SITES расширен на все платформы.
+    ['qwen', 'gemini', 'deepseek', 'chatgpt', 'claude', 'perplexity', 'aistudio', 'google_search'].forEach(function (site) {
       const txt = Builders.buildTxtFromHistory({ site: site, messages: messages });
       expect(txt).toBe('USER:\nвопрос\n\nASSISTANT:\nответ');
-    });
-    ['chatgpt', 'claude', 'perplexity', 'google_search'].forEach(function (site) {
-      const txt = Builders.buildTxtFromHistory({ site: site, messages: messages });
-      expect(txt).toBe(reference);
-      expect(txt).not.toContain('USER:');
-      expect(txt).not.toContain('ASSISTANT:');
     });
     // история без site (ручной путь до заполнения site) — прежний «эталон» 1:1
     expect(Builders.buildTxtFromHistory({ messages: messages })).toBe(reference);
@@ -169,9 +163,16 @@ describe('O-36 D2: txt qwen — маркеры USER:/ASSISTANT: перед ка�
     expect(Builders.aiCmIsTxtRoleMarkerHistory({ site: 'QWEN' })).toBe(true);
     expect(Builders.aiCmIsTxtRoleMarkerHistory({ site: 'gemini' })).toBe(true);
     expect(Builders.aiCmIsTxtRoleMarkerHistory({ site: 'deepseek' })).toBe(true);
-    expect(Builders.aiCmIsTxtRoleMarkerHistory({ site: 'chatgpt' })).toBe(false);
+    expect(Builders.aiCmIsTxtRoleMarkerHistory({ site: 'chatgpt' })).toBe(true);
+    expect(Builders.aiCmIsTxtRoleMarkerHistory({ site: 'claude' })).toBe(true);
+    expect(Builders.aiCmIsTxtRoleMarkerHistory({ site: 'perplexity' })).toBe(true);
+    expect(Builders.aiCmIsTxtRoleMarkerHistory({ site: 'aistudio' })).toBe(true);
+    expect(Builders.aiCmIsTxtRoleMarkerHistory({ site: 'google_search' })).toBe(true);
+    expect(Builders.aiCmIsTxtRoleMarkerHistory({ site: 'unknown_site' })).toBe(false);
     expect(Builders.aiCmIsTxtRoleMarkerHistory(null)).toBe(false);
-    expect(Builders.aiCmTxtRoleMarkerSites).toEqual(['qwen', 'gemini', 'deepseek']);
+    expect(Builders.aiCmTxtRoleMarkerSites).toEqual([
+      'qwen', 'gemini', 'deepseek', 'chatgpt', 'claude', 'perplexity', 'aistudio', 'google_search'
+    ]);
     // ручной путь (content.js → options.ts) и автоэкспорт кладут в hist РОВНО site адаптера —
     // тем самым предикат видит 'qwen' на обеих дорогах (иначе маркеров не было бы вовсе)
     expect(MANUAL_SRC).toContain('site: site,');
@@ -239,17 +240,14 @@ describe('O-36 D2.1: txt qwen — маркеры идут по репликам,
     expect(Builders.buildTxtFromHistory({ site: 'qwen', messages: [{ role: 'user', text: '   ' }] })).toBe('');
   });
 
-  test('R1: контейнер-чистка; у gemini/deepseek роли, прочие — байты прежнего «эталона» 1:1', function () {
+  test('R1: контейнер-чистка и роли у всех платформ списка; история без site — «эталон» 1:1', function () {
     const messages = [{ role: 'assistant', text: WALL }].concat(REAL);
     const reference = buildReferenceText(messages);
-    ['gemini', 'deepseek'].forEach(function (site) {
+    ['qwen', 'gemini', 'deepseek', 'chatgpt', 'claude', 'perplexity', 'aistudio', 'google_search'].forEach(function (site) {
       const txt = Builders.buildTxtFromHistory({ site: site, messages: messages });
       expect(txt).toContain('USER:');
       expect(txt).toContain('ASSISTANT:');
       expect(txt).not.toContain(WALL);
-    });
-    ['chatgpt', 'claude', 'perplexity', 'google_search'].forEach(function (site) {
-      expect(Builders.buildTxtFromHistory({ site: site, messages: messages })).toBe(reference);
     });
     expect(Builders.buildTxtFromHistory({ messages: messages })).toBe(reference);
     // чистые функции контейнер-правила не зависят от сайта: гейт стоит у сборщика
@@ -293,9 +291,10 @@ describe('O-36 D2.1: txt qwen — маркеры идут по репликам,
       expect(hit[0]).toContain('first.role=user');
       expect(hit[0]).toContain('first.kind=text');
       expect(hit[0]).toContain('first.len=' + REAL[0].text.length);
-      // платформы вне TXT-списка диагностику маркеров не печатают вовсе (гейт сайта)
+      // история без site (ручной путь до заполнения site) диагностику маркеров не печатает:
+      // гейт по TXT_ROLE_MARKER_SITES не срабатывает, ролей нет.
       lines.length = 0;
-      Builders.buildTxtFromHistory({ site: 'chatgpt', messages: messages });
+      Builders.buildTxtFromHistory({ messages: messages });
       expect(lines.filter(function (l) { return l.indexOf('txt-roles') !== -1; })).toHaveLength(0);
     } finally {
       spy.mockRestore();

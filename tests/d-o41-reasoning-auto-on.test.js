@@ -405,7 +405,8 @@ describe('D-O41 D2: OFF без reasoning в источнике — секций 
       expect(Object.prototype.hasOwnProperty.call(m, 'hiddenReasoning')).toBe(false);
     });
     const txt = txtOf(msgs);
-    expect(txt).toBe('вопрос без размышления\n\nответ без размышления');
+    // 2026-12-12: Claude в TXT_ROLE_MARKER_SITES — роли в TXT.
+    expect(txt).toBe('USER:\nвопрос без размышления\n\nASSISTANT:\nответ без размышления');
     expect(countOccurrences(txt, '[REASONING]')).toBe(0);
     expect(countOccurrences(mdOf(msgs), '[REASONING]')).toBe(0);
   });
