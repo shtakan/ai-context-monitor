@@ -9,11 +9,15 @@
 Для каждого приложения:
 
 1. копирует содержимое `dist/` в `<app>/ai-context-monitor/` (перезапись; app-only
-   файлы `polyfill.js`, `pake-bundle.*.js` не удаляются);
-2. обновляет версию расширения в `polyfill.js` и `README.md` / `README.ru.md`
+   файлы `polyfill.js`, `pake-bundle.*.js`, `pake-main-world.json` не удаляются);
+2. пишет `<app>/ai-context-monitor/pake-main-world.json` — MAIN-world список из
+   `core/platforms/registry.json` + app-специфичные extras (DeepSeek:
+   `core/pdf-bytes.js`). Его читает `build-pake-bundle.js` приложения, поэтому файл
+   коммитится в app-репозиторий: CI приложения собирает бандл без extension-репо;
+3. обновляет версию расширения в `polyfill.js` и `README.md` / `README.ru.md`
    (`Bundled extension`);
-3. пересобирает Pake-бандл (`build-pake-bundle.js`) и проверяет его `node --check`;
-4. запускает `scripts/check-version-sync.mjs`.
+4. пересобирает Pake-бандл (`build-pake-bundle.js`) и проверяет его `node --check`;
+5. запускает `scripts/check-version-sync.mjs`.
 
 Версия приложения (`package.json`, `Current version` в README) НЕ меняется — это
 отдельный релизный шаг. Версия расширения берётся из `dist/manifest.json`; если она
@@ -53,10 +57,11 @@ node tools/sync-desktop-apps.mjs --dist <path>
   версию приложения и установить новый MSI.
 - Скрипт не делает commit/push ни в одном репозитории: после прогона проверьте
   `git status` и diff в обоих app-репозиториях, затем коммитьте/тегируйте вручную.
-- `--dry-run` показывает копирование и замены версий, но не пишет файлы и не запускает
-  сборку.
+- `--dry-run` показывает копирование, замены версий и будущий `pake-main-world.json`,
+  но не пишет файлы и не запускает сборку.
 - `--check` — read-only аудит: SHA-256 `dist` ↔ `<app>/ai-context-monitor` (без
-  `polyfill.js`, `pake-bundle.*.js`, `LICENSE`), manifest/polyfill/README-версии,
-  согласованность `package.json` ↔ CHANGELOG (последняя запись должна называть
-  версию расширения), синтаксис Pake-бандла и общий `scripts/check-version-sync.mjs`.
+  `polyfill.js`, `pake-bundle.*.js`, `pake-main-world.json`, `LICENSE`), manifest/
+  polyfill/README-версии, согласованность `package.json` ↔ CHANGELOG (последняя запись
+  должна называть версию расширения), актуальность `pake-main-world.json` относительно
+  registry, синтаксис Pake-бандла и общий `scripts/check-version-sync.mjs`.
   Drift → exit 1 со списком файлов; ничего не пишет и не собирает.

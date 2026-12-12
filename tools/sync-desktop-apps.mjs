@@ -38,6 +38,8 @@ const APPS = [
     id: 'deepseek',
     label: 'DeepSeek-Monitor',
     dir: path.join(os.homedir(), 'Desktop', '~AI~', 'ai-desktop-app'),
+    platformId: 'deepseek',
+    extraScripts: ['core/pdf-bytes.js'],
     bundle: 'pake-bundle.deepseek.js',
     bundleSymbols: ['window.AiCmPdf ='],
     pake: {
@@ -51,6 +53,8 @@ const APPS = [
     id: 'google',
     label: 'Google-AI-Monitor',
     dir: path.join(os.homedir(), 'Desktop', '~AI~', 'google-ai-desktop-app'),
+    platformId: 'google-search',
+    extraScripts: [],
     bundle: 'pake-bundle.google.js',
     pake: {
       url: 'https://www.google.com/search?udm=50',
@@ -86,6 +90,41 @@ function readJson(file) {
   } catch (error) {
     throw new Error('cannot read JSON ' + file + ': ' + error.message);
   }
+}
+
+const MAIN_WORLD_JSON = 'pake-main-world.json';
+
+/**
+ * MAIN-world файлы приложения: platform.scripts из registry.json + явные
+ * app-специфичные extras (например, core/pdf-bytes.js для Pake-бандла).
+ * Extras вставляются сразу после utils/debug.js; уже присутствующие в registry
+ * не дублируются.
+ */
+function mainWorldScripts(app) {
+  const registry = readJson(path.join(ROOT, 'core', 'platforms', 'registry.json'));
+  const platform = (registry.platforms || []).find((entry) => entry.id === app.platformId);
+  if (!platform) {
+    throw new Error('platform "' + app.platformId + '" not found in core/platforms/registry.json');
+  }
+  if (!Array.isArray(platform.scripts) || platform.scripts.length === 0) {
+    throw new Error('core/platforms/registry.json: ' + app.platformId + ': scripts[] is empty');
+  }
+
+  const scripts = platform.scripts.slice();
+  const extras = (app.extraScripts || []).filter((rel) => !scripts.includes(rel));
+  if (extras.length) {
+    const anchor = scripts.indexOf('utils/debug.js');
+    if (anchor === -1) {
+      throw new Error('core/platforms/registry.json: ' + app.platformId +
+        ': utils/debug.js not found, cannot insert extras');
+    }
+    scripts.splice(anchor + 1, 0, ...extras);
+  }
+  return scripts;
+}
+
+function mainWorldDocument(app) {
+  return { platform: app.platformId, scripts: mainWorldScripts(app) };
 }
 
 function readText(file) {
@@ -155,10 +194,15 @@ function pruneStale(distDir, appExt, dryRun) {
 
 /**
  * Файлы внутри appExt, которых нет в dist и которые принадлежат приложению:
- * инжект-полифилл и собранный Pake-бандл. Всё остальное обязано совпадать
- * с dist побайтово.
+ * инжект-полифилл, собранный Pake-бандл и сгенерированный pake-main-world.json.
+ * Всё остальное обязано совпадать с dist побайтово.
  */
-const APP_ONLY_RE = [/^polyfill\.js$/, /^pake-bundle\.[^/]*\.js$/, /^LICENSE$/];
+const APP_ONLY_RE = [
+  /^polyfill\.js$/,
+  /^pake-bundle\.[^/]*\.js$/,
+  /^pake-main-world\.json$/,
+  /^LICENSE$/,
+];
 function isAppOnly(rel) {
   return APP_ONLY_RE.some((re) => re.test(rel));
 }
@@ -258,6 +302,31 @@ function checkApp(app, distDir, extVersion, opts) {
   if (tree.changed.length) {
     issues.push('changed since copy (' + tree.changed.length + '): ' + tree.changed.slice(0, 8).join(', ') +
       (tree.changed.length > 8 ? ' …' : ''));
+  }
+
+  const mainWorldPath = path.join(appExt, MAIN_WORLD_JSON);
+  let expectedMainWorld = null;
+  try {
+    expectedMainWorld = mainWorldDocument(app);
+  } catch (error) {
+    issues.push(error.message);
+  }
+  if (!fs.existsSync(mainWorldPath)) {
+    issues.push('missing generated ai-context-monitor/' + MAIN_WORLD_JSON +
+      ' (run node tools/sync-desktop-apps.mjs in the extension repo)');
+  } else if (expectedMainWorld) {
+    try {
+      const actual = readJson(mainWorldPath);
+      const sameScripts = Array.isArray(actual.scripts) &&
+        actual.scripts.length === expectedMainWorld.scripts.length &&
+        actual.scripts.every((rel, index) => rel === expectedMainWorld.scripts[index]);
+      if (actual.platform !== expectedMainWorld.platform || !sameScripts) {
+        issues.push('ai-context-monitor/' + MAIN_WORLD_JSON + ' is stale vs ' +
+          'core/platforms/registry.json (run node tools/sync-desktop-apps.mjs)');
+      }
+    } catch (error) {
+      issues.push('ai-context-monitor/' + MAIN_WORLD_JSON + ': ' + error.message);
+    }
   }
 
   if (appExtVersion !== extVersion) {
@@ -401,6 +470,12 @@ function syncApp(app, distDir, extVersion, opts) {
   const copied = copyContents(distDir, appExt, opts.dryRun);
   const removed = pruneStale(distDir, appExt, opts.dryRun);
 
+  // Список MAIN-world файлов для app-side build-pake-bundle.js. Файл лежит в
+  // app-репозитории, потому что CI приложения собирает бандл без extension-репо.
+  const mainWorld = mainWorldDocument(app);
+  const mainWorldPath = path.join(appExt, MAIN_WORLD_JSON);
+  writeText(mainWorldPath, JSON.stringify(mainWorld, null, 2) + '\n', opts.dryRun);
+
   const polyfill = replaceVersion(
     path.join(appExt, 'polyfill.js'),
     /(version:\s*['"])\d+\.\d+\.\d+(?=['"])/g,
@@ -431,6 +506,7 @@ function syncApp(app, distDir, extVersion, opts) {
     extVersion,
     copied,
     removed,
+    mainWorld: { file: mainWorldPath, platform: mainWorld.platform, scripts: mainWorld.scripts },
     versions: [polyfill, readme, readmeRu],
     bundleBuilt: false,
     versionSync: false,
@@ -521,6 +597,8 @@ function main() {
       console.log('  ' + path.basename(v.file) + ': ' + v.before + ' → ' + v.after +
         (v.changed ? '' : ' (already)'));
     }
+    console.log('  ' + MAIN_WORLD_JSON + ': ' + r.mainWorld.scripts.length + ' scripts (platform ' +
+      r.mainWorld.platform + ')' + (opts.dryRun ? ' [dry-run, not written]' : ''));
     if (opts.dryRun) {
       console.log('  bundle: dry-run (would run build-pake-bundle.js + node --check)');
       console.log('  version sync: dry-run');

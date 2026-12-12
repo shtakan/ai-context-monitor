@@ -17,6 +17,30 @@ const ROOT = path.join(__dirname, '..');
 const SCRIPT = path.join(ROOT, 'tools', 'sync-desktop-apps.mjs');
 const EXT_VERSION = require('../package.json').version;
 
+// Ожидаемый порядок: registry.scripts[] + app-специфичные extras после utils/debug.js.
+const MAIN_WORLD = {
+  deepseek: [
+    'utils/debug.js',
+    'core/pdf-bytes.js',
+    'core/deepseek/deepseek-diag.js',
+    'core/deepseek/deepseek-netsync.js',
+    'core/deepseek/deepseek-refetch.js',
+    'core/deepseek/deepseek-parse.js',
+    'core/deepseek/deepseek-conv.js',
+    'core/deepseek/deepseek-emit.js',
+    'core/deepseek/deepseek-net.js',
+    'core/deepseek/deepseek-ingest.js',
+    'core/deepseek/deepseek-files.js',
+    'core/deepseek/deepseek-sse.js',
+    'core/deepseek/deepseek-intercept.js',
+  ],
+  'google-search': [
+    'utils/debug.js',
+    'utils/google-search-folwr-parser.js',
+    'core/google-search/intercept.js',
+  ],
+};
+
 const tempDirs = [];
 
 function tempDir(prefix) {
@@ -54,6 +78,11 @@ function makeApp(name, bundle, oldExt) {
     "require('fs').writeFileSync(require('path').join('ai-context-monitor', " +
     JSON.stringify(bundle) + "), '// stub bundle\\n');\n");
   write(path.join(dir, 'scripts', 'check-version-sync.mjs'), 'process.exit(0);\n');
+  // Как в app-репозитории: файл уже лежит и перегенерируется при sync.
+  write(path.join(ext, 'pake-main-world.json'), JSON.stringify({
+    platform: name === 'google' ? 'google-search' : name,
+    scripts: ['legacy.js'],
+  }, null, 2) + '\n');
   return dir;
 }
 
@@ -80,6 +109,8 @@ function versions(appDir, bundle) {
     docs: new RegExp(EXT_VERSION.replace(/\./g, '\\.')).test(fs.readFileSync(path.join(ext, 'docs', 'index.html'), 'utf8')),
     bundle: fs.existsSync(path.join(ext, bundle)),
     appOnly: fs.readFileSync(path.join(ext, 'LICENSE'), 'utf8'),
+    mainWorld: readJson(path.join(ext, 'pake-main-world.json')),
+    mainWorldRaw: fs.readFileSync(path.join(ext, 'pake-main-world.json'), 'utf8'),
   };
 }
 
@@ -109,8 +140,15 @@ describe('desktop sync tool', function () {
       docs: true,
       bundle: true,
       appOnly: 'keep me\n',
+      mainWorld: { platform: 'deepseek', scripts: MAIN_WORLD.deepseek },
+      mainWorldRaw: JSON.stringify({ platform: 'deepseek', scripts: MAIN_WORLD.deepseek }, null, 2) + '\n',
     });
-    expect(versions(google, 'pake-bundle.google.js').manifest).toBe(EXT_VERSION);
+    const g = versions(google, 'pake-bundle.google.js');
+    expect(g.manifest).toBe(EXT_VERSION);
+    expect(g.mainWorld).toEqual({ platform: 'google-search', scripts: MAIN_WORLD['google-search'] });
+    expect(g.mainWorldRaw).toBe(
+      JSON.stringify({ platform: 'google-search', scripts: MAIN_WORLD['google-search'] }, null, 2) + '\n'
+    );
   });
 
   test('идемпотентен: повторный прогон не портит версии', function () {
@@ -122,6 +160,7 @@ describe('desktop sync tool', function () {
     const out = runSync(['--dist', dist, '--deepseek', ds, '--google', google]);
     expect(out).toContain('(already)');
     expect(versions(ds, 'pake-bundle.deepseek.js').readme).toBe(EXT_VERSION);
+    expect(versions(ds, 'pake-bundle.deepseek.js').mainWorld.scripts).toEqual(MAIN_WORLD.deepseek);
   });
 
   test('dry-run не меняет файлы', function () {
@@ -129,8 +168,13 @@ describe('desktop sync tool', function () {
     const ds = makeApp('deepseek', 'pake-bundle.deepseek.js', '2.4.2');
     const google = makeApp('google', 'pake-bundle.google.js', '2.4.2');
 
+    const mainWorldFile = path.join(ds, 'ai-context-monitor', 'pake-main-world.json');
+    const before = fs.readFileSync(mainWorldFile, 'utf8');
+
     const out = runSync(['--dry-run', '--dist', dist, '--deepseek', ds, '--google', google]);
     expect(out).toContain('DRY-RUN');
+    expect(out).toContain('pake-main-world.json: 13 scripts (platform deepseek) [dry-run, not written]');
+    expect(fs.readFileSync(mainWorldFile, 'utf8')).toBe(before);
     expect(versions(ds, 'pake-bundle.deepseek.js').manifest).toBe('2.4.2');
     expect(versions(ds, 'pake-bundle.deepseek.js').polyfill).toBe('2.4.2');
   });
