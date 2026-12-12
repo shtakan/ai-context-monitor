@@ -1,7 +1,7 @@
 # Architecture hardening roadmap (2026-12-12)
 
 Статус: **шаги 1–3 реализованы; шаг 4 — пилот go (2 модуля), чистые модули
-исчерпаны, DI-spike observer — no-go на полный перенос; шаги 5–6 не начаты
+исчерпаны, DI-spike observer — no-go; шаг 5 — spike no-go; шаг 6 не начат
 (2026-12-12).** Продолжение clean-core Phase 6:
 платформы уже на registry и в `core/<platform>/`, но архитектура остаётся
 хрупкой в известных местах.
@@ -32,20 +32,22 @@
 | 2 ✅ | Reconciliation регистраций | Идемпотентная сверка id/`js[]`, авто-снятие старых id, меньше «забыли бампнуть v2» — `docs/decisions/2026-12-platform-registration-reconciliation.md` | низкий | 1 день |
 | 3 ✅ | AST-гейты вместо line-пинов | Правки перестают двигать whitelists; проверки привязаны к конструкциям — `docs/decisions/2026-12-ast-source-gates.md` | средний | 1–2 дня |
 | 4 🚧 | Content ESM-strangler | Явные импорты вместо общего лексического скоупа; нет коллизий имён, лучше типы, возможен tree-shaking. Пилот 2 модулей: −92 байта; импорт в classic-модуль — no-go без ESM/DI — `docs/audits/2026-12-content-esm-pilot.md` | высокий | 3–5 дней, по модулям |
-| 5 | Lazy-загрузка платформ | content-бандл меньше 409 КБ, быстрее старт на чужих сайтах | высокий (MV3 dynamic import, web_accessible) | 2–4 дня |
+| 5 ❌ | Lazy-загрузка платформ | content-бандл меньше 409 КБ, быстрее старт на чужих сайтах. Spike: no-go при headroom 2,4 КБ — `docs/audits/2026-12-lazy-platforms-spike.md` | высокий (MV3 dynamic import, web_accessible) | 2–4 дня |
 | 6 | Схемы сообщений/событий | Валидация на границе MAIN↔ISOLATED, ловим дрейф контрактов | средний | 1–2 дня |
 
 ## Рекомендованный порядок
 
-1. **Сейчас: №5 — lazy-платформы.** №4 остановлен на пилоте: чистые модули
-   закончились (−92 байта), `content-metric-diag` — no-go (+163 байта), а
-   DI-spike `content-observer` — no-go на полный перенос без behavior-теста и
-   каскада prelude/qwen (`docs/audits/2026-12-content-observer-di-spike.md`).
-   Вернуться к №4 можно позже с budget на тесты и кластерную миграцию.
-2. **№6 — по желанию.** Схемы сообщений/событий на границе MAIN↔ISOLATED —
-   если дрейф контрактов станет заметен.
-3. **Возврат к №4** — только с behavior-тестом observer и budget на каскад
+1. **Сейчас: №6 (по желанию).** №4 остановлен на пилоте: чистые модули
+   закончились (−92 байта), `content-metric-diag` — no-go (+163 байта),
+   DI-spike `content-observer` — no-go. №5 — spike no-go: headroom 2,4 КБ,
+   верхняя граница экономии ~100–150 КБ ценой каскадной перестройки
+   (`docs/audits/2026-12-lazy-platforms-spike.md`).
+   Вернуться к №4/№5 можно при изменении условий (headroom < 1 КБ, профиль
+   старта, ESM-база).
+2. **Возврат к №4** — только с behavior-тестом observer и budget на каскад
    prelude/qwen.
+3. **Возврат к №5** — только при headroom < 1 КБ, профиле старта или готовой
+   ESM-базе после №4.
 
 ## Критерии приёмки для №1 (выполнены 2026-12-12)
 
@@ -94,6 +96,8 @@
   go для чистых модулей и no-go для classic/stateful без ESM/DI.
 - `docs/audits/2026-12-content-observer-di-spike.md` — DI/state-spike observer:
   host-контракт, каскад prelude/qwen, no-go на полный перенос сейчас.
+- `docs/audits/2026-12-lazy-platforms-spike.md` — шаг 5: 63% исходников
+  платформенные, но no-go при текущем headroom; условия пересмотра.
 - `docs/audits/2026-12-qwen-snapshot-spike.md` — пример no-go.
 - `docs/decisions/2026-12-txt-role-markers.md`, `docs/audits/2026-12-12-model-catalog-audit.md`
   — решения этой сессии.

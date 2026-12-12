@@ -202,7 +202,9 @@
   `content-threshold-policy` — no-go: импорт в classic `widget.ts` ломает
   глобальные объявления. `content-metric-diag` — no-go (+163 байта, глобальное
   состояние). DI-spike `content-observer` — no-go на полный перенос без
-  behavior-теста и каскада prelude/qwen. Следующий — №5 (lazy-платформы).
+  behavior-теста и каскада prelude/qwen. №5 (lazy-платформы) — spike no-go:
+  headroom 2,4 КБ, экономия ~100–150 КБ ценой каскадной перестройки.
+  Следующий — №6 (схемы сообщений) по желанию.
   Дальнейшее укрепление архитектуры — `docs/decisions/2026-12-architecture-hardening-roadmap.md`
   (шаги №1–6: manifest из registry, reconciliation регистраций, AST-гейты, content ESM,
   lazy-платформы, схемы сообщений). Контекст-перенос сессии —

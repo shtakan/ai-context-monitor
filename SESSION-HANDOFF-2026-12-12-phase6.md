@@ -66,7 +66,7 @@ eslint 0; arch 8 правил / 260 файлов / 0; size content **409 574 / 4
 API check-runs без токена быстро упирается в rate limit — fallback — HTML-страница
 `https://github.com/shtakan/ai-context-monitor/actions`.
 
-## Следующая задача (roadmap №5)
+## Следующая задача (roadmap №6, по желанию)
 
 Шаги №1–3 выполнены 2026-12-12:
 - `tools/gen-manifest.mjs` выводит `host_permissions` и
@@ -87,8 +87,13 @@ API check-runs без токена быстро упирается в rate limit
 - DI-spike `content-observer` — no-go на полный перенос без behavior-теста и
   каскада prelude/qwen (`docs/audits/2026-12-content-observer-di-spike.md`).
 
-Дальше — **№5 (lazy-платформы)**: отдельная R&D-волна с замером старта/размера и
-правом на no-go. Критерии и порядок — в
+№5 (lazy-платформы) — **spike no-go** (2026-12-12): 63% исходников
+платформенные, но при headroom 2,4 КБ и без профиля старта выигрыш не окупает
+каскадную перестройку. Условия пересмотра — headroom < 1 КБ, профиль старта или
+готовая ESM-база после №4 (`docs/audits/2026-12-lazy-platforms-spike.md`).
+
+Дальше — **№6 (схемы сообщений/событий MAIN↔ISOLATED)** по желанию: если дрейф
+контрактов станет заметен. Критерии и порядок — в
 `docs/decisions/2026-12-architecture-hardening-roadmap.md`.
 
 ## Рабочие заметки по среде
