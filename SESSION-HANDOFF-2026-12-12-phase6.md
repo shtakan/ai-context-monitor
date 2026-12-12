@@ -66,7 +66,7 @@ eslint 0; arch 8 правил / 260 файлов / 0; size content **409 574 / 4
 API check-runs без токена быстро упирается в rate limit — fallback — HTML-страница
 `https://github.com/shtakan/ai-context-monitor/actions`.
 
-## Следующая задача (roadmap №4–5)
+## Следующая задача (roadmap №5)
 
 Шаги №1–3 выполнены 2026-12-12:
 - `tools/gen-manifest.mjs` выводит `host_permissions` и
@@ -78,19 +78,18 @@ API check-runs без токена быстро упирается в rate limit
 - catch/console whitelists — AST-ключи `<scope>#<kind>#<ordinal>`, сдвиг строк
   больше не требует re-pin (`docs/decisions/2026-12-ast-source-gates.md`).
 
-Дальше — **продолжение №4 (content ESM)**:
-- пилот 2 модулей дал go: content 409 666 → 409 574 (−92 байта),
+Шаг №4 остановлен на пилоте (2026-12-12):
+- 2 модуля дали go: content 409 666 → 409 574 (−92 байта),
   `docs/audits/2026-12-content-esm-pilot.md`;
-- следующий батч — только модули, чей единственный потребитель — `content.ts`;
-  по одному коммиту с `check:size`;
 - `content-threshold-policy` — no-go: импорт в classic `widget.ts` превращает
   его в модуль и ломает глобальные `getServiceKey`/`computeEffectiveLimit`;
-- classic/stateful-кластер (`widget`, `content-autoexport`, `content-qwen`,
-  `content-publish`, `content-resync`, `content-observer`, `content-url`,
-  `content-model`) — только после ESM/DI-плана;
-- №5 (lazy-платформы) — отдельная R&D-волна с замером старта/размера.
+- `content-metric-diag` — no-go: +163 байта при глобальном состоянии;
+- DI-spike `content-observer` — no-go на полный перенос без behavior-теста и
+  каскада prelude/qwen (`docs/audits/2026-12-content-observer-di-spike.md`).
 
-Критерии и порядок — в `docs/decisions/2026-12-architecture-hardening-roadmap.md`.
+Дальше — **№5 (lazy-платформы)**: отдельная R&D-волна с замером старта/размера и
+правом на no-go. Критерии и порядок — в
+`docs/decisions/2026-12-architecture-hardening-roadmap.md`.
 
 ## Рабочие заметки по среде
 

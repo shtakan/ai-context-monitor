@@ -1,7 +1,7 @@
 # Architecture hardening roadmap (2026-12-12)
 
-Статус: **шаги 1–3 реализованы; шаг 4 — пилот go (2 модуля), 3-й кандидат —
-no-go на границе classic-модулей; полная волна открыта; шаги 5–6 не начаты
+Статус: **шаги 1–3 реализованы; шаг 4 — пилот go (2 модуля), чистые модули
+исчерпаны, DI-spike observer — no-go на полный перенос; шаги 5–6 не начаты
 (2026-12-12).** Продолжение clean-core Phase 6:
 платформы уже на registry и в `core/<platform>/`, но архитектура остаётся
 хрупкой в известных местах.
@@ -37,16 +37,15 @@ no-go на границе classic-модулей; полная волна отк
 
 ## Рекомендованный порядок
 
-1. **Сейчас: №4 — продолжать по чистым модулям, чей единственный потребитель —
-   `content.ts`.** Пилот 2 модулей дал go (−92 байта). Импорт в classic-модули
-   (`widget.ts`, `content-autoexport.ts`, `content-qwen.ts`) — no-go без их
-   ESM-миграции; stateful-кластер (`content-publish`, `content-resync`,
-   `content-observer`, `content-url`, `content-model`) — только после отдельного
-   DI/state-spike.
-2. **№5 — lazy-платформы.** Отдельная R&D-волна с замером старта/размера; можно
-   параллельно с №4, если не пересекается по файлам.
-3. **По желанию: №6.** Схемы сообщений/событий на границе MAIN↔ISOLATED —
+1. **Сейчас: №5 — lazy-платформы.** №4 остановлен на пилоте: чистые модули
+   закончились (−92 байта), `content-metric-diag` — no-go (+163 байта), а
+   DI-spike `content-observer` — no-go на полный перенос без behavior-теста и
+   каскада prelude/qwen (`docs/audits/2026-12-content-observer-di-spike.md`).
+   Вернуться к №4 можно позже с budget на тесты и кластерную миграцию.
+2. **№6 — по желанию.** Схемы сообщений/событий на границе MAIN↔ISOLATED —
    если дрейф контрактов станет заметен.
+3. **Возврат к №4** — только с behavior-тестом observer и budget на каскад
+   prelude/qwen.
 
 ## Критерии приёмки для №1 (выполнены 2026-12-12)
 
@@ -93,6 +92,8 @@ no-go на границе classic-модулей; полная волна отк
   инструменты, что осталось line-based.
 - `docs/audits/2026-12-content-esm-pilot.md` — шаг 4: 2 модуля, замер −92 байта,
   go для чистых модулей и no-go для classic/stateful без ESM/DI.
+- `docs/audits/2026-12-content-observer-di-spike.md` — DI/state-spike observer:
+  host-контракт, каскад prelude/qwen, no-go на полный перенос сейчас.
 - `docs/audits/2026-12-qwen-snapshot-spike.md` — пример no-go.
 - `docs/decisions/2026-12-txt-role-markers.md`, `docs/audits/2026-12-12-model-catalog-audit.md`
   — решения этой сессии.

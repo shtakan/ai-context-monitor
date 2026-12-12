@@ -200,7 +200,9 @@
   Content ESM pilot (шаг 4): `content-diag` и `content-snapshot-policy` на явных
   импортах, UMD-мост снят; content 409 574/412 000 (−92, headroom 2 426).
   `content-threshold-policy` — no-go: импорт в classic `widget.ts` ломает
-  глобальные объявления; classic/stateful — только после ESM/DI-плана.
+  глобальные объявления. `content-metric-diag` — no-go (+163 байта, глобальное
+  состояние). DI-spike `content-observer` — no-go на полный перенос без
+  behavior-теста и каскада prelude/qwen. Следующий — №5 (lazy-платформы).
   Дальнейшее укрепление архитектуры — `docs/decisions/2026-12-architecture-hardening-roadmap.md`
   (шаги №1–6: manifest из registry, reconciliation регистраций, AST-гейты, content ESM,
   lazy-платформы, схемы сообщений). Контекст-перенос сессии —
