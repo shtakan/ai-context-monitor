@@ -148,13 +148,12 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
     ]);
   });
 
-  test('R-пин: оставшиеся hardcoded-регистрации не тронуты', function () {
-    ['ai-cm-page-intercept',
-      'ai-cm-google-search-intercept'].forEach(function (id) {
+  test('R-пин: единственная оставшаяся hardcoded-регистрация не тронута', function () {
+    ['ai-cm-page-intercept'].forEach(function (id) {
       expect(background).toContain("ids.indexOf('" + id + "') === -1");
     });
-    // набор js[] каждого из шести не изменился; Ph2: парсер ChatGPT втягивается в
-    // MAIN-бандл перехватчика статическим import'ом — отдельной строки js[] нет.
+    // Ph2: парсер ChatGPT втягивается в MAIN-бандл перехватчика статическим import'ом —
+    // отдельной строки js[] нет.
     expect(background).toContain("js: ['utils/debug.js', 'core/page-intercept.js']");
     // Gemini: набор пинован как есть; на шаге «диагностика» (Phase 3 step 1) в него ДОБАВЛЕН модуль
     // core/gemini/gemini-diag.js, на шаге «rpc» (Phase 3 step 5) — core/gemini/gemini-rpc.js (оба перед ядром,
@@ -244,7 +243,11 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
     // 10.1: Perplexity — в registry (entry добавится на шаге переноса 10.2).
     const perplexityPlatform = registry.platforms.find(function (p) { return p.id === 'perplexity'; });
     expect(perplexityPlatform.scripts).toEqual(['utils/debug.js', 'core/perplexity/intercept.js']);
-    expect(background).toContain("js: ['utils/debug.js', 'utils/google-search-folwr-parser.js', 'core/google-search-intercept.js']");
+    // 11.1: Google Search AI — в registry (debug + classic parser + intercept).
+    const gsaPlatform = registry.platforms.find(function (p) { return p.id === 'google-search'; });
+    expect(gsaPlatform.scripts).toEqual([
+      'utils/debug.js', 'utils/google-search-folwr-parser.js', 'core/google-search-intercept.js'
+    ]);
   });
 });
 

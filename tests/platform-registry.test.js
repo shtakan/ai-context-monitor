@@ -134,6 +134,22 @@ describe('platform registry', () => {
     expect(pplx.runAt).toBe('document_start');
   });
 
+  test('Google Search AI-descriptor: bundle-entry + classic parser, id v1', () => {
+    const report = runCheck();
+    const gsa = report.descriptors.find((p) => p.id === 'google-search');
+    expect(gsa).toBeTruthy();
+    expect(gsa.registrationId).toBe('ai-cm-google-search-intercept');
+    expect(gsa.matches).toEqual(['https://www.google.com/*']);
+    expect(gsa.scripts).toEqual([
+      'utils/debug.js',
+      'utils/google-search-folwr-parser.js',
+      'core/google-search-intercept.js',
+    ]);
+    expect(gsa.unregisterIds).toEqual([]);
+    expect(gsa.world).toBe('MAIN');
+    expect(gsa.runAt).toBe('document_start');
+  });
+
   test('runtime-слой: descriptor → registration без ручного литерала', () => {
     const report = runCheck();
     const runtime = platformRuntimes(report.descriptors)[0];

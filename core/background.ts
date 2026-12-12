@@ -264,18 +264,8 @@ async function ensureInterceptor() {
     // Перехватчик Perplexity: регистрация в core/platforms/registry.json (clean core 10.1).
     // id -v2 (v1 снят: сменился путь intercept), 2 скрипта, MAIN/document_start.
 
-    // перехватчик Google Search AI
-    if (ids.indexOf('ai-cm-google-search-intercept') === -1) {
-      await registerSafe('ai-cm-google-search-intercept', {
-        id: 'ai-cm-google-search-intercept',
-        matches: ['https://www.google.com/*'],
-        js: ['utils/debug.js', 'utils/google-search-folwr-parser.js', 'core/google-search-intercept.js'],
-        runAt: 'document_start',
-        world: 'MAIN',
-        allFrames: false
-      });
-      debugLog('log', 'AI Context Monitor: перехватчик Google Search AI зарегистрирован (мир сайта, document_start)');
-    }
+    // Перехватчик Google Search AI: регистрация в core/platforms/registry.json (clean core 11.1).
+    // id ai-cm-google-search-intercept, 3 classic-скрипта (debug + parser + intercept), MAIN/document_start.
 
     // Clean core Phase 3: descriptor → runtime маппинг типизирован в
     // core/platforms/runtime.ts; здесь не собираем объект регистрации вручную.

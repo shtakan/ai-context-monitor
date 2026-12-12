@@ -194,5 +194,23 @@ export const PLATFORM_REGISTRY: PlatformDescriptor[] = [
     "world": "MAIN",
     "allFrames": false,
     "entry": "core/perplexity/intercept.ts"
+  },
+  {
+    "id": "google-search",
+    "label": "Google Search AI",
+    "adapter": "google-search-adapter",
+    "matches": [
+      "https://www.google.com/*"
+    ],
+    "registrationId": "ai-cm-google-search-intercept",
+    "unregisterIds": [],
+    "scripts": [
+      "utils/debug.js",
+      "utils/google-search-folwr-parser.js",
+      "core/google-search-intercept.js"
+    ],
+    "runAt": "document_start",
+    "world": "MAIN",
+    "allFrames": false
   }
 ];
