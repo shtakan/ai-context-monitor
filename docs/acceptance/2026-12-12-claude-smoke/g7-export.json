@@ -1,0 +1,44 @@
+{
+  "step": "G7",
+  "title": "Export JSON / MD / TXT (Claude)",
+  "date": "2026-12-11",
+  "chat": "synthetic 'Synthetic AI CM test 9.3' (2 messages)",
+  "files": {
+    "json": { "name": "ai-context-monitor-claude-Claude-Sonnet-5-2026-12-11-23-52.json", "bytes": 517 },
+    "md": { "name": "ai-context-monitor-claude-Claude-Sonnet-5-2026-12-11-23-52.md", "bytes": 432 },
+    "txt": { "name": "ai-context-monitor-claude-Claude-Sonnet-5-2026-12-11-23-52.txt", "bytes": 62 }
+  },
+  "json": {
+    "platform": "claude",
+    "messages": 2,
+    "roles": ["user", "assistant"],
+    "tokens": 22,
+    "limit": 1000000,
+    "percent": 0,
+    "model": "Claude Sonnet 5",
+    "fileSections": 0,
+    "partialFlag": false,
+    "lowConfidenceFlag": false
+  },
+  "md": {
+    "headersUser": 1,
+    "headersAssistant": 1,
+    "legacyHeaders": true,
+    "qwenStyleHeaders": false
+  },
+  "txt": {
+    "bom": true,
+    "paragraphs": 2,
+    "roleMarkers": false,
+    "roleMarkersNote": "Claude is not in TXT_ROLE_MARKER_SITES: legacy contract"
+  },
+  "checks": {
+    "jsonMessagesMatchTurns": true,
+    "modelAndTokensPresent": true,
+    "mdReadable": true,
+    "txtBom": true,
+    "fileNameConvention": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

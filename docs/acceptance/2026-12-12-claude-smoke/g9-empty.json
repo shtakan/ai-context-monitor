@@ -1,0 +1,19 @@
+{
+  "step": "G9",
+  "title": "Empty chat (Claude)",
+  "date": "2026-12-12",
+  "actions": "«Создать» → /new с загруженным расширением",
+  "observed": {
+    "title": "Новый чат - Claude",
+    "badgeLabel": "Открыть панель порога контекста",
+    "runAvailable": true,
+    "historyRecordsForSiteAfter": 1,
+    "newRecordCreated": false
+  },
+  "checks": {
+    "noFakeHistory": true,
+    "badgeThresholdMode": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

@@ -1,0 +1,38 @@
+{
+  "step": "D5",
+  "title": "First aiCmHistory write was suppressed by metrics-resync (fixed and verified)",
+  "date": "2026-12-12",
+  "symptom": "Claude live chat (2 messages) never reached aiCmHistory; the per-host record stayed 9 days old",
+  "logs": [
+    "o22-svc-emit histKey=0|0 msgs=2 textLen=58 lastHistKey=(none)",
+    "o22-histkey-dedup histKey=2|58 lastKey=2|58 verdict=dedup-skip"
+  ],
+  "rootCause": "core/content-resync.ts set lastHistoryWroteKey=newKey after adopting the base, but did not write; on Claude the resync runs before the first history write, so the following processAndSend dedup-skipped the only write",
+  "fix": {
+    "file": "core/content-resync.ts",
+    "change": "lastHistoryWroteKey = null after a real resync; the following processAndSend writes the slice with computed tokens/limit/model",
+    "rejectedFirstAttempt": "direct aiCmWriteCurrentHistory() in resync produced tokens=0, model=\"\", limit=128000 (metrics not computed yet)"
+  },
+  "tests": "tests/metrics-resync-v95.test.js (R1 key=null, R8 key=null, skip paths untouched), jest 345/345",
+  "liveAfterReloadAndF5": {
+    "site": "claude",
+    "convId": "e33510d1",
+    "messages": 2,
+    "roles": { "user": 1, "assistant": 1 },
+    "tokens": 22,
+    "limit": 1000000,
+    "percent": 0,
+    "model": "Claude Sonnet 5",
+    "ageMin": 1
+  },
+  "otherPlatformsUnchanged": {
+    "aistudio": 10,
+    "deepseek": 10,
+    "qwen": 373,
+    "gemini": 132,
+    "google_search": 4,
+    "chatgpt": 42
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

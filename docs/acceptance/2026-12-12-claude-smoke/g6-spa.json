@@ -1,0 +1,36 @@
+{
+  "step": "G6",
+  "title": "SPA switch (Claude)",
+  "date": "2026-12-12",
+  "scenario": [
+    "synthetic chat → «Создать» (new chat): badge in threshold mode, no history",
+    "поиск по 'Synthetic AI CM test 9.3' → открыть чат",
+    "badge вернулся к 0.0%, история — одна запись на чат"
+  ],
+  "emptyChat": {
+    "title": "Новый чат - Claude",
+    "badge": "Открыть панель порога контекста",
+    "runAvailable": true
+  },
+  "afterSwitchBack": {
+    "title": "Synthetic AI CM test 9.3 - Claude",
+    "badge": "AI Context Monitor: 0.0% контекста использовано, норма",
+    "historyRecordsForSite": 1,
+    "messages": 2
+  },
+  "crossPlatform": {
+    "aistudio": 10,
+    "deepseek": 10,
+    "qwen": 373,
+    "gemini": 132,
+    "google_search": 4,
+    "chatgpt": 42
+  },
+  "checks": {
+    "noCrossChatContamination": true,
+    "badgeRestored": true,
+    "otherPlatformsUnchanged": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

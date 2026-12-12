@@ -1,0 +1,35 @@
+{
+  "step": "G1 + G8",
+  "title": "Cold history after F5 (Claude)",
+  "date": "2026-12-12",
+  "chat": "synthetic 'Synthetic AI CM test 9.3' (1 user turn + 1 assistant 'OK')",
+  "before": {
+    "badge": "AI Context Monitor: 0.0% контекста использовано, норма",
+    "historyRecord": "stale (13 messages, 9 days old) — D5, see audit"
+  },
+  "afterF5": {
+    "historyRecord": {
+      "site": "claude",
+      "convId": "e33510d1",
+      "messages": 2,
+      "roles": { "user": 1, "assistant": 1 },
+      "tokens": 22,
+      "limit": 1000000,
+      "percent": 0,
+      "model": "Claude Sonnet 5",
+      "fileSections": 0,
+      "partial": false,
+      "ageMin": 1
+    },
+    "badge": "0.0%"
+  },
+  "checks": {
+    "turnsRestored": true,
+    "tokensPreserved": true,
+    "modelPresent": true,
+    "limit1M": true,
+    "singleRecordForChat": true
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

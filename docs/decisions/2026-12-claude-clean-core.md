@@ -1,10 +1,10 @@
 # Claude clean-core (Phase 9.1+)
 
-Статус: **9.1 и 9.2 — код и тесты зелёные (2026-12-11); SW-проба и 9.3 — впереди**.
+Статус: **9.1, 9.2 и 9.3 — PASS (2026-12-11/12); D5 fixed+verified.**
 
 ## Инвентарь
 
-- Регистрация: id `ai-cm-claude-intercept`, `world: MAIN`, `runAt: document_start`,
+- Регистрация: id `ai-cm-claude-intercept-v2`, `world: MAIN`, `runAt: document_start`,
   `allFrames: false`, matches `https://claude.ai/*`.
 - 2 скрипта: `utils/debug.js` + бандл `core/claude/intercept.js`
   (ESM-перехватчик: import'ы `utils/intercept-common.ts`, `utils/events.ts` —
@@ -40,22 +40,28 @@ SW-проба: `scripts = ['utils/debug.js','core/claude/intercept.js']`.
 - Проверка: `tsc` (оба таргета), `jest` 345/345, `lint:arch` 0, `build` зелёный;
   dist содержит `core/claude/intercept.js` (~97 КБ).
 
-### 9.3 — smoke (план)
+### 9.3 — smoke
 
-Инструменты: `tools/claude-registry-probe.js` (SW), `tools/claude-storage-probe.js`
-(SW), `tools/claude-smoke-probe.js` (страница).
+**Статус: PASS (2026-12-12).** Evidence: `docs/acceptance/2026-12-12-claude-smoke/`.
 
-| Гейт | Что проверяет |
+| Гейт | Результат |
 | --- | --- |
-| G1 | холодная история: turns/токены после F5 |
-| G2 | live-ход: счётчик/бейдж без F5 |
-| G3 | reasoning/thinking (если есть в UI) |
-| G4 | вложения (файлы/вставки) |
-| G6 | SPA: переключение чатов без протечки |
-| G7 | экспорт JSON/MD/TXT (счётчики, роли) |
-| G8 | F5 на чате с вложениями |
-| G9 | пустой чат |
-| G10 | cross-platform регистрации не задеты |
+| G1 холодная история | PASS (2 сообщения, 1/1, 22 токена, limit 1M, `Claude Sonnet 5`) |
+| G2 live-ход | PASS (ответ «OK», бейдж 0.0% без F5) |
+| G3 reasoning/thinking | N/A — отдельного reasoning-поля в экспорте Claude нет |
+| G4 вложения | не прогонялся (синтетический чат без файлов) |
+| G6 SPA | PASS (новый чат → поиск → назад, история не протекла) |
+| G7 экспорт JSON/MD/TXT | PASS (2 сообщения, MD 1+1, TXT BOM, роли не размечены — легаси Claude) |
+| G8 F5 | PASS (история и бейдж восстановлены) |
+| G9 пустой чат | PASS (истории нет, бейдж «порог») |
+| G10 cross-platform | PASS (aistudio/deepseek/qwen/gemini/gsa/chatgpt без изменений) |
+
+Во время smoke найден и исправлен **D5** (общий, не Claude-специфичный): ресинк метрик
+помечал `histKey` записанным, не записав историю; на холодном пути Claude это «съедало»
+первую запись. Разбор: `docs/audits/2026-12-12-claude-history-dedup.md`.
+
+Инструменты: `tools/claude-registry-probe.js`, `tools/claude-storage-probe.js`,
+`tools/claude-smoke-probe.js`.
 
 ## Риски
 

@@ -1,0 +1,27 @@
+{
+  "platform": "claude",
+  "model": "Claude Sonnet 5",
+  "exportedAt": "2026-12-11T18:52:17.134Z",
+  "tokens": 22,
+  "limit": 1000000,
+  "percent": 0,
+  "modelWindow": 1000000,
+  "displayLimit": 1000000,
+  "accountLimit": null,
+  "limitWarnings": [
+    "account-limit-unknown"
+  ],
+  "src": "net",
+  "messages": [
+    {
+      "role": "user",
+      "text": "Synthetic AI CM test 9.3: reply with the single word OK",
+      "id": ""
+    },
+    {
+      "role": "assistant",
+      "text": "OK",
+      "id": ""
+    }
+  ]
+}
