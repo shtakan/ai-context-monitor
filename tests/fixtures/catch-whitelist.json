@@ -413,7 +413,7 @@
       "file": "core/content.ts",
       "category": "best-effort-guard",
       "lines": [
-        2440
+        2446
       ],
       "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cidArcCh = getCurrentConvId() || ''; if (cidArcCh) { var archKeyCh ="
     },
@@ -421,7 +421,7 @@
       "file": "core/content.ts",
       "category": "cleanup-guard",
       "lines": [
-        1681
+        1687
       ],
       "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: if (aiCmBadgeHoldTimer) return; aiCmBadgeHoldTimer = setTimeout(function"
     },
@@ -430,25 +430,25 @@
       "category": "debug-instrumentation",
       "lines": [
         595,
-        1186,
-        1248,
-        1251,
-        1311,
-        1319,
-        1324,
-        1329,
-        1336,
+        1192,
+        1254,
+        1257,
+        1317,
+        1325,
+        1330,
+        1335,
         1342,
-        1360,
-        1365,
+        1348,
+        1366,
         1371,
-        1373,
-        1378,
-        2090,
-        2150,
-        2320,
-        2346,
-        2348
+        1377,
+        1379,
+        1384,
+        2096,
+        2156,
+        2326,
+        2352,
+        2354
       ],
       "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: aiCmQwenInitDiag('reshoot-awake-send', {});"
     },
@@ -465,7 +465,7 @@
       "file": "core/content.ts",
       "category": "dom-read-guard",
       "lines": [
-        1592
+        1598
       ],
       "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: var info = aiCmSourceInfo(); aiCmSourceLabelNow = info ? info.label : ''"
     },
@@ -473,8 +473,8 @@
       "file": "core/content.ts",
       "category": "event-guard",
       "lines": [
-        1174,
-        1183
+        1180,
+        1189
       ],
       "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-request-emit'));"
     },
@@ -491,9 +491,9 @@
         611,
         696,
         892,
-        1121,
-        1630,
-        2159
+        1127,
+        1636,
+        2165
       ],
       "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiBatchexecuteParser &&"
     },
@@ -503,7 +503,7 @@
       "lines": [
         97,
         388,
-        2198
+        2204
       ],
       "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.g"
     },
@@ -519,7 +519,7 @@
       "file": "core/content.ts",
       "category": "parse-guard",
       "lines": [
-        2382
+        2388
       ],
       "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var BdiagHot = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportB"
     },

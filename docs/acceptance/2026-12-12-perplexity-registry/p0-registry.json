@@ -1,0 +1,55 @@
+{
+  "step": "10.1/10.2",
+  "title": "Perplexity registry SSOT + cluster move",
+  "date": "2026-12-12",
+  "version": "2.4.7",
+  "activation": "extension reloaded from a fresh build so the registry branch registered the platform",
+  "changes": [
+    "core/platforms/registry.json: perplexity descriptor (id v2, debug + bundled intercept, entry core/perplexity/intercept.ts, unregister legacy v1)",
+    "core/background.ts: hardcoded Perplexity block removed; registry loop registers it",
+    "core/perplexity/intercept.ts: cluster moved from core/perplexity-intercept.ts; entry moved out of MAIN_INTERCEPTS",
+    "architecture-lint: Perplexity removed from flat-grandfathered",
+    "tests/whitelists repinned"
+  ],
+  "probe": {
+    "schema": "ai-cm/perplexity-registry-probe@1",
+    "at": "2026-12-12T07:09:33.368Z",
+    "allPassed": true,
+    "checks": {
+      "singleRegistration": true,
+      "idV2": true,
+      "matchesPerplexity": true,
+      "scriptsExactOrder": true,
+      "worldMain": true,
+      "runAtDocumentStart": true,
+      "allFramesFalse": true,
+      "qwenV5Intact": true,
+      "geminiV21Intact": true,
+      "deepseekV13Intact": true,
+      "aistudioV2Intact": true,
+      "claudeV2Intact": true
+    },
+    "perplexity": {
+      "id": "ai-cm-perplexity-intercept-v2",
+      "matches": ["https://perplexity.ai/*", "https://www.perplexity.ai/*"],
+      "scripts": ["utils/debug.js", "core/perplexity/intercept.js"],
+      "world": "MAIN",
+      "runAt": "document_start",
+      "allFrames": false
+    },
+    "candidates": ["ai-cm-perplexity-intercept-v2"],
+    "allIds": [
+      "ai-cm-pdf-bytes-v1",
+      "ai-cm-page-intercept",
+      "ai-cm-google-search-intercept",
+      "ai-cm-qwen-intercept-v5",
+      "ai-cm-gemini-intercept-v21",
+      "ai-cm-deepseek-intercept-v13",
+      "ai-cm-aistudio-intercept-v2",
+      "ai-cm-claude-intercept-v2",
+      "ai-cm-perplexity-intercept-v2"
+    ]
+  },
+  "result": "PASS",
+  "capturedAt": "2026-12-12"
+}

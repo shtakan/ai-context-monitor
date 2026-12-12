@@ -1037,6 +1037,12 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
     tryInit();
     setTimeout(function () { if (!isInitialized) tryInit(); }, 500);
     setTimeout(function () { if (!isInitialized) tryInit(); }, 1500);
+    // D6 (2026-12-12, Perplexity): гидрация треда может отрисовать сообщения позже
+    // 1.5 с — тогда все три попытки выше холостые, а observer инициализации не поднят
+    // (платформа без H23-re-emit) → бейдж остаётся пустым до следующего хода.
+    // Поднимаем observer (как на conversation-changed) и даём позднюю попытку.
+    if (typeof aiCmEnsureInitObserver === 'function') aiCmEnsureInitObserver();
+    setTimeout(function () { if (!isInitialized) tryInit(); }, 3000);
   }
 
   // v28: сохраняем полную ленту в chrome.storage.local для восстановления после F5/переоткрытия

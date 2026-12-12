@@ -16,12 +16,18 @@
 
 ### 10.1 — SSOT + wiring
 
+**Статус: PASS 2026-12-12.** Evidence: `docs/acceptance/2026-12-12-perplexity-registry/p0-registry.json`
+— SW-проба `allPassed: true`, id v2, 2 скрипта, v1 снят, остальные платформы целы.
+
 - `perplexity` добавлен в `core/platforms/registry.json` (2 скрипта, id v1 на тот момент).
 - Ручной блок регистрации удалён из `core/background.ts`.
 - `platform-registry.test.js` — дескриптор; R-пин `qwen-provider-wiring` сокращён до
   page + google-search.
 
 ### 10.2 — перенос кластера
+
+**Статус: PASS 2026-12-12** (commit `a6bc364`). Evidence — та же SW-проба:
+`scripts = ['utils/debug.js','core/perplexity/intercept.js']`, id v2.
 
 - `core/perplexity-intercept.ts` → `core/perplexity/intercept.ts`; импорты `../../utils/…`.
 - `entry: "core/perplexity/intercept.ts"` в registry; из `MAIN_INTERCEPTS` убран.
