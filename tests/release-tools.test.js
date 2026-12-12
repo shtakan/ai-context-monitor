@@ -16,6 +16,7 @@ const zlib = require('zlib');
 const ROOT = path.join(__dirname, '..');
 const BUMP = path.join(ROOT, 'tools', 'bump-version.mjs');
 const REPIN = path.join(ROOT, 'tools', 'repin-catch-whitelist.mjs');
+const REPIN_CONSOLE = path.join(ROOT, 'tools', 'repin-console-allow.mjs');
 const PACKAGE = path.join(ROOT, 'tools', 'package-chrome.mjs');
 
 /** Минимальный читатель ZIP (central directory) — тест не импортирует ESM-модуль. */
@@ -131,31 +132,50 @@ describe('P1-3: bump-version', () => {
 
 describe('P1-3: repin-catch-whitelist', () => {
   let root;
+
   function writeCatchFile(lines) {
     write(root, 'core/a.ts', lines.join('\n') + '\n');
   }
 
+  function writeV2() {
+    write(root, 'tests/fixtures/catch-whitelist.json', JSON.stringify({
+      schema: 'ai-cm/catch-whitelist@2',
+      totalEntries: 2,
+      groups: [{ file: 'core/a.ts', category: 'noop', keys: ['a#catch-empty#0', 'a#catch-empty#1'], reason: 'noop' }]
+    }, null, 2) + '\n');
+  }
+
   beforeEach(function () {
     root = makeTemp();
+    writeV2();
+    writeCatchFile(['function a() {', '  try { b(); } catch (e) { }', '  try { c(); } catch (e) { }', '}']);
+  });
+  afterEach(function () { cleanup(root); });
+
+  test('сдвиг строк не меняет ключи, повторный запуск идемпотентен', function () {
+    writeCatchFile(['', '', 'function a() {', '  try { b(); } catch (e) { }', '  try { c(); } catch (e) { }', '}']);
+    const first = runNode(REPIN, ['--root', root, '--json']);
+    expect(first.status).toBe(0);
+    let data = JSON.parse(read(root, 'tests/fixtures/catch-whitelist.json'));
+    expect(data.groups[0].keys).toEqual(['a#catch-empty#0', 'a#catch-empty#1']);
+    const second = runNode(REPIN, ['--root', root, '--json']);
+    expect(second.status).toBe(0);
+    data = JSON.parse(read(root, 'tests/fixtures/catch-whitelist.json'));
+    expect(data.groups[0].keys).toEqual(['a#catch-empty#0', 'a#catch-empty#1']);
+  });
+
+  test('v1 мигрирует в v2 по AST-ключам', function () {
     write(root, 'tests/fixtures/catch-whitelist.json', JSON.stringify({
       schema: 'ai-cm/catch-whitelist@1',
       totalEntries: 2,
       groups: [{ file: 'core/a.ts', category: 'noop', lines: [2, 3], reason: 'noop' }]
     }, null, 2) + '\n');
-    writeCatchFile(['function a() {', '  try { b(); } catch (e) { }', '  try { c(); } catch (e) { }', '}']);
-  });
-  afterEach(function () { cleanup(root); });
-
-  test('сдвиг строк переносится, повторный запуск идемпотентен', function () {
-    writeCatchFile(['', '', 'function a() {', '  try { b(); } catch (e) { }', '  try { c(); } catch (e) { }', '}']);
-    const first = runNode(REPIN, ['--root', root, '--json']);
-    expect(first.status).toBe(0);
-    let data = JSON.parse(read(root, 'tests/fixtures/catch-whitelist.json'));
-    expect(data.groups[0].lines).toEqual([4, 5]);
-    const second = runNode(REPIN, ['--root', root, '--json']);
-    expect(second.status).toBe(0);
-    data = JSON.parse(read(root, 'tests/fixtures/catch-whitelist.json'));
-    expect(data.groups[0].lines).toEqual([4, 5]);
+    const res = runNode(REPIN, ['--root', root, '--json']);
+    expect(res.status).toBe(0);
+    const data = JSON.parse(read(root, 'tests/fixtures/catch-whitelist.json'));
+    expect(data.schema).toBe('ai-cm/catch-whitelist@2');
+    expect(data.groups[0].keys).toEqual(['a#catch-empty#0', 'a#catch-empty#1']);
+    expect(data.groups[0].lines).toBeUndefined();
   });
 
   test('добавленный catch — exit 1, whitelist не переписан молча', function () {
@@ -166,12 +186,65 @@ describe('P1-3: repin-catch-whitelist', () => {
     expect(read(root, 'tests/fixtures/catch-whitelist.json')).toBe(before);
   });
 
-  test('--check не пишет, но сообщает о сдвиге', function () {
+  test('--check на сдвиге строк — exit 0, файл не изменён', function () {
     writeCatchFile(['', 'function a() {', '  try { b(); } catch (e) { }', '  try { c(); } catch (e) { }', '}']);
+    const before = read(root, 'tests/fixtures/catch-whitelist.json');
     const res = runNode(REPIN, ['--root', root, '--check', '--json']);
+    expect(res.status).toBe(0);
+    expect(read(root, 'tests/fixtures/catch-whitelist.json')).toBe(before);
+  });
+});
+
+describe('P1-3: repin-console-allow', () => {
+  let root;
+  const ALLOW = 'tests/fixtures/console-log-allow.json';
+
+  function writeConsoleFile(lines) {
+    write(root, 'core/a.ts', lines.join('\n') + '\n');
+  }
+
+  function writeV2() {
+    write(root, ALLOW, JSON.stringify({
+      schema: 'ai-cm/console-log-allow@2',
+      totalEntries: 1,
+      groups: [{ file: 'core/a.ts', category: 'test', keys: ['<top>#console.log#0'], reason: 'test' }]
+    }, null, 2) + '\n');
+  }
+
+  beforeEach(function () {
+    root = makeTemp();
+    writeV2();
+    writeConsoleFile(["console.log('x');"]);
+  });
+  afterEach(function () { cleanup(root); });
+
+  test('сдвиг строк не меняет ключ', function () {
+    writeConsoleFile(['', "console.log('x');"]);
+    const res = runNode(REPIN_CONSOLE, ['--root', root, '--gate', 'log', '--check', '--json']);
+    expect(res.status).toBe(0);
+    const data = JSON.parse(read(root, ALLOW));
+    expect(data.groups[0].keys).toEqual(['<top>#console.log#0']);
+  });
+
+  test('v1 мигрирует в v2 по AST-ключу', function () {
+    write(root, ALLOW, JSON.stringify({
+      schema: 'ai-cm/console-log-allow@1',
+      totalEntries: 1,
+      groups: [{ file: 'core/a.ts', category: 'test', lines: [1], reason: 'test' }]
+    }, null, 2) + '\n');
+    const res = runNode(REPIN_CONSOLE, ['--root', root, '--gate', 'log', '--json']);
+    expect(res.status).toBe(0);
+    const data = JSON.parse(read(root, ALLOW));
+    expect(data.schema).toBe('ai-cm/console-log-allow@2');
+    expect(data.groups[0].keys).toEqual(['<top>#console.log#0']);
+  });
+
+  test('новый console.log — exit 1, allowlist не переписан', function () {
+    writeConsoleFile(["console.log('x');", "console.log('y');"]);
+    const before = read(root, ALLOW);
+    const res = runNode(REPIN_CONSOLE, ['--root', root, '--gate', 'log', '--json']);
     expect(res.status).toBe(1);
-    const data = JSON.parse(read(root, 'tests/fixtures/catch-whitelist.json'));
-    expect(data.groups[0].lines).toEqual([2, 3]);
+    expect(read(root, ALLOW)).toBe(before);
   });
 });
 

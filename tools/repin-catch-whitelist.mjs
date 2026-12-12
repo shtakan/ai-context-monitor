@@ -1,19 +1,17 @@
 #!/usr/bin/env node
 /**
- * tools/repin-catch-whitelist.mjs — идемпотентный re-pin line-адресов
- * tests/fixtures/catch-whitelist.json.
+ * tools/repin-catch-whitelist.mjs — проверка/миграция whitelist молчаливых catch.
  *
- * Зачем: whitelist молчаливых catch пинится по `file:line`; любая вставка кода
- * выше сдвигает строки. Старый `_r1-repin-catch-whitelist.js` считал сдвиг по
- * `git diff` и при повторном запуске сдвигал уже сдвинутое. Этот инструмент не
- * зависит от git diff: он заново сканирует молчаливые catch и переносит
- * whitelist-строки по порядку.
+ * Architecture hardening, шаг 3: whitelist больше не пинится по `file:line`.
+ * Ключ сайта — `<scope>#catch-<kind>#<ordinal>` из tools/ast-sites.cjs, поэтому
+ * сдвиг строк не требует re-pin. Меняется конструкция (новый catch, переезд в
+ * другую функцию, смена empty↔noop) — ключ меняется, и гейт требует ревью.
  *
- * Контракт:
- *   - число молчаливых catch в файле совпало с числом pinned-строк → строки
- *     перенумеровываются (idempotent: повторный запуск ничего не меняет);
- *   - число не совпало (catch добавили/удалили) → exit 1 с перечнем файлов:
- *     такой случай требует ручного разбора, а не молчаливой подгонки.
+ * Схемы:
+ *   @1 — историческая, groups[].lines[]; при первом запуске автоматически
+ *        мигрирует в @2 по AST-ключу каждой строки;
+ *   @2 — groups[].keys[]; проверяется без записи (семантический drift нельзя
+ *        «починить» автоматически, не потеряв reason).
  *
  * Запуск:
  *   node tools/repin-catch-whitelist.mjs [--root <dir>] [--check] [--json]
@@ -23,102 +21,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import astSites from './ast-sites.cjs';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCAN_DIRS = ['core', 'utils', 'adapters'];
 const WHITELIST_REL = 'tests/fixtures/catch-whitelist.json';
-
-// ===== лексер (тот же, что tests/catch-hygiene.test.js) =====================
-const LIT = '\u00A7';
-
-function regexAllowed(prevSig) {
-  if (!prevSig) return true;
-  return '(,=:[!&|?{};+-*%~^<>'.indexOf(prevSig) !== -1;
-}
-
-/** Комментарии → пробелы; строки/регекспы/шаблоны → LIT. Длины и \n сохраняются. */
-function maskNonCode(src) {
-  const out = src.split('');
-  const n = src.length;
-  function blank(from, to, ch) {
-    for (let k = from; k < to && k < n; k++) {
-      if (out[k] !== '\n' && out[k] !== '\r') out[k] = ch;
-    }
-  }
-  function scanTemplate(from) {
-    let j = from;
-    while (j < n) {
-      const d = src[j];
-      if (d === '\\') { j += 2; continue; }
-      if (d === '`') return { end: j + 1, substStart: -1 };
-      if (d === '$' && src[j + 1] === '{') return { end: -1, substStart: j + 2 };
-      j++;
-    }
-    return { end: n, substStart: -1 };
-  }
-  const braceStack = [];
-  let i = 0;
-  let prevSig = '';
-  while (i < n) {
-    const c = src[i];
-    if (c === '/' && src[i + 1] === '/') {
-      let j = i; while (j < n && src[j] !== '\n') j++;
-      blank(i, j, ' '); i = j; continue;
-    }
-    if (c === '/' && src[i + 1] === '*') {
-      let j = i + 2;
-      while (j < n && !(src[j] === '*' && src[j + 1] === '/')) j++;
-      j = Math.min(n, j + 2); blank(i, j, ' '); i = j; continue;
-    }
-    if (c === '/' && regexAllowed(prevSig)) {
-      let j = i + 1, inClass = false, closed = false;
-      while (j < n) {
-        const d = src[j];
-        if (d === '\\') { j += 2; continue; }
-        if (d === '\n') break;
-        if (d === '[') inClass = true;
-        else if (d === ']') inClass = false;
-        else if (d === '/' && !inClass) { closed = true; break; }
-        j++;
-      }
-      if (closed) {
-        j++;
-        while (j < n && /[a-z]/i.test(src[j])) j++;
-        blank(i, j, LIT); i = j; prevSig = ')'; continue;
-      }
-    }
-    if (c === "'" || c === '"') {
-      const quote = c; let j = i + 1;
-      while (j < n) {
-        if (src[j] === '\\') { j += 2; continue; }
-        if (src[j] === quote) { j++; break; }
-        if (src[j] === '\n') break;
-        j++;
-      }
-      blank(i, j, LIT); i = j; prevSig = quote; continue;
-    }
-    if (c === '`') {
-      const r = scanTemplate(i + 1);
-      if (r.substStart > 0) { blank(i, r.substStart, LIT); braceStack.push(0); i = r.substStart; prevSig = '{'; continue; }
-      blank(i, r.end, LIT); i = r.end; prevSig = '`'; continue;
-    }
-    if (c === '}' && braceStack.length) {
-      const top = braceStack.length - 1;
-      if (braceStack[top] === 0) {
-        braceStack.pop();
-        const r = scanTemplate(i + 1);
-        if (r.substStart > 0) { blank(i, r.substStart, LIT); braceStack.push(0); i = r.substStart; prevSig = '{'; continue; }
-        blank(i, r.end, LIT); i = r.end; prevSig = '`'; continue;
-      }
-      braceStack[top]--;
-    } else if (c === '{' && braceStack.length) {
-      braceStack[braceStack.length - 1]++;
-    }
-    if (!/\s/.test(c)) prevSig = c;
-    i++;
-  }
-  return out.join('');
-}
+const SCHEMA_V1 = 'ai-cm/catch-whitelist@1';
+const SCHEMA_V2 = 'ai-cm/catch-whitelist@2';
 
 function listJsFiles(dir, exts) {
   const allowed = exts || ['.js'];
@@ -139,119 +48,122 @@ function extsForDir(d) {
   return base === 'adapters' || base === 'core' ? ['.js', '.ts'] : ['.js'];
 }
 
-function findCatches(masked) {
-  const out = [];
-  const re = /\bcatch\b/g;
-  let m;
-  while ((m = re.exec(masked)) !== null) {
-    let i = m.index + 5;
-    while (i < masked.length && /\s/.test(masked[i])) i++;
-    if (masked[i] === '(') {
-      let depth = 0;
-      while (i < masked.length) {
-        if (masked[i] === '(') depth++;
-        else if (masked[i] === ')') { depth--; if (depth === 0) { i++; break; } }
-        i++;
-      }
-    }
-    while (i < masked.length && /\s/.test(masked[i])) i++;
-    if (masked[i] !== '{') continue;
-    const bodyStart = i + 1;
-    let depth = 1, j = bodyStart;
-    while (j < masked.length && depth > 0) {
-      const ch = masked[j];
-      if (ch === '{') depth++;
-      else if (ch === '}') { depth--; if (depth === 0) break; }
-      j++;
-    }
-    const line = masked.slice(0, m.index).split('\n').length;
-    out.push({ line, body: masked.slice(bodyStart, j) });
-  }
-  return out;
-}
-
-const NOOP_RE = /^(void\s+0|return|continue|break)\s*;?$/;
-
-function isSilent(body) {
-  const t = body.trim();
-  return t === '' || NOOP_RE.test(t);
-}
-
-/** Молчаливые catch одного исходника. */
-function scanSource(raw) {
-  const out = [];
-  for (const c of findCatches(maskNonCode(raw))) {
-    if (isSilent(c.body)) out.push(c.line);
-  }
-  return out;
-}
-
-/** Молчаливые catch дерева: file → [lines] (отсортированы). */
+/** Молчаливые catch дерева: file → [{ line, key, kind }]. */
 export function scanSilentCatches(root, dirs) {
   const found = new Map();
   for (const d of (dirs || SCAN_DIRS)) {
     for (const f of listJsFiles(path.join(root, d), extsForDir(d))) {
       const rel = path.relative(root, f).split(path.sep).join('/');
-      const lines = scanSource(fs.readFileSync(f, 'utf8'));
-      if (lines.length) found.set(rel, lines.sort((a, b) => a - b));
+      const sites = astSites.scanCatchSites(fs.readFileSync(f, 'utf8'), rel);
+      if (sites.length) found.set(rel, sites);
     }
   }
   return found;
 }
 
+function keyOf(file, key) {
+  return file + '#' + key;
+}
+
+function migrateV1(data, found, result) {
+  let total = 0;
+  for (const g of data.groups) {
+    if (!Array.isArray(g.lines)) {
+      result.errors.push(WHITELIST_REL + ': ' + g.file + ': нет lines[] для миграции @1 → @2');
+      continue;
+    }
+    const sites = found.get(g.file) || [];
+    const keys = [];
+    for (const line of g.lines) {
+      const atLine = sites.filter((s) => s.line === line);
+      if (!atLine.length) {
+        result.errors.push(g.file + ':' + line + ': нет молчаливого catch в AST');
+        continue;
+      }
+      for (const s of atLine) {
+        if (keys.indexOf(s.key) === -1) keys.push(s.key);
+      }
+    }
+    delete g.lines;
+    g.keys = keys;
+    total += keys.length;
+  }
+  data.schema = SCHEMA_V2;
+  data.totalEntries = total;
+  result.changed = true;
+  result.migrated = true;
+  result.entries = total;
+}
+
+function verifyV2(data, found, result) {
+  const declared = new Map();
+  for (const g of data.groups) {
+    if (!Array.isArray(g.keys) || g.keys.length === 0) {
+      result.errors.push(WHITELIST_REL + ': ' + g.file + ': пустой keys[]');
+      continue;
+    }
+    if (typeof g.reason !== 'string' || !g.reason.trim()) {
+      result.errors.push(WHITELIST_REL + ': ' + g.file + ': пустой reason');
+    }
+    for (const key of g.keys) {
+      const full = keyOf(g.file, key);
+      if (declared.has(full)) result.errors.push(full + ': дубликат ключа');
+      else declared.set(full, g.reason);
+      result.entries += 1;
+    }
+  }
+  if (typeof data.totalEntries === 'number' && data.totalEntries !== result.entries) {
+    result.errors.push('totalEntries=' + data.totalEntries + ' != ' + result.entries);
+  }
+  const foundKeys = new Set();
+  for (const [file, sites] of found) {
+    for (const s of sites) foundKeys.add(keyOf(file, s.key));
+  }
+  for (const key of foundKeys) {
+    if (!declared.has(key)) result.errors.push(key + ': молчаливый catch вне whitelist');
+  }
+  for (const key of declared.keys()) {
+    if (!foundKeys.has(key)) result.errors.push(key + ': мёртвая запись whitelist');
+  }
+}
+
 /**
- * Re-pin whitelist.
- * @returns {{changed: boolean, errors: string[], files: number, entries: number}}
+ * Проверить/мигрировать whitelist.
+ * @returns {{changed: boolean, migrated: boolean, errors: string[], files: number, entries: number}}
  */
 export function repin(root, options) {
   const opts = options || {};
   const whitelistPath = path.join(root, WHITELIST_REL);
-  const result = { changed: false, errors: [], files: 0, entries: 0 };
+  const result = { changed: false, migrated: false, errors: [], files: 0, entries: 0 };
   if (!fs.existsSync(whitelistPath)) {
     result.errors.push(WHITELIST_REL + ': файл не найден');
     return result;
   }
-  const data = JSON.parse(fs.readFileSync(whitelistPath, 'utf8'));
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(whitelistPath, 'utf8'));
+  } catch (e) {
+    result.errors.push(WHITELIST_REL + ': invalid JSON: ' + (e && e.message || e));
+    return result;
+  }
   if (!Array.isArray(data.groups)) {
     result.errors.push(WHITELIST_REL + ': нет groups[]');
     return result;
   }
   const found = scanSilentCatches(root);
-  const pinnedByFile = new Map();
-  for (const g of data.groups) {
-    if (!pinnedByFile.has(g.file)) pinnedByFile.set(g.file, []);
-    for (const line of g.lines || []) pinnedByFile.get(g.file).push(line);
+  result.files = found.size;
+  for (const sites of found.values()) result.entries += sites.length;
+
+  if (data.schema === SCHEMA_V1) {
+    migrateV1(data, found, result);
+  } else if (data.schema === SCHEMA_V2) {
+    result.entries = 0;
+    verifyV2(data, found, result);
+  } else {
+    result.errors.push(WHITELIST_REL + ': неизвестная схема: ' + data.schema);
   }
-  // Файлы со сканированными catch, которых нет в whitelist, — новая регрессия.
-  for (const file of found.keys()) {
-    if (!pinnedByFile.has(file)) result.errors.push(file + ': молчаливые catch вне whitelist');
-  }
-  const mapping = new Map();
-  for (const [file, pinned] of pinnedByFile) {
-    const scanned = found.get(file) || [];
-    if (pinned.length !== scanned.length) {
-      result.errors.push(file + ': pinned ' + pinned.length + ', scanned ' + scanned.length +
-        ' — добавлен/удалён catch, нужен ручной разбор');
-      continue;
-    }
-    const oldSorted = pinned.slice().sort((a, b) => a - b);
-    mapping.set(file, new Map(oldSorted.map((line, i) => [line, scanned[i]])));
-    result.files += 1;
-    result.entries += scanned.length;
-  }
-  if (result.errors.length) return result;
-  // Переносим: каждая группа сохраняет свой состав, меняются только номера.
-  for (const g of data.groups) {
-    const map = mapping.get(g.file);
-    if (!map) continue;
-    const next = (g.lines || []).map((line) => {
-      if (!map.has(line)) throw new Error(WHITELIST_REL + ': строка ' + line + ' отсутствует в маппинге ' + g.file);
-      return map.get(line);
-    }).sort((a, b) => a - b);
-    if (next.join(',') !== (g.lines || []).join(',')) result.changed = true;
-    g.lines = next;
-  }
-  if (!opts.check && result.changed) {
+
+  if (!opts.check && result.migrated && result.errors.length === 0) {
     fs.writeFileSync(whitelistPath, JSON.stringify(data, null, 2) + '\n', 'utf8');
   }
   return result;
@@ -280,7 +192,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       console.error('repin-catch-whitelist: ' + result.errors.length + ' problem(s)');
       for (const e of result.errors) console.error('  ' + e);
     } else {
-      console.log('repin-catch-whitelist: ' + (result.changed ? 'repinned' : 'OK (no changes)') +
+      console.log('repin-catch-whitelist: ' + (result.migrated ? 'migrated @1 → @2' : 'OK (no changes)') +
         ' — files=' + result.files + ' entries=' + result.entries);
     }
     process.exitCode = result.errors.length || (args.check && result.changed) ? 1 : 0;

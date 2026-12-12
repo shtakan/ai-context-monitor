@@ -1,5 +1,5 @@
 {
-  "schema": "ai-cm/console-allow@1",
+  "schema": "ai-cm/console-allow@2",
   "generatedFrom": "45566f6e849e4a89cce40d52bbc14b4cea628222",
   "scope": [
     "core",
@@ -12,56 +12,56 @@
     {
       "file": "utils/debug.ts",
       "category": "logger-definition",
-      "lines": [
-        62,
-        69
-      ],
-      "reason": "debugLog: computed-доступ (console[level] || console.log).apply — единственная точка вывода канала A; 'warn'/'error' печатаются всегда по контракту (utils/debug.js:61-64), 'log'/'info'/'debug' — под флагом DEBUG. Замена на console.warn сломала бы канал A."
+      "reason": "debugLog: computed-доступ (console[level] || console.log).apply — единственная точка вывода канала A; 'warn'/'error' печатаются всегда по контракту (utils/debug.js:61-64), 'log'/'info'/'debug' — под флагом DEBUG. Замена на console.warn сломала бы канал A.",
+      "keys": [
+        "debugLog#console.computed#0",
+        "debugLog#console.computed#1"
+      ]
     },
     {
       "file": "core/background.ts",
       "category": "a-class-critical",
-      "lines": [
-        145
-      ],
-      "reason": "v2.0.37 fix B: PDF self-check failure must stay visible in the SW console (no diag ring on this path). One shared warn site covers register / executeScript / not-ready reasons."
+      "reason": "v2.0.37 fix B: PDF self-check failure must stay visible in the SW console (no diag ring on this path). One shared warn site covers register / executeScript / not-ready reasons.",
+      "keys": [
+        "pdfSelfCheckWarn#console.warn#0"
+      ]
     },
     {
       "file": "core/background.ts",
       "category": "a-class-critical",
-      "lines": [
-        322
-      ],
-      "reason": "A-class: registerContentScripts failure is critical; not migrated"
+      "reason": "A-class: registerContentScripts failure is critical; not migrated",
+      "keys": [
+        "ensureInterceptor#console.warn#0"
+      ]
     },
     {
       "file": "core/aistudio/intercept.ts",
       "category": "triage-diagnostic",
-      "lines": [
-        582
-      ],
-      "reason": "v2.0.34: промах парсера истории AI Studio — единственный внешне невидимый отказ (события нет). План триажа требует ОДИН компактный console.warn на форму тела (reason/rootLen/root13/arrays, без текста) независимо от гейта aiCmDebug: под гейтом уже печатается aistudio-history-empty, поэтому aiCmDiagWarn не дал бы нового сигнала. Дедуп по отпечатку формы (lastSnapshotWarnSig), вызов защищён try/catch."
+      "reason": "v2.0.34: промах парсера истории AI Studio — единственный внешне невидимый отказ (события нет). План триажа требует ОДИН компактный console.warn на форму тела (reason/rootLen/root13/arrays, без текста) независимо от гейта aiCmDebug: под гейтом уже печатается aistudio-history-empty, поэтому aiCmDiagWarn не дал бы нового сигнала. Дедуп по отпечатку формы (lastSnapshotWarnSig), вызов защищён try/catch.",
+      "keys": [
+        "warnSnapshotMiss#console.warn#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-diag.js",
       "category": "diag-zone-deferred",
-      "lines": [
-        626,
-        629,
-        712,
-        820,
-        869,
-        873
-      ],
-      "reason": "diag-zone: migration deferred per §4.3.6 plan (3 funcs without internal gate + 2 inverse)"
+      "reason": "diag-zone: migration deferred per §4.3.6 plan (3 funcs without internal gate + 2 inverse)",
+      "keys": [
+        "__bind/dumpHistorySnapshot#console.warn#0",
+        "__bind/dumpHistorySnapshot#console.warn#1",
+        "__bind/diagChunkRecord#console.warn#0",
+        "__bind/diagDumpRings#console.warn#0",
+        "__bind/diagExportHook#console.warn#0",
+        "__bind/diagExportHook#console.warn#1"
+      ]
     },
     {
       "file": "core/pdf-bytes.ts",
       "category": "main-world-logger",
-      "lines": [
-        62
-      ],
-      "reason": "MAIN-мир страницы: core/pdf-bytes.ts грузится как content script с world:\"MAIN\", где нет ни debugLog (SW/isolated), ни aiCmDiagWarn — каналы A/B недоступны по определению. Единственный сайт warn — локальный шим aiCmPdfWarn для ошибок хелпера (загрузка байтов, postMessage) при недоступном pdf.js; гейтить нечем, ring-буфера в мире страницы нет."
+      "reason": "MAIN-мир страницы: core/pdf-bytes.ts грузится как content script с world:\"MAIN\", где нет ни debugLog (SW/isolated), ни aiCmDiagWarn — каналы A/B недоступны по определению. Единственный сайт warn — локальный шим aiCmPdfWarn для ошибок хелпера (загрузка байтов, postMessage) при недоступном pdf.js; гейтить нечем, ring-буфера в мире страницы нет.",
+      "keys": [
+        "aiCmPdfWarn#console.warn#0"
+      ]
     }
   ]
 }

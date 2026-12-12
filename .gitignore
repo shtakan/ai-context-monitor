@@ -68,6 +68,9 @@ tools/*
 !tools/gen-platform-registry.mjs
 # Architecture hardening, шаг 1: генератор manifest.json из registry (matches/hosts).
 !tools/gen-manifest.mjs
+# Architecture hardening, шаг 3: AST-якоря для source-гейтов (catch/console).
+!tools/ast-sites.cjs
+!tools/repin-console-allow.mjs
 # Clean core, фаза 4: R&D-замер Qwen snapshot (audit-документ).
 !tools/qwen-snapshot-spike.mjs
 # Clean core, фаза 5: page/SW probes Qwen pilot smoke (чек-лист).

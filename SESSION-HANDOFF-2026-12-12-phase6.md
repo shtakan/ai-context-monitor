@@ -57,7 +57,7 @@ npm run build:prod; npm run check:size
 npm run gen:check
 ```
 
-Текущие цифры: Jest **346 suites / 5171 passed / 7 skipped**; tsc 0 (3 варианта);
+Текущие цифры: Jest **346 suites / 5177 passed / 7 skipped**; tsc 0 (3 варианта);
 eslint 0; arch 8 правил / 260 файлов / 0; size content **409 666 / 412 000**
 (headroom 2334), background 62 224 / 63 000 (headroom 776), options 73 994 / 76 000.
 
@@ -66,19 +66,21 @@ eslint 0; arch 8 правил / 260 файлов / 0; size content **409 666 / 4
 API check-runs без токена быстро упирается в rate limit — fallback — HTML-страница
 `https://github.com/shtakan/ai-context-monitor/actions`.
 
-## Следующая задача (roadmap №3)
+## Следующая задача (roadmap №4–5)
 
-Шаги №1–2 выполнены 2026-12-12:
+Шаги №1–3 выполнены 2026-12-12:
 - `tools/gen-manifest.mjs` выводит `host_permissions` и
   `content_scripts[0].matches` из registry, `gen:check` ловит drift
   (`docs/decisions/2026-12-manifest-from-registry.md`);
 - `core/platforms/reconcile.ts` идемпотентно сверяет регистрации, изменение
   `js[]`/`matches` перерегистрирует платформу на месте, старые id снимаются
-  автоматически (`docs/decisions/2026-12-platform-registration-reconciliation.md`).
+  автоматически (`docs/decisions/2026-12-platform-registration-reconciliation.md`);
+- catch/console whitelists — AST-ключи `<scope>#<kind>#<ordinal>`, сдвиг строк
+  больше не требует re-pin (`docs/decisions/2026-12-ast-source-gates.md`).
 
-Следующий шаг — **AST-гейты вместо line-пинов (№3)**: правки перестают двигать
-whitelists; проверки привязаны к конструкциям, а не строкам. Критерии и порядок —
-в `docs/decisions/2026-12-architecture-hardening-roadmap.md`.
+Дальше — **R&D-волны №4–5** (content ESM / lazy-платформы): только с замерами и
+правом на no-go. Критерии и порядок — в
+`docs/decisions/2026-12-architecture-hardening-roadmap.md`.
 
 ## Рабочие заметки по среде
 
@@ -90,8 +92,10 @@ whitelists; проверки привязаны к конструкциям, а 
   Всегда проверять, что активна синтетическая вкладка.
 - `bsk debug start/requests/request --part response` — сетевые доказательства
   без DevTools (использовано для Perplexity).
-- Line-based whitelists: после правок `core/background.ts`/`content.ts` запускать
-  `node tools/repin-catch-whitelist.mjs` и обновлять `console-log-allow` вручную.
+- Catch/console whitelists — AST-ключи: сдвиг строк их больше не двигает.
+  Проверка: `node tools/repin-catch-whitelist.mjs --check` и
+  `node tools/repin-console-allow.mjs --check`. Семантический drift (новый сайт,
+  переезд в другую функцию) по-прежнему требует ручного ревью.
 - `diagnostics`: `aiCmDebugLogs` включается через SW:
   `chrome.storage.local.set({aiCmDebugLogs:true})`.
 

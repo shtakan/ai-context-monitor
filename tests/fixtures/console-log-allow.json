@@ -1,5 +1,5 @@
 {
-  "schema": "ai-cm/console-log-allow@1",
+  "schema": "ai-cm/console-log-allow@2",
   "scope": [
     "core (кроме MAIN-мира)",
     "adapters",
@@ -14,186 +14,186 @@
     {
       "file": "utils/debug.ts",
       "category": "logger-definition",
-      "lines": [
-        62,
-        69,
-        183,
-        299,
-        341
-      ],
-      "reason": "Единственный легальный владелец console.*: computed console[level]/console[key] — канал A (warn/error всегда, log/info/debug под DEBUG); aiCmDiagLine/aiCmDiagWarn печатают только после проверки aiCmDiagOn()."
+      "reason": "Единственный легальный владелец console.*: computed console[level]/console[key] — канал A (warn/error всегда, log/info/debug под DEBUG); aiCmDiagLine/aiCmDiagWarn печатают только после проверки aiCmDiagOn().",
+      "keys": [
+        "debugLog#console.computed#0",
+        "debugLog#console.computed#1",
+        "aiCmDiagLine#console.log#0",
+        "aiCmDiagWarn#console.log#0",
+        "aiCmPageLog#console.log#0"
+      ]
     },
     {
       "file": "core/background.ts",
       "category": "harness-kept",
-      "lines": [
-        160
-      ],
-      "reason": "PDF-самопроверка (фикс 27d5efa): изолированная песочница SW без debugLog; строка регистрации хелпера остаётся единственным сигналом, что MAIN-хелпер доехал."
+      "reason": "PDF-самопроверка (фикс 27d5efa): изолированная песочница SW без debugLog; строка регистрации хелпера остаётся единственным сигналом, что MAIN-хелпер доехал.",
+      "keys": [
+        "ensurePdfHelper#console.log#0"
+      ]
     },
     {
       "file": "core/content.ts",
       "category": "always-visible",
-      "lines": [
-        75,
-        1016,
-        2399
-      ],
-      "reason": "Контракт utils/debug.ts: версия расширения (75), «база полной истории» (1000) и событие скачивания byok-дампа (2374) — логи экспорта/инициализации, видны всегда."
+      "reason": "Контракт utils/debug.ts: версия расширения (75), «база полной истории» (1000) и событие скачивания byok-дампа (2374) — логи экспорта/инициализации, видны всегда.",
+      "keys": [
+        "<top>#console.log#0",
+        "<top>#console.log#1",
+        "<top>#console.log#2"
+      ]
     },
     {
       "file": "core/content-byok.ts",
       "category": "always-visible",
-      "lines": [
-        147
-      ],
-      "reason": "«[byok] настройки загружены» — осознанно всегда видимый сигнал о состоянии BYOK (комментарий export-manager.ts:1042 ссылается на него как на эталон), нужен для диагностики без «Подробных логов»."
+      "reason": "«[byok] настройки загружены» — осознанно всегда видимый сигнал о состоянии BYOK (комментарий export-manager.ts:1042 ссылается на него как на эталон), нужен для диагностики без «Подробных логов».",
+      "keys": [
+        "loadByokSettings#console.log#0"
+      ]
     },
     {
       "file": "adapters/google-search-adapter.ts",
       "category": "always-visible",
-      "lines": [
-        107
-      ],
-      "reason": "Инициализация адаптера — контракт utils/debug.ts («инициализация адаптеров» остаётся console.log напрямую)."
+      "reason": "Инициализация адаптера — контракт utils/debug.ts («инициализация адаптеров» остаётся console.log напрямую).",
+      "keys": [
+        "GoogleSearchAdapter/constructor#console.log#0"
+      ]
     },
     {
       "file": "adapters/qwen-adapter.ts",
       "category": "gated-printer",
-      "lines": [
-        649,
-        875
-      ],
-      "reason": "649 — node-diag под `if (diagOn)` (aiCmDebug), печатает только форму узлов и 60-символьные превью; 875 — aiCmPerfEnd, вызывается только при t0 !== 0, т.е. под гейтом sessionStorage.aiCmPerf."
+      "reason": "649 — node-diag под `if (diagOn)` (aiCmDebug), печатает только форму узлов и 60-символьные превью; 875 — aiCmPerfEnd, вызывается только при t0 !== 0, т.е. под гейтом sessionStorage.aiCmPerf.",
+      "keys": [
+        "QwenAdapter/extractMessages#console.log#0",
+        "aiCmPerfEnd#console.log#0"
+      ]
     },
     {
       "file": "core/export-manager.ts",
       "category": "always-visible",
-      "lines": [
-        76,
-        1045
-      ],
-      "reason": "76 — sanitize skip, лог экспортного конвейера; 1045 — потеря флага автоэкспорта (M-13c): осознанно всегда видимая строка, антиспам одна на эпизод."
+      "reason": "76 — sanitize skip, лог экспортного конвейера; 1045 — потеря флага автоэкспорта (M-13c): осознанно всегда видимая строка, антиспам одна на эпизод.",
+      "keys": [
+        "aiCmLogSanitizeSkip#console.log#0",
+        "loadAutoExportSettings#console.log#0"
+      ]
     },
     {
       "file": "options/options.ts",
       "category": "gated-printer",
-      "lines": [
-        46,
-        287,
-        828
-      ],
-      "reason": "46 — «Настройки загружены» (инициализация страницы); 287 — миграция byok-ключа; 828 — локальный aiCmPopupDiagLine, который сам возвращает false без гейта aiCmDebug. В options-бандл utils/debug.ts не входит (бюджет размера), поэтому console здесь — единственный канал."
+      "reason": "46 — «Настройки загружены» (инициализация страницы); 287 — миграция byok-ключа; 828 — локальный aiCmPopupDiagLine, который сам возвращает false без гейта aiCmDebug. В options-бандл utils/debug.ts не входит (бюджет размера), поэтому console здесь — единственный канал.",
+      "keys": [
+        "<top>#console.log#0",
+        "aiCmLoadByokKey/onSession#console.log#0",
+        "aiCmPopupDiagLine#console.log#0"
+      ]
     },
     {
       "file": "print/print.ts",
       "category": "gated-printer",
-      "lines": [
-        249,
-        277
-      ],
-      "reason": "249 — printDiag, вызывается только после printDiagOn(); 277 — «duplicate print suppressed», лог экспортного конвейера (печать)."
+      "reason": "249 — printDiag, вызывается только после printDiagOn(); 277 — «duplicate print suppressed», лог экспортного конвейера (печать).",
+      "keys": [
+        "printDiag#console.log#0",
+        "triggerPrint#console.log#0"
+      ]
     },
     {
       "file": "utils/export-text-builders.ts",
       "category": "always-visible",
-      "lines": [
-        306,
-        823,
-        901
-      ],
-      "reason": "Логи экспорта (txt-roles, download trigger, download-blocked) — по контракту utils/debug.ts остаются видимыми всегда."
+      "reason": "Логи экспорта (txt-roles, download trigger, download-blocked) — по контракту utils/debug.ts остаются видимыми всегда.",
+      "keys": [
+        "diagTxtRoleStructure#console.log#0",
+        "diagDownload#console.log#0",
+        "diagDownloadBlocked#console.log#0"
+      ]
     },
     {
       "file": "core/aistudio/intercept.ts",
       "category": "gated-printer",
-      "lines": [
-        264,
-        804,
-        1008,
-        1254
-      ],
-      "reason": "264 — принтер diagLine после проверки aiCmDiagOn/gateOn; 804/1008 — под if (verbose) (настройка AI Studio); 1254 — локальный фолбэк aiCmAsLog в песочницах тестов."
+      "reason": "264 — принтер diagLine после проверки aiCmDiagOn/gateOn; 804/1008 — под if (verbose) (настройка AI Studio); 1254 — локальный фолбэк aiCmAsLog в песочницах тестов.",
+      "keys": [
+        "diagLine#console.log#0",
+        "announceModel#console.log#0",
+        "handleResponse#console.log#0",
+        "aiCmAsLog#console.log#0"
+      ]
     },
     {
       "file": "core/claude/intercept.ts",
       "category": "gated-printer",
-      "lines": [
-        26,
-        2000
-      ],
-      "reason": "26 — traceLog под window.__aiCmDebugLogs; 2000 — локальный фолбэк aiCmClaudeLog в песочницах тестов."
+      "reason": "26 — traceLog под window.__aiCmDebugLogs; 2000 — локальный фолбэк aiCmClaudeLog в песочницах тестов.",
+      "keys": [
+        "traceLog#console.info#0",
+        "aiCmClaudeLog#console.log#0"
+      ]
     },
     {
       "file": "core/google-search/intercept.ts",
       "category": "test-fallback",
-      "lines": [
-        2421
-      ],
-      "reason": "Локальный фолбэк aiCmGsaLog: aiCmPageLog отсутствует только в песочницах тестов (в MAIN utils/debug.js грузится первым)."
+      "reason": "Локальный фолбэк aiCmGsaLog: aiCmPageLog отсутствует только в песочницах тестов (в MAIN utils/debug.js грузится первым).",
+      "keys": [
+        "aiCmGsaLog#console.log#0"
+      ]
     },
     {
       "file": "core/page-intercept.ts",
       "category": "test-fallback",
-      "lines": [
-        778
-      ],
-      "reason": "Локальный фолбэк aiCmPageIntLog: aiCmPageLog отсутствует только в песочницах тестов."
+      "reason": "Локальный фолбэк aiCmPageIntLog: aiCmPageLog отсутствует только в песочницах тестов.",
+      "keys": [
+        "aiCmPageIntLog#console.log#0"
+      ]
     },
     {
       "file": "core/perplexity/intercept.ts",
       "category": "test-fallback",
-      "lines": [
-        606
-      ],
-      "reason": "Локальный фолбэк aiCmPplxLog: aiCmPageLog отсутствует только в песочницах тестов."
+      "reason": "Локальный фолбэк aiCmPplxLog: aiCmPageLog отсутствует только в песочницах тестов.",
+      "keys": [
+        "aiCmPplxLog#console.log#0"
+      ]
     },
     {
       "file": "core/qwen/intercept.ts",
       "category": "gated-printer",
-      "lines": [
-        144,
-        2439
-      ],
-      "reason": "144 — fallback-принтер printDiag, вызывается только из gated-путей (aiCmDiagLine отсутствует в песочницах); 2402 — локальный фолбэк aiCmQwenPrintLog."
+      "reason": "144 — fallback-принтер printDiag, вызывается только из gated-путей (aiCmDiagLine отсутствует в песочницах); 2402 — локальный фолбэк aiCmQwenPrintLog.",
+      "keys": [
+        "printDiag#console.log#0",
+        "aiCmQwenPrintLog#console.log#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-diag.js",
       "category": "diag-zone",
-      "lines": [
-        311,
-        431,
-        450,
-        624,
-        655,
-        762,
-        784,
-        819,
-        835,
-        848,
-        858,
-        870,
-        879,
-        892,
-        907
-      ],
-      "reason": "Диагностическая зона O-18/O-26: все вызовы под diagOn()/isDebugEnabled(); 892/907 — осознанные сообщения «флаг выключен» при ручном вызове debug-хука."
+      "reason": "Диагностическая зона O-18/O-26: все вызовы под diagOn()/isDebugEnabled(); 892/907 — осознанные сообщения «флаг выключен» при ручном вызове debug-хука.",
+      "keys": [
+        "diagLiveTurnRecord#console.log#0",
+        "__bind/dumpTurnUsageAtHistoryLoad#console.log#0",
+        "__bind/dumpTurnUsageAtHistoryLoad#console.log#1",
+        "__bind/dumpHistorySnapshot#console.log#0",
+        "__bind/diagMark#console.log#0",
+        "__bind/diagHistRecord#console.log#0",
+        "__bind/diagSnapshotNetTurns#console.log#0",
+        "__bind/diagDumpRings#console.log#0",
+        "__bind/diagExportHook#console.log#0",
+        "__bind/diagExportHook#console.log#1",
+        "__bind/diagExportHook#console.log#2",
+        "__bind/diagExportHook#console.log#3",
+        "__bind/diagResetForConv#console.log#0",
+        "__bind#console.log#0",
+        "__bind#console.log#1"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-emit.js",
       "category": "gated-printer",
-      "lines": [
-        184
-      ],
-      "reason": "Ветка под isDebugEnabled(): unknown-роль логируется только при включённой диагностике."
+      "reason": "Ветка под isDebugEnabled(): unknown-роль логируется только при включённой диагностике.",
+      "keys": [
+        "__bind/emitBaseSnapshot#console.log#0"
+      ]
     },
     {
       "file": "utils/gemini-batchexecute-parser.ts",
       "category": "always-visible",
-      "lines": [
-        99
-      ],
-      "reason": "Чистый модуль без debugLog; guard-нутый console.log срабатывает только при реальном провале JSON.parse сегмента — это видимый сигнал ошибки, не спам."
+      "reason": "Чистый модуль без debugLog; guard-нутый console.log срабатывает только при реальном провале JSON.parse сегмента — это видимый сигнал ошибки, не спам.",
+      "keys": [
+        "logSegmentParseFail#console.log#0"
+      ]
     }
   ]
 }

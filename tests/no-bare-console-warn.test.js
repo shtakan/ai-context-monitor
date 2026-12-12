@@ -27,13 +27,15 @@
 const fs = require('fs');
 const path = require('path');
 
+const astSites = require('../tools/ast-sites.cjs');
+
 const ROOT = path.join(__dirname, '..');
 const SCAN_DIRS = ['core', 'adapters'];
 // Модуль-обёртка: в SCAN_DIRS не входит, но сканируется явно (plan §7.1а) — записи
 // allow-list для utils/debug.ts должны указывать на живые сайты, а не висеть мёртвыми.
 const EXTRA_SCANNED_FILES = ['utils/debug.ts'];
 const ALLOW_PATH = path.join(ROOT, 'tests', 'fixtures', 'console-allow.json');
-const ALLOW_SCHEMA = 'ai-cm/console-allow@1';
+const ALLOW_SCHEMA = 'ai-cm/console-allow@2';
 const HINT = 'either migrate to aiCmDiagWarn or add to tests/fixtures/console-allow.json with reason';
 
 function toRel(p) {
@@ -54,191 +56,21 @@ function listJsFiles(dir) {
   return out;
 }
 
-// Символ, после которого `/` — начало регулярки, а не деление.
-function regexAllowed(prevSig) {
-  if (!prevSig) return true;
-  return '(,=:[!&|?{};+-*%~^<>'.indexOf(prevSig) !== -1;
-}
+const WARN_KINDS = ['console.warn', 'console.computed'];
 
-/**
- * Лексер: возвращает копию исходника той же длины, где все комментарии и строковые
- * литералы заменены пробелами (переводы строк сохранены — нумерация строк не сдвигается).
- * Интерполяции шаблонов (`${...}`) остаются кодом и лексируются дальше.
- */
-function maskNonCode(src) {
-  const out = src.split('');
-  const n = src.length;
-
-  function blank(from, to) {
-    for (let k = from; k < to && k < n; k++) {
-      if (out[k] !== '\n' && out[k] !== '\r') out[k] = ' ';
-    }
-  }
-
-  // Продолжение сканирования шаблонного литерала с позиции from.
-  // Возвращает { end } — литерал закрыт, либо { substStart } — открыта интерполяция.
-  function scanTemplate(from) {
-    let j = from;
-    while (j < n) {
-      const d = src[j];
-      if (d === '\\') { j += 2; continue; }
-      if (d === '`') return { end: j + 1, substStart: -1 };
-      if (d === '$' && src[j + 1] === '{') return { end: -1, substStart: j + 2 };
-      j++;
-    }
-    return { end: n, substStart: -1 };
-  }
-
-  const braceStack = []; // глубина `{` внутри активной интерполяции шаблона
-  let i = 0;
-  let prevSig = '';
-
-  while (i < n) {
-    const c = src[i];
-
-    // // однострочный комментарий
-    if (c === '/' && src[i + 1] === '/') {
-      let j = i;
-      while (j < n && src[j] !== '\n') j++;
-      blank(i, j);
-      i = j;
-      continue;
-    }
-
-    // /* блочный комментарий (многострочный) */
-    if (c === '/' && src[i + 1] === '*') {
-      let j = i + 2;
-      while (j < n && !(src[j] === '*' && src[j + 1] === '/')) j++;
-      j = Math.min(n, j + 2);
-      blank(i, j);
-      i = j;
-      continue;
-    }
-
-    // /regexp/flags
-    if (c === '/' && regexAllowed(prevSig)) {
-      let j = i + 1;
-      let inClass = false;
-      let closed = false;
-      while (j < n) {
-        const d = src[j];
-        if (d === '\\') { j += 2; continue; }
-        if (d === '\n') break;
-        if (d === '[') inClass = true;
-        else if (d === ']') inClass = false;
-        else if (d === '/' && !inClass) { closed = true; break; }
-        j++;
-      }
-      if (closed) {
-        j++;
-        while (j < n && /[a-z]/i.test(src[j])) j++;
-        blank(i, j);
-        i = j;
-        prevSig = ')';
-        continue;
-      }
-      // не закрылся до конца строки — это деление, идём дальше как по коду
-    }
-
-    // 'строка' / "строка"
-    if (c === "'" || c === '"') {
-      const quote = c;
-      let j = i + 1;
-      while (j < n) {
-        if (src[j] === '\\') { j += 2; continue; }
-        if (src[j] === quote) { j++; break; }
-        if (src[j] === '\n') break;
-        j++;
-      }
-      blank(i, j);
-      i = j;
-      prevSig = quote;
-      continue;
-    }
-
-    // `шаблон` (с продолжением кода в ${...})
-    if (c === '`') {
-      const r = scanTemplate(i + 1);
-      if (r.substStart > 0) {
-        blank(i, r.substStart);
-        braceStack.push(0);
-        i = r.substStart;
-        prevSig = '{';
-        continue;
-      }
-      blank(i, r.end);
-      i = r.end;
-      prevSig = '`';
-      continue;
-    }
-
-    // Возврат из интерполяции в текст шаблона.
-    if (c === '}' && braceStack.length) {
-      const top = braceStack.length - 1;
-      if (braceStack[top] === 0) {
-        braceStack.pop();
-        const r = scanTemplate(i + 1);
-        if (r.substStart > 0) {
-          blank(i, r.substStart);
-          braceStack.push(0);
-          i = r.substStart;
-          prevSig = '{';
-          continue;
-        }
-        blank(i, r.end);
-        i = r.end;
-        prevSig = '`';
-        continue;
-      }
-      braceStack[top]--;
-    } else if (c === '{' && braceStack.length) {
-      braceStack[braceStack.length - 1]++;
-    }
-
-    if (!/\s/.test(c)) prevSig = c;
-    i++;
-  }
-
-  return out.join('');
-}
-
-// Три формы вывода warn, которые страж обязан видеть:
-//   1) bare `console.warn(` — обычный обход канала B;
-//   2) computed `console['warn'](` — обход мимо regex по точке. Ловушка: лексер уже
-//      заменил сам ключ-литерал пробелами (maskNonCode не различает содержимое строк),
-//      поэтому ловится ФОРМА `console[<литерал>](`, а не слово 'warn'. Именно из-за этой
-//      ловушки брат-страж tests/no-bare-console-error.test.js:261 фиксирует, что
-//      `console["error"]()` им НЕ ловится. Здесь форма ловится шире, чем warn-only:
-//      любой computed-вызов console с ключом-литералом — аномалия (в дереве сейчас 0 таких);
-//   3) динамический уровень `console[level]` — логгер-владелец console.* (канал A),
-//      единственный легальный случай: он в allow-list, а не вне стража.
-const WARN_PATTERNS = [
-  /console\s*\.\s*warn\s*\(/g,
-  /console\s*\[\s*\]\s*\(/g,
-  /console\s*\[\s*[A-Za-z_$][\w$]*\s*\]/g
-];
-
-// Находит сайты warn в уже замаскированном коде; возвращает [{ line, text }] по строке.
-function findBareConsoleWarn(masked) {
-  const byLine = new Map();
-  for (const re of WARN_PATTERNS) {
-    re.lastIndex = 0;
-    let m;
-    while ((m = re.exec(masked)) !== null) {
-      // `obj.console.warn(` — не bare-вызов; `foo_console[level]` — тоже.
-      const before = m.index > 0 ? masked[m.index - 1] : '';
-      if (/[\w$.]/.test(before)) continue;
-      const line = masked.slice(0, m.index).split('\n').length;
-      if (!byLine.has(line)) byLine.set(line, m[0]);
-    }
-  }
-  return [...byLine.entries()].map(([line, text]) => ({ line, text })).sort((a, b) => a.line - b.line);
+/** AST-сайты warn-уровня: ключ стабилен к сдвигу строк. */
+function findBareConsoleWarn(src, rel) {
+  return astSites.scanConsoleSites(src, rel || 'probe.js')
+    .filter(function (s) { return WARN_KINDS.indexOf(s.kind) !== -1; })
+    .map(function (s) {
+      return { line: s.line, key: s.key, kind: s.kind, text: s.kind };
+    });
 }
 
 function scanFile(absPath) {
   const rel = toRel(absPath);
   const src = fs.readFileSync(absPath, 'utf8');
-  return findBareConsoleWarn(maskNonCode(src)).map(h => ({ file: rel, line: h.line, text: h.text }));
+  return findBareConsoleWarn(src, rel).map(h => ({ file: rel, line: h.line, key: h.key, kind: h.kind, text: h.text }));
 }
 
 function scanTree() {
@@ -259,7 +91,7 @@ function loadAllow() {
   return JSON.parse(fs.readFileSync(ALLOW_PATH, 'utf8'));
 }
 
-/** Разворачивает groups[] в Map('file:line' → reason); отдельно копит дефекты схемы. */
+/** Разворачивает groups[] в Map('file#key' → reason); отдельно копит дефекты схемы. */
 function expandAllow(doc) {
   const declared = new Map();
   const problems = [];
@@ -271,12 +103,12 @@ function expandAllow(doc) {
     if (!g || typeof g !== 'object') { problems.push(at + ': не объект'); return; }
     if (typeof g.file !== 'string' || !g.file.trim()) problems.push(at + ': пустой file');
     if (typeof g.reason !== 'string' || !g.reason.trim()) problems.push(at + ' (' + g.file + '): пустой reason');
-    if (!Array.isArray(g.lines) || g.lines.length === 0) { problems.push(at + ' (' + g.file + '): пустой lines'); return; }
-    for (const ln of g.lines) {
-      if (typeof ln !== 'number' || !isFinite(ln) || ln < 1) { problems.push(at + ' (' + g.file + '): некорректная строка ' + ln); continue; }
-      const key = g.file + ':' + ln;
-      if (declared.has(key)) problems.push(key + ': дубликат записи');
-      else declared.set(key, g.reason);
+    if (!Array.isArray(g.keys) || g.keys.length === 0) { problems.push(at + ' (' + g.file + '): пустой keys'); return; }
+    for (const key of g.keys) {
+      if (typeof key !== 'string' || key.indexOf('#') === -1) { problems.push(at + ' (' + g.file + '): некорректный ключ ' + key); continue; }
+      const full = g.file + '#' + key;
+      if (declared.has(full)) problems.push(full + ': дубликат записи');
+      else declared.set(full, g.reason);
     }
   });
   if (typeof doc.totalEntries === 'number' && doc.totalEntries !== declared.size) {
@@ -289,13 +121,13 @@ function expandAllow(doc) {
 function runGate() {
   const { declared, problems } = expandAllow(loadAllow());
   const found = scanTree();
-  const violations = found.filter(f => !declared.has(f.file + ':' + f.line));
-  const dead = [...declared.keys()].filter(k => !found.some(f => f.file + ':' + f.line === k));
+  const violations = found.filter(f => !declared.has(f.file + '#' + f.key));
+  const dead = [...declared.keys()].filter(k => !found.some(f => f.file + '#' + f.key === k));
   return { found, declared, violations, dead, problems };
 }
 
 describe('Step E.2c-A: страж bare console.warn — allow-list', () => {
-  test('схема ai-cm/console-allow@1 корректна, у каждой группы непустой reason', () => {
+  test('схема ai-cm/console-allow@2 корректна, у каждой группы непустой reason', () => {
     const { declared, problems } = expandAllow(loadAllow());
     expect(problems).toEqual([]);
     expect(declared.size).toBeGreaterThan(0);
@@ -308,7 +140,7 @@ describe('Step E.2c-A: страж bare console.warn — allow-list', () => {
     expect(dead).toEqual([]);
   });
 
-  test('лексер не считает комментарии, строковые литералы и регулярки', () => {
+  test('AST не считает комментарии, строковые литералы и регулярки', () => {
     const src = [
       "// console.warn('в комментарии');",
       '/* console.warn( */',
@@ -318,35 +150,41 @@ describe('Step E.2c-A: страж bare console.warn — allow-list', () => {
       'const re = /console\\.warn\\(/;',
       'const v = "console[level]";'
     ].join('\n');
-    expect(findBareConsoleWarn(maskNonCode(src))).toHaveLength(0);
+    expect(findBareConsoleWarn(src)).toHaveLength(0);
   });
 
-  test('лексер видит вызов внутри интерполяции шаблона', () => {
+  test('AST видит вызов внутри интерполяции шаблона', () => {
     const src = 'const x = `a${console.warn(\'boom\')}b`;';
-    expect(findBareConsoleWarn(maskNonCode(src))).toHaveLength(1);
+    expect(findBareConsoleWarn(src)).toHaveLength(1);
   });
 
   test('detector: computed-форма console["warn"]( ловится (в отличие от стража console.error)', () => {
-    // лексер стирает ключ-литерал, в маске остаётся `console[      ](` — ловится форма
-    expect(maskNonCode('console["warn"]();').indexOf('console[')).toBe(0);
-    expect(findBareConsoleWarn(maskNonCode('console["warn"]();'))).toHaveLength(1);
-    expect(findBareConsoleWarn(maskNonCode("console['warn']();"))).toHaveLength(1);
-    expect(findBareConsoleWarn(maskNonCode('console[ "warn" ](a, b);'))).toHaveLength(1);
-    expect(findBareConsoleWarn(maskNonCode("obj.console['warn']();"))).toHaveLength(0);
+    // AST видит computed-доступ с любым строковым ключом.
+    expect(findBareConsoleWarn('console["warn"]();')).toHaveLength(1);
+    expect(findBareConsoleWarn("console['warn']();")).toHaveLength(1);
+    expect(findBareConsoleWarn('console[ "warn" ](a, b);')).toHaveLength(1);
+    expect(findBareConsoleWarn("obj.console['warn']();")).toHaveLength(0);
   });
 
   test('detector: динамический уровень console[level] ловится, obj.console.* — нет', () => {
-    expect(findBareConsoleWarn(maskNonCode('(console[level] || console.log).apply(console, args);'))).toHaveLength(1);
-    expect(findBareConsoleWarn(maskNonCode("obj.console.warn('x');"))).toHaveLength(0);
-    expect(findBareConsoleWarn(maskNonCode('foo_console[level];'))).toHaveLength(0);
-    expect(findBareConsoleWarn(maskNonCode('console.warn;'))).toHaveLength(0);
+    expect(findBareConsoleWarn('(console[level] || console.log).apply(console, args);')).toHaveLength(1);
+    expect(findBareConsoleWarn("obj.console.warn('x');")).toHaveLength(0);
+    expect(findBareConsoleWarn('foo_console[level];')).toHaveLength(0);
+    expect(findBareConsoleWarn('console.warn;')).toHaveLength(0);
   });
 
   test('detector: bare console.warn( сообщает файл:строку', () => {
     const src = ['function f() {', "  console.warn('boom');", '}'].join('\n');
-    const hits = findBareConsoleWarn(maskNonCode(src));
+    const hits = findBareConsoleWarn(src);
     expect(hits).toHaveLength(1);
     expect(hits[0].line).toBe(2);
+  });
+
+  test('AST-ключ не зависит от сдвига строк', () => {
+    const src = "function a() { console.warn('x'); }";
+    const before = findBareConsoleWarn(src, 'probe.js').map(h => h.key);
+    const shifted = findBareConsoleWarn('\n\n' + src, 'probe.js').map(h => h.key);
+    expect(shifted).toEqual(before);
   });
 
   test('реальный логгер (utils/debug.ts) сканируется и покрыт allow-list, а не пропущен', () => {
@@ -354,7 +192,7 @@ describe('Step E.2c-A: страж bare console.warn — allow-list', () => {
     const loggerHits = scanFile(path.join(ROOT, 'utils', 'debug.ts'));
     expect(loggerHits.length).toBeGreaterThan(0);
     const { declared } = expandAllow(loadAllow());
-    for (const h of loggerHits) expect(declared.has(h.file + ':' + h.line)).toBe(true);
+    for (const h of loggerHits) expect(declared.has(h.file + '#' + h.key)).toBe(true);
   });
 });
 

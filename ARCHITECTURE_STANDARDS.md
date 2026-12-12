@@ -177,6 +177,18 @@ Edge 153.0.4234.32, одинаковый результат). Минимальн
 - (а) session-латчи O3 в storage.session (TRUSTED_AND_UNTRUSTED_CONTEXTS) доступны content-скриптам всех сайтов — принято осознанно ради кросс-табового already-fired автоэкспорта.
 - (б) BYOK-ключ Gemini хранится в chrome.storage.local в открытом виде — стандартная практика BYOK-расширений, риск задокументирован. Честная альтернатива (прокси без хранения ключа) отклонена как невостребованная.
 
+## Source-гейты: AST-якоря (2026-12-12)
+- Whitelists молчаливых catch и bare console.* хранят ключ
+  `<scope>#<kind>#<ordinal>` (`tools/ast-sites.cjs`), а не `file:line`.
+- Сдвиг строк не требует re-pin; добавление/удаление сайта, переезд в другую
+  функцию или смена конструкции меняют ключ и требуют ревью.
+- Проверки: `node tools/repin-catch-whitelist.mjs --check` и
+  `node tools/repin-console-allow.mjs --check`; Jest-гейты
+  `catch-hygiene`, `no-bare-console-log`, `no-bare-console-warn` используют те же
+  ключи.
+- Остальные line-based пины (helper/probe-тесты, срез `background.ts` для PDF)
+  не мигрированы — это отдельная задача при необходимости.
+
 ## Оси порогов — разные сущности (не унифицировать)
 - widget zoneColor — UX-заливка виджета. **v2.0.13 (решение владельца, m00001):** границы
   кольца берутся из настроенных `aiCmProactiveThresholds` = [low, medium, high] → `aiCmRingBounds()`

@@ -1,5 +1,5 @@
 {
-  "schema": "ai-cm/catch-whitelist@1",
+  "schema": "ai-cm/catch-whitelist@2",
   "generatedFrom": "5d2f607",
   "scope": [
     "core",
@@ -12,1660 +12,1660 @@
     {
       "file": "core/content-qwen.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        127,
-        132,
-        135,
-        138,
-        140,
-        141,
-        142,
-        161,
-        163,
-        168,
-        203,
-        210
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: aiCmQwenInitDiag('reshoot-awake-send', {});"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: aiCmQwenInitDiag('reshoot-awake-send', {});",
+      "keys": [
+        "aiCmQwenSpaReshoot#catch-empty#0",
+        "aiCmQwenSpaReshoot#catch-empty#1",
+        "aiCmQwenSpaReshoot#catch-empty#2",
+        "aiCmQwenSpaReshoot#catch-empty#3",
+        "aiCmQwenSpaReshoot#catch-empty#4",
+        "aiCmQwenSpaReshoot#catch-empty#5",
+        "aiCmQwenSpaReshoot#catch-empty#6",
+        "aiCmQwenSpaReshoot#catch-empty#7",
+        "aiCmQwenSpaReshoot#catch-empty#8",
+        "aiCmQwenSpaReshoot#catch-empty#9",
+        "aiCmQwenTerminalReshoot#catch-empty#0",
+        "aiCmQwenTerminalReshoot#catch-empty#1"
+      ]
     },
     {
       "file": "adapters/claude-adapter.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        99
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (this._lastNetworkModel) { if (!this._modelLogSent) { this._modelLogS"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (this._lastNetworkModel) { if (!this._modelLogSent) { this._modelLogS",
+      "keys": [
+        "ClaudeAdapter/detectModel#catch-empty#0"
+      ]
     },
     {
       "file": "adapters/claude-adapter.ts",
       "category": "event-guard",
-      "lines": [
-        47
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('ai-cm-full-history', function (ev) { var evt ="
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('ai-cm-full-history', function (ev) { var evt =",
+      "keys": [
+        "ClaudeAdapter/constructor#catch-empty#0"
+      ]
     },
     {
       "file": "adapters/deepseek-adapter.ts",
       "category": "feature-detect",
-      "lines": [
-        257
-      ],
-      "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: const o21Markers = ['BetterDeepSeek', 'BDS:', 'better-deepseek', 'bds-']"
+      "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: const o21Markers = ['BetterDeepSeek', 'BDS:', 'better-deepseek', 'bds-']",
+      "keys": [
+        "DeepSeekAdapter/extractMessages#catch-empty#0"
+      ]
     },
     {
       "file": "adapters/deepseek-adapter.ts",
       "category": "local-helper-guard",
-      "lines": [
-        338
-      ],
-      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmDiagLine('o21-dom-extract', { site: this.siteName || 'deepseek', tot"
+      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmDiagLine('o21-dom-extract', { site: this.siteName || 'deepseek', tot",
+      "keys": [
+        "DeepSeekAdapter/extractMessages#catch-empty#1"
+      ]
     },
     {
       "file": "adapters/google-search-adapter.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        248
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof aiCmDiagOn === 'function' && aiCmDiagOn() && typeof aiCmDiagL"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof aiCmDiagOn === 'function' && aiCmDiagOn() && typeof aiCmDiagL",
+      "keys": [
+        "GoogleSearchAdapter/extractMessages#catch-empty#0"
+      ]
     },
     {
       "file": "adapters/google-search-adapter.ts",
       "category": "event-guard",
-      "lines": [
-        124
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('ai-cm-full-history', function (ev) { var evt ="
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('ai-cm-full-history', function (ev) { var evt =",
+      "keys": [
+        "GoogleSearchAdapter/constructor#catch-empty#0"
+      ]
     },
     {
       "file": "adapters/google-search-adapter.ts",
       "category": "guard-clause",
-      "lines": [
-        48,
-        56
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GoogleFolwrUtils && typeof w"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GoogleFolwrUtils && typeof w",
+      "keys": [
+        "gsaFolwrUtils#catch-empty#0",
+        "gsaFolwrUtils#catch-empty#1"
+      ]
     },
     {
       "file": "adapters/perplexity-adapter.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        102
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (this._lastNetworkModel) { if (!this._modelLogSent) { this._modelLogS"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (this._lastNetworkModel) { if (!this._modelLogSent) { this._modelLogS",
+      "keys": [
+        "PerplexityAdapter/detectModel#catch-empty#0"
+      ]
     },
     {
       "file": "adapters/perplexity-adapter.ts",
       "category": "event-guard",
-      "lines": [
-        47
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('ai-cm-full-history', function (ev) { var evt ="
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('ai-cm-full-history', function (ev) { var evt =",
+      "keys": [
+        "PerplexityAdapter/constructor#catch-empty#0"
+      ]
     },
     {
       "file": "adapters/qwen-adapter.ts",
       "category": "container-drop",
-      "lines": [
-        316
-      ],
-      "reason": "container-drop: контейнер уже откреплён от DOM (SPA-навигация) — снимать нечего; пример: if (el.parentNode) el.parentNode.insertBefore(document.createComment(QWE"
+      "reason": "container-drop: контейнер уже откреплён от DOM (SPA-навигация) — снимать нечего; пример: if (el.parentNode) el.parentNode.insertBefore(document.createComment(QWE",
+      "keys": [
+        "QwenAdapter/_removeKeepingCut#catch-empty#0"
+      ]
     },
     {
       "file": "adapters/qwen-adapter.ts",
       "category": "guard-clause",
-      "lines": [
-        535,
-        541
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof AiCmExportBuilders !== 'undefined' && AiCmExportBuilders && t"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof AiCmExportBuilders !== 'undefined' && AiCmExportBuilders && t",
+      "keys": [
+        "QwenAdapter/_containerDrop#catch-empty#0",
+        "QwenAdapter/_containerDrop#catch-empty#1"
+      ]
     },
     {
       "file": "core/aistudio/files.ts",
       "category": "guard-clause",
-      "lines": [
-        111
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmDiagLine === 'function') { aiCmDiagLine('aistudio-files-'"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmDiagLine === 'function') { aiCmDiagLine('aistudio-files-'",
+      "keys": [
+        "afDiag#catch-empty#0"
+      ]
     },
     {
       "file": "core/background.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        381,
-        1102,
-        1120
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: chrome.action.setBadgeText({ text: '', tabId: tabIdR }); debugLog('log',"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: chrome.action.setBadgeText({ text: '', tabId: tabIdR }); debugLog('log',",
+      "keys": [
+        "<top>#catch-empty#4",
+        "<top>#catch-empty#7",
+        "aiCmHistWinCount#catch-empty#0"
+      ]
     },
     {
       "file": "core/background.ts",
       "category": "defensive-assignment",
-      "lines": [
-        947
-      ],
-      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: errText = await response.text();"
+      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: errText = await response.text();",
+      "keys": [
+        "handleCountTokensRun#catch-empty#0"
+      ]
     },
     {
       "file": "core/background.ts",
       "category": "guard-clause",
-      "lines": [
-        759
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: for (var k in (all || {})) { if (k.indexOf(AI_CM_FIRED_SESSION_PREFIX) ="
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: for (var k in (all || {})) { if (k.indexOf(AI_CM_FIRED_SESSION_PREFIX) =",
+      "keys": [
+        "aiCmLatchAllFired#catch-empty#0"
+      ]
     },
     {
       "file": "core/background.ts",
       "category": "host-api-guard",
-      "lines": [
-        39,
-        89,
-        93,
-        95,
-        98,
-        199,
-        500,
-        576,
-        578
-      ],
-      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: void chrome.runtime.lastError;"
+      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: void chrome.runtime.lastError;",
+      "keys": [
+        "aiCmI18nMessage#catch-empty#0",
+        "<top>#catch-empty#0",
+        "<top>#catch-empty#1",
+        "<top>#catch-empty#2",
+        "<top>#catch-empty#3",
+        "selfCheckPdfHelper/func/finish#catch-empty#1",
+        "checkThresholds#catch-empty#0",
+        "<top>#catch-empty#5",
+        "<top>#catch-empty#6"
+      ]
     },
     {
       "file": "core/background.ts",
       "category": "timing-guard",
-      "lines": [
-        130,
-        198
-      ],
-      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(timer);"
+      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(timer);",
+      "keys": [
+        "unregisterSafe#catch-empty#0",
+        "selfCheckPdfHelper/func/finish#catch-empty#0"
+      ]
     },
     {
       "file": "core/base-handler.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        264,
-        306
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var v = info && info.verdicts ? JSON.stringify(info.verdicts) : '{}'; va"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var v = info && info.verdicts ? JSON.stringify(info.verdicts) : '{}'; va",
+      "keys": [
+        "aiCmLogNetSyncResult#catch-empty#0",
+        "aiCmDumpTurnsSnapshot#catch-empty#0"
+      ]
     },
     {
       "file": "core/base-handler.ts",
       "category": "logging-guard",
-      "lines": [
-        229
-      ],
-      "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: aiCmLogNetSyncResult(convId, info || {});"
+      "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: aiCmLogNetSyncResult(convId, info || {});",
+      "keys": [
+        "aiCmExportNetSyncThen/finish#catch-empty#2"
+      ]
     },
     {
       "file": "core/base-handler.ts",
       "category": "timing-guard",
-      "lines": [
-        227,
-        228,
-        320
-      ],
-      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(timer);"
+      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(timer);",
+      "keys": [
+        "aiCmExportNetSyncThen/finish#catch-empty#0",
+        "aiCmExportNetSyncThen/finish#catch-empty#1",
+        "scheduleStaleCheck#catch-empty#0"
+      ]
     },
     {
       "file": "core/claude/intercept.ts",
       "category": "best-effort-guard",
-      "lines": [
-        469,
-        682,
-        732,
-        1487
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: hdrs.forEach(function (hv, hk) { var hkl = String(hk).toLowerCase(); if"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: hdrs.forEach(function (hv, hk) { var hkl = String(hk).toLowerCase(); if",
+      "keys": [
+        "capturePostBody#catch-empty#0",
+        "estimateImageTokensFromFile#catch-empty#0",
+        "pasteQueuePrune#catch-empty#0",
+        "observeUpload#catch-empty#1"
+      ]
     },
     {
       "file": "core/claude/intercept.ts",
       "category": "cleanup-guard",
-      "lines": [
-        126,
-        212,
-        306,
-        474
-      ],
-      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete internalFetchUrls[u];"
+      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete internalFetchUrls[u];",
+      "keys": [
+        "markInternalUrl#catch-empty#0",
+        "traceBodyStruct#catch-empty#0",
+        "traceDecompStruct#catch-empty#0",
+        "capturePostBody#catch-empty#1"
+      ]
     },
     {
       "file": "core/claude/intercept.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        22,
-        26,
-        143,
-        266,
-        801,
-        841,
-        935
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (window.__aiCmDebugLogs) console.info('[AI CM][Claude][trace] ' + msg"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (window.__aiCmDebugLogs) console.info('[AI CM][Claude][trace] ' + msg",
+      "keys": [
+        "<top>#catch-empty#0",
+        "traceLog#catch-empty#0",
+        "findPastedInValue#catch-empty#0",
+        "decompressProbe/tryNext#catch-empty#1",
+        "<top>#catch-empty#5",
+        "scheduleFileTextFetch#catch-empty#0",
+        "scheduleReEmit#catch-empty#0"
+      ]
     },
     {
       "file": "core/claude/intercept.ts",
       "category": "defensive-assignment",
-      "lines": [
-        219,
-        221,
-        245,
-        478,
-        869,
-        1115,
-        1157,
-        1262,
-        1484,
-        1687,
-        1707
-      ],
-      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: st = response.status;"
+      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: st = response.status;",
+      "keys": [
+        "decompressProbe#catch-empty#0",
+        "decompressProbe#catch-empty#1",
+        "decompressProbe/tryNext#catch-empty#0",
+        "capturePostBody#catch-empty#2",
+        "scheduleFileTextFetch#catch-empty#1",
+        "parseHistory#catch-empty#0",
+        "parseHistoryWithEffects#catch-empty#0",
+        "handleHistoryResponse#catch-empty#0",
+        "observeUpload#catch-empty#0",
+        "<top>#catch-empty#9",
+        "<top>#catch-empty#10"
+      ]
     },
     {
       "file": "core/claude/intercept.ts",
       "category": "event-guard",
-      "lines": [
-        544,
-        580,
-        1228,
-        1249,
-        1253,
-        1256
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));",
+      "keys": [
+        "resetForNewConversation#catch-empty#0",
+        "<top>#catch-empty#4",
+        "emitSnapshot#catch-empty#0",
+        "reEmitLastSnapshot#catch-empty#0",
+        "<top>#catch-empty#6",
+        "<top>#catch-empty#7"
+      ]
     },
     {
       "file": "core/claude/intercept.ts",
       "category": "feature-detect",
-      "lines": [
-        1710
-      ],
-      "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var blen = -1; try { blen = (typeof xhr.responseText === 'string') ? xhr"
+      "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var blen = -1; try { blen = (typeof xhr.responseText === 'string') ? xhr",
+      "keys": [
+        "<top>#catch-empty#11"
+      ]
     },
     {
       "file": "core/claude/intercept.ts",
       "category": "guard-clause",
-      "lines": [
-        1459,
-        1491,
-        1519
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof Uint8Array !== 'undefined' && body instanceof Uint8Array) ret"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof Uint8Array !== 'undefined' && body instanceof Uint8Array) ret",
+      "keys": [
+        "asUint8View#catch-empty#0",
+        "observeUpload#catch-empty#2",
+        "<top>#catch-empty#8"
+      ]
     },
     {
       "file": "core/claude/intercept.ts",
       "category": "local-helper-guard",
-      "lines": [
-        567,
-        575,
-        579
-      ],
-      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
+      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();",
+      "keys": [
+        "<top>#catch-empty#1",
+        "<top>#catch-empty#2",
+        "<top>#catch-empty#3"
+      ]
     },
     {
       "file": "core/claude/intercept.ts",
       "category": "noop-guard",
-      "lines": [
-        198,
-        292
-      ],
-      "reason": "noop-guard: единственный no-op — штатный выход из цикла/функции без восстановления; пример: v = data[k];"
+      "reason": "noop-guard: единственный no-op — штатный выход из цикла/функции без восстановления; пример: v = data[k];",
+      "keys": [
+        "traceBodyStruct#catch-noop#0",
+        "traceDecompStruct#catch-noop#0"
+      ]
     },
     {
       "file": "core/claude/intercept.ts",
       "category": "parse-guard",
-      "lines": [
-        328
-      ],
-      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: v = decodeURIComponent(v.replace(/\\+/g, ' '));"
+      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: v = decodeURIComponent(v.replace(/\\+/g, ' '));",
+      "keys": [
+        "processPostBody#catch-empty#0"
+      ]
     },
     {
       "file": "core/content-archive.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        82
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.dispatchEvent(new CustomEvent('ai-cm-archive-restore', { detail:"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.dispatchEvent(new CustomEvent('ai-cm-archive-restore', { detail:",
+      "keys": [
+        "aiCmLoadArchiveTier#catch-empty#0"
+      ]
     },
     {
       "file": "core/content-diag.ts",
       "category": "event-guard",
-      "lines": [
-        75,
-        81
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-diag-request'));"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-diag-request'));",
+      "keys": [
+        "handleAiCmDiag#catch-empty#0",
+        "applyDebugLogs#catch-empty#0"
+      ]
     },
     {
       "file": "core/content-manual-export.ts",
       "category": "best-effort-guard",
-      "lines": [
-        133
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: host.dumpTurnsSnapshot('snapshot-at-manual', curCidExp, host.getMessages"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: host.dumpTurnsSnapshot('snapshot-at-manual', curCidExp, host.getMessages",
+      "keys": [
+        "aiCmHandleManualExport#catch-empty#0"
+      ]
     },
     {
       "file": "core/content-metric-diag.ts",
       "category": "feature-detect",
-      "lines": [
-        40
-      ],
-      "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var metricSrc = baseComplete ? 'base-complete' : (lastBounded ? 'base-fl"
+      "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var metricSrc = baseComplete ? 'base-complete' : (lastBounded ? 'base-fl",
+      "keys": [
+        "aiCmLogMetricSource#catch-empty#0"
+      ]
     },
     {
       "file": "core/content-metrics.ts",
       "category": "best-effort-guard",
-      "lines": [
-        41
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cyrDiag = (t.match(/[\\u0400-\\u04FF]/g) || []).length; var cyrillicPc"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cyrDiag = (t.match(/[\\u0400-\\u04FF]/g) || []).length; var cyrillicPc",
+      "keys": [
+        "aiCmEstimateTokensTilde#catch-empty#0"
+      ]
     },
     {
       "file": "core/content-process-prelude.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        44
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var siteNameS1 = currentAdapter.siteName || ''; if (siteNameS1 && siteNa"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var siteNameS1 = currentAdapter.siteName || ''; if (siteNameS1 && siteNa",
+      "keys": [
+        "aiCmProcessPrelude#catch-empty#0"
+      ]
     },
     {
       "file": "core/content-publish.ts",
       "category": "guard-clause",
-      "lines": [
-        90,
-        107,
-        205
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmDiagLine === 'function') { aiCmDiagLine('o22-histkey-dedu"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmDiagLine === 'function') { aiCmDiagLine('o22-histkey-dedu",
+      "keys": [
+        "aiCmPublishAfterMetric#catch-empty#0",
+        "aiCmPublishAfterMetric#catch-empty#1",
+        "aiCmPublishAfterMetric#catch-empty#2"
+      ]
     },
     {
       "file": "core/content-tape-restore.ts",
       "category": "best-effort-guard",
-      "lines": [
-        26,
-        166
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var m = location.pathname.match(/\\/app\\/(?!prompts(?:\\/|$)|new(?:\\/|$)|a"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var m = location.pathname.match(/\\/app\\/(?!prompts(?:\\/|$)|new(?:\\/|$)|a",
+      "keys": [
+        "aiCmProcessTapeRestore#catch-empty#0",
+        "aiCmProcessTapeRestore#catch-empty#3"
+      ]
     },
     {
       "file": "core/content-tape-restore.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        177
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var svcD8 = getServiceKey(); if (svcD8 === 'gemini') { var cidD8 = ''; t"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var svcD8 = getServiceKey(); if (svcD8 === 'gemini') { var cidD8 = ''; t",
+      "keys": [
+        "aiCmProcessTapeRestore#catch-empty#4"
+      ]
     },
     {
       "file": "core/content-tape-restore.ts",
       "category": "event-guard",
-      "lines": [
-        119,
-        142
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-restored-history', { detail:"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-restored-history', { detail:",
+      "keys": [
+        "aiCmProcessTapeRestore#catch-empty#1",
+        "aiCmProcessTapeRestore#catch-empty#2"
+      ]
     },
     {
       "file": "core/content-url.ts",
       "category": "host-api-guard",
-      "lines": [
-        45
-      ],
-      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: chrome.runtime.sendMessage({ type: 'BADGE_RESET' } as AiCmSwBadgeResetRe"
+      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: chrome.runtime.sendMessage({ type: 'BADGE_RESET' } as AiCmSwBadgeResetRe",
+      "keys": [
+        "aiCmResetStaleStateOnChatlessChatGptUrl#catch-empty#0"
+      ]
     },
     {
       "file": "core/content.ts",
       "category": "best-effort-guard",
-      "lines": [
-        2446
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cidArcCh = getCurrentConvId() || ''; if (cidArcCh) { var archKeyCh ="
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cidArcCh = getCurrentConvId() || ''; if (cidArcCh) { var archKeyCh =",
+      "keys": [
+        "<top>#catch-empty#18"
+      ]
     },
     {
       "file": "core/content.ts",
       "category": "cleanup-guard",
-      "lines": [
-        1687
-      ],
-      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: if (aiCmBadgeHoldTimer) return; aiCmBadgeHoldTimer = setTimeout(function"
+      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: if (aiCmBadgeHoldTimer) return; aiCmBadgeHoldTimer = setTimeout(function",
+      "keys": [
+        "aiCmArmBadgeHoldFallback#catch-empty#0"
+      ]
     },
     {
       "file": "core/content.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        595,
-        1192,
-        1254,
-        1257,
-        1317,
-        1325,
-        1330,
-        1335,
-        1342,
-        1348,
-        1366,
-        1371,
-        1377,
-        1379,
-        1384,
-        2096,
-        2156,
-        2326,
-        2352,
-        2354
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: aiCmQwenInitDiag('reshoot-awake-send', {});"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: aiCmQwenInitDiag('reshoot-awake-send', {});",
+      "keys": [
+        "<top>#catch-empty#7",
+        "aiCmDispatchContentReady#catch-empty#2",
+        "initialize#catch-empty#0",
+        "initialize#catch-empty#1",
+        "initialize#catch-empty#2",
+        "initialize#catch-empty#3",
+        "initialize#catch-empty#4",
+        "initialize#catch-empty#5",
+        "tryInit#catch-empty#0",
+        "tryInit#catch-empty#1",
+        "tryInit#catch-empty#2",
+        "tryInit#catch-empty#3",
+        "tryInit#catch-empty#4",
+        "tryInit#catch-empty#5",
+        "tryInit#catch-empty#6",
+        "aiCmProcessCommitAndPublish#catch-empty#0",
+        "processAndSend#catch-empty#0",
+        "<top>#catch-empty#14",
+        "<top>#catch-empty#15",
+        "<top>#catch-empty#16"
+      ]
     },
     {
       "file": "core/content.ts",
       "category": "defensive-assignment",
-      "lines": [
-        808,
-        817
-      ],
-      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: aiCmPartialSoftByConv[softKey63] = (detail.partialSoft === true);"
+      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: aiCmPartialSoftByConv[softKey63] = (detail.partialSoft === true);",
+      "keys": [
+        "<top>#catch-empty#10",
+        "<top>#catch-empty#11"
+      ]
     },
     {
       "file": "core/content.ts",
       "category": "dom-read-guard",
-      "lines": [
-        1598
-      ],
-      "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: var info = aiCmSourceInfo(); aiCmSourceLabelNow = info ? info.label : ''"
+      "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: var info = aiCmSourceInfo(); aiCmSourceLabelNow = info ? info.label : ''",
+      "keys": [
+        "aiCmUpdateSourceIndicator#catch-empty#0"
+      ]
     },
     {
       "file": "core/content.ts",
       "category": "event-guard",
-      "lines": [
-        1180,
-        1189
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-request-emit'));"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-request-emit'));",
+      "keys": [
+        "aiCmDispatchContentReady#catch-empty#0",
+        "aiCmDispatchContentReady#catch-empty#1"
+      ]
     },
     {
       "file": "core/content.ts",
       "category": "guard-clause",
-      "lines": [
-        138,
-        355,
-        368,
-        422,
-        438,
-        585,
-        611,
-        696,
-        892,
-        1127,
-        1636,
-        2165
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiBatchexecuteParser &&"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiBatchexecuteParser &&",
+      "keys": [
+        "geminiParserVersion#catch-empty#0",
+        "<top>#catch-empty#0",
+        "<top>#catch-empty#1",
+        "<top>#catch-empty#4",
+        "<top>#catch-empty#5",
+        "<top>#catch-empty#6",
+        "<top>#catch-empty#8",
+        "<top>#catch-empty#9",
+        "<top>#catch-empty#12",
+        "<top>#catch-empty#13",
+        "aiCmBadgeHoldDiag#catch-empty#0",
+        "processAndSend#catch-empty#1"
+      ]
     },
     {
       "file": "core/content.ts",
       "category": "host-api-guard",
-      "lines": [
-        97,
-        388,
-        2204
-      ],
-      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.g"
+      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.g",
+      "keys": [
+        "aiCmI18nMessage#catch-empty#0",
+        "<top>#catch-empty#3",
+        "aiCmLoadProactiveFlag#catch-empty#0"
+      ]
     },
     {
       "file": "core/content.ts",
       "category": "local-helper-guard",
-      "lines": [
-        385
-      ],
-      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmCancelDeferredHistWrite('');"
+      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmCancelDeferredHistWrite('');",
+      "keys": [
+        "<top>#catch-empty#2"
+      ]
     },
     {
       "file": "core/content.ts",
       "category": "parse-guard",
-      "lines": [
-        2388
-      ],
-      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var BdiagHot = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportB"
+      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var BdiagHot = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportB",
+      "keys": [
+        "<top>#catch-empty#17"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-conv.js",
       "category": "event-guard",
-      "lines": [
-        122,
-        152
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));",
+      "keys": [
+        "__bind/resetForNewConversation#catch-empty#0",
+        "__bind#catch-empty#3"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-conv.js",
       "category": "local-helper-guard",
-      "lines": [
-        139,
-        147,
-        151
-      ],
-      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
+      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();",
+      "keys": [
+        "__bind#catch-empty#0",
+        "__bind#catch-empty#1",
+        "__bind#catch-empty#2"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-diag.js",
       "category": "best-effort-guard",
-      "lines": [
-        66,
-        238
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: arr.push(item); while (arr.length > max) arr.shift();"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: arr.push(item); while (arr.length > max) arr.shift();",
+      "keys": [
+        "getNavigationType#catch-empty#0",
+        "diagPushRing#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-diag.js",
       "category": "debug-instrumentation",
-      "lines": [
-        320,
-        656,
-        766,
-        785,
-        885,
-        920
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (!diagOn()) return; var key = String(id); var txt = (typeof text ==="
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (!diagOn()) return; var key = String(id); var txt = (typeof text ===",
+      "keys": [
+        "diagLiveTurnRecord#catch-empty#0",
+        "__bind/diagMark#catch-empty#0",
+        "__bind/diagHistRecord#catch-empty#0",
+        "__bind/diagSnapshotNetTurns#catch-empty#0",
+        "__bind/diagResetForConv#catch-empty#0",
+        "__bind#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-diag.js",
       "category": "defensive-assignment",
-      "lines": [
-        331,
-        461
-      ],
-      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: convPrefix = (currentConvId || '').slice(0, 8);"
+      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: convPrefix = (currentConvId || '').slice(0, 8);",
+      "keys": [
+        "__bind/determineState#catch-empty#0",
+        "__bind/dumpHistorySnapshot#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-diag.js",
       "category": "dom-read-guard",
-      "lines": [
-        477
-      ],
-      "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: var widgetEl = document.querySelector('.ai-widget-text'); if (widgetEl)"
+      "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: var widgetEl = document.querySelector('.ai-widget-text'); if (widgetEl)",
+      "keys": [
+        "__bind/dumpHistorySnapshot#catch-empty#1"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-diag.js",
       "category": "guard-clause",
-      "lines": [
-        281,
-        642
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (lt === null || lt === undefined || nt === null || nt === undefined)"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (lt === null || lt === undefined || nt === null || nt === undefined)",
+      "keys": [
+        "diagVerdict#catch-empty#0",
+        "__bind/diagFragState#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-diag.js",
       "category": "host-api-guard",
-      "lines": [
-        336,
-        346
-      ],
-      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: sessionStorage.setItem(visitedKey, '1');"
+      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: sessionStorage.setItem(visitedKey, '1');",
+      "keys": [
+        "__bind/determineState#catch-empty#1",
+        "__bind/determineState#catch-empty#2"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-diag.js",
       "category": "logging-guard",
-      "lines": [
-        452,
-        716
-      ],
-      "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: if (!isDebugEnabled()) return; var list = Array.isArray(chain) ? chain :"
+      "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: if (!isDebugEnabled()) return; var list = Array.isArray(chain) ? chain :",
+      "keys": [
+        "__bind/dumpTurnUsageAtHistoryLoad#catch-empty#0",
+        "__bind/diagChunkRecord#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-emit.js",
       "category": "debug-instrumentation",
-      "lines": [
-        132,
-        155
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof diagMark === 'function' && typeof diagOn === 'function' && di"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof diagMark === 'function' && typeof diagOn === 'function' && di",
+      "keys": [
+        "__bind/emitBaseSnapshot#catch-empty#0",
+        "__bind/emitBaseSnapshot#catch-empty#1"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-emit.js",
       "category": "event-guard",
-      "lines": [
-        259
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-turns-snap-response', { deta"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-turns-snap-response', { deta",
+      "keys": [
+        "__bind#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-emit.js",
       "category": "local-helper-guard",
-      "lines": [
-        263
-      ],
-      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: diagExportHook('turns-snap-request');"
+      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: diagExportHook('turns-snap-request');",
+      "keys": [
+        "__bind#catch-empty#1"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-emit.js",
       "category": "logging-guard",
-      "lines": [
-        265
-      ],
-      "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: window.addEventListener('ai-cm-turns-snap-request', function () { try {"
+      "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: window.addEventListener('ai-cm-turns-snap-request', function () { try {",
+      "keys": [
+        "__bind#catch-empty#2"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-ingest.js",
       "category": "debug-instrumentation",
-      "lines": [
-        197,
-        365
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof diagMark === 'function' && typeof diagOn === 'function' && di"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof diagMark === 'function' && typeof diagOn === 'function' && di",
+      "keys": [
+        "__bind/ingestHistory#catch-empty#0",
+        "__bind/ingestHistory#catch-empty#1"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-intercept.js",
       "category": "debug-instrumentation",
-      "lines": [
-        212,
-        220,
-        521,
-        623
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.__aiCmDeepseekResolveModelSlug = __aiCmDeepseekResolveModelSlug;"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.__aiCmDeepseekResolveModelSlug = __aiCmDeepseekResolveModelSlug;",
+      "keys": [
+        "<top>#catch-empty#0",
+        "<top>#catch-empty#1",
+        "finalizeRealtimeTurn#catch-empty#0",
+        "<top>#catch-empty#3"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-intercept.js",
       "category": "event-guard",
-      "lines": [
-        305
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('ai-cm-conversation-changed', function () { last"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('ai-cm-conversation-changed', function () { last",
+      "keys": [
+        "<top>#catch-empty#2"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-net.js",
       "category": "debug-instrumentation",
-      "lines": [
-        235
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (this.__aiCmDs && this.__aiCmDs.headers) { this.__aiCmDs.headers[name"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (this.__aiCmDs && this.__aiCmDs.headers) { this.__aiCmDs.headers[name",
+      "keys": [
+        "__bind#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-netsync.js",
       "category": "debug-instrumentation",
-      "lines": [
-        212
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof diagMark === 'function' && typeof diagOn === 'function' && di"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof diagMark === 'function' && typeof diagOn === 'function' && di",
+      "keys": [
+        "__bind/applyExportNetSnapshot#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-netsync.js",
       "category": "event-guard",
-      "lines": [
-        290
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('ai-cm-deepseek-net-sync', function (ev) { try {"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('ai-cm-deepseek-net-sync', function (ev) { try {",
+      "keys": [
+        "__bind#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-netsync.js",
       "category": "timing-guard",
-      "lines": [
-        234
-      ],
-      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(timer);"
+      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(timer);",
+      "keys": [
+        "__bind/exportNetSync/reply#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-refetch.js",
       "category": "feature-detect",
-      "lines": [
-        99
-      ],
-      "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var src = (init && init.headers) || (input && input.headers ? input.head"
+      "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var src = (init && init.headers) || (input && input.headers ? input.head",
+      "keys": [
+        "collectHeaders#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-refetch.js",
       "category": "timing-guard",
-      "lines": [
-        179
-      ],
-      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(historyRefetchTimer);"
+      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(historyRefetchTimer);",
+      "keys": [
+        "__bind/scheduleHistoryRefetch#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-sse.js",
       "category": "best-effort-guard",
-      "lines": [
-        666
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: reader.cancel();"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: reader.cancel();",
+      "keys": [
+        "__bind/consumeSseResponse/pump#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-sse.js",
       "category": "event-guard",
-      "lines": [
-        163,
-        607,
-        617
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: var snap = streamStateSnapshot(); snap.reason = reason || ''; window.dis"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: var snap = streamStateSnapshot(); snap.reason = reason || ''; window.dis",
+      "keys": [
+        "__bind/dispatchStreamState#catch-empty#0",
+        "__bind#catch-empty#0",
+        "__bind#catch-empty#1"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-sse.js",
       "category": "feature-detect",
-      "lines": [
-        261
-      ],
-      "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var val = (typeof content === 'string') ? content : ''; sseUnknownCount+"
+      "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var val = (typeof content === 'string') ? content : ''; sseUnknownCount+",
+      "keys": [
+        "__bind/streamUnknownPush#catch-empty#0"
+      ]
     },
     {
       "file": "core/deepseek/deepseek-sse.js",
       "category": "guard-clause",
-      "lines": [
-        244
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof val !== 'string' || !val) return; sseResyncRing.push({ op: (o"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof val !== 'string' || !val) return; sseResyncRing.push({ op: (o",
+      "keys": [
+        "__bind/streamNoteMisroute#catch-empty#0"
+      ]
     },
     {
       "file": "core/export-manager.ts",
       "category": "cleanup-guard",
-      "lines": [
-        775
-      ],
-      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: if (!aiCmPendingHistWrite) return; if (cid && aiCmPendingHistWrite.convI"
+      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: if (!aiCmPendingHistWrite) return; if (cid && aiCmPendingHistWrite.convI",
+      "keys": [
+        "aiCmCancelDeferredHistWrite#catch-empty#0"
+      ]
     },
     {
       "file": "core/export-manager.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        370,
-        1270,
-        2276
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof aiCmDiagLine === 'function' && typeof aiCmDiagOn === 'functio"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof aiCmDiagLine === 'function' && typeof aiCmDiagOn === 'functio",
+      "keys": [
+        "aiCmCollectExportSource#catch-empty#0",
+        "aiCmGsaAutoExportSkipLog#catch-empty#0",
+        "aiCmAutoExportRunDownload#catch-empty#1"
+      ]
     },
     {
       "file": "core/export-manager.ts",
       "category": "defensive-assignment",
-      "lines": [
-        1083,
-        2018
-      ],
-      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: aiCmIncludeHiddenInExport = !!(data && data.aiCmIncludeHiddenInExport =="
+      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: aiCmIncludeHiddenInExport = !!(data && data.aiCmIncludeHiddenInExport ==",
+      "keys": [
+        "loadExportHiddenSetting#catch-empty#0",
+        "aiCmAutoExportPrepareRun#catch-empty#0"
+      ]
     },
     {
       "file": "core/export-manager.ts",
       "category": "event-guard",
-      "lines": [
-        1188
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: var d = ev && (ev as CustomEvent).detail; if (!d) return; aiCmGsaProbeRu"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: var d = ev && (ev as CustomEvent).detail; if (!d) return; aiCmGsaProbeRu",
+      "keys": [
+        "<top>#catch-empty#1"
+      ]
     },
     {
       "file": "core/export-manager.ts",
       "category": "feature-detect",
-      "lines": [
-        2245
-      ],
-      "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var BdiagDl = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportBu"
+      "reason": "feature-detect: capability-probe: отсутствие API — штатная ветка, не ошибка; пример: var BdiagDl = (typeof AiCmExportBuilders !== 'undefined') ? AiCmExportBu",
+      "keys": [
+        "aiCmAutoExportRunDownload#catch-empty#0"
+      ]
     },
     {
       "file": "core/export-manager.ts",
       "category": "guard-clause",
-      "lines": [
-        598,
-        951,
-        1018,
-        1379,
-        1799
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (used && file) used[file] = 1;"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (used && file) used[file] = 1;",
+      "keys": [
+        "aiCmLatchCacheReady#catch-empty#0",
+        "aiCmFlushDeferredHistWrite#catch-empty#0",
+        "aiCmScheduleDeferredHistWrite/fireDeferredTimeout#catch-empty#0",
+        "aiCmAutoExportBasePendingLog#catch-empty#0",
+        "aiCmAutoExportStartDownload#catch-empty#0"
+      ]
     },
     {
       "file": "core/export-manager.ts",
       "category": "host-api-guard",
-      "lines": [
-        1067,
-        1092
-      ],
-      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: chrome.storage.onChanged.addListener(function (changes: AiCmStorageChang"
+      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: chrome.storage.onChanged.addListener(function (changes: AiCmStorageChang",
+      "keys": [
+        "loadAutoExportSettings#catch-empty#0",
+        "loadExportHiddenSetting#catch-empty#1"
+      ]
     },
     {
       "file": "core/export-manager.ts",
       "category": "local-helper-guard",
-      "lines": [
-        606,
-        2093
-      ],
-      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmLatchCacheReady();"
+      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmLatchCacheReady();",
+      "keys": [
+        "<top>#catch-empty#0",
+        "aiCmWriteAutoExportFile#catch-empty#0"
+      ]
     },
     {
       "file": "core/export-manager.ts",
       "category": "logging-guard",
-      "lines": [
-        76
-      ],
-      "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: console.log('[AI CM][sanitize] skip reason=' + r);"
+      "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: console.log('[AI CM][sanitize] skip reason=' + r);",
+      "keys": [
+        "aiCmLogSanitizeSkip#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-archive.js",
       "category": "debug-instrumentation",
-      "lines": [
-        519
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-cache-refresh', function (ev) { if (!D) {"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-cache-refresh', function (ev) { if (!D) {",
+      "keys": [
+        "<top>#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-diag-dump.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        85,
-        87
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var turnDump = []; var mapKeys = Object.keys(D.turnsMap); for (var di ="
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var turnDump = []; var mapKeys = Object.keys(D.turnsMap); for (var di =",
+      "keys": [
+        "__bind#catch-empty#0",
+        "__bind#catch-empty#1"
+      ]
     },
     {
       "file": "core/gemini/gemini-diag.js",
       "category": "debug-instrumentation",
-      "lines": [
-        97
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof txt !== 'string' || !txt) return; var scanLen = txt.length <"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof txt !== 'string' || !txt) return; var scanLen = txt.length <",
+      "keys": [
+        "diagScanResponse#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-diag.js",
       "category": "timing-guard",
-      "lines": [
-        106
-      ],
-      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(coldStartEndTimer);"
+      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(coldStartEndTimer);",
+      "keys": [
+        "aiCmEnsureColdWindow#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-files.ts",
       "category": "best-effort-guard",
-      "lines": [
-        228
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var arr = turn[2][0][4][0][4]; if (!Array.isArray(arr)) return out; for"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var arr = turn[2][0][4][0][4]; if (!Array.isArray(arr)) return out; for",
+      "keys": [
+        "gfCollectTurnFiles#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-files.ts",
       "category": "guard-clause",
-      "lines": [
-        124,
-        138,
-        472,
-        493,
-        494
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (ctrl) ctrl.abort();"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (ctrl) ctrl.abort();",
+      "keys": [
+        "gfCurrentConvId#catch-empty#0",
+        "gfDiag#catch-empty#0",
+        "gfHeader#catch-empty#0",
+        "gfCancelBody#catch-empty#0",
+        "gfCancelBody#catch-empty#1"
+      ]
     },
     {
       "file": "core/gemini/gemini-files.ts",
       "category": "parse-guard",
-      "lines": [
-        789
-      ],
-      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: if (typeof TextDecoder === 'function') return new TextDecoder('utf-8').d"
+      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: if (typeof TextDecoder === 'function') return new TextDecoder('utf-8').d",
+      "keys": [
+        "gfUtf8#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-hidden-scroll.js",
       "category": "best-effort-guard",
-      "lines": [
-        194
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: sc.setTop(sc.height());"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: sc.setTop(sc.height());",
+      "keys": [
+        "settleBottom#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-hidden-scroll.js",
       "category": "debug-instrumentation",
-      "lines": [
-        273
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var cid75 = D.getConvId(); if (cid75 && D.cacheRestoredMap.has(cid75) &&"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var cid75 = D.getConvId(); if (cid75 && D.cacheRestoredMap.has(cid75) &&",
+      "keys": [
+        "autoScrollCollect#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-hidden-scroll.js",
       "category": "defensive-assignment",
-      "lines": [
-        43,
-        102
-      ],
-      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: hay = el.tagName + ' ' + el.className + ' ' + el.id;"
+      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: hay = el.tagName + ' ' + el.className + ' ' + el.id;",
+      "keys": [
+        "tagInfo#catch-empty#0",
+        "findScrollContainer#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-hidden-scroll.js",
       "category": "event-guard",
-      "lines": [
-        187,
-        188,
-        189
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: target.dispatchEvent(new Event('scroll', { bubbles: true }));"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: target.dispatchEvent(new Event('scroll', { bubbles: true }));",
+      "keys": [
+        "triggerUp#catch-empty#0",
+        "triggerUp#catch-empty#1",
+        "triggerUp#catch-empty#2"
+      ]
     },
     {
       "file": "core/gemini/gemini-hidden-scroll.js",
       "category": "noop-guard",
-      "lines": [
-        97
-      ],
-      "reason": "noop-guard: единственный no-op — штатный выход из цикла/функции без восстановления; пример: st = getComputedStyle(el).overflowY;"
+      "reason": "noop-guard: единственный no-op — штатный выход из цикла/функции без восстановления; пример: st = getComputedStyle(el).overflowY;",
+      "keys": [
+        "findScrollContainer#catch-noop#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-hidden-scroll.js",
       "category": "overlay-guard",
-      "lines": [
-        312,
-        378
-      ],
-      "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: sc.el.style.scrollBehavior = prevSmooth;"
+      "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: sc.el.style.scrollBehavior = prevSmooth;",
+      "keys": [
+        "autoScrollCollect#catch-empty#1",
+        "autoScrollCollect#catch-empty#2"
+      ]
     },
     {
       "file": "core/gemini/gemini-ingest.js",
       "category": "best-effort-guard",
-      "lines": [
-        398
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var previewTxt = ''; for (var pv = 0; pv < segs.length; pv++) { if (segs"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var previewTxt = ''; for (var pv = 0; pv < segs.length; pv++) { if (segs",
+      "keys": [
+        "__bind/handleOuter#catch-empty#2"
+      ]
     },
     {
       "file": "core/gemini/gemini-ingest.js",
       "category": "debug-instrumentation",
-      "lines": [
-        288,
-        1003,
-        1055
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var restDiag = arr0.slice(3); for (var rdi = 0; rdi < restDiag.length; r"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var restDiag = arr0.slice(3); for (var rdi = 0; rdi < restDiag.length; r",
+      "keys": [
+        "__bind/handleOuter#catch-empty#1",
+        "__bind/ingest#catch-empty#1",
+        "__bind/ingest#catch-empty#2"
+      ]
     },
     {
       "file": "core/gemini/gemini-ingest.js",
       "category": "dom-read-guard",
-      "lines": [
-        468
-      ],
-      "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: if (tgt && tgt.closest && tgt.closest('#ai-context-widget')) continue;"
+      "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: if (tgt && tgt.closest && tgt.closest('#ai-context-widget')) continue;",
+      "keys": [
+        "__bind/startRefreshObserver#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-ingest.js",
       "category": "event-guard",
-      "lines": [
-        496
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-dom-emit-request'));"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-dom-emit-request'));",
+      "keys": [
+        "__bind/startRefreshObserver#catch-empty#1"
+      ]
     },
     {
       "file": "core/gemini/gemini-ingest.js",
       "category": "guard-clause",
-      "lines": [
-        83,
-        657
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (Array.isArray(t) && Array.isArray(t[1]) && typeof t[1][0] === 'numbe"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (Array.isArray(t) && Array.isArray(t[1]) && typeof t[1][0] === 'numbe",
+      "keys": [
+        "__bind/logIdmap#catch-empty#0",
+        "__bind/emitBaseSnapshot#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-ingest.js",
       "category": "local-helper-guard",
-      "lines": [
-        198,
-        987,
-        1413,
-        1530
-      ],
-      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmEnsureColdWindow();"
+      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmEnsureColdWindow();",
+      "keys": [
+        "__bind/handleOuter#catch-empty#0",
+        "__bind/ingest#catch-empty#0",
+        "__bind/ingest#catch-empty#3",
+        "__bind/mergeRestoredTurns#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-intercept.js",
       "category": "debug-instrumentation",
-      "lines": [
-        157,
-        964
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: debugLog('log', '[gemini-files] ' + String(tag || '') + ' ' + JSON.strin"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: debugLog('log', '[gemini-files] ' + String(tag || '') + ' ' + JSON.strin",
+      "keys": [
+        "<top>#catch-empty#1",
+        "diagLine#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-intercept.js",
       "category": "event-guard",
-      "lines": [
-        66,
-        344
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));",
+      "keys": [
+        "<top>#catch-empty#0",
+        "resetForNewConversation#catch-empty#1"
+      ]
     },
     {
       "file": "core/gemini/gemini-intercept.js",
       "category": "guard-clause",
-      "lines": [
-        193,
-        259
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiBatchexecuteParser &&"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiBatchexecuteParser &&",
+      "keys": [
+        "<top>#catch-empty#2",
+        "resetForNewConversation#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-intercept.js",
       "category": "local-helper-guard",
-      "lines": [
-        1167
-      ],
-      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: setTimeout(function () { maybeStartLoader(); }, 1000);"
+      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: setTimeout(function () { maybeStartLoader(); }, 1000);",
+      "keys": [
+        "<top>#catch-empty#3"
+      ]
     },
     {
       "file": "core/gemini/gemini-loader-scroll.js",
       "category": "best-effort-guard",
-      "lines": [
-        166
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var sn = (sc && sc.height() > 0) ? sc : D.findScrollContainer(); if (sn"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var sn = (sc && sc.height() > 0) ? sc : D.findScrollContainer(); if (sn",
+      "keys": [
+        "loadFullHistoryInvisibly/__restoreLoader/applyRestoreTop80#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-loader-scroll.js",
       "category": "cleanup-guard",
-      "lines": [
-        869,
-        975
-      ],
-      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete D.oracleIncompleteSeen[convId];"
+      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete D.oracleIncompleteSeen[convId];",
+      "keys": [
+        "loadFullHistoryInvisibly/applyFallbackComplete/onTerminal#catch-empty#0",
+        "maybeStartLoader/tick#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-loader-scroll.js",
       "category": "debug-instrumentation",
-      "lines": [
-        428,
-        430,
-        1045,
-        1058,
-        1131,
-        1137
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.__aiCmGeminiLoadFullHistory = loadFullHistoryInvisibly;"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.__aiCmGeminiLoadFullHistory = loadFullHistoryInvisibly;",
+      "keys": [
+        "loadFullHistoryInvisibly#catch-empty#3",
+        "loadFullHistoryInvisibly#catch-empty#4",
+        "maybeStartLoader/tick#catch-empty#2",
+        "maybeStartLoader/tick#catch-empty#3",
+        "<top>#catch-empty#0",
+        "<top>#catch-empty#1"
+      ]
     },
     {
       "file": "core/gemini/gemini-loader-scroll.js",
       "category": "defensive-assignment",
-      "lines": [
-        976
-      ],
-      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: D.oracleRerunUsedMap[convId] = true;"
+      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: D.oracleRerunUsedMap[convId] = true;",
+      "keys": [
+        "maybeStartLoader/tick#catch-empty#1"
+      ]
     },
     {
       "file": "core/gemini/gemini-loader-scroll.js",
       "category": "event-guard",
-      "lines": [
-        152,
-        156,
-        427,
-        878
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: el75.dispatchEvent(new Event('scroll'));"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: el75.dispatchEvent(new Event('scroll'));",
+      "keys": [
+        "loadFullHistoryInvisibly/__applyHide#catch-empty#0",
+        "loadFullHistoryInvisibly/__restoreLoader#catch-empty#0",
+        "loadFullHistoryInvisibly#catch-empty#2",
+        "loadFullHistoryInvisibly/applyFallbackComplete/onTerminal#catch-empty#1"
+      ]
     },
     {
       "file": "core/gemini/gemini-loader-scroll.js",
       "category": "overlay-guard",
-      "lines": [
-        114,
-        184,
-        425
-      ],
-      "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: el75.scrollTop = 0;"
+      "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: el75.scrollTop = 0;",
+      "keys": [
+        "loadFullHistoryInvisibly#catch-empty#0",
+        "loadFullHistoryInvisibly/__restoreLoader#catch-empty#1",
+        "loadFullHistoryInvisibly#catch-empty#1"
+      ]
     },
     {
       "file": "core/gemini/gemini-oracle.js",
       "category": "cleanup-guard",
-      "lines": [
-        120,
-        134,
-        271
-      ],
-      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete oracleIncompleteSeen[convId];"
+      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete oracleIncompleteSeen[convId];",
+      "keys": [
+        "__bind/stableFloorConfirm#catch-empty#0",
+        "__bind/noteBaseCountChange#catch-empty#0",
+        "__bind/notifyLoaderState/stableCheck74#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-oracle.js",
       "category": "debug-instrumentation",
-      "lines": [
-        357,
-        368,
-        370
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (!window.__aiCmGeminiTurnsSnapshot) { window.__aiCmGeminiTurnsSnapsho"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (!window.__aiCmGeminiTurnsSnapshot) { window.__aiCmGeminiTurnsSnapsho",
+      "keys": [
+        "__bind#catch-empty#0",
+        "__bind#catch-empty#1",
+        "__bind#catch-empty#2"
+      ]
     },
     {
       "file": "core/gemini/gemini-overlay.js",
       "category": "best-effort-guard",
-      "lines": [
-        78
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cls = ((document.documentElement && document.documentElement.classNa"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var cls = ((document.documentElement && document.documentElement.classNa",
+      "keys": [
+        "aiCmOverlayTheme#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-overlay.js",
       "category": "debug-instrumentation",
-      "lines": [
-        190
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (on) { if (!D.aiCmScrollOverlay && typeof document !== 'undefined' &&"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (on) { if (!D.aiCmScrollOverlay && typeof document !== 'undefined' &&",
+      "keys": [
+        "aiCmSetScrollOverlay#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-overlay.js",
       "category": "dom-read-guard",
-      "lines": [
-        83,
-        127,
-        139
-      ],
-      "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: hostElW = document.querySelector('.theme-host');"
+      "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: hostElW = document.querySelector('.theme-host');",
+      "keys": [
+        "aiCmOverlayTheme#catch-empty#1",
+        "aiCmApplyOverlayTheme#catch-empty#0",
+        "aiCmWatchOverlayTheme#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-overlay.js",
       "category": "event-guard",
-      "lines": [
-        153,
-        199,
-        204
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('pagehide', function () { forceRestoreVisibility"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.addEventListener('pagehide', function () { forceRestoreVisibility",
+      "keys": [
+        "aiCmWatchOverlayTheme#catch-empty#1",
+        "<top>#catch-empty#0",
+        "<top>#catch-empty#1"
+      ]
     },
     {
       "file": "core/gemini/gemini-overlay.js",
       "category": "overlay-guard",
-      "lines": [
-        96,
-        107
-      ],
-      "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: var probes = [document.body, document.documentElement]; for (var pi = 0;"
+      "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: var probes = [document.body, document.documentElement]; for (var pi = 0;",
+      "keys": [
+        "aiCmOverlayTheme#catch-empty#2",
+        "aiCmOverlayTheme#catch-empty#3"
+      ]
     },
     {
       "file": "core/gemini/gemini-rpc.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        203
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof bodyStr !== 'string' || !bodyStr) return; var params = new UR"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (typeof bodyStr !== 'string' || !bodyStr) return; var params = new UR",
+      "keys": [
+        "diagCursorFromBody#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-rpc.ts",
       "category": "guard-clause",
-      "lines": [
-        93,
-        131,
-        139
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiInterceptLogic && wind"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiInterceptLogic && wind",
+      "keys": [
+        "streamGetLogic#catch-empty#0",
+        "captureHeadersFromInit#catch-empty#0",
+        "captureHeadersFromInit#catch-empty#1"
+      ]
     },
     {
       "file": "core/gemini/gemini-rpc.ts",
       "category": "parse-guard",
-      "lines": [
-        57,
-        72,
-        389
-      ],
-      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: u = decodeURIComponent(url);"
+      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: u = decodeURIComponent(url);",
+      "keys": [
+        "isConversationFeedRpc#catch-empty#0",
+        "extractRpcIdsFromUrl#catch-empty#0",
+        "buildActiveUrl#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-spa-lifecycle.js",
       "category": "cleanup-guard",
-      "lines": [
-        75
-      ],
-      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete loaderDoneMap[oldId];"
+      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete loaderDoneMap[oldId];",
+      "keys": [
+        "__bind/checkConvChange#catch-empty#0"
+      ]
     },
     {
       "file": "core/gemini/gemini-spa-lifecycle.js",
       "category": "event-guard",
-      "lines": [
-        119
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: var origPush = history.pushState; if (origPush) { history.pushState = fu"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: var origPush = history.pushState; if (origPush) { history.pushState = fu",
+      "keys": [
+        "__bind#catch-empty#3"
+      ]
     },
     {
       "file": "core/gemini/gemini-spa-lifecycle.js",
       "category": "local-helper-guard",
-      "lines": [
-        98,
-        106,
-        110
-      ],
-      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
+      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();",
+      "keys": [
+        "__bind#catch-empty#0",
+        "__bind#catch-empty#1",
+        "__bind#catch-empty#2"
+      ]
     },
     {
       "file": "core/gemini/gemini-sse.js",
       "category": "debug-instrumentation",
-      "lines": [
-        163,
-        183,
-        193,
-        198,
-        286,
-        288
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (this.__aiCm) this.__aiCm.headers[k] = v;"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (this.__aiCm) this.__aiCm.headers[k] = v;",
+      "keys": [
+        "installNetworkHooks#catch-empty#3",
+        "installNetworkHooks#catch-empty#5",
+        "installNetworkHooks#catch-empty#6",
+        "installNetworkHooks#catch-empty#7",
+        "installNetworkHooks#catch-empty#9",
+        "installNetworkHooks#catch-empty#10"
+      ]
     },
     {
       "file": "core/gemini/gemini-sse.js",
       "category": "defensive-assignment",
-      "lines": [
-        56,
-        172,
-        275
-      ],
-      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: ct = resp.headers.get('content-type') || '';"
+      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: ct = resp.headers.get('content-type') || '';",
+      "keys": [
+        "installNetworkHooks#catch-empty#0",
+        "installNetworkHooks#catch-empty#4",
+        "installNetworkHooks#catch-empty#8"
+      ]
     },
     {
       "file": "core/gemini/gemini-sse.js",
       "category": "guard-clause",
-      "lines": [
-        71,
-        125
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof Request !== 'undefined' && input instanceof Request) { input."
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof Request !== 'undefined' && input instanceof Request) { input.",
+      "keys": [
+        "installNetworkHooks#catch-empty#1",
+        "installNetworkHooks#catch-empty#2"
+      ]
     },
     {
       "file": "core/google-search/intercept.ts",
       "category": "cleanup-guard",
-      "lines": [
-        1215,
-        1266
-      ],
-      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: var tgReB = /<!--TgQPHd\\|[\\s\\S]*?-->/g; var tgMatchB; while ((tgMatchB ="
+      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: var tgReB = /<!--TgQPHd\\|[\\s\\S]*?-->/g; var tgMatchB; while ((tgMatchB =",
+      "keys": [
+        "parseTurns#catch-empty#0",
+        "parseTurns#catch-empty#1"
+      ]
     },
     {
       "file": "core/google-search/intercept.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        27,
-        2102
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDeb"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDeb",
+      "keys": [
+        "<top>#catch-empty#0",
+        "<top>#catch-empty#1"
+      ]
     },
     {
       "file": "core/google-search/intercept.ts",
       "category": "defensive-assignment",
-      "lines": [
-        161,
-        2109
-      ],
-      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: lastFolwrOpenUrl = url;"
+      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: lastFolwrOpenUrl = url;",
+      "keys": [
+        "gsaDiagTurnsShape#catch-empty#0",
+        "<top>#catch-empty#2"
+      ]
     },
     {
       "file": "core/google-search/intercept.ts",
       "category": "dom-read-guard",
-      "lines": [
-        292,
-        1636
-      ],
-      "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: var el = document.querySelector('[data-session-thread-id]'); if (el) { v"
+      "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: var el = document.querySelector('[data-session-thread-id]'); if (el) { v",
+      "keys": [
+        "readDomThreadId#catch-empty#0",
+        "findChatScroller#catch-empty#0"
+      ]
     },
     {
       "file": "core/google-search/intercept.ts",
       "category": "event-guard",
-      "lines": [
-        595,
-        1758
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-full-history', { detail: det"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-full-history', { detail: det",
+      "keys": [
+        "emitDetail#catch-empty#2",
+        "emitProbeState#catch-empty#0"
+      ]
     },
     {
       "file": "core/google-search/intercept.ts",
       "category": "guard-clause",
-      "lines": [
-        256,
-        391,
-        556,
-        592,
-        1113
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (window.GoogleFolwrUtils && window.GoogleFolwrUtils.classifyFolwrCont"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (window.GoogleFolwrUtils && window.GoogleFolwrUtils.classifyFolwrCont",
+      "keys": [
+        "describeFolwrPage#catch-empty#0",
+        "gsaTurnKey#catch-empty#0",
+        "emitDetail#catch-empty#0",
+        "emitDetail#catch-empty#1",
+        "parseWithParser#catch-empty#0"
+      ]
     },
     {
       "file": "core/google-search/intercept.ts",
       "category": "parse-guard",
-      "lines": [
-        1280
-      ],
-      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var u = new URL(rawUrl, location.href); var a = u.searchParams.get('auth"
+      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var u = new URL(rawUrl, location.href); var a = u.searchParams.get('auth",
+      "keys": [
+        "authUserFromUrl#catch-empty#0"
+      ]
     },
     {
       "file": "core/hybrid-tail.ts",
       "category": "defensive-assignment",
-      "lines": [
-        40
-      ],
-      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: id = (node.getAttribute && node.getAttribute('data-message-id')) || '';"
+      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: id = (node.getAttribute && node.getAttribute('data-message-id')) || '';",
+      "keys": [
+        "nodeIsBase#catch-empty#0"
+      ]
     },
     {
       "file": "core/hybrid-tail.ts",
       "category": "guard-clause",
-      "lines": [
-        57
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (currentAdapter && currentAdapter.siteName === 'gemini') return true;"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (currentAdapter && currentAdapter.siteName === 'gemini') return true;",
+      "keys": [
+        "shouldUseGeminiDomParser#catch-empty#0"
+      ]
     },
     {
       "file": "core/page-intercept.ts",
       "category": "best-effort-guard",
-      "lines": [
-        517,
-        519,
-        711
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var h = captureHeaders(input, init); if (hasAuth(h)) lastHeaders = h;"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: var h = captureHeaders(input, init); if (hasAuth(h)) lastHeaders = h;",
+      "keys": [
+        "scheduleActiveAfterResponse#catch-empty#0",
+        "scheduleActiveAfterResponse#catch-empty#1",
+        "<top>#catch-empty#5"
+      ]
     },
     {
       "file": "core/page-intercept.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        104
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function ( ev) { __aiCmSetDe"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function ( ev) { __aiCmSetDe",
+      "keys": [
+        "<top>#catch-empty#0"
+      ]
     },
     {
       "file": "core/page-intercept.ts",
       "category": "event-guard",
-      "lines": [
-        168,
-        206,
-        440
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));",
+      "keys": [
+        "resetForNewConversation#catch-empty#1",
+        "<top>#catch-empty#4",
+        "emitSnapshot#catch-empty#0"
+      ]
     },
     {
       "file": "core/page-intercept.ts",
       "category": "guard-clause",
-      "lines": [
-        219,
-        223,
-        325
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof input === 'string') return input; if (input && input.url) ret"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof input === 'string') return input; if (input && input.url) ret",
+      "keys": [
+        "urlOf#catch-empty#0",
+        "methodOf#catch-empty#0",
+        "parseHistory#catch-empty#0"
+      ]
     },
     {
       "file": "core/page-intercept.ts",
       "category": "local-helper-guard",
-      "lines": [
-        193,
-        201,
-        205
-      ],
-      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
+      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();",
+      "keys": [
+        "<top>#catch-empty#1",
+        "<top>#catch-empty#2",
+        "<top>#catch-empty#3"
+      ]
     },
     {
       "file": "core/page-intercept.ts",
       "category": "noop-guard",
-      "lines": [
-        512
-      ],
-      "reason": "noop-guard: единственный no-op — штатный выход из цикла/функции без восстановления; пример: copy = resp.clone();"
+      "reason": "noop-guard: единственный no-op — штатный выход из цикла/функции без восстановления; пример: copy = resp.clone();",
+      "keys": [
+        "scheduleActiveAfterResponse#catch-noop#0"
+      ]
     },
     {
       "file": "core/page-intercept.ts",
       "category": "timing-guard",
-      "lines": [
-        156,
-        475,
-        666,
-        675
-      ],
-      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(fallbackTimer);"
+      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: clearTimeout(fallbackTimer);",
+      "keys": [
+        "resetForNewConversation#catch-empty#0",
+        "schedulePostSendFollowUp#catch-empty#0",
+        "scheduleFallback#catch-empty#0",
+        "scheduleSwitchRefetch#catch-empty#0"
+      ]
     },
     {
       "file": "core/pagination/pagination.js",
       "category": "best-effort-guard",
-      "lines": [
-        753
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: optsP.onTerminal();"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: optsP.onTerminal();",
+      "keys": [
+        "__bind/runCompletenessProbe#catch-empty#2"
+      ]
     },
     {
       "file": "core/pagination/pagination.js",
       "category": "cleanup-guard",
-      "lines": [
-        281,
-        364,
-        615
-      ],
-      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete loaderDoneMap[convId];"
+      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: delete loaderDoneMap[convId];",
+      "keys": [
+        "__bind/paginateLoop#catch-empty#0",
+        "__bind/paginateLoop#catch-empty#5",
+        "__bind/runCompletenessProbe/probeIncomplete#catch-empty#0"
+      ]
     },
     {
       "file": "core/pagination/pagination.js",
       "category": "debug-instrumentation",
-      "lines": [
-        637,
-        662
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (getConvId() === convId) { if (tapeWasUsedInThisColdStart === true) {"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: if (getConvId() === convId) { if (tapeWasUsedInThisColdStart === true) {",
+      "keys": [
+        "__bind/runCompletenessProbe/probeIncomplete#catch-empty#2",
+        "__bind/runCompletenessProbe#catch-empty#0"
+      ]
     },
     {
       "file": "core/pagination/pagination.js",
       "category": "defensive-assignment",
-      "lines": [
-        356,
-        357,
-        358,
-        365,
-        616,
-        679
-      ],
-      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: quietIncompleteNoStart = false;"
+      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: quietIncompleteNoStart = false;",
+      "keys": [
+        "__bind/paginateLoop#catch-empty#2",
+        "__bind/paginateLoop#catch-empty#3",
+        "__bind/paginateLoop#catch-empty#4",
+        "__bind/paginateLoop#catch-empty#6",
+        "__bind/runCompletenessProbe/probeIncomplete#catch-empty#1",
+        "__bind/runCompletenessProbe#catch-empty#1"
+      ]
     },
     {
       "file": "core/pagination/pagination.js",
       "category": "guard-clause",
-      "lines": [
-        289
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiInterceptLogic && type"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof window !== 'undefined' && window.GeminiInterceptLogic && type",
+      "keys": [
+        "__bind/paginateLoop#catch-empty#1"
+      ]
     },
     {
       "file": "core/perplexity/intercept.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        27
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDeb"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: window.addEventListener('ai-cm-debug-logs', function (ev) { __aiCmSetDeb",
+      "keys": [
+        "<top>#catch-empty#0"
+      ]
     },
     {
       "file": "core/perplexity/intercept.ts",
       "category": "event-guard",
-      "lines": [
-        269,
-        284
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed'));",
+      "keys": [
+        "resetForNewConversation#catch-empty#0",
+        "<top>#catch-empty#4"
+      ]
     },
     {
       "file": "core/perplexity/intercept.ts",
       "category": "local-helper-guard",
-      "lines": [
-        280,
-        282,
-        283
-      ],
-      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();"
+      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkConvChange();",
+      "keys": [
+        "<top>#catch-empty#1",
+        "<top>#catch-empty#2",
+        "<top>#catch-empty#3"
+      ]
     },
     {
       "file": "core/perplexity/intercept.ts",
       "category": "parse-guard",
-      "lines": [
-        116,
-        180,
-        536
-      ],
-      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: raw = decodeURIComponent(raw);"
+      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: raw = decodeURIComponent(raw);",
+      "keys": [
+        "extractUrl#catch-empty#0",
+        "slugFromThreadUrl#catch-empty#0",
+        "<top>#catch-empty#5"
+      ]
     },
     {
       "file": "core/qwen/files.ts",
       "category": "guard-clause",
-      "lines": [
-        129,
-        434
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmDiagLine === 'function') { aiCmDiagLine('qwen-files-' + t"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmDiagLine === 'function') { aiCmDiagLine('qwen-files-' + t",
+      "keys": [
+        "qfDiag#catch-empty#0",
+        "qfHeader#catch-empty#0"
+      ]
     },
     {
       "file": "core/qwen/intercept.ts",
       "category": "best-effort-guard",
-      "lines": [
-        127,
-        216,
-        415
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: iterator.return();"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: iterator.return();",
+      "keys": [
+        "emitDiag#catch-empty#0",
+        "chrOf#catch-empty#0",
+        "readFrames/step#catch-empty#0"
+      ]
     },
     {
       "file": "core/qwen/intercept.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        80,
-        83,
-        151,
-        1989,
-        2021,
-        2036
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: for (var i = 0; i < diagRing.length; i++) printDiag(diagRing[i][0], diag"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: for (var i = 0; i < diagRing.length; i++) printDiag(diagRing[i][0], diag",
+      "keys": [
+        "<top>#catch-empty#0",
+        "<top>#catch-empty#1",
+        "flushDiagRing#catch-empty#0",
+        "<top>#catch-empty#2",
+        "<top>#catch-empty#3",
+        "<top>#catch-empty#4"
+      ]
     },
     {
       "file": "core/qwen/intercept.ts",
       "category": "event-guard",
-      "lines": [
-        2074,
-        2096
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); dis"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: window.dispatchEvent(new CustomEvent('ai-cm-conversation-changed')); dis",
+      "keys": [
+        "checkChatChange#catch-empty#0",
+        "<top>#catch-empty#5"
+      ]
     },
     {
       "file": "core/qwen/intercept.ts",
       "category": "guard-clause",
-      "lines": [
-        164,
-        171
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof input === 'string') return input; if (input && typeof input.u"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof input === 'string') return input; if (input && typeof input.u",
+      "keys": [
+        "urlOf#catch-empty#0",
+        "methodOf#catch-empty#0"
+      ]
     },
     {
       "file": "core/qwen/intercept.ts",
       "category": "host-api-guard",
-      "lines": [
-        109
-      ],
-      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof sessionStorage !== 'undefined' && sessionStorage && sessionSt"
+      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: if (typeof sessionStorage !== 'undefined' && sessionStorage && sessionSt",
+      "keys": [
+        "diagOn#catch-empty#0"
+      ]
     },
     {
       "file": "core/qwen/intercept.ts",
       "category": "local-helper-guard",
-      "lines": [
-        2104,
-        2108,
-        2109
-      ],
-      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkChatChange();"
+      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: checkChatChange();",
+      "keys": [
+        "<top>#catch-empty#6",
+        "<top>#catch-empty#7",
+        "<top>#catch-empty#8"
+      ]
     },
     {
       "file": "core/qwen/intercept.ts",
       "category": "logging-guard",
-      "lines": [
-        145
-      ],
-      "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: var f = fields || {}; diagLineCount++; if (typeof aiCmDiagLine === 'func"
+      "reason": "logging-guard: best-effort запись в диагностический журнал — потеря строки не наблюдаема; пример: var f = fields || {}; diagLineCount++; if (typeof aiCmDiagLine === 'func",
+      "keys": [
+        "printDiag#catch-empty#0"
+      ]
     },
     {
       "file": "core/qwen/intercept.ts",
       "category": "parse-guard",
-      "lines": [
-        201,
-        209
-      ],
-      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var m = /[?&]chat_id=([^&]+)/.exec(url); if (m) return decodeURIComponen"
+      "reason": "parse-guard: недоверенный/частичный ввод; битый фрагмент отбрасывается; пример: var m = /[?&]chat_id=([^&]+)/.exec(url); if (m) return decodeURIComponen",
+      "keys": [
+        "historyChatIdFromUrl#catch-empty#0",
+        "chatIdFromUrl#catch-empty#0"
+      ]
     },
     {
       "file": "core/widget.ts",
       "category": "best-effort-guard",
-      "lines": [
-        804,
-        806,
-        1184
-      ],
-      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: input.focus();"
+      "reason": "best-effort-guard: локальный best-effort шаг; наблюдаемого побочного эффекта нет; пример: input.focus();",
+      "keys": [
+        "aiCmSetWidgetPanelOpen#catch-empty#0",
+        "aiCmSetWidgetPanelOpen#catch-empty#1",
+        "updateWidget#catch-empty#4"
+      ]
     },
     {
       "file": "core/widget.ts",
       "category": "cleanup-guard",
-      "lines": [
-        451
-      ],
-      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: if (aiCmRequestEmitTimer) clearTimeout(aiCmRequestEmitTimer); aiCmReques"
+      "reason": "cleanup-guard: best-effort очистка структуры/ссылки: ключа может уже не быть; пример: if (aiCmRequestEmitTimer) clearTimeout(aiCmRequestEmitTimer); aiCmReques",
+      "keys": [
+        "resetConversationState#catch-empty#8"
+      ]
     },
     {
       "file": "core/widget.ts",
       "category": "debug-instrumentation",
-      "lines": [
-        398
-      ],
-      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var cidD14 = getCurrentConvId() || ''; var P14 = (typeof AiCmExportEmitP"
+      "reason": "debug-instrumentation: диагностическая телеметрия: её сбой не влияет на пользовательский путь; пример: var cidD14 = getCurrentConvId() || ''; var P14 = (typeof AiCmExportEmitP",
+      "keys": [
+        "resetConversationState#catch-empty#6"
+      ]
     },
     {
       "file": "core/widget.ts",
       "category": "defensive-assignment",
-      "lines": [
-        269,
-        271,
-        273,
-        275,
-        277
-      ],
-      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: aiCmPartialSoftByConv = {};"
+      "reason": "defensive-assignment: защитное присваивание: нечитаемый/неожиданный источник, значение остаётся прежним; пример: aiCmPartialSoftByConv = {};",
+      "keys": [
+        "resetConversationState#catch-empty#0",
+        "resetConversationState#catch-empty#1",
+        "resetConversationState#catch-empty#2",
+        "resetConversationState#catch-empty#3",
+        "resetConversationState#catch-empty#4"
+      ]
     },
     {
       "file": "core/widget.ts",
       "category": "dom-read-guard",
-      "lines": [
-        879,
-        1091
-      ],
-      "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: aiCmSetWidgetA11yLabel(widgetElement.querySelector('.ai-widget-circle'),"
+      "reason": "dom-read-guard: чтение DOM по селектору: узел мог исчезнуть при SPA-перерисовке; пример: aiCmSetWidgetA11yLabel(widgetElement.querySelector('.ai-widget-circle'),",
+      "keys": [
+        "aiCmRepaintRing#catch-empty#0",
+        "updateWidget#catch-empty#1"
+      ]
     },
     {
       "file": "core/widget.ts",
       "category": "event-guard",
-      "lines": [
-        750,
-        971
-      ],
-      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: if (typeof window !== 'undefined' && window && typeof window.addEventLis"
+      "reason": "event-guard: best-effort нотификация слушателей: подписчиков может не быть; пример: if (typeof window !== 'undefined' && window && typeof window.addEventLis",
+      "keys": [
+        "aiCmStartWidgetSafeBottomWatch#catch-empty#0",
+        "createWidget#catch-empty#2"
+      ]
     },
     {
       "file": "core/widget.ts",
       "category": "guard-clause",
-      "lines": [
-        393,
-        424,
-        469,
-        952,
-        1110,
-        1175,
-        1244
-      ],
-      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmRevealWidget === 'function') aiCmRevealWidget();"
+      "reason": "guard-clause: ветка-гард: условие не выполнено — штатный выход, восстанавливать нечего; пример: if (typeof aiCmRevealWidget === 'function') aiCmRevealWidget();",
+      "keys": [
+        "resetConversationState#catch-empty#5",
+        "resetConversationState#catch-empty#7",
+        "resetConversationState#catch-empty#9",
+        "createWidget#catch-empty#1",
+        "updateWidget#catch-empty#2",
+        "updateWidget#catch-empty#3",
+        "updateWidget#catch-empty#5"
+      ]
     },
     {
       "file": "core/widget.ts",
       "category": "host-api-guard",
-      "lines": [
-        903
-      ],
-      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: var selfRing: any = aiCmLoadRingThresholds; if (chrome.storage.onChanged"
+      "reason": "host-api-guard: best-effort host/browser API; нет пути восстановления; пример: var selfRing: any = aiCmLoadRingThresholds; if (chrome.storage.onChanged",
+      "keys": [
+        "aiCmLoadRingThresholds#catch-empty#0"
+      ]
     },
     {
       "file": "core/widget.ts",
       "category": "local-helper-guard",
-      "lines": [
-        992
-      ],
-      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmUpdateSourceIndicator();"
+      "reason": "local-helper-guard: локальный best-effort вызов соседнего хелпера; его отказ не меняет основного потока; пример: aiCmUpdateSourceIndicator();",
+      "keys": [
+        "updateWidget#catch-empty#0"
+      ]
     },
     {
       "file": "core/widget.ts",
       "category": "overlay-guard",
-      "lines": [
-        636,
-        697,
-        922
-      ],
-      "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: if (!widgetElement) return; if (widgetElement.style.display === 'none')"
+      "reason": "overlay-guard: оверлей/стили: узел мог быть уничтожен хостом между чтением и записью; пример: if (!widgetElement) return; if (widgetElement.style.display === 'none')",
+      "keys": [
+        "aiCmRevealWidget#catch-empty#0",
+        "aiCmUpdateWidgetSafeBottom#catch-empty#0",
+        "createWidget#catch-empty#0"
+      ]
     },
     {
       "file": "core/widget.ts",
       "category": "timing-guard",
-      "lines": [
-        760,
-        768
-      ],
-      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: aiCmSafeBottomObserver.disconnect();"
+      "reason": "timing-guard: отмена таймера/подписки: обработчик мог быть снят хостом или гонкой; пример: aiCmSafeBottomObserver.disconnect();",
+      "keys": [
+        "aiCmStopWidgetSafeBottomWatch#catch-empty#0",
+        "aiCmStopWidgetSafeBottomWatch#catch-empty#1"
+      ]
     }
   ]
 }

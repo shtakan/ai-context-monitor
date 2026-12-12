@@ -20,135 +20,40 @@
  *   логирования здесь не нужно (двойной контроль = двойные ложные падения).
  *
  * ФОРМАТ WHITELIST: tests/fixtures/catch-whitelist.json — сгруппирован по
- *   (file, category): { file, category, lines: [...], reason }. Группировка
- *   выбрана вместо плоского списка из 458 записей, потому что reason у соседних
- *   строк одного класса совпадает дословно; reviewer читает ~185 групп вместо
- *   458 почти одинаковых строк, а ключ (file, line) восстанавливается
- *   расширением groups[].lines[]. reason НЕ пустой и содержит категорию,
- *   обоснование и пример тела try.
+ *   (file, category): { file, category, keys: [...], reason }. Ключ —
+ *   `<scope>#catch-<kind>#<ordinal>` из tools/ast-sites.cjs; строка в ключ не
+ *   входит, поэтому сдвиг кода не требует re-pin. reason НЕ пустой и содержит
+ *   категорию, обоснование и пример тела try.
  *
  * ЧТО ДЕЛАЕТ СТРАЖ:
  *   (а) молчаливый catch, которого нет в whitelist → падение;
  *   (б) запись whitelist, не соответствующая ни одному фактическому catch
  *       (мёртвая запись) → падение;
- *   (в) дубликат (file, line) внутри whitelist → падение;
+ *   (в) дубликат (file, key) внутри whitelist → падение;
  *   (г) пустой reason у группы → падение.
  *
  * ЧЕГО СТРАЖ НЕ ДЕЛАЕТ:
  *   не требует swallow в catch (это предмет серии E.2a), не анализирует
  *   содержимое непустых catch, не сканирует каталоги вне SCAN_DIRS.
  *
- * ЛЕКСЕР: копия maskNonCode из tests/no-bare-console-error.test.js с ОДНИМ
- *   отличием — строковые/регулярочные/шаблонные литералы маскируются в
- *   непустой плейсхолдер §, а не в пробел. Иначе `catch (e) { return 'x'; }`
- *   вырождается в «пустое» тело и даёт ложное срабатывание (проверено: это
- *   ломало utils/debug.ts:152/169). Комментарии по-прежнему → пробелы.
+ * AST: Babel-парсер tools/ast-sites.cjs. Тело catch классифицируется по AST,
+ *   поэтому строковые литералы и комментарии не вырождают его в «пустое».
+ *   Номер строки берётся только для сообщения; идентичность — AST-ключ.
  */
 'use strict';
 
 const fs = require('fs');
 const { readCore } = require('./helpers/core-src.js');
+const astSites = require('../tools/ast-sites.cjs');
 const os = require('os');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const SCAN_DIRS = ['core', 'utils', 'adapters'];
 const WHITELIST_PATH = path.join(ROOT, 'tests', 'fixtures', 'catch-whitelist.json');
-const WHITELIST_SCHEMA = 'ai-cm/catch-whitelist@1';
+const WHITELIST_SCHEMA = 'ai-cm/catch-whitelist@2';
 
-// ============================ лексер =========================================
-
-/** Плейсхолдер литерала. Именно НЕ пробел: см. DESIGN REVIEW выше. */
-const LIT = '\u00A7';
-
-function regexAllowed(prevSig) {
-  if (!prevSig) return true;
-  return '(,=:[!&|?{};+-*%~^<>'.indexOf(prevSig) !== -1;
-}
-
-/** Комментарии → пробелы; строки/регекспы/шаблоны → LIT. Длины и \n сохраняются. */
-function maskNonCode(src) {
-  const out = src.split('');
-  const n = src.length;
-  function blank(from, to, ch) {
-    for (let k = from; k < to && k < n; k++) {
-      if (out[k] !== '\n' && out[k] !== '\r') out[k] = ch;
-    }
-  }
-  function scanTemplate(from) {
-    let j = from;
-    while (j < n) {
-      const d = src[j];
-      if (d === '\\') { j += 2; continue; }
-      if (d === '`') return { end: j + 1, substStart: -1 };
-      if (d === '$' && src[j + 1] === '{') return { end: -1, substStart: j + 2 };
-      j++;
-    }
-    return { end: n, substStart: -1 };
-  }
-  const braceStack = [];
-  let i = 0;
-  let prevSig = '';
-  while (i < n) {
-    const c = src[i];
-    if (c === '/' && src[i + 1] === '/') {
-      let j = i; while (j < n && src[j] !== '\n') j++;
-      blank(i, j, ' '); i = j; continue;
-    }
-    if (c === '/' && src[i + 1] === '*') {
-      let j = i + 2;
-      while (j < n && !(src[j] === '*' && src[j + 1] === '/')) j++;
-      j = Math.min(n, j + 2); blank(i, j, ' '); i = j; continue;
-    }
-    if (c === '/' && regexAllowed(prevSig)) {
-      let j = i + 1, inClass = false, closed = false;
-      while (j < n) {
-        const d = src[j];
-        if (d === '\\') { j += 2; continue; }
-        if (d === '\n') break;
-        if (d === '[') inClass = true;
-        else if (d === ']') inClass = false;
-        else if (d === '/' && !inClass) { closed = true; break; }
-        j++;
-      }
-      if (closed) {
-        j++;
-        while (j < n && /[a-z]/i.test(src[j])) j++;
-        blank(i, j, LIT); i = j; prevSig = ')'; continue;
-      }
-    }
-    if (c === "'" || c === '"') {
-      const quote = c; let j = i + 1;
-      while (j < n) {
-        if (src[j] === '\\') { j += 2; continue; }
-        if (src[j] === quote) { j++; break; }
-        if (src[j] === '\n') break;
-        j++;
-      }
-      blank(i, j, LIT); i = j; prevSig = quote; continue;
-    }
-    if (c === '`') {
-      const r = scanTemplate(i + 1);
-      if (r.substStart > 0) { blank(i, r.substStart, LIT); braceStack.push(0); i = r.substStart; prevSig = '{'; continue; }
-      blank(i, r.end, LIT); i = r.end; prevSig = '`'; continue;
-    }
-    if (c === '}' && braceStack.length) {
-      const top = braceStack.length - 1;
-      if (braceStack[top] === 0) {
-        braceStack.pop();
-        const r = scanTemplate(i + 1);
-        if (r.substStart > 0) { blank(i, r.substStart, LIT); braceStack.push(0); i = r.substStart; prevSig = '{'; continue; }
-        blank(i, r.end, LIT); i = r.end; prevSig = '`'; continue;
-      }
-      braceStack[top]--;
-    } else if (c === '{' && braceStack.length) {
-      braceStack[braceStack.length - 1]++;
-    }
-    if (!/\s/.test(c)) prevSig = c;
-    i++;
-  }
-  return out.join('');
-}
+// AST-сканер: tool/ast-sites.cjs (Babel), без лексера.
 
 function listJsFiles(dir, exts) {
   const allowed = exts || ['.js'];
@@ -180,60 +85,12 @@ function extsForDir(d) {
   return base === 'adapters' || base === 'core' ? ['.js', '.ts'] : ['.js'];
 }
 
-/**
- * `catch` → { line, body }. Обе скобки ищутся ПОСЛЕ ключевого слова и его
- * необязательного параметра: `try { } catch (e) { }` в одну строку иначе
- * связывается с чужим `{`. Promise-хендлеры `.catch(fn)` отбрасываются —
- * после разбора параметра там нет `{`.
- */
-function findCatches(masked) {
-  const out = [];
-  const re = /\bcatch\b/g;
-  let m;
-  while ((m = re.exec(masked)) !== null) {
-    let i = m.index + 5;
-    while (i < masked.length && /\s/.test(masked[i])) i++;
-    if (masked[i] === '(') {
-      let depth = 0;
-      while (i < masked.length) {
-        if (masked[i] === '(') depth++;
-        else if (masked[i] === ')') { depth--; if (depth === 0) { i++; break; } }
-        i++;
-      }
-    }
-    while (i < masked.length && /\s/.test(masked[i])) i++;
-    if (masked[i] !== '{') continue;
-    const bodyStart = i + 1;
-    let depth = 1, j = bodyStart;
-    while (j < masked.length && depth > 0) {
-      const ch = masked[j];
-      if (ch === '{') depth++;
-      else if (ch === '}') { depth--; if (depth === 0) break; }
-      j++;
-    }
-    const line = masked.slice(0, m.index).split('\n').length;
-    out.push({ line, body: masked.slice(bodyStart, j) });
-  }
-  return out;
-}
-
-const NOOP_RE = /^(void\s+0|return|continue|break)\s*;?$/;
-
-function classify(body) {
-  const t = body.trim();
-  if (t === '') return 'empty';
-  if (NOOP_RE.test(t)) return 'noop';
-  return 'other';
-}
-
+/** Сайты молчаливых catch: AST-ключ + строка для сообщений. */
 /** Молчаливые catch одного исходника. `rel` — путь от корня сканирования, '/' -разделитель. */
 function scanSource(rel, raw) {
-  const found = [];
-  for (const c of findCatches(maskNonCode(raw))) {
-    const kind = classify(c.body);
-    if (kind !== 'other') found.push({ file: rel, line: c.line, kind });
-  }
-  return found;
+  return astSites.scanCatchSites(raw, rel).map(function (s) {
+    return { file: rel, line: s.line, key: s.key, kind: s.kind };
+  });
 }
 
 /** Молчаливые catch дерева: обход SCAN_DIRS от `root`. */
@@ -262,10 +119,10 @@ function expandWhitelist(wl) {
     if (!g || typeof g !== 'object') { problems.push(at + ': не объект'); return; }
     if (typeof g.file !== 'string' || !g.file.trim()) problems.push(at + ': пустой file');
     if (typeof g.reason !== 'string' || !g.reason.trim()) problems.push(at + ' (' + g.file + '): пустой reason');
-    if (!Array.isArray(g.lines) || g.lines.length === 0) { problems.push(at + ' (' + g.file + '): пустой lines'); return; }
-    for (const ln of g.lines) {
-      if (typeof ln !== 'number' || !isFinite(ln) || ln < 1) { problems.push(at + ' (' + g.file + '): некорректная строка ' + ln); continue; }
-      entries.push({ file: g.file, line: ln, reason: g.reason, category: g.category });
+    if (!Array.isArray(g.keys) || g.keys.length === 0) { problems.push(at + ' (' + g.file + '): пустой keys'); return; }
+    for (const key of g.keys) {
+      if (typeof key !== 'string' || key.indexOf('#') === -1) { problems.push(at + ' (' + g.file + '): некорректный ключ ' + key); continue; }
+      entries.push({ file: g.file, key: key, reason: g.reason, category: g.category });
     }
   });
   if (typeof wl.totalEntries === 'number' && wl.totalEntries !== entries.length) {
@@ -279,12 +136,12 @@ function evaluateGate(found, declared) {
   const declaredKeys = new Map();
   const duplicates = [];
   for (const e of declared) {
-    const key = e.file + ':' + e.line;
+    const key = e.file + '#' + e.key;
     if (declaredKeys.has(key)) duplicates.push(key);
     else declaredKeys.set(key, e.reason);
   }
-  const foundKeys = new Set(found.map(f => f.file + ':' + f.line));
-  const unlisted = found.filter(f => !declaredKeys.has(f.file + ':' + f.line));
+  const foundKeys = new Set(found.map(f => f.file + '#' + f.key));
+  const unlisted = found.filter(f => !declaredKeys.has(f.file + '#' + f.key));
   const dead = [...declaredKeys.keys()].filter(k => !foundKeys.has(k));
   return { unlisted, dead, duplicates };
 }
@@ -301,7 +158,7 @@ function runGate() {
 }
 
 function fmt(items) {
-  return items.map(x => (typeof x === 'string' ? x : x.file + ':' + x.line + (x.kind ? ' (' + x.kind + ')' : ''))).join('\n  ');
+  return items.map(x => (typeof x === 'string' ? x : x.file + ':' + x.line + ' [' + x.key + ']' + (x.kind ? ' (' + x.kind + ')' : ''))).join('\n  ');
 }
 
 // ================================ тесты ======================================
@@ -314,27 +171,29 @@ describe('Step E.2b.1: страж молчаливых catch — whitelist', () 
     for (const g of loadWhitelist().groups) expect(g.reason.trim().length).toBeGreaterThan(0);
   });
 
-  test('D3: дубликат (file, line) в whitelist — падение', () => {
+  test('D3: дубликат (file, key) в whitelist — падение', () => {
     const dup = [
-      { file: 'core/a.js', line: 7, reason: 'r' },
-      { file: 'core/a.js', line: 7, reason: 'r' }
+      { file: 'core/a.js', key: 'f#catch-empty#0', reason: 'r' },
+      { file: 'core/a.js', key: 'f#catch-empty#0', reason: 'r' }
     ];
-    const v = evaluateGate([{ file: 'core/a.js', line: 7, kind: 'empty' }], dup);
-    expect(v.duplicates).toEqual(['core/a.js:7']);
+    const v = evaluateGate([{ file: 'core/a.js', key: 'f#catch-empty#0', line: 7, kind: 'empty' }], dup);
+    expect(v.duplicates).toEqual(['core/a.js#f#catch-empty#0']);
   });
 
   test('D2: мёртвая запись whitelist — падение', () => {
-    const declared = [{ file: 'core/a.js', line: 7, reason: 'r' }];
-    const v = evaluateGate([{ file: 'core/a.js', line: 9, kind: 'empty' }], declared);
-    expect(v.dead).toEqual(['core/a.js:7']);
-    expect(v.unlisted.map(x => x.file + ':' + x.line)).toEqual(['core/a.js:9']);
+    const declared = [{ file: 'core/a.js', key: 'f#catch-empty#0', reason: 'r' }];
+    const v = evaluateGate([{ file: 'core/a.js', key: 'f#catch-empty#1', line: 9, kind: 'empty' }], declared);
+    expect(v.dead).toEqual(['core/a.js#f#catch-empty#0']);
+    expect(v.unlisted.map(x => x.file + '#' + x.key)).toEqual(['core/a.js#f#catch-empty#1']);
   });
 
   test('D1: молчаливый catch вне whitelist — падение', () => {
     const found = scanSource('core/a.js', 'function f(){ try { g(); } catch (e) { } }');
-    expect(found).toEqual([{ file: 'core/a.js', line: 1, kind: 'empty' }]);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ file: 'core/a.js', line: 1, kind: 'empty' });
+    expect(found[0].key).toMatch(/#catch-empty#0$/);
     const v = evaluateGate(found, []);
-    expect(v.unlisted.map(x => x.file + ':' + x.line)).toEqual(['core/a.js:1']);
+    expect(v.unlisted.map(x => x.file + '#' + x.key)).toEqual(['core/a.js#' + found[0].key]);
   });
 
   test('R1: текущее дерево проходит страж и совпадает с whitelist запись-в-запись', () => {
@@ -352,11 +211,14 @@ describe('Step E.2b.1: страж молчаливых catch — whitelist', () 
     expect(scanSource('x.js', 'try{a();}catch(e){ /* только комментарий */ }').map(c => c.kind)).toEqual(['empty']);
     expect(scanSource('x.js', 'try{a();}catch(e){ continue; }').map(c => c.kind)).toEqual(['noop']);
     expect(scanSource('x.js', 'try{a();}catch(e){ return; }').map(c => c.kind)).toEqual(['noop']);
-    // регресс-защита лексера: литерал не должен вырождать тело в пустое
+    // регресс-защита AST: литерал не должен вырождать тело в пустое
     expect(scanSource('x.js', "try{a();}catch(e){ return '(ошибка)'; }")).toEqual([]);
     expect(scanSource('x.js', 'const p = q.catch(function () { });')).toEqual([]);
     expect(scanSource('x.js', 'const s = "catch (e) { }";')).toEqual([]);
     expect(scanSource('x.js', 'try { a(); } catch (e) { swallow(e, "t"); }')).toEqual([]);
+    // ключ не зависит от сдвига строк: scope/kind/ordinal те же
+    const base = 'function a(){ try { x(); } catch (e) { } }';
+    expect(scanSource('x.js', '\n\n' + base)[0].key).toBe(scanSource('x.js', base)[0].key);
   });
 
   test('R2: страж не конфликтует с tests/audit-r3-silent-catch-logs.test.js', () => {
@@ -378,8 +240,8 @@ describe('Step E.2b.1: страж молчаливых catch — whitelist', () 
       expect(contentSrc.contentSource).toContain(lit);
     }
 
-    const instrumentedLines = findCatches(maskNonCode(raw))
-      .filter(c => c.body.indexOf('logSegmentParseFail') !== -1)
+    const instrumentedLines = astSites.scanCatchClauses(raw, rel)
+      .filter(c => c.bodyText.indexOf('logSegmentParseFail') !== -1)
       .map(c => c.line);
     expect(instrumentedLines.length).toBeGreaterThanOrEqual(3);
 
@@ -392,7 +254,7 @@ describe('Step E.2b.1: страж молчаливых catch — whitelist', () 
     const v = evaluateGate(collectSilentCatches(ROOT, ['utils']), entries);
     expect(fmt(v.unlisted)).toBe('');
     for (const f of silentInFile) {
-      expect(entries.map(e => e.file + ':' + e.line)).toContain(f.file + ':' + f.line);
+      expect(entries.map(e => e.file + '#' + e.key)).toContain(f.file + '#' + f.key);
     }
 
     // сами прецедентные стражи не тронуты
@@ -436,12 +298,17 @@ describe('Step E.2b.1: страж молчаливых catch — позитив�
     const clean = scanSource(rel, raw);
     const dirty = scanSource(rel, injected);
     expect(dirty.length).toBe(clean.length + 1);
-    expect(dirty.filter(f => f.line === probeLine)).toEqual([{ file: rel, line: probeLine, kind: 'empty' }]);
+    const probe = dirty.filter(f => f.line === probeLine);
+    expect(probe).toHaveLength(1);
+    expect(probe[0]).toMatchObject({ file: rel, line: probeLine, kind: 'empty' });
 
     // Полный вердикт стража на реальном whitelist: ровно одна новая unlisted.
     const { entries } = expandWhitelist(loadWhitelist());
-    const v = evaluateGate(collectSilentCatches(ROOT, SCAN_DIRS).concat([{ file: rel, line: probeLine, kind: 'empty' }]), entries);
-    expect(v.unlisted.map(x => x.file + ':' + x.line)).toEqual([rel + ':' + probeLine]);
+    const v = evaluateGate(
+      collectSilentCatches(ROOT, SCAN_DIRS).concat([{ file: rel, line: probeLine, key: probe[0].key, kind: 'empty' }]),
+      entries
+    );
+    expect(v.unlisted.map(x => x.file + '#' + x.key)).toEqual([rel + '#' + probe[0].key]);
     expect(v.dead).toEqual([]);
 
     // исходный файл на диске не изменён ни на байт
@@ -456,11 +323,12 @@ describe('Step E.2b.1: страж молчаливых catch — позитив�
       fs.writeFileSync(probe, 'function f(){ try { g(); } catch (e) { } }\n');
 
       const found = collectSilentCatches(tmp, SCAN_DIRS);
-      expect(found).toEqual([{ file: 'core/probe.js', line: 1, kind: 'empty' }]);
-      expect(evaluateGate(found, []).unlisted.map(x => x.file + ':' + x.line)).toEqual(['core/probe.js:1']);
+      expect(found).toHaveLength(1);
+      expect(found[0]).toMatchObject({ file: 'core/probe.js', line: 1, kind: 'empty' });
+      expect(evaluateGate(found, []).unlisted.map(x => x.file + '#' + x.key)).toEqual(['core/probe.js#' + found[0].key]);
 
       // запись в whitelist с непустым reason закрывает падение
-      const declared = [{ file: 'core/probe.js', line: 1, reason: 'probe' }];
+      const declared = [{ file: 'core/probe.js', key: found[0].key, reason: 'probe' }];
       const ok = evaluateGate(found, declared);
       expect(ok.unlisted).toEqual([]);
       expect(ok.dead).toEqual([]);
@@ -474,7 +342,7 @@ describe('Step E.2b.1: страж молчаливых catch — позитив�
 });
 
 // ================= baseline-pin: пустые catch ВНЕ области whitelist ==========
-// НЕЗАВИСИМЫЙ от лексера `maskNonCode` наивный сканер: ищет ЛЮБЫЕ catch-блоки
+// НЕЗАВИСИМЫЙ от AST-сканера наивный сканер: ищет ЛЮБЫЕ catch-блоки
 // с пустым (после нормализации пробелов, переводов строк и комментариев) телом
 // в каталогах, которые страж E.2b.1 не сканирует: options/**, print/** и
 // utils/i18n-apply.ts. Исторический путь utils/i18n-apply.ts в дереве

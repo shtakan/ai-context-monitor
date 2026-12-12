@@ -37,6 +37,7 @@
     "test:mutation": "node tools/mutation-check.js"
   },
   "devDependencies": {
+    "@babel/parser": "^7.29.17",
     "@types/chrome": "^0.3.9",
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
