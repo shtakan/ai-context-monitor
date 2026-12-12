@@ -40,6 +40,13 @@
   workflow `.github/workflows/rollout.yml`) — DeepSeek `d284eff`, Google
   `7469242`, теги не двигались; проверено на v1.3.13 / v1.2.13: `latest.json`
   меняется без пересборки MSI, sha/подпись сохраняются.
+- **Wave 1 P0 (post-2.5.0, 2026-12-12):** `6c3e3b9` (lock bump + release
+  gates), `6dda06b` (file-queue site scoping), `2fbd6e1` (BYOK TTL, archive
+  quota errors, prune throttle), `0662ace` (desktop PDF symbol gate),
+  `e55f0cb` (GSA fake timers); app DeepSeek `7b1305b` (pdf-bytes в Pake).
+  Детали — `docs/decisions/2026-12-12-wave1-p0-fixes.md`.
+  `desktop:check` сейчас красный намеренно: `dist/` новее опубликованного
+  2.5.0, sync — со следующим релизом расширения.
 - release **2.4.7** published 2026-12-10: tag `v2.4.7` → **`39d08ff`**;
   GitHub Release + 4 assets from workflow (`ai-context-monitor-v2.4.7.zip`,
   `ai-context-monitor-firefox-v2.4.7.zip`, `source-code-2.4.7.zip`,
@@ -314,6 +321,18 @@
 - P2 Claude paste-queue (2026-12-02): `9a028da` — узкий single-blob fallback;
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
+
+## 2. Метрики (2026-12-12, post-release Wave 1)
+
+- **348 suites / 5 207 passed / 7 skipped / 0 failed**; `tsc` 0
+  (default/strict/unused); eslint 0; whitelists 51/419 и 19/51 + 5/12
+  без сдвига; architecture-lint 8/**251**/0 (минус 10 gitignored-скретчей
+  в `tools/`); content **410 544** / 412 000 (headroom 1 456), background
+  **62 289** / 63 000, options **74 772** / 76 000.
+- `desktop:check` красный до следующего sync: 7 changed-файлов, потому что
+  `dist/` содержит post-2.5.0 код. В приложения нерелизный код не заливался.
+- DeepSeek Pake-бандл: `window.AiCmPdf` присутствует, `--check` проверяет
+  символ; app-коммит `7b1305b`.
 
 ## 2. Метрики (2026-12-12, release `2.5.0`)
 

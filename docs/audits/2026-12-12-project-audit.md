@@ -6,6 +6,21 @@
 
 База: `main` `3b812eb`, расширение 2.5.0, desktop 1.3.13 / 1.2.13.
 
+## 0. Статус P0 (Волна 1, 2026-12-12)
+
+| Пункт | Статус | Коммит |
+|---|---|---|
+| `bump-version` и `package-lock` | ✅ | `6c3e3b9` |
+| Release-гейты и tag↔version | ✅ | `6c3e3b9` |
+| Desktop PDF-хелпер | ✅ | `0662ace` + app `7b1305b` |
+| File-queue scoping (AI Studio) | ✅ | `6dda06b` |
+| BYOK TTL и storage quota | ✅ частично: критичные пути | `2fbd6e1` |
+| GSA timers | ✅ | `e55f0cb` |
+
+Детали и остаточные ограничения — `docs/decisions/2026-12-12-wave1-p0-fixes.md`.
+Полная обёртка всех `storage.local.set` и остальные lifecycle-утечки остаются
+в Волне 3.
+
 ## 1. Резюме
 
 Проект в хорошей форме: сборка SSOT-driven, релизы воспроизводимы, тестов
