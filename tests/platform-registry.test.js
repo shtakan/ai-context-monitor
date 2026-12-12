@@ -118,6 +118,21 @@ describe('platform registry', () => {
     expect(claude.runAt).toBe('document_start');
   });
 
+  test('Perplexity-descriptor: bundle-entry + debug, id v1', () => {
+    const report = runCheck();
+    const pplx = report.descriptors.find((p) => p.id === 'perplexity');
+    expect(pplx).toBeTruthy();
+    expect(pplx.registrationId).toBe('ai-cm-perplexity-intercept');
+    expect(pplx.matches).toEqual(['https://www.perplexity.ai/*', 'https://perplexity.ai/*']);
+    expect(pplx.scripts).toEqual([
+      'utils/debug.js',
+      'core/perplexity-intercept.js',
+    ]);
+    expect(pplx.unregisterIds).toEqual([]);
+    expect(pplx.world).toBe('MAIN');
+    expect(pplx.runAt).toBe('document_start');
+  });
+
   test('runtime-слой: descriptor → registration без ручного литерала', () => {
     const report = runCheck();
     const runtime = platformRuntimes(report.descriptors)[0];

@@ -261,18 +261,8 @@ async function ensureInterceptor() {
     // Перехватчик Claude: регистрация в core/platforms/registry.json (clean core 9.1).
     // id -v2 (v1 снят: сменился путь intercept), 2 скрипта, MAIN/document_start.
 
-    // перехватчик Perplexity
-    if (ids.indexOf('ai-cm-perplexity-intercept') === -1) {
-      await registerSafe('ai-cm-perplexity-intercept', {
-        id: 'ai-cm-perplexity-intercept',
-        matches: ['https://www.perplexity.ai/*', 'https://perplexity.ai/*'],
-        js: ['utils/debug.js', 'core/perplexity-intercept.js'],
-        runAt: 'document_start',
-        world: 'MAIN',
-        allFrames: false
-      });
-      debugLog('log', 'AI Context Monitor: перехватчик Perplexity зарегистрирован (мир сайта, document_start)');
-    }
+    // Перехватчик Perplexity: регистрация в core/platforms/registry.json (clean core 10.1).
+    // id ai-cm-perplexity-intercept, 2 classic-скрипта (debug + intercept), MAIN/document_start.
 
     // перехватчик Google Search AI
     if (ids.indexOf('ai-cm-google-search-intercept') === -1) {

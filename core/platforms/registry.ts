@@ -173,5 +173,23 @@ export const PLATFORM_REGISTRY: PlatformDescriptor[] = [
       "ai-cm-claude-intercept"
     ],
     "entry": "core/claude/intercept.ts"
+  },
+  {
+    "id": "perplexity",
+    "label": "Perplexity",
+    "adapter": "perplexity-adapter",
+    "matches": [
+      "https://www.perplexity.ai/*",
+      "https://perplexity.ai/*"
+    ],
+    "registrationId": "ai-cm-perplexity-intercept",
+    "unregisterIds": [],
+    "scripts": [
+      "utils/debug.js",
+      "core/perplexity-intercept.js"
+    ],
+    "runAt": "document_start",
+    "world": "MAIN",
+    "allFrames": false
   }
 ];

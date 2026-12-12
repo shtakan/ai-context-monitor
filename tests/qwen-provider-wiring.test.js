@@ -148,9 +148,8 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
     ]);
   });
 
-  test('R-пин: пять оставшихся регистраций не тронуты', function () {
+  test('R-пин: оставшиеся hardcoded-регистрации не тронуты', function () {
     ['ai-cm-page-intercept',
-      'ai-cm-perplexity-intercept',
       'ai-cm-google-search-intercept'].forEach(function (id) {
       expect(background).toContain("ids.indexOf('" + id + "') === -1");
     });
@@ -242,8 +241,9 @@ describe('O-35/O-53/R2: registry — регистрация перехватчи
     // 9.1: Claude тоже живёт в registry, а не в background.ts.
     const claudePlatform = registry.platforms.find(function (p) { return p.id === 'claude'; });
     expect(claudePlatform.scripts).toEqual(['utils/debug.js', 'core/claude/intercept.js']);
-    // Ph2: utils/perplexity-parser.ts — ES-модуль, втягивается import'ом внутри перехватчика.
-    expect(background).toContain("js: ['utils/debug.js', 'core/perplexity-intercept.js']");
+    // 10.1: Perplexity — в registry (entry добавится на шаге переноса 10.2).
+    const perplexityPlatform = registry.platforms.find(function (p) { return p.id === 'perplexity'; });
+    expect(perplexityPlatform.scripts).toEqual(['utils/debug.js', 'core/perplexity-intercept.js']);
     expect(background).toContain("js: ['utils/debug.js', 'utils/google-search-folwr-parser.js', 'core/google-search-intercept.js']");
   });
 });
