@@ -122,11 +122,21 @@ function fetchUrl(url) {
 }
 
 beforeEach(function () {
+  // Перехватчик ставит setIntervalVisible(..., 1000) (core/google-search/intercept.ts:2023–2026).
+  // В jsdom это живой таймер: каждый installStand() добавляет ещё один интервал, который
+  // переживает тест и не даёт jest-воркеру выйти («worker process has failed to exit
+  // gracefully»). Фейковые таймеры перехватывают setInterval; setTimeout/Date/performance
+  // оставлены настоящими, потому что settle() ждёт реальный setTimeout(0).
+  jest.useFakeTimers({ doNotFake: ['setTimeout', 'Date', 'performance'] });
   try { sessionStorage.removeItem('aiCmDebug'); } catch (e) { /* ignore */ }
   window.__aiCmDebugLogs = false;
 });
 
 afterEach(function () {
+  // Снять интервалы перехватчика, поставленные на фейковых таймерах, и вернуть реальные
+  // таймеры — иначе они утекают в следующий тест и в воркер.
+  jest.clearAllTimers();
+  jest.useRealTimers();
   jest.restoreAllMocks();
   try { sessionStorage.removeItem('aiCmDebug'); } catch (e) { /* ignore */ }
   window.__aiCmDebugLogs = false;
