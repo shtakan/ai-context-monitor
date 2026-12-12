@@ -268,6 +268,9 @@ function makeProbe(over) {
 
     // ---- extension / storage ----------------------------------------------
     isExtensionValid: function () { return true; },
+    // Единая точка записи из utils/storage.ts: в браузере — обёртка над
+    // chrome.storage.local.set; здесь повторяет прежний мок storage.set.
+    aiCmStorageSet: function (patch, cb) { calls.stateSet.push(patch); if (cb) cb(null); },
     chrome: {
       storage: {
         local: {

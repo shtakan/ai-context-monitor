@@ -600,7 +600,7 @@ describe('O-42 (R): байтовые регрессии', () => {
   test('R12: тумблер не новый — тот же ключ и та же точка, что у O-7/O-20/O-40', () => {
     expect(OPTIONS_JS.split("'" + SETTING_KEY + "'").length - 1).toBe(2);   // get + set
     expect(OPTIONS_JS).toContain("chrome.storage.local.get(['" + SETTING_KEY + "']");
-    expect(OPTIONS_JS).toContain('chrome.storage.local.set({ ' + SETTING_KEY + ': includeHiddenCheckbox.checked });');
+    expect(OPTIONS_JS).toContain('aiCmStorageSet({ ' + SETTING_KEY + ': includeHiddenCheckbox.checked });');
     expect(OPTIONS_HTML).toContain('id="' + SETTING_KEY + '"');
     // подпись и справка говорят про ОБА соседних расширения (O-42: Better DeepSeek — сосед)
     expect(ru.options_export_hidden_label.message).toContain('Better DeepSeek');

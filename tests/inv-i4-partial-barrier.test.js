@@ -85,6 +85,7 @@ function writerSandbox(over) {
     currentAdapter: { siteName: 'qwen' },
     window: { location: { hostname: 'chat.qwen.ai' } },
     chrome: { storage: { local: { set: function (patch) { writes.push(patch); } } } },
+    aiCmStorageSet: function (patch, cb) { writes.push(patch); if (cb) cb(null); },
     ModelConfig: { getModel: function () { return { name: 'Qwen3.8-Max' }; } },
     modelId: 'qwen3.8-max',
     lastSnapshotModelName: 'Qwen3.8-Max',

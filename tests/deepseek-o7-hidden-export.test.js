@@ -1265,7 +1265,7 @@ describe('O-7 R4: i18n и a11y тумблера «Включать reasoning и 
 
   test('options.ts: читает и пишет отдельный ключ, дефолт OFF, прочие настройки не тронуты', () => {
     expect(OPTIONS_JS).toContain("chrome.storage.local.get(['aiCmIncludeHiddenInExport']");
-    expect(OPTIONS_JS).toContain('chrome.storage.local.set({ aiCmIncludeHiddenInExport: includeHiddenCheckbox.checked });');
+    expect(OPTIONS_JS).toContain('aiCmStorageSet({ aiCmIncludeHiddenInExport: includeHiddenCheckbox.checked });');
     expect(OPTIONS_JS).toContain("getElementById('aiCmIncludeHiddenInExport')");
     // запись одного ключа, а не полного объекта настроек автоэкспорта (пин M-13 цел)
     expect(OPTIONS_JS).not.toContain('chrome.storage.local.set({ aiCmAutoExport:');

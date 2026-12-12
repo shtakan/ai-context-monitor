@@ -55,11 +55,12 @@ beforeAll(function () {
     '\nreturn { restore: aiCmLiveTailRestore };';
   api = new Function(
     'window', 'chrome', 'currentAdapter', 'getCurrentConvId',
-    'debugLog', 'swallowSoft', 'setTimeout',
+    'debugLog', 'swallowSoft', 'setTimeout', 'aiCmStorageSet',
     src
   )(
     window, fakeChrome, { siteName: 'qwen' }, function () { return CHAT_ID; },
-    function () { }, function () { }, setTimeout
+    function () { }, function () { }, setTimeout,
+    function (obj, cb) { Object.assign(store, obj); if (cb) cb(null); }
   );
   window.addEventListener('ai-cm-qwen-live-tail-restore', function (ev) {
     restoreEvents.push(JSON.parse(String(ev.detail)));

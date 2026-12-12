@@ -155,7 +155,8 @@ function makeWriteSandbox(opts) {
     ModelConfig: { getModel: function () { return { name: 'Gemini-3.6-Flash' }; } },
     aiCmHostHistoryRecord: function (snap) { return Object.assign({}, snap); },
     aiCmGeminiTurnsSnapshotSync: function () { return (o.snap === undefined) ? null : o.snap; },
-    chrome: { storage: { local: { set: function (patch) { writes.push(patch); } } } }
+    chrome: { storage: { local: { set: function (patch) { writes.push(patch); } } } },
+    aiCmStorageSet: function (patch, cb) { writes.push(patch); if (cb) cb(null); }
   };
   const code = sliceSource(EXPORT_MGR_SRC, 'function sanitizeGeminiText(s)', '// T1-fix#3') + '\n' +
     fnDecl(BASE_HANDLER_SRC, 'aiCmDedupeExportSource') + '\n' +

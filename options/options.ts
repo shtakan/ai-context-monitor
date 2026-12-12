@@ -18,6 +18,8 @@ import { parsePerplexityThread } from '../utils/perplexity-parser.ts';
 // <script> из options/options.html удалён. Архив ChatGPT разбирается инъекцией парсера в
 // archive-import (window.ChatGPTConversationParser больше не публикуется).
 import { orderChatGPTMapping, sanitizeChatGPTText } from '../utils/chatgpt-conversation-parser.ts';
+// Единая точка записи chrome.storage.local: lastError (квота/сбой) не теряется.
+import { aiCmStorageSet } from '../utils/storage.ts';
 
 // ---- chrome.storage: локальные формы записей ----
 // Ключи читаются динамически ('aiCmState:' + host, 'aiCmHistory:' + host), поэтому
@@ -240,7 +242,7 @@ function aiCmSyncExactCountWithByok(hasKey) {
   exactCountCheckbox.checked = false;
   aiCmRenderExactCountWarning(true);
   try {
-    chrome.storage.local.set({ ai_cm_exact_token_count: false });
+    aiCmStorageSet({ ai_cm_exact_token_count: false });
   } catch (eSync) { console.warn('[AI CM][catch] aiCmSyncExactCountWithByok:', eSync); }
 }
 
@@ -312,7 +314,7 @@ chrome.storage.local.get(['ai_cm_exact_token_count'], function (data) {
       var section = (el && el.closest ? el.closest('.section') : null) as HTMLElement | null;
       if (section) { section.hidden = true; section.style.display = 'none'; }
     });
-    if (data.ai_cm_exact_token_count) chrome.storage.local.set({ ai_cm_exact_token_count: false });
+    if (data.ai_cm_exact_token_count) aiCmStorageSet({ ai_cm_exact_token_count: false });
     return;
   }
   if (data.ai_cm_exact_token_count === undefined) return;
@@ -376,7 +378,7 @@ chrome.storage.local.get(['aiCmDebugLogs'], function (data) {
   if (debugLogsCheckbox) debugLogsCheckbox.checked = data.aiCmDebugLogs === true;
 });
 debugLogsCheckbox && debugLogsCheckbox.addEventListener('change', function () {
-  chrome.storage.local.set({ aiCmDebugLogs: debugLogsCheckbox.checked });
+  aiCmStorageSet({ aiCmDebugLogs: debugLogsCheckbox.checked });
 });
 
 // O-7: чекбокс «Включать reasoning и инъекции соседних расширений (DeepSeek++, Better DeepSeek)
@@ -390,7 +392,7 @@ chrome.storage.local.get(['aiCmIncludeHiddenInExport'], function (data) {
   if (includeHiddenCheckbox) includeHiddenCheckbox.checked = !!(data && data.aiCmIncludeHiddenInExport === true);
 });
 includeHiddenCheckbox && includeHiddenCheckbox.addEventListener('change', function () {
-  chrome.storage.local.set({ aiCmIncludeHiddenInExport: includeHiddenCheckbox.checked });
+  aiCmStorageSet({ aiCmIncludeHiddenInExport: includeHiddenCheckbox.checked });
 });
 // Синхронизация UI с внешними изменениями (второе окно настроек)
 try {
@@ -420,7 +422,7 @@ chrome.storage.local.get(['aiCmLiveTailEnabled'], function (data) {
   if (liveTailCheckbox) liveTailCheckbox.checked = !(data && data.aiCmLiveTailEnabled === false);
 });
 liveTailCheckbox && liveTailCheckbox.addEventListener('change', function () {
-  chrome.storage.local.set({ aiCmLiveTailEnabled: liveTailCheckbox.checked });
+  aiCmStorageSet({ aiCmLiveTailEnabled: liveTailCheckbox.checked });
   if (!liveTailCheckbox.checked) aiCmLiveTailRemoveAll();
 });
 try {
@@ -442,10 +444,10 @@ chrome.storage.local.get(['aiCmProactive', 'aiCmProactiveNotify'], function (dat
   if (proactiveNotifyCheckbox) proactiveNotifyCheckbox.checked = !!(data && data.aiCmProactiveNotify === true);
 });
 proactiveCheckbox && proactiveCheckbox.addEventListener('change', function () {
-  chrome.storage.local.set({ aiCmProactive: proactiveCheckbox.checked });
+  aiCmStorageSet({ aiCmProactive: proactiveCheckbox.checked });
 });
 proactiveNotifyCheckbox && proactiveNotifyCheckbox.addEventListener('change', function () {
-  chrome.storage.local.set({ aiCmProactiveNotify: proactiveNotifyCheckbox.checked });
+  aiCmStorageSet({ aiCmProactiveNotify: proactiveNotifyCheckbox.checked });
 });
 // Синхронизация UI с внешними изменениями (в т.ч. между попапами)
 try {
@@ -506,7 +508,7 @@ function applyProactiveThresholdInputs() {
       t = PROACTIVE_THRESHOLDS_DEFAULT;
     }
     fillProactiveThresholdInputs(t);
-    chrome.storage.local.set({ aiCmProactiveThresholds: t });
+    aiCmStorageSet({ aiCmProactiveThresholds: t });
   } catch (eP) { aiCmPopupDiagLine('applyProactiveThresholdInputs', { err: String(eP) }); }
 }
 
@@ -579,7 +581,7 @@ toggleApiKeyBtn && toggleApiKeyBtn.addEventListener('click', function () {
 
 // BYOK: сохранение флага точного подсчёта
 exactCountCheckbox && exactCountCheckbox.addEventListener('change', function () {
-  chrome.storage.local.set({ ai_cm_exact_token_count: exactCountCheckbox.checked });
+  aiCmStorageSet({ ai_cm_exact_token_count: exactCountCheckbox.checked });
   // Без ключа флаг бесполезен (расчёт всё равно эвристический): включить галочку нельзя,
   // она сразу гаснет с подсказкой. Наличие ключа неизвестно — поведение прежнее.
   if (aiCmByokHasKeyState === false && exactCountCheckbox.checked) {
@@ -621,7 +623,7 @@ function aiCmAutoExportWriteFull() {
     var pctFull = clampAutoExportPct(autoExportPctInput.value);
     pctFull = (pctFull === null) ? AI_CM_AUTO_EXPORT_PCT_DEFAULT : pctFull;
     autoExportPctInput.value = String(pctFull);
-    chrome.storage.local.set({
+    aiCmStorageSet({
       aiCmAutoExport: autoExportCheckbox.checked === true,
       aiCmAutoExportPct: pctFull,
       aiCmAutoExportFmt: normalizeAutoExportFmt(autoExportFmtSelect.value)
@@ -1538,11 +1540,9 @@ function aiCmApplyArchiveImport() {
       var patchBytes = 0;
       try { patchBytes = new Blob([JSON.stringify(report.patch)]).size; } catch (eSize) { patchBytes = 0; }
       var writePatch = function () {
-        chrome.storage.local.set(report.patch, function () {
-          var lastErr = chrome.runtime && chrome.runtime.lastError;
+        aiCmStorageSet(report.patch, function (lastErr) {
           if (lastErr) {
-            var lostErr = String(lastErr.message || lastErr);
-            aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_set_error', 'ошибка записи в хранилище: ' + lostErr, [lostErr]), true);
+            aiCmSetArchiveStatus(aiCmI18nMessage('options_archive_set_error', 'ошибка записи в хранилище: ' + lastErr, [lastErr]), true);
             return;
           }
           var doneReport = formatArchiveReport(report);

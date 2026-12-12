@@ -111,7 +111,7 @@ function requestExactTokens(fullText: string, modelId: string | null): void {
       if (isExtensionValid()) {
         var convId = getCurrentConvId();
         try {
-          chrome.storage.local.set({
+          aiCmStorageSet({
             'ai-cm-byok-cache': { convId: convId, text: fullText, count: response.totalTokens, ts: Date.now() }
           });
           debugLog('log', '[byok-cache] точное значение сохранено в хранилище: ' + response.totalTokens);

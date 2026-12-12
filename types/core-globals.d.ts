@@ -274,6 +274,13 @@ declare function aiCmExportPartialView(
 ): { partial?: true; partialReason?: 'incomplete' | 'stale' | 'shrank' | 'missing-user-text' | 'stopped' | 'truncated' | 'history-not-finalized' };
 declare function aiCmLoadProactiveFlag(): void;
 declare function debugLog(level: string, ...args: unknown[]): void;
+// utils/storage.ts: запись в chrome.storage.local с проверкой lastError.
+// Контент-бандл получает ESM-биндинг через import в core/content.ts; остальные
+// его модули видят его в общем лексическом скоупе (прецедент debugLog выше).
+declare function aiCmStorageSet(
+  items: Record<string, unknown>,
+  cb?: (errorText: string | null) => void
+): boolean;
 
 // Ph2 (R1): utils/debug.ts переведён на ESM, поэтому его объявления больше не попадают
 // в глобальную область вывода tsc автоматически. Но в MAIN-мире классический артефакт
@@ -305,6 +312,8 @@ interface Window {
   __aiCmEmitChannelSeen?: boolean;
   /** №6: контракт fullHistory проверен на первом реальном снимке. */
   __aiCmFullHistoryContractChecked?: boolean;
+  /** Отклонённый снимок fullHistory: предупреждение один раз за сессию. */
+  __aiCmFullHistoryRejected?: boolean;
   /** page-intercept.js: гвард повторной установки IIFE. */
   __aiCmInterceptInstalled?: boolean;
   /** perplexity-intercept.ts: гвард повторной установки IIFE. */

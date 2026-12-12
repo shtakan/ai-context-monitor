@@ -552,6 +552,7 @@ describe('O-60: изоляция истории qwen по явному convId', 
       debugLog: function (lvl, msg) { traces.push(String(msg)); },
       aiCmDiagLine: function (kind, fields) { diag.push({ kind: kind, fields: fields }); },
       swallowSoft: function () { },
+      aiCmStorageSet: function (patch, cb) { writes.push(patch); if (cb) cb(null); },
       chrome: { storage: { local: { set: function (patch) { writes.push(patch); } } } }
     };
     if (o.href) { ctx.window.location.href = o.href; ctx.location.href = o.href; }

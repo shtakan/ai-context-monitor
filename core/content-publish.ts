@@ -50,7 +50,7 @@ function aiCmPublishAfterMetric(host: AiCmPublishHost): void {
           };
           var statePatch = { aiCmState: stateSnapshot };
           statePatch['aiCmState:' + window.location.hostname] = stateSnapshot;
-          chrome.storage.local.set(statePatch);
+          aiCmStorageSet(statePatch);
         } else {
           chrome.storage.local.remove(['aiCmState', hostStateKey]);
         }
@@ -151,7 +151,7 @@ function aiCmPublishAfterMetric(host: AiCmPublishHost): void {
             aiCmScheduleDeferredHistWrite(cidForGate);
           } else {
             aiCmCancelDeferredHistWrite(cidForGate || '');
-            chrome.storage.local.set(histPatch);
+            aiCmStorageSet(histPatch);
           }
         } catch (e) { swallowSoft(e, 'content:processAndSend-history-write'); }
       }
@@ -234,7 +234,7 @@ function aiCmPublishAfterMetric(host: AiCmPublishHost): void {
             Object.assign(histSnapshotS24, partFieldsAd);
             Object.assign(histPatchS24['aiCmHistory:' + window.location.hostname], partFieldsAd);
           }
-          chrome.storage.local.set(histPatchS24);
+          aiCmStorageSet(histPatchS24);
         }
       }
     } catch (eS24) { swallowSoft(eS24, 'content:processAndSend-history-write-adapter'); }

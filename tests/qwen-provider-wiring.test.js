@@ -398,8 +398,8 @@ describe('O-35 (G3): R-D на каждый путь записи базы Qwen',
   });
 
   test('путь SSE: пустой/битый поток базу НЕ пишет (снимок не публикуется)', async function () {
-    // content.js применяет снимок только при непустом detail.text
-    expect(content).toContain('if (!detail || !detail.text) return;');
+    // Wave 3: обязательный конверт (text/count/messages) отсекает пустой/битый detail
+    expect(content).toContain('!hasFullHistoryEnvelope(detail)');
   });
 
   test('путь DOM-фолбэка: адаптер отдаёт тексты, пустой DOM — пустой массив (не «мусорный» снимок)', function () {

@@ -15,6 +15,9 @@ import { AI_ARCHIVE_PREFIX, AI_CONV_SOURCE_PREFIX } from '../utils/storage-keys.
 import { __aiCmSetDebugLogs, __aiCmGetLogRing, debugLog, swallow, swallowSoft, aiCmDiagOn,
   aiCmDiagDocKind, aiCmDiagHead, aiCmDiagStack, aiCmDiagLine, aiCmDiagWarn,
   aiCmDiagDownload, aiCmDiagDownloadBlocked } from '../utils/debug.ts';
+// Единая точка записи storage с проверкой lastError. Import hoisted — этим же
+// биндингом пользуются остальные модули контент-бандла (bare aiCmStorageSet).
+import { aiCmStorageSet } from '../utils/storage.ts';
 // ESM (Roadmap Ph2): utils/tokenizer.ts переведён на ES-модуль и втягивается этим
 // import'ом в общий бандл контент-скрипта; отдельного classic-скрипта в
 // manifest.content_scripts больше нет. Идентификатор Tokenizer сохранён намеренно:
@@ -179,7 +182,7 @@ var GeminiTapeStore = {
         // пишем обновлённый ts обратно (fire-and-forget)
         var kv: Record<string, AiCmTapeEntry> = {};
         kv[key] = entry;
-        chrome.storage.local.set(kv);
+        aiCmStorageSet(kv);
         resolve(entry);
       });
     });
@@ -226,7 +229,7 @@ var GeminiTapeStore = {
         var record = { turns: unionTurns, meta: meta };
         var kv: Record<string, AiCmTapeEntry> = {};
         kv[geminiTapeKey(convId)] = record;
-        chrome.storage.local.set(kv, function () {
+        aiCmStorageSet(kv, function () {
           GeminiTapeStore._touchIndex(convId).then(resolve);
         });
       });
@@ -282,7 +285,7 @@ var GeminiTapeStore = {
     return new Promise<void>(function (resolve) {
       var kv: Record<string, { ts: number }> = {};
       kv[STORAGE_INDEX_PREFIX + convId] = { ts: Date.now() };
-      chrome.storage.local.set(kv, function () { resolve(); });
+      aiCmStorageSet(kv, function () { resolve(); });
     });
   }
 };
@@ -625,15 +628,15 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
     }
   } catch (eO22b) { }
   const detail = ev && ev.detail;
-  if (!detail || !detail.text) return;
-  // №6: debug-проверка обязательного конверта на первом реальном снимке.
-  // Полная схема — в utils/event-contracts.ts и тестах; здесь только дешёвый гейт.
-  if (!window.__aiCmFullHistoryContractChecked) {
-    window.__aiCmFullHistoryContractChecked = true;
-    if (typeof aiCmDiagOn === 'function' && aiCmDiagOn() &&
-      typeof hasFullHistoryEnvelope === 'function' && !hasFullHistoryEnvelope(detail)) {
-      if (typeof aiCmDiagWarn === 'function') aiCmDiagWarn('event-contract', 'full-history-envelope');
+  // Обязательный конверт: страница может диспатчить ai-cm-full-history сама,
+  // поэтому форма проверяется всегда, а не только под debug. Полная схема
+  // опциональных полей остаётся в utils/event-contracts.ts и тестах.
+  if (!detail || typeof hasFullHistoryEnvelope !== 'function' || !hasFullHistoryEnvelope(detail)) {
+    if (!window.__aiCmFullHistoryRejected) {
+      window.__aiCmFullHistoryRejected = true;
+      if (typeof aiCmDiagWarn === 'function') aiCmDiagWarn('event-contract', 'full-history-rejected');
     }
+    return;
   }
   // v98 (диагностика, ТОЛЬКО измерение): независимый замер DOM на том же эмите — сумма
   // innerText реплик + textContent скрытых MCP-панелей. Нужен, чтобы сравнить сетевой текст

@@ -609,7 +609,7 @@ describe('T1-fix#3: проводка (source-level)', () => {
   });
 
   test('импорт пишет только report.patch (никаких других ключей хранилища)', () => {
-    expect(OPTIONS_SRC).toContain('chrome.storage.local.set(report.patch, function () {');
+    expect(OPTIONS_SRC).toContain('aiCmStorageSet(report.patch, function (lastErr) {');
     const body = fnDecl(OPTIONS_SRC, 'aiCmImportArchiveFiles');
     expect(body).toContain('Object.assign(report.patch, buildArchiveStoragePatch(plan.accepted, file.name));');
     expect(body).not.toContain('aiCmHistory');

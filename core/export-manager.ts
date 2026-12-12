@@ -920,7 +920,7 @@ function aiCmWriteCurrentHistory(): void {
     };
     var histPatch: Record<string, any> = { aiCmHistory: histSnapshot };
     histPatch['aiCmHistory:' + window.location.hostname] = aiCmHostHistoryRecord(histSnapshot);
-    chrome.storage.local.set(histPatch);
+    aiCmStorageSet(histPatch);
   } catch (e) { debugLog('log', '[AI CM][export] silent-catch aiCmWriteCurrentHistory: ' + ((e instanceof Error && e.message) || String(e))); }
 }
 function aiCmFlushDeferredHistWrite(cid: string | null, reason: string): void {

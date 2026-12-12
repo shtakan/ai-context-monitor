@@ -8,6 +8,8 @@ import { aiCmIsFirefox } from '../utils/platform.ts';
 // R1 (Ph2): логику debugLog/swallow больше не дублируем — utils/debug.ts переведён на ESM,
 // и esbuild вшивает модуль в бандл SW (ring-буфер + гейт DEBUG приходят вместе с ним).
 import { debugLog, swallow } from '../utils/debug.ts';
+// Единая точка записи storage: cold-start-маркер больше не теряет ошибку квоты.
+import { aiCmStorageSet } from '../utils/storage.ts';
 // P2-3 (storage-keys): ключи chrome.storage — из общего каталога; значения совпадают
 // с content-миром, чтобы Sweep/холодный старт видели те же записи.
 import {
@@ -53,7 +55,7 @@ debugLog('log', '[AI CM][COLD_START] Service Worker стартовал ts=' + ai
   ' ext=' + chrome.runtime.getManifest().version);
 try {
   if (chrome.storage && chrome.storage.local) {
-    chrome.storage.local.set({ [AI_CM_LAST_SW_START_KEY]: 'COLD_START@' + aiCmSwBootTs });
+    aiCmStorageSet({ [AI_CM_LAST_SW_START_KEY]: 'COLD_START@' + aiCmSwBootTs });
   }
 } catch (eCsBoot) { swallowSoft(eCsBoot, 'background:coldStartMarker'); }
 

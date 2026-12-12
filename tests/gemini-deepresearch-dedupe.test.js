@@ -505,7 +505,9 @@ const HELPERS_SRC = [
   extractBlock(CONTENT_SRC, 'function normalize(s)', 'var MSG_SELECTORS = ['),
   // BUG-C: content.js строит baseSkelSet скелетом хвоста (aiCmTailSkel) — в песочницу
   // тянем все три хелпера одним непрерывным отрезком hybrid-tail (A/E/D-скелет).
-  extractBlock(CONTENT_SRC, 'function aiCmStripAttachmentSections(', 'function computeTailFromDom(')
+  extractBlock(CONTENT_SRC, 'function aiCmStripAttachmentSections(', 'function computeTailFromDom('),
+  // Wave 3: обязательный конверт fullHistory живёт в utils/event-contracts.ts.
+  require('./helpers/load-esm.js').loadAsClassic('utils/event-contracts.ts')
 ].join('\n');
 
 function makeListenerCtx(overrides) {

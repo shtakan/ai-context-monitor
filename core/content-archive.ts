@@ -163,9 +163,9 @@ function aiCmLiveTailSave(detail: unknown): void {
     if (!rec.answer && !rec.reasoning) return;
     if (JSON.stringify(rec).length > AI_CM_LIVE_TAIL_MAX_CHARS) return;
     var key = aiCmLiveTailKey(site, convId);
-    chrome.storage.local.set((function () { var o: Record<string, AiCmLiveTailRecord> = {}; o[key] = rec; return o; })(), function () {
+    aiCmStorageSet((function () { var o: Record<string, AiCmLiveTailRecord> = {}; o[key] = rec; return o; })(), function (errorText) {
       try {
-        if (chrome.runtime.lastError) return;
+        if (errorText) return; // ошибка уже залогирована хелпером
         debugLog('log', '[AI CM][live-tail] saved convId=' + convId.slice(0, 8) +
           ' answerLen=' + rec.answer.length + ' reasoningLen=' + rec.reasoning.length);
       } catch (eCb) { swallowSoft(eCb, 'content:liveTailSave-cb'); }
@@ -251,9 +251,9 @@ function aiCmProviderUsageSave(convId: string, inputTokens: number): void {
     var rec: AiCmProviderUsageRecord = { v: 1, site: 'qwen', chatId: cid, inputTokens: n, ts: Date.now() };
     var pair: Record<string, AiCmProviderUsageRecord> = {};
     pair[aiCmProviderUsageKey(cid)] = rec;
-    chrome.storage.local.set(pair, function () {
+    aiCmStorageSet(pair, function (errorText) {
       try {
-        if (chrome.runtime.lastError) return;
+        if (errorText) return; // ошибка уже залогирована хелпером
         debugLog('log', '[AI CM][provider-input] saved convId=' + cid.slice(0, 8) + ' input=' + n);
       } catch (eCb) { swallowSoft(eCb, 'content:providerUsageSave-cb'); }
     });
