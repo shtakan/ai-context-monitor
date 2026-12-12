@@ -58,8 +58,8 @@ npm run gen:check
 ```
 
 Текущие цифры: Jest **346 suites / 5177 passed / 7 skipped**; tsc 0 (3 варианта);
-eslint 0; arch 8 правил / 260 файлов / 0; size content **409 666 / 412 000**
-(headroom 2334), background 62 224 / 63 000 (headroom 776), options 73 994 / 76 000.
+eslint 0; arch 8 правил / 260 файлов / 0; size content **409 574 / 412 000**
+(headroom 2426), background 62 224 / 63 000 (headroom 776), options 73 994 / 76 000.
 
 **Грабли CI:** локально гонять `npm run lint:unused` — однажды пропустили
 `noUnusedParameters` (`win(v,f)`), CI покраснел. `gh` не установлен; непроверенный
@@ -78,9 +78,19 @@ API check-runs без токена быстро упирается в rate limit
 - catch/console whitelists — AST-ключи `<scope>#<kind>#<ordinal>`, сдвиг строк
   больше не требует re-pin (`docs/decisions/2026-12-ast-source-gates.md`).
 
-Дальше — **R&D-волны №4–5** (content ESM / lazy-платформы): только с замерами и
-правом на no-go. Критерии и порядок — в
-`docs/decisions/2026-12-architecture-hardening-roadmap.md`.
+Дальше — **продолжение №4 (content ESM)**:
+- пилот 2 модулей дал go: content 409 666 → 409 574 (−92 байта),
+  `docs/audits/2026-12-content-esm-pilot.md`;
+- следующий батч — только модули, чей единственный потребитель — `content.ts`;
+  по одному коммиту с `check:size`;
+- `content-threshold-policy` — no-go: импорт в classic `widget.ts` превращает
+  его в модуль и ломает глобальные `getServiceKey`/`computeEffectiveLimit`;
+- classic/stateful-кластер (`widget`, `content-autoexport`, `content-qwen`,
+  `content-publish`, `content-resync`, `content-observer`, `content-url`,
+  `content-model`) — только после ESM/DI-плана;
+- №5 (lazy-платформы) — отдельная R&D-волна с замером старта/размера.
+
+Критерии и порядок — в `docs/decisions/2026-12-architecture-hardening-roadmap.md`.
 
 ## Рабочие заметки по среде
 

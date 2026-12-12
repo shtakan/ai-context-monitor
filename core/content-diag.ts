@@ -12,11 +12,12 @@ type AiCmDiagPayload = import('../types/messages').AiCmDiagPayload;
 
 // P2-3: имена cross-world событий — из общего каталога.
 import { AI_CM_EVENTS } from '../utils/events.ts';
+import { __aiCmGetLogRing, __aiCmSetDebugLogs } from '../utils/debug.ts';
 
 // ========== ЭКСПОРТ ДИАГНОСТИКИ ==========
 // popup шлёт {type:'aiCmDiag'}. content.js (ISOLATED) дёргает MAIN-перехватчик через
 // window.dispatchEvent('ai-cm-diag-request') и ждёт 'ai-cm-diag-response'.
-function handleAiCmDiag(sendResponse: (response?: AiCmDiagResponse) => void): void {
+export function handleAiCmDiag(sendResponse: (response?: AiCmDiagResponse) => void): void {
   var intercepted: unknown = null;
   var timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -75,7 +76,7 @@ function handleAiCmDiag(sendResponse: (response?: AiCmDiagResponse) => void): vo
   try { window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.diagRequest)); } catch (e) { }
 }
 // ========== v31: ФЛАГ «ПОДРОБНЫЕ ЛОГИ» (aiCmDebugLogs, по умолчанию ВЫКЛ) ==========
-function applyDebugLogs(v: unknown): void {
+export function applyDebugLogs(v: unknown): void {
   __aiCmSetDebugLogs(v);
   // транслируем в MAIN-мир перехватчикам (у них свой debug.js)
   try { window.dispatchEvent(new CustomEvent(AI_CM_EVENTS.debugLogs, { detail: !!v })); } catch (e) { }

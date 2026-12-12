@@ -18,7 +18,7 @@
 interface AiCmSnapshotPolicyInput {
   tokenSnap: { tokens: number; serverTokens: number };
   limitModel: {
-    windowKnown: boolean;
+    windowKnown?: boolean;
     modelWindow: number;
     displayLimit: number;
     accountLimit?: unknown;
@@ -61,7 +61,7 @@ interface AiCmSnapshotPolicy {
 }
 
 /** Чистое решение метрики; побочные эффекты — в processAndSend. */
-function resolveSnapshotPolicy(input: AiCmSnapshotPolicyInput): AiCmSnapshotPolicy {
+export function resolveSnapshotPolicy(input: AiCmSnapshotPolicyInput): AiCmSnapshotPolicy {
   var tokenEstimate = input.tokenSnap.tokens;
   var metricServerTokens = input.tokenSnap.serverTokens || 0;
   var metricValueSrc = (input.baseSource && input.baseSource)
@@ -89,15 +89,3 @@ function resolveSnapshotPolicy(input: AiCmSnapshotPolicyInput): AiCmSnapshotPoli
     hasChanged: snapshotPercentage !== input.lastPercentage
   };
 }
-
-// Глобальный мост для content.ts и срез-песочниц.
-(function () {
-  var Api: any = {};
-  Api.resolveSnapshotPolicy = resolveSnapshotPolicy;
-  if (typeof window !== 'undefined') {
-    (window as any).AiCmContentSnapshotPolicy = Api;
-  }
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports = Api;
-  }
-})();
