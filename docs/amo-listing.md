@@ -10,11 +10,13 @@
 
 ## Summary (EN, up to ~250 chars)
 
-`Never lose a long AI chat: see how full the context window is, get warned before it overflows, and auto-save the full conversation. Local-only, 8 AI platforms.`
+Never lose a long AI chat: see how full the context window is, get warned before it overflows, and auto-save the full conversation. Local-only, 8 AI platforms.
 
 ## Summary (RU, up to ~250 chars)
 
-`Не теряйте длинные AI-чаты: смотрите заполнение контекста, получайте предупреждение до переполнения и автосохранение полной переписки. Локально, 8 платформ.`
+Не теряйте длинные AI-чаты: смотрите заполнение контекста, получайте предупреждение до переполнения и автосохранение полной переписки. Локально, 8 платформ.
+
+> Copy the text without surrounding backticks; AMO stores them literally.
 
 ## Description (EN)
 
