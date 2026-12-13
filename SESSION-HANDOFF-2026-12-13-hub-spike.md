@@ -1,9 +1,10 @@
 # Session handoff — hub spike and paused distribution (2026-12-13)
 
 Статус: **релиз 2.5.1 и desktop 1.3.14 / 1.2.14 завершены; growth P0
-сделан; дистрибуция поставлена на паузу по решению владельца; следующая
-задача — развитие `ai-context-hub`.** Этот файл — источник истины для новой
-сессии после компактизации.
+сделан; дистрибуция поставлена на паузу по решению владельца. Hub spike
+переведён на child webviews (ChatGPT + DeepSeek); следующая задача по hub —
+Claude/Gemini, затем drag and drop в desktop-приложениях.** Этот файл —
+источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
 
@@ -12,7 +13,7 @@
 | `ai-context-monitor-clean` | `main` | `67e8ecf`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `869063d` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `c6f1097` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -76,65 +77,101 @@ options      75 659 / 78 000
 - Следующие каналы, если владелец вернётся: Product Hunt, Habr, VC.ru,
   dev.to; Reddit — позже, после истории аккаунта.
 
-## 4. Следующая задача: `ai-context-hub`
+## 4. Hub spike: child webviews (сделано 2026-12-13)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, коммит `869063d`. Не опубликован.
+Локальный git, HEAD `c6f1097`. Не опубликован.
 
-### Что уже работает
+### Что сделано и проверено
 
-- Одно окно Tauri 2.12.7 + WebView2.
-- Вкладки ChatGPT / Claude / Gemini / DeepSeek.
-- Общий badge в верхней панели; последние значения по сайтам хранятся в
-  `window.name`.
-- Кнопка сворачивания панели.
-- Проверены ChatGPT, Claude, DeepSeek; Gemini показывает панель после
-  согласия на cookie-модалку.
-- `npm run check` — bundle + `node --check` OK; `cargo check` — OK.
-- Скриншот: `docs/screenshots/hub-spike.png` в основном репозитории.
+- Базовое `tauri::window::WindowBuilder` + локальный webview `hubbar` +
+  content webviews `site-chatgpt`, `site-deepseek`.
+- Tauri 2.12.7 `window.add_child`, feature `unstable`.
+- Переключение вкладок — show/hide webview, без навигации.
+  **Проверено:** текст `persist test 123`, введённый в ChatGPT, пережил
+  переход на DeepSeek и обратно.
+- Верхняя панель: вкладки, активная вкладка, badge, reload. Заголовок окна
+  меняется на `AI Context Hub — <site>`.
+- Badge: Rust-поток каждые 800 мс читает
+  `#ai-context-widget .ai-widget-text` через `eval_with_callback` и
+  отправляет `hub-state` в `hubbar`. **Проверено** на локальной тестовой
+  странице: 12% → 55% → 91%, цвет точки и badge меняются; работает и для
+  неактивной вкладки.
+- Reload: `hub_reload` перезагружает активный webview. **Проверено** на
+  тестовой странице (обновилась метка `loaded: ...`).
+- Remote-страницы не получают Tauri IPC: capability
+  `src-tauri/capabilities/hub-bar.json` только для webview `hubbar`,
+  разрешение `core:event:default`. Команды `hub_get_state`, `hub_switch`,
+  `hub_reload` доступны локальной панели.
+- DeepSeek показывает предупреждение «Нестандартная среда использования»;
+  закрывается, форма пароля работает. ChatGPT и DeepSeek используют общий
+  профиль WebView2, поэтому cookies/логины общие.
+- `npm run check` — OK; `cargo check` — OK; `cargo fmt` выполнен.
+- Скриншот обновлён: `docs/spike-deepseek.png` в hub-репозитории.
 
-### Ограничения spike
+### Замер памяти
 
-- Переключение вкладки — переход по URL, SPA-состояние теряется.
-- Badge показывает последнее значение, не live-обновления из неактивных
-  вкладок.
-- Нет MSI/updater/code signing, нет тестов, только 4 сайта.
-- Bundle расширения скопирован из `ai-desktop-app/ai-context-monitor`;
-  обновлять после релизов расширения.
-- В `ai-context-hub` есть untracked `package-lock.json` — решить, коммитить
-  ли его.
+Три webview (hub bar + ChatGPT + локальная тестовая страница) —
+**~551 MB** WebView2 working set, приложение ~27 MB, 100% scale.
+Четыре реальных AI-сайта будут тяжелее; это ограничение spike.
 
-### План следующего spike
+### Ограничения
 
-1. **Child webviews вместо URL-навигации.**
-   - Базовое `tauri::window::WindowBuilder` + верхний локальный `Webview`
-     для таб-бара + отдельный content `Webview` на каждый сайт.
-   - Tauri 2.12.7: `window.add_child(...)`, API за фичей `unstable`.
-     Включить `tauri = { features = ["unstable"] }` и проверить.
-   - Показывать/скрывать webview, не перезагружать.
-2. **Общий badge через Rust.**
-   - Content webview отправляет `{site, pct}` узкой командой
-     `hub_report_context`.
-   - Верхний webview читает `hub_get_state`.
-   - Никакого широкого IPC для remote-страниц; только узкая команда с
-     валидацией.
-3. **Сначала 2 вкладки:** ChatGPT + DeepSeek. Проверить логин, cookies,
-   память, переключение. Потом Claude + Gemini.
-4. **Минимальный UX:** таб-бар, активная вкладка, badge, reload,
-   «сайт не загрузился». Без трея/хоткеев/MSI.
-5. **Критерий успеха:** 4 сайта логинятся, переключение не теряет
-   состояние, badge обновляется, 4 WebView2 не съедают память, 5–10
-   пользователей говорят, что удобнее вкладок браузера.
+- Только ChatGPT + DeepSeek. Claude и Gemini пока не добавлены.
+- Полный сценарий чата под аккаунтом не проверялся: проверены страницы
+  входа и сохранение введённого текста, не отправка сообщений.
+- `eval_with_callback` и `add_child` — `unstable` API Tauri.
+- Нет MSI/updater/code signing, нет автотестов.
+- Bundle расширения скопирован из `ai-desktop-app/ai-context-monitor`.
+- Локальная панель использует `core:event:default` (listen + emit); для
+  продукта сузить до listen.
+- Память: ~551 MB на 3 webview; 4 сайта могут быть > 700 MB.
 
-### Риски
+### Следующие шаги
 
-- `unstable` API Tauri может измениться.
-- 4 WebView2 — память; замерить.
-- ChatGPT/Claude могут блокировать встроенный WebView/логин.
-- Remote-страницы + IPC — только узкие capabilities.
-- Поддержка 4 сайтов + обновление bundle — отдельная работа.
+1. Добавить Claude + Gemini в `SITES` и проверить логин/cookies/память.
+2. Проверить badge на реальном чате с расширением, не только на тестовой
+   странице.
+3. Замерить 4 webview; при необходимости — lazy-load (создавать webview
+   при первом открытии вкладки).
+4. 5–10 тестовых пользователей: удобнее ли это вкладок браузера.
+5. Только после этого — MSI/updater/signing, если владелец решит делать
+   продукт.
 
-## 5. Правила
+## 5. Следующая задача после hub: drag and drop в desktop
+
+Владелец заметил: в **DeepSeek-Monitor** и **Google-AI-Monitor** не работает
+drag and drop файлов/изображений в чат; в браузере на тех же сайтах
+работает. Это ближайшая задача после hub.
+
+Пути:
+
+- `C:\Users\oleg\Desktop\~AI~\ai-desktop-app` — DeepSeek-Monitor 1.3.14;
+- `C:\Users\oleg\Desktop\~AI~\google-ai-desktop-app` — Google-AI-Monitor
+  1.2.14.
+
+Гипотезы (не выводы, проверить):
+
+- Tauri `dragDropEnabled` или обработчик `WindowEvent::DragDrop`
+  перехватывает drop до WebView2;
+- WebView2 в Tauri 2 не получает HTML5 drag events для файлов;
+- различия в `additional_browser_args`, `data_directory` или `user_agent`;
+- drop в contenteditable vs обычный input;
+- файлы vs изображения vs текст.
+
+План:
+
+1. Воспроизвести на обеих сборках; записать точный сценарий (файл, тип,
+   куда drop).
+2. Сравнить с браузером; проверить, приходят ли `dragenter`/`dragover`/
+   `drop` в страницу (DevTools/логи).
+3. Проверить настройки Tauri drag-drop и обработчики окна.
+4. Исправить, прогнать сценарии на обеих сборках.
+5. Релиз patch — только по прямой команде владельца.
+
+Не менять релизные приложения до завершения hub.
+
+## 6. Правила
 
 - Релизы, bump, теги и внешние публикации — только по прямой команде.
 - Ответы по-русски; evidence — на синтетических данных, без личных данных.
@@ -144,7 +181,7 @@ options      75 659 / 78 000
 - Большие задачи дробить; hub — bounded spike, не бесконечный продукт.
 - Перед следующей компактизацией снова обновить этот handoff.
 
-## 6. Файлы
+## 7. Файлы
 
 - `STATE.md` — проверяемое состояние и метрики.
 - `docs/audits/2026-12-13-growth-strategy.md` — growth-аудит.
@@ -152,6 +189,10 @@ options      75 659 / 78 000
 - `docs/amo-listing.md` — AMO-карточка.
 - `docs/habr-article.md` — черновик статьи для Хабра.
 - `site/README.md` — лендинг и деплой.
-- `C:\Users\oleg\Desktop\~AI~\ai-context-hub` — desktop-hub spike.
+- `C:\Users\oleg\Desktop\~AI~\ai-context-hub` — desktop-hub spike:
+  `src-tauri/src/lib.rs` (child webviews + badge poller),
+  `src-tauri/capabilities/hub-bar.json` (только локальная панель),
+  `ui/index.html` (таб-бар), `tools/build-hub-bundle.mjs`.
 - `C:\Users\oleg\Desktop\~AI~\ai-desktop-app`,
-  `C:\Users\oleg\Desktop\~AI~\google-ai-desktop-app` — релизные desktop-приложения.
+  `C:\Users\oleg\Desktop\~AI~\google-ai-desktop-app` — релизные desktop-приложения
+  (следующая задача — drag and drop).

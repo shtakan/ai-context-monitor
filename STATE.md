@@ -55,9 +55,15 @@
   Handoff для следующей сессии —
   `SESSION-HANDOFF-2026-12-13-hub-spike.md`.
 - **Desktop hub spike (2026-12-13):** `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-  — одно Tauri-окно, вкладки ChatGPT/Claude/Gemini/DeepSeek, общий badge.
-  Проверены ChatGPT/Claude/DeepSeek; на Gemini bar перекрыт cookie-модалкой
-  до согласия. Коммит spike: `1412044`.
+  — base Window + локальная панель `hubbar` + child webviews ChatGPT/DeepSeek;
+  переключение вкладок не теряет SPA-состояние (**проверено**: введённый
+  текст пережил переход), badge читается Rust-поллером каждые 800 мс,
+  reload проверен, remote-страницы без Tauri IPC. WebView2 ~551 MB на
+  3 webview. Коммит `c6f1097`. Следующее — Claude/Gemini и проверка чата.
+- **Следующая задача после hub:** drag and drop не работает в
+  DeepSeek-Monitor 1.3.14 и Google-AI-Monitor 1.2.14, хотя в браузере
+  работает. Записано в `SESSION-HANDOFF-2026-12-13-hub-spike.md`; исправлять
+  после hub, релиз — только по команде владельца.
 - release **2.5.0** published 2026-12-12: tag `v2.5.0` → **`3e1505c`**;
   GitHub Release + 4 assets from workflow: Chrome ZIP 3 446 406 B /
   `adb2fba7…8304`, Firefox 3 446 491 B / `72156cce…4fab`, source 3 717 958 B /
