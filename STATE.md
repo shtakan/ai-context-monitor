@@ -59,7 +59,8 @@
   переключение вкладок не теряет SPA-состояние (**проверено**: введённый
   текст пережил переход), badge читается Rust-поллером каждые 800 мс,
   reload проверен, remote-страницы без Tauri IPC. WebView2 ~551 MB на
-  3 webview. Коммит `c6f1097`. Следующее — Claude/Gemini и проверка чата.
+  3 webview. Коммит `478a340` (`c6f1097` — child webviews). Следующее —
+  Claude/Gemini и проверка чата.
 - **Следующая задача после hub:** drag and drop не работает в
   DeepSeek-Monitor 1.3.14 и Google-AI-Monitor 1.2.14, хотя в браузере
   работает. Записано в `SESSION-HANDOFF-2026-12-13-hub-spike.md`; исправлять

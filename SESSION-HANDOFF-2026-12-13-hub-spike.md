@@ -13,7 +13,7 @@ Claude/Gemini, затем drag and drop в desktop-приложениях.** Э�
 | `ai-context-monitor-clean` | `main` | `67e8ecf`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `c6f1097` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `478a340` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -80,7 +80,7 @@ options      75 659 / 78 000
 ## 4. Hub spike: child webviews (сделано 2026-12-13)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, HEAD `c6f1097`. Не опубликован.
+Локальный git, HEAD `478a340` (`c6f1097` — child webviews). Не опубликован.
 
 ### Что сделано и проверено
 
