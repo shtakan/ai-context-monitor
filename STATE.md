@@ -60,13 +60,13 @@
   SPA-состояние (**проверено**: введённый текст пережил переход), badge
   читается Rust-поллером каждые 800 мс, reload проверен, remote-страницы без
   Tauri IPC. Память: ленивый старт ~353 MB, четыре тестовых страницы
-  ~574 MB, жадный старт четырёх реальных сайтов ~1.33 GB. Коммит `07e131d`
-  (+ drag-drop в content webviews, Gemini widget lifecycle). Входы выполнены
-  вручную (Claude после Cloudflare, Gemini после Google/2FA); badge работает
-  на Claude/DeepSeek, ChatGPT сбрасывается на SPA-переходах, Gemini in-page
-  виджет показывает `0.4%`. Осталось: ChatGPT adapter hidden nodes.
-  Extension gates после фикса: 352 suites / 5256 passed / 7 skipped;
-  content 400 229 / 412 000 B.
+  ~574 MB, жадный старт четырёх реальных сайтов ~1.33 GB. Коммит `b5c5cfc`
+  (+ drag-drop в content webviews, Gemini widget lifecycle, ChatGPT hidden
+  nodes). Входы выполнены вручную (Claude после Cloudflare, Gemini после
+  Google/2FA); badge работает на Claude/DeepSeek, ChatGPT сбрасывается на
+  SPA-переходах и не наследует скрытый чат на `/`, Gemini in-page виджет
+  показывает `0.4%`. Extension gates: 352 suites / 5260 passed / 7 skipped;
+  content 401 199 / 412 000 B; coverage не пересчитывался.
 - **Drag and drop (2026-12-14):** фикс `.disable_drag_drop_handler()`
   подтверждён на тестовой release-сборке DeepSeek-Monitor — файл
   прикрепился в чат. Ветки `exp/drag-drop-disable-handler`:

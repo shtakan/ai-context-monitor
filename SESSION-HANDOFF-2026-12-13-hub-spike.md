@@ -4,10 +4,10 @@
 сделан; дистрибуция на паузе по решению владельца. Hub переведён на child
 webviews и четыре сайта (ChatGPT, Claude, Gemini, DeepSeek) с ленивым
 созданием; входы выполнены вручную, badge-фиксы подтверждены. Gemini
-in-page виджет восстановлен (Trusted Types + ensure-loop). Drag-and-drop
-в desktop исправлен одной строкой и подтверждён на тестовой сборке
-DeepSeek. Следующее — ChatGPT adapter hidden nodes, замер памяти и решение
-судьбы релиза desktop.**
+in-page виджет восстановлен (Trusted Types + ensure-loop), ChatGPT adapter
+игнорирует скрытые узлы прошлого чата. Drag-and-drop в desktop исправлен
+одной строкой и подтверждён на тестовой сборке DeepSeek. Следующее — замер
+памяти и решение судьбы релиза desktop.**
 Этот файл — источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
@@ -17,7 +17,7 @@ DeepSeek. Следующее — ChatGPT adapter hidden nodes, замер пам
 | `ai-context-monitor-clean` | `main` | `67e8ecf`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `07e131d` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `b5c5cfc` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -34,12 +34,12 @@ DeepSeek. Следующее — ChatGPT adapter hidden nodes, замер пам
 Гейты расширения:
 
 ```text
-Jest        350 suites / 5248 passed / 7 skipped
-coverage    88.6 % st / 77.32 % br / 94.03 % fn
+Jest        352 suites / 5260 passed / 7 skipped
+coverage    не пересчитывался после widget/adapter фиксов
 tsc         default / strict / strict-core / unused — 0
 eslint      0
 arch        8 / 255 / 0
-content     399 177 / 412 000
+content     401 199 / 412 000
 background   37 138 / 63 000
 options      75 659 / 78 000
 ```
@@ -84,9 +84,10 @@ options      75 659 / 78 000
 ## 4. Hub spike: четыре сайта и ленивые webviews (сделано 2026-12-13)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, HEAD `07e131d` (child webviews — `c6f1097`, docs — `478a340`,
+Локальный git, HEAD `b5c5cfc` (child webviews — `c6f1097`, docs — `478a340`,
 Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
-`3b5762f`, Gemini widget — `07e131d`). Не опубликован.
+`3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes — `b5c5cfc`).
+Не опубликован.
 
 ### Что сделано и проверено
 
@@ -117,6 +118,10 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
   пересоздаёт виджет после замены `document.body`. Флаг `showWidget=false`
   уважается. **Проверено:** в Gemini-чате in-page виджет существует и
   показывает `0.4%`. Коммит расширения `a090d9b`.
+- **ChatGPT adapter (extension-level):** скрытые/`aria-hidden` узлы прошлого
+  чата и легаси-слой на `/` больше не читаются. **Проверено:** пустой
+  новый чат остаётся `—` (не наследует 1.7%/0.1%), реальный чат снова
+  отдаёт процент. Коммит расширения `faf1c8a`.
 - **Диагностика:** `AI_CM_HUB_DIAG=1` пишет метаданные (path, widget,
   `lastPct`, `baseSeen`, `baseComplete`, `suppressed`, `stale`, `msgs`) в
   `AI_CM_HUB_DIAG_FILE`; содержимое чатов не пишется.
@@ -152,11 +157,9 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 ### Ограничения
 
 - Claude CAPTCHA может повторяться; автоматизировать её нельзя.
-- ChatGPT DOM adapter всё ещё может читать скрытое дерево прошлого чата на
-  `/`; hub скрывает виджет и верхний badge, но adapter должен игнорировать
-  hidden nodes. Это следующий extension-level фикс.
-- Desktop-приложения содержат старую копию extension bundle; синхронизировать
-  при следующем релизе, не сейчас.
+- Desktop-приложения содержат старую копию extension bundle (без Gemini
+  widget и ChatGPT hidden-node фиксов); синхронизировать при следующем
+  релизе, не сейчас.
 - `eval_with_callback` и `add_child` — `unstable` API Tauri.
 - Нет MSI/updater/code signing, нет автотестов.
 - Bundle расширения скопирован из `ai-desktop-app/ai-context-monitor`.
@@ -172,9 +175,7 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 
 ### Следующие шаги
 
-1. Extension-level фикс ChatGPT adapter: игнорировать hidden/old
-   conversation nodes, чтобы in-page виджет совпадал с верхней панелью.
-2. Замерить память с четырьмя реальными залогиненными сайтами; решить,
+1. Замерить память с четырьмя реальными залогиненными сайтами; решить,
    нужно ли закрывать неактивные webview.
 3. Per-site health check и скрипт обновления bundle расширения.
 4. 5–10 тестовых пользователей: удобнее ли это вкладок браузера.
