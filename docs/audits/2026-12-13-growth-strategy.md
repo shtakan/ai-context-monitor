@@ -459,8 +459,9 @@ API-клиенты, IDE-плагины и подписки. Но есть бол
   `context-window`, `chat-export`, `privacy` — если AMO даёт разработчику
   управлять тегами; иначе встроить эти слова в summary/description и
   запросить теги у редакторов.
-- Категории: `productivity` + `privacy-security` (убрать `web-development`,
-  если AMO позволяет).
+- Категории: `privacy-security` + `search-tools` (в текущем UI AMO нет
+  `productivity`; `web-development` убрать, при желании добавить
+  `communication`).
 - Подписи к 5 скриншотам.
 - Privacy policy в карточке.
 - Ключевые слова в summary/description: «ChatGPT token counter»,

@@ -96,14 +96,15 @@ https://github.com/shtakan/ai-context-monitor
 
 ## Categories
 
-Recommended, in order:
+The current AMO UI does **not** offer a `Productivity` category. Available
+choices that fit:
 
-1. `Productivity`
-2. `Privacy & Security`
-3. `Search Tools`
+1. `Privacy & Security` — local-only, no telemetry.
+2. `Search Tools` — AI chat / search utilities.
+3. `Communication` — optional third; closer than `Web Development`.
 
-Remove `Web Development` if AMO allows only three categories. The current
-listing uses `web-development`, which is not where end users browse.
+Uncheck `Web Development`: it is not where end users browse. Two categories are
+enough if AMO allows it.
 
 ## Tags
 
@@ -128,6 +129,14 @@ and description and ask the editors to add them.
 3. `Gemini — yellow zone: the conversation is over 50% full.`
 4. `Google Search AI — badge and settings popup.`
 5. `Perplexity — thread and answer-stream interception.`
+
+**Russian captions (if AMO asks for the RU locale):**
+
+1. `ChatGPT — красная зона: бейдж предупреждает до переполнения контекста.`
+2. `Claude — индикатор контекста для Sonnet, Opus и Haiku.`
+3. `Gemini — жёлтая зона: переписка заполнена более чем на 50%.`
+4. `Google Search AI — бейдж и попап настроек.`
+5. `Perplexity — перехват треда и потока ответов.`
 
 Use the five images from `docs/screenshots/` (the same files ship in the
 extension). If AMO requires a specific size, export 1280×720 versions; the
@@ -201,7 +210,7 @@ Optional checks: npx jest; npm run test:coverage; npx tsc --noEmit.
 
 - [ ] Add English description (currently only RU).
 - [ ] Add Russian description if AMO shows a separate RU locale.
-- [ ] Change categories to Productivity / Privacy & Security / Search Tools.
+- [ ] Change categories to Privacy & Security / Search Tools; uncheck Web Development.
 - [ ] Add tags or keywords.
 - [ ] Upload five screenshots with captions.
 - [ ] Add privacy policy URL.
