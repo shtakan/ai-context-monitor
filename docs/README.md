@@ -19,6 +19,15 @@
 | `BSK-CHEATSHEET.md` | команды/лимиты bsk, специфика площадок |
 | `SITE-RECIPES.md` | рецепты конкретных сайтов |
 
+## Growth и дистрибуция
+
+| Документ | Описание |
+|---|---|
+| `audits/2026-12-13-growth-strategy.md` | Growth-аудит: позиционирование, каналы, монетизация, roadmap |
+| `amo-listing.md` | Готовый текст карточки AMO (EN/RU), категории, теги, reviewer notes |
+| `../site/README.md` | Лендинг на GitHub Pages: структура, деплой, ассеты |
+| `DISTRIBUTION.md` | Статус каналов: AMO, CWS, Edge, Opera, Yandex, desktop |
+
 ## Архитектура и качество
 
 | Документ | Содержание |

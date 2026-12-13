@@ -39,6 +39,11 @@
   Следующий шаг — решения владельца по трём вопросам: цель 90 дней,
   перепозиционирование на «archive + context safety», проверка бесплатных
   магазинов Edge/Opera/Yandex.
+- **P0 growth (2026-12-13):** README переписан вокруг «Never lose a long AI
+  chat»; AMO-карточка подготовлена (`docs/amo-listing.md`); лендинг
+  `site/` опубликован на GitHub Pages (`Deploy site #1` success);
+  демо `site/assets/demo.gif` / `.mp4`; Pages включён, workflow
+  `.github/workflows/pages.yml`.
 - release **2.5.0** published 2026-12-12: tag `v2.5.0` → **`3e1505c`**;
   GitHub Release + 4 assets from workflow: Chrome ZIP 3 446 406 B /
   `adb2fba7…8304`, Firefox 3 446 491 B / `72156cce…4fab`, source 3 717 958 B /
