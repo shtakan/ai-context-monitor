@@ -63,6 +63,62 @@ describe('ChatGPTAdapter (direct import)', () => {
     });
   });
 
+  test('ignores a hidden previous conversation tree', () => {
+    load();
+    document.body.innerHTML = [
+      '<div style="display:none">',
+      '  <article data-turn-key="old">',
+      '    <div class="bg-user-message">Старый вопрос</div>',
+      '    <div class="block-old"><p>Старый ответ</p></div>',
+      '  </article>',
+      '</div>',
+      '<article data-turn-key="new">',
+      '  <div class="bg-user-message">Новый вопрос</div>',
+      '  <div class="block-new"><p>Новый ответ</p></div>',
+      '</article>'
+    ].join('');
+
+    expect(ctx.adapter.extractMessages()).toEqual([
+      { role: 'user', content: 'Новый вопрос' },
+      { role: 'assistant', content: 'Новый ответ' }
+    ]);
+    expect(ctx.adapter._lastTurnStats.turns).toBe(1);
+  });
+
+  test('ignores aria-hidden ancestor', () => {
+    load();
+    document.body.innerHTML = [
+      '<div aria-hidden="true">',
+      '  <div class="markdown"><p>Скрытый ответ</p></div>',
+      '</div>',
+      '<div class="markdown"><p>Видимый ответ</p></div>'
+    ].join('');
+
+    expect(ctx.adapter.extractMessages()).toEqual([
+      { role: 'assistant', content: 'Видимый ответ' }
+    ]);
+  });
+
+  test('isOnDialogPage is false when only hidden turns exist', () => {
+    load();
+    document.body.innerHTML =
+      '<div hidden><article data-turn-key="old"><div class="bg-user-message">Q</div></article></div>';
+    expect(ctx.adapter.isOnDialogPage()).toBe(false);
+  });
+
+  test('new chat / ignores legacy sidebar nodes', () => {
+    load();
+    window.history.pushState({}, '', '/');
+    try {
+      document.body.innerHTML =
+        '<div class="markdown"><p>Текст сайдбара или подсказки</p></div>';
+      expect(ctx.adapter.isOnDialogPage()).toBe(false);
+      expect(ctx.adapter.extractMessages()).toEqual([]);
+    } finally {
+      window.history.pushState({}, '', '/c/abc');
+    }
+  });
+
   test('assistant falls back to the longest text node when no block marker exists', () => {
     load();
     document.body.innerHTML = [

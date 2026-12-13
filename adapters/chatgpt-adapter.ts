@@ -69,6 +69,41 @@ class ChatGPTAdapter extends BaseAdapter {
   }
 
   /**
+   * Скрытые узлы прошлого чата: ChatGPT держит старую ветку диалога в DOM при
+   * переходе на новый чат. Без фильтра адаптер читает её как текущую и отдаёт
+   * чужой процент. Проверяем атрибуты и computed style по цепочке предков
+   * (display:none / visibility:hidden / hidden / aria-hidden).
+   */
+  _isNewChatPage(): boolean {
+    try {
+      return (typeof location !== 'undefined') && String(location.pathname || '') === '/';
+    } catch (ePath) {
+      return false;
+    }
+  }
+
+  _isVisibleNode(el: Element | null): boolean {
+    try {
+      let node: HTMLElement | null = el as HTMLElement | null;
+      for (let depth = 0; node && depth < 30; depth++) {
+        if (node.hasAttribute && (node.hasAttribute('hidden') || node.getAttribute('aria-hidden') === 'true')) return false;
+        try {
+          const style = (typeof window !== 'undefined' && window.getComputedStyle)
+            ? window.getComputedStyle(node) : null;
+          if (style && (style.display === 'none' || style.visibility === 'hidden')) return false;
+        } catch (eStyle) {
+          swallowSoft(eStyle, 'adapter:chatgpt:style');
+        }
+        if (node === document.body) break;
+        node = node.parentElement;
+      }
+    } catch (eVisible) {
+      swallowSoft(eVisible, 'adapter:chatgpt:visibility');
+    }
+    return true;
+  }
+
+  /**
    * Есть ли в className узла хоть один из маркеров (подстрока — как в исходной версии:
    * хеш-суффиксы Tailwind являются частью того же класса-токена).
    */
@@ -109,6 +144,7 @@ class ChatGPTAdapter extends BaseAdapter {
     for (let i = 0; i < this._userSelectors.length; i++) {
       const found = scope.querySelectorAll(this._userSelectors[i]);
       for (let j = 0; j < found.length; j++) {
+        if (!this._isVisibleNode(found[j])) continue;
         if (String(found[j].textContent || '').trim()) return found[j];
       }
     }
@@ -127,6 +163,7 @@ class ChatGPTAdapter extends BaseAdapter {
       const node = nodes[i];
       if (node === userEl) continue;
       if (userEl && node.contains(userEl)) continue;
+      if (!this._isVisibleNode(node)) continue;
       if (this._hasUserMarker(node)) continue;
       // Дешёвый предфильтр по сырому textContent: _extractText (клон + обход) зовём
       // только для кандидата, который реально может выиграть.
@@ -153,6 +190,7 @@ class ChatGPTAdapter extends BaseAdapter {
       for (let j = 0; j < found.length; j++) {
         const node = found[j];
         if (node === userEl) continue;
+        if (!this._isVisibleNode(node)) continue;
         if (this._hasUserMarker(node)) continue;
         if (String(node.textContent || '').trim().length <= bestLen) continue;
         const text = this._extractText(node);
@@ -181,6 +219,7 @@ class ChatGPTAdapter extends BaseAdapter {
     const turnNodes = document.querySelectorAll(this._turnSelectors[0]);
     for (let i = 0; i < turnNodes.length; i++) {
       const turn = turnNodes[i];
+      if (!this._isVisibleNode(turn)) continue;
       stats.turns++;
       const userEl = this._firstUserNode(turn);
       if (userEl) {
@@ -198,6 +237,7 @@ class ChatGPTAdapter extends BaseAdapter {
     const loose = document.querySelectorAll(userSel);
     for (let i = 0; i < loose.length; i++) {
       const el = loose[i];
+      if (!this._isVisibleNode(el)) continue;
       if (el.closest(this._turnSelectors[0])) continue; // уже разобрано уровнями 1-2
       if (el.parentElement && el.parentElement.closest(userSel)) continue; // вложенный маркер
       found.push({ role: 'user', element: el });
@@ -205,7 +245,7 @@ class ChatGPTAdapter extends BaseAdapter {
       stats.looseUsers++;
       let sib = el.nextElementSibling;
       while (sib) {
-        if (String(sib.textContent || '').trim()) {
+        if (this._isVisibleNode(sib) && String(sib.textContent || '').trim()) {
           found.push({ role: 'assistant', element: sib });
           stats.assistants++;
           break;
@@ -214,9 +254,12 @@ class ChatGPTAdapter extends BaseAdapter {
       }
     }
 
-    if (found.length === 0) {
+    // На новом чате `/` легаси-слой может поймать текст сайдбара/подсказок.
+    // Живой слой (turn/user) уже проверен выше; пустой новый чат должен дать [].
+    if (found.length === 0 && !this._isNewChatPage()) {
       const legacy = document.querySelectorAll(this.allContentSelectors);
       for (let i = 0; i < legacy.length; i++) {
+        if (!this._isVisibleNode(legacy[i])) { stats.skippedUnknown++; continue; }
         const role = this._detectRole(legacy[i]);
         if (role === 'unknown') { stats.skippedUnknown++; continue; }
         found.push({ role: role, element: legacy[i] });
@@ -362,9 +405,20 @@ class ChatGPTAdapter extends BaseAdapter {
    * пользователя (в т.ч. хвост без атрибута) либо легаси-узел содержимого.
    */
   isOnDialogPage(): boolean {
-    if (document.querySelector(this._turnSelectors.join(', '))) return true;
-    if (document.querySelector(this._userSelectors.join(', '))) return true;
-    return document.querySelector(this.allContentSelectors) !== null;
+    const groups = [
+      this._turnSelectors.join(', '),
+      this._userSelectors.join(', ')
+    ];
+    // На `/` легаси-узлы (.markdown/pre-wrap) часто принадлежат сайдбару/подсказкам.
+    // Диалогом считаем только живой turn/user; иначе новый чат получал чужой процент.
+    if (!this._isNewChatPage()) groups.push(this.allContentSelectors);
+    for (let g = 0; g < groups.length; g++) {
+      const nodes = document.querySelectorAll(groups[g]);
+      for (let i = 0; i < nodes.length; i++) {
+        if (this._isVisibleNode(nodes[i])) return true;
+      }
+    }
+    return false;
   }
 
   // Честный детектор модели из DOM (второй слой; первый — model_slug из сети в content.js).
