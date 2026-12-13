@@ -1334,11 +1334,13 @@ async function initialize(): Promise<void> {
     }
     if (isExtensionValid()) {
       chrome.storage.sync.get(['showWidget'], (data: Record<string, unknown>) => {
-        if (data.showWidget !== false) {
+        widgetDesired = data.showWidget !== false;
+        if (widgetDesired) {
           createWidget();
         }
       });
     } else {
+      widgetDesired = true;
       createWidget();
     }
     await tryInit();
@@ -2384,6 +2386,33 @@ if (isExtensionValid()) {
 })();
 // ========== ЗАПУСК ==========
 setTimeout(() => initialize(), 1500);
+// v2.6: Gemini (и другие SPA) могут заменить document.body после первого createWidget.
+// Виджет тогда исчезает вместе со старым body; возвращаем его, пока пользователь не
+// отключил showWidget. Один getElementById раз в 1.5с — дешево.
+function aiCmEnsureWidgetPresent(): void {
+  try {
+    if (!widgetDesired || typeof document === 'undefined' || !document.body) return;
+    if (document.getElementById('ai-context-widget')) return;
+    createWidget();
+    if (!document.getElementById('ai-context-widget')) return;
+    // lastWidgetData — уже канонический снимок текущего чата (его пишет updateWidget).
+    // Если его ещё нет, оставляем плейсхолдер «—»; верхняя панель hub читает состояние.
+    var ensureData = lastWidgetData;
+    if (ensureData) {
+      updateWidget(ensureData.percentage, ensureData.tokenEstimate,
+        ensureData.effectiveLimit, ensureData.contextLimit, ensureData.displayLimit,
+        ensureData.modelName, ensureData.attachBreak);
+    }
+  } catch (eEnsureWidget) {
+    if (typeof swallowSoft === 'function') swallowSoft(eEnsureWidget, 'widget:ensure-loop');
+  }
+}
+var aiCmEnsureWidgetTimer: any = setInterval(aiCmEnsureWidgetPresent, 1500);
+try {
+  if (aiCmEnsureWidgetTimer && typeof aiCmEnsureWidgetTimer.unref === 'function') aiCmEnsureWidgetTimer.unref();
+} catch (eEnsureUnref) {
+  if (typeof swallowSoft === 'function') swallowSoft(eEnsureUnref, 'widget:ensure-unref');
+}
 scheduleStaleCheck(); // фиксируем момент загрузки страницы для 12с-проверки
 // ========== ГОРЯЧАЯ КЛАВИША Ctrl+Shift+D: скачать JSON дампа ==========
 document.addEventListener('keydown', function (e) {
@@ -2436,7 +2465,8 @@ document.addEventListener('keydown', function (e) {
 if (isExtensionValid()) {
   chrome.storage.onChanged.addListener((changes: Record<string, AiCmStorageChange>) => {
     if (changes.showWidget) {
-      if (changes.showWidget.newValue === false) {
+      widgetDesired = changes.showWidget.newValue !== false;
+      if (!widgetDesired) {
         const widget = document.getElementById('ai-context-widget');
         if (widget) widget.remove();
         widgetElement = null;

@@ -26,6 +26,9 @@ let isInitialized: boolean = false;
 let lastPercentage: number = -1;
 let updateTimer: ReturnType<typeof setTimeout> | null = null;
 let widgetElement: HTMLElement | null = null;
+// v2.6: showWidget=false должен переживать замену body (Gemini/SPA). Ensure-loop
+// смотрит на этот флаг и не воскрешает виджет, который пользователь отключил.
+let widgetDesired: boolean = true;
 let lastWidgetData: AiCmWidgetData | null = null;
 let badgeSuppressed: boolean = false; // v1.8.1: true после RESET — до первого снимка нового чата бейдж не рисуем
 let maxTokenCount: number = 0;
@@ -394,6 +397,9 @@ function aiCmLatchRemove(service: string, convId: string): Promise<boolean> {
   Object.defineProperty(Api, 'widgetElement', { enumerable: true,
     get: function () { return widgetElement; },
     set: function (value) { widgetElement = value; } });
+  Object.defineProperty(Api, 'widgetDesired', { enumerable: true,
+    get: function () { return widgetDesired; },
+    set: function (value) { widgetDesired = value; } });
   Object.defineProperty(Api, 'lastWidgetData', { enumerable: true,
     get: function () { return lastWidgetData; },
     set: function (value) { lastWidgetData = value; } });
