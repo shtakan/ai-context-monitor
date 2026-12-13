@@ -66,6 +66,41 @@ I am the author; no affiliate links, no signup, no analytics.
 
 ## Reddit
 
+> **Status 2026-12-13:** r/ChatGPT requires comment karma > 0. A new account
+> with 0 comment karma is blocked with “Вы пока не можете добавлять публикации
+> в это сообщество”. Do not retry immediately, do not use alt accounts or
+> vote rings. Either earn comment karma with genuine helpful comments, or start
+> in a launch-friendly community (r/SideProject, r/ClaudeAI, r/opensource,
+> r/firefox) and check each subreddit's rules first.
+
+### r/SideProject (new-account friendly first try)
+
+**Title:**
+
+```text
+I built a local-only context monitor for long AI chats
+```
+
+**Body:**
+
+```text
+Long AI chats quietly lose the beginning. I built a small browser extension
+that shows a live context badge and can auto-save the full conversation before
+it overflows.
+
+It works with ChatGPT, Claude, Gemini, DeepSeek, Perplexity, Google Search AI,
+Google AI Studio and Qwen. Local-only: no account, no backend, no telemetry,
+MIT.
+
+Firefox: one-click from AMO. Chrome/Edge: ZIP (the stores are unavailable to
+me). Windows: desktop app with the extension bundled.
+
+Site: https://shtakan.github.io/ai-context-monitor/
+Source: https://github.com/shtakan/ai-context-monitor
+
+I am the author; happy to answer questions and get feedback.
+```
+
 ### r/ChatGPT
 
 **Title:**
@@ -315,7 +350,9 @@ technical write-up. No payment or affiliate arrangement requested.
 
 | Day | Channel | Notes |
 |---|---|---|
-| Day 1 | r/ChatGPT + r/ClaudeAI | Start here while HN is restricted; tailor text |
+| Day 1 | r/SideProject | Launch-friendly first try; check rules |
+| Day 2 | r/ClaudeAI | Tailor text; check karma rules |
+| Day 3 | r/ChatGPT | Only after comment karma > 0 |
 | Day 1 | X/LinkedIn | Build-in-public thread |
 | Day 2 | Product Hunt | Launch with GIF; first comment ready |
 | Day 2 | r/LocalLLaMA + r/firefox | Technical angle |
