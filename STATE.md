@@ -60,9 +60,11 @@
   SPA-состояние (**проверено**: введённый текст пережил переход), badge
   читается Rust-поллером каждые 800 мс, reload проверен, remote-страницы без
   Tauri IPC. Память: ленивый старт ~353 MB, четыре тестовых страницы
-  ~574 MB, жадный старт четырёх реальных сайтов ~1.33 GB. Коммит `035f935`.
-  Блокеры: Claude — Cloudflare CAPTCHA, Gemini — Google-вход/2FA; ручная
-  проверка ещё нужна.
+  ~574 MB, жадный старт четырёх реальных сайтов ~1.33 GB. Коммит `90f3a1e`.
+  Входы выполнены вручную (Claude после Cloudflare, Gemini после Google/2FA);
+  badge работает на Claude/DeepSeek, ChatGPT сбрасывается на SPA-переходах,
+  Gemini показывает процент через fallback `AiCmState`. Осталось:
+  extension-level виджет Gemini и ChatGPT adapter hidden nodes.
 - **Следующая задача после hub:** drag and drop не работает в
   DeepSeek-Monitor 1.3.14 и Google-AI-Monitor 1.2.14, хотя в браузере
   работает. Записано в `SESSION-HANDOFF-2026-12-13-hub-spike.md`; исправлять
