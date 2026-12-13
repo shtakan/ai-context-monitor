@@ -169,26 +169,29 @@ drag and drop файлов/изображений в чат; в браузере
 - `C:\Users\oleg\Desktop\~AI~\google-ai-desktop-app` — Google-AI-Monitor
   1.2.14.
 
-Гипотезы (не выводы, проверить):
+Гипотеза (сильная, из документации Tauri 2.12.7):
 
-- Tauri `dragDropEnabled` или обработчик `WindowEvent::DragDrop`
-  перехватывает drop до WebView2;
-- WebView2 в Tauri 2 не получает HTML5 drag events для файлов;
-- различия в `additional_browser_args`, `data_directory` или `user_agent`;
-- drop в contenteditable vs обычный input;
-- файлы vs изображения vs текст.
+- В обоих приложениях главное окно создаётся через `WebviewWindowBuilder`
+  в `src-tauri/src/lib.rs:65` и не вызывает
+  `disable_drag_drop_handler()`.
+- Документация Tauri: этот метод обязателен для HTML5 drag-and-drop на
+  Windows, потому что Tauri заменяет обработчик WebView2.
+- Кандидат фикса: добавить `.disable_drag_drop_handler()` в цепочку builder
+  (рядом с `.initialization_script` / `.on_new_window`) в обоих приложениях.
+- Это **не подтверждено** до сборки и ручного drop-теста.
 
 План:
 
-1. Воспроизвести на обеих сборках; записать точный сценарий (файл, тип,
-   куда drop).
-2. Сравнить с браузером; проверить, приходят ли `dragenter`/`dragover`/
-   `drop` в страницу (DevTools/логи).
-3. Проверить настройки Tauri drag-drop и обработчики окна.
-4. Исправить, прогнать сценарии на обеих сборках.
-5. Релиз patch — только по прямой команде владельца.
+1. Собрать dev-версию DeepSeek-Monitor с одной строкой; проверить drop
+   файла в чат: приходят ли `dragenter`/`dragover`/`drop`, появляется ли
+   вложение.
+2. Повторить на Google-AI-Monitor.
+3. Если не помогает — проверить `drag_and_drop(false)`, drag events в
+   contenteditable и обработчики расширения.
+4. Regression: загрузка файлов кнопкой, updater, login.
+5. Патч-релиз — только по прямой команде владельца; версии сейчас не менять.
 
-Не менять релизные приложения до завершения hub.
+Не менять релизные приложения без теста и отдельной команды на релиз.
 
 ## 6. Правила
 
