@@ -1,7 +1,7 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-13 (release 2.5.1 — подготовка).
+Обновлено 2026-12-13 (release 2.5.1 опубликован; следующий шаг — growth-аудит).
 
 > **2026-12-10: история переписана** (`git filter-repo`, удалён `docs/videos/*.mp4`).
 > SHA коммитов/тегов в старых записях ниже — из прежней истории и недействительны.
@@ -34,6 +34,8 @@
   `latest.json` и `SHA256SUMS.txt`, signature совпадает с `.sig` — PASS.
   Rollout: 5 % (tag push) → 25 % (Rollout #2) → 100 % (Rollout #3),
   `latest.json` 100 %, `disabled=false`.
+- **Следующая задача:** продуктовый growth-аудит — план, вопросы владельцу
+  и состояние — `SESSION-HANDOFF-2026-12-13-growth-audit.md`.
 - release **2.5.0** published 2026-12-12: tag `v2.5.0` → **`3e1505c`**;
   GitHub Release + 4 assets from workflow: Chrome ZIP 3 446 406 B /
   `adb2fba7…8304`, Firefox 3 446 491 B / `72156cce…4fab`, source 3 717 958 B /
