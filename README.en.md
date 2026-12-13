@@ -52,14 +52,14 @@ The extension targets Manifest V3 and uses only cross-browser `chrome.*` APIs, s
 
 ## Screenshots
 
-**ChatGPT — red zone (over 80%)**
-![ChatGPT — red zone](docs/screenshots/chatgpt-red.png)
+**ChatGPT — live context badge**
+![ChatGPT — live context badge](docs/screenshots/chatgpt-red.png)
 
 **Claude — context indicator (Sonnet / Opus / Haiku, 200K window)**
 ![Claude — context indicator](docs/screenshots/claude.png)
 
-**Gemini — yellow zone (over 50%)**
-![Gemini — yellow zone](docs/screenshots/gemini-yellow.png)
+**Gemini — live context badge**
+![Gemini — live context badge](docs/screenshots/gemini-yellow.png)
 
 **Google Search AI popup — badge and extension popup**
 ![Google Search AI popup](docs/screenshots/google-search-popup.png)

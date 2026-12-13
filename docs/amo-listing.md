@@ -124,17 +124,17 @@ and description and ask the editors to add them.
 
 ## Screenshot captions
 
-1. `ChatGPT — red zone: the badge warns before the context window overflows.`
+1. `ChatGPT — live context badge with the current fill level.`
 2. `Claude — context indicator for Sonnet, Opus and Haiku.`
-3. `Gemini — yellow zone: the conversation is over 50% full.`
+3. `Gemini — live context badge on a long conversation.`
 4. `Google Search AI — badge and settings popup.`
 5. `Perplexity — thread and answer-stream interception.`
 
 **Russian captions (if AMO asks for the RU locale):**
 
-1. `ChatGPT — красная зона: бейдж предупреждает до переполнения контекста.`
+1. `ChatGPT — живой бейдж с текущим заполнением контекста.`
 2. `Claude — индикатор контекста для Sonnet, Opus и Haiku.`
-3. `Gemini — жёлтая зона: переписка заполнена более чем на 50%.`
+3. `Gemini — живой бейдж контекста в длинном диалоге.`
 4. `Google Search AI — бейдж и попап настроек.`
 5. `Perplexity — перехват треда и потока ответов.`
 
@@ -153,6 +153,45 @@ originals are 4K.
 • Widget observers and media-query listeners are torn down when the widget is re-created.
 • Archive list uses an index instead of scanning the whole storage.
 • Shared retry/stream helpers for Claude and Perplexity; no behavior change.
+```
+
+## Privacy policy field (AMO)
+
+AMO's **Privacy Policy** field is a text area, not a URL field. Do **not** paste
+reviewer notes there. Use this short policy text (the full policy is on the
+landing page).
+
+### English
+
+```
+AI Context Monitor processes all data locally in your browser. It has no
+developer servers, no telemetry, no analytics, and no account. Conversation
+text, chat metadata, settings and imported archives are stored in browser
+storage on your device. Settings may be synced by your browser (Firefox Sync or
+Chrome Sync) if you enable it. The optional Gemini API key (Chrome and Edge
+builds only) is kept in session memory and is never written to disk. The only
+outbound requests go to the AI sites you have open and, optionally, to the
+Gemini API with your own key. No data is sold or shared with third parties.
+
+Full policy: https://shtakan.github.io/ai-context-monitor/privacy/
+Contact: https://github.com/shtakan/ai-context-monitor/issues
+```
+
+### Russian
+
+```
+AI Context Monitor обрабатывает все данные локально в вашем браузере. У
+расширения нет серверов разработчика, телеметрии, аналитики и аккаунта. Текст
+переписки, метаданные чатов, настройки и импортированные архивы хранятся в
+хранилище браузера на вашем устройстве. Настройки могут синхронизироваться
+браузером (Firefox Sync или Chrome Sync), если вы это включили. Необязательный
+ключ Gemini API (только сборки Chrome и Edge) хранится в памяти сессии и никогда
+не записывается на диск. Единственные исходящие запросы идут к открытым AI-сайтам
+и, опционально, к Gemini API с вашим ключом. Данные не продаются и не передаются
+третьим лицам.
+
+Полная политика: https://shtakan.github.io/ai-context-monitor/privacy/
+Контакт: https://github.com/shtakan/ai-context-monitor/issues
 ```
 
 ## Reviewer notes
@@ -213,7 +252,8 @@ Optional checks: npx jest; npm run test:coverage; npx tsc --noEmit.
 - [ ] Change categories to Privacy & Security / Search Tools; uncheck Web Development.
 - [ ] Add tags or keywords.
 - [ ] Upload five screenshots with captions.
-- [ ] Add privacy policy URL.
+- [ ] Add privacy policy text from the “Privacy policy field (AMO)” section.
+- [ ] Remove reviewer notes from the privacy policy field; they belong in version notes, not the policy.
 - [ ] Add support URL (GitHub Issues).
 - [ ] Add homepage URL (landing page).
 - [ ] Verify version 2.5.1 is the current public version.

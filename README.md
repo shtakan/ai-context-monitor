@@ -52,14 +52,14 @@ MSI не подписан Authenticode, поэтому Windows может пок
 
 ## Скриншоты
 
-**ChatGPT — красная зона (более 80%)**
-![ChatGPT — красная зона](docs/screenshots/chatgpt-red.png)
+**ChatGPT — живой бейдж контекста**
+![ChatGPT — живой бейдж контекста](docs/screenshots/chatgpt-red.png)
 
 **Claude — индикатор контекста (Sonnet / Opus / Haiku, окно 200K)**
 ![Claude — индикатор контекста](docs/screenshots/claude.png)
 
-**Gemini — жёлтая зона (более 50%)**
-![Gemini — жёлтая зона](docs/screenshots/gemini-yellow.png)
+**Gemini — живой бейдж контекста**
+![Gemini — живой бейдж контекста](docs/screenshots/gemini-yellow.png)
 
 **Попап Google Search AI — бейдж и попап расширения**
 ![Попап Google Search AI](docs/screenshots/google-search-popup.png)
