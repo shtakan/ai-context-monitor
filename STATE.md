@@ -43,7 +43,7 @@
   chat»; AMO-карточка подготовлена (`docs/amo-listing.md`); лендинг
   `site/` опубликован на GitHub Pages (`Deploy site #1` success);
   демо `site/assets/demo.gif` / `.mp4`; Pages включён, workflow
-  `.github/workflows/pages.yml`.
+  `.github/workflows/pages.yml`; черновики запуска — `docs/launch-kit.md`.
 - release **2.5.0** published 2026-12-12: tag `v2.5.0` → **`3e1505c`**;
   GitHub Release + 4 assets from workflow: Chrome ZIP 3 446 406 B /
   `adb2fba7…8304`, Firefox 3 446 491 B / `72156cce…4fab`, source 3 717 958 B /

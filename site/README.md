@@ -31,8 +31,8 @@ Expected URL: <https://shtakan.github.io/ai-context-monitor/>
 ## Assets
 
 - `assets/demo.gif` / `assets/demo.mp4` — generated from the five screenshots
-  in `docs/screenshots/`; regenerate with `C:\Temp\opencode\build-demo.js`
-  (ffmpeg required).
+  in `docs/screenshots/` with ffmpeg. The checked-in files are the source of
+  truth for the site; rebuild them only when the screenshots or captions change.
 - `assets/screenshots/` — 1600 px versions of the same screenshots for the
   landing page. The extension package keeps the full-resolution originals in
   `docs/screenshots/`.
