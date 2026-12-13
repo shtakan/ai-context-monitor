@@ -55,12 +55,14 @@
   Handoff для следующей сессии —
   `SESSION-HANDOFF-2026-12-13-hub-spike.md`.
 - **Desktop hub spike (2026-12-13):** `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-  — base Window + локальная панель `hubbar` + child webviews ChatGPT/DeepSeek;
-  переключение вкладок не теряет SPA-состояние (**проверено**: введённый
-  текст пережил переход), badge читается Rust-поллером каждые 800 мс,
-  reload проверен, remote-страницы без Tauri IPC. WebView2 ~551 MB на
-  3 webview. Коммит `478a340` (`c6f1097` — child webviews). Следующее —
-  Claude/Gemini и проверка чата.
+  — base Window + локальная панель `hubbar` + child webviews ChatGPT/Claude/
+  Gemini/DeepSeek с ленивым созданием. Переключение вкладок не теряет
+  SPA-состояние (**проверено**: введённый текст пережил переход), badge
+  читается Rust-поллером каждые 800 мс, reload проверен, remote-страницы без
+  Tauri IPC. Память: ленивый старт ~353 MB, четыре тестовых страницы
+  ~574 MB, жадный старт четырёх реальных сайтов ~1.33 GB. Коммит `035f935`.
+  Блокеры: Claude — Cloudflare CAPTCHA, Gemini — Google-вход/2FA; ручная
+  проверка ещё нужна.
 - **Следующая задача после hub:** drag and drop не работает в
   DeepSeek-Monitor 1.3.14 и Google-AI-Monitor 1.2.14, хотя в браузере
   работает. Записано в `SESSION-HANDOFF-2026-12-13-hub-spike.md`; исправлять

@@ -181,16 +181,19 @@ window.addEventListener('ai-cm-full-history', (event) => {
 minisign-подпись обновлений. MSI не подписан Authenticode, поэтому Windows
 может показать SmartScreen «Unknown publisher»; обновления при этом проверяются.
 
-Отдельный эксперимент — **desktop-hub spike**: одно окно, вкладки ChatGPT /
-Claude / Gemini / DeepSeek и общий badge.
+Отдельный эксперимент — **desktop-hub spike**: одна Tauri-оболочка, локальная
+верхняя панель и отдельные child webviews для ChatGPT / Claude / Gemini /
+DeepSeek. Вкладки не перезагружают страницу, badge общий, webview создаются
+лениво при первом открытии.
 
 ![Desktop hub spike](screenshots/hub-spike.png)
 
-*Spike: одна Tauri-оболочка, четыре вкладки, общий badge. Это прототип, не релиз.*
+*Spike: четыре вкладки, общий badge. Это прототип, не релиз.*
 
-Ограничение spike: переключение вкладки — это переход по URL, поэтому
-SPA-состояние чата теряется. Следующий шаг — child webviews Tauri, чтобы каждая
-вкладка жила отдельно. Но это уже отдельный продукт, а не «ещё одно окно».
+Ограничение spike: Claude упирается в Cloudflare CAPTCHA, Gemini — в
+Google-вход. Это проверка гипотезы, а не готовый продукт; для реального
+продукта нужны ручной вход, замер памяти и решение по хранению четырёх
+тяжёлых WebView2. Но это уже отдельный продукт, а не «ещё одно окно».
 
 ## Релизы и permissions
 
