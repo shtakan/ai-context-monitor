@@ -5,29 +5,12 @@
  * Порядок веток бейджа и guard'ов сохранён байтово; вызовы updateWidget/
  * sendMessage/setTimeout остаются в content.ts/content-autoexport.ts.
  */
-const { moduleSource } = require('./helpers/content-source.js');
-
-function fnDecl(src, name) {
-  const start = src.indexOf('function ' + name + '(');
-  expect(start).toBeGreaterThan(-1);
-  let depth = 0;
-  for (let i = src.indexOf('{', start); i < src.length; i++) {
-    if (src[i] === '{') depth++;
-    else if (src[i] === '}') {
-      depth--;
-      if (depth === 0) return src.slice(start, i + 1);
-    }
-  }
-  throw new Error('unbalanced declaration: ' + name);
-}
-
-const POLICY_SRC = moduleSource('content-threshold-policy.ts');
-const api = new Function('ctx',
-  'with (ctx) { ' + fnDecl(POLICY_SRC, 'resolveBadgePolicy') + '\n' +
-  fnDecl(POLICY_SRC, 'resolveThresholdPolicy') + '\n' +
-  fnDecl(POLICY_SRC, 'resolveAutoExportSchedulePolicy') + '\n' +
-  ' return { badge: resolveBadgePolicy, threshold: resolveThresholdPolicy, schedule: resolveAutoExportSchedulePolicy }; }'
-)({});
+const mod = require('../core/content-threshold-policy.ts');
+const api = {
+  badge: mod.resolveBadgePolicy,
+  threshold: mod.resolveThresholdPolicy,
+  schedule: mod.resolveAutoExportSchedulePolicy,
+};
 
 function badge(over) {
   return Object.assign({
@@ -114,5 +97,33 @@ describe('2.4 Stage 4: resolveAutoExportSchedulePolicy — aiCmScheduleAutoExpor
   test('валидный процент — schedule', function () {
     expect(api.schedule({ enabled: true, percentage: 0 })).toEqual({ schedule: true, reason: '' });
     expect(api.schedule({ enabled: true, percentage: 99 })).toEqual({ schedule: true, reason: '' });
+  });
+});
+
+describe('2.4 Stage 4: fingerprint и qwen DOM-settle', function () {
+  test('fingerprint: пустой список и края текста', function () {
+    expect(mod.aiCmMessagesFingerprint(null)).toBe('');
+    expect(mod.aiCmMessagesFingerprint([])).toBe('');
+    const fp = mod.aiCmMessagesFingerprint([
+      { text: 'a'.repeat(60) },
+      { text: 'b'.repeat(60) },
+    ]);
+    expect(fp).toBe('2|120|60|60|' + 'a'.repeat(48) + '|' + 'b'.repeat(48));
+  });
+
+  test('qwen settle: удержание только при совпадении отпечатка', function () {
+    const base = { site: 'qwen', baseSeen: false, staleFingerprint: 'x', currentFingerprint: 'x' };
+    expect(mod.resolveQwenDomSettle(base)).toBe(true);
+    expect(mod.resolveQwenDomSettle({ ...base, site: 'gemini' })).toBe(false);
+    expect(mod.resolveQwenDomSettle({ ...base, baseSeen: true })).toBe(false);
+    expect(mod.resolveQwenDomSettle({ ...base, staleFingerprint: '' })).toBe(false);
+    expect(mod.resolveQwenDomSettle({ ...base, currentFingerprint: 'y' })).toBe(false);
+  });
+
+  test('qwen settle: предохранитель maxHoldMs', function () {
+    const base = { site: 'qwen', baseSeen: false, staleFingerprint: 'x', currentFingerprint: 'x' };
+    expect(mod.resolveQwenDomSettle({ ...base, holdSince: 100, now: 500, maxHoldMs: 300 })).toBe(false);
+    expect(mod.resolveQwenDomSettle({ ...base, holdSince: 100, now: 500, maxHoldMs: 1000 })).toBe(true);
+    expect(mod.resolveQwenDomSettle({ ...base, holdSince: 0, now: 500, maxHoldMs: 1 })).toBe(true);
   });
 });

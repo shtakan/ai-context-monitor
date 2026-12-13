@@ -5,26 +5,7 @@
  * Фиксируется «какие tokens/percent/model-limit отдать» без DOM/state:
  * tokenSnap + limitModel + baseSource/baseComplete + saturated + activePct.
  */
-const { moduleSource } = require('./helpers/content-source.js');
-
-function fnDecl(src, name) {
-  const start = src.indexOf('function ' + name + '(');
-  expect(start).toBeGreaterThan(-1);
-  let depth = 0;
-  for (let i = src.indexOf('{', start); i < src.length; i++) {
-    if (src[i] === '{') depth++;
-    else if (src[i] === '}') {
-      depth--;
-      if (depth === 0) return src.slice(start, i + 1);
-    }
-  }
-  throw new Error('unbalanced declaration: ' + name);
-}
-
-const POLICY_SRC = moduleSource('content-snapshot-policy.ts');
-const resolveSnapshotPolicy = new Function('ctx',
-  'with (ctx) { ' + fnDecl(POLICY_SRC, 'resolveSnapshotPolicy') + '\n return resolveSnapshotPolicy; }'
-)({});
+const { resolveSnapshotPolicy } = require('../core/content-snapshot-policy.ts');
 
 function input(over) {
   return Object.assign({

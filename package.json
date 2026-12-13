@@ -80,6 +80,8 @@
       "parser/**/*.ts",
       "adapters/**/*.ts",
       "utils/qwen-history-parser.ts",
+      "core/content-threshold-policy.ts",
+      "core/content-snapshot-policy.ts",
       "core/platforms/reconcile.ts",
       "core/platforms/runtime.ts",
       "core/qwen/pagination.ts",
@@ -150,6 +152,18 @@
       "./core/platforms/reconcile.ts": {
         "statements": 95,
         "branches": 89,
+        "functions": 95,
+        "lines": 95
+      },
+      "./core/content-threshold-policy.ts": {
+        "statements": 95,
+        "branches": 90,
+        "functions": 95,
+        "lines": 95
+      },
+      "./core/content-snapshot-policy.ts": {
+        "statements": 95,
+        "branches": 87,
         "functions": 95,
         "lines": 95
       },

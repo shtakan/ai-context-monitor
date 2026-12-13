@@ -20,7 +20,7 @@ interface AiCmFingerprintMessage {
  * Отпечаток по числу, суммарной длине и краям текста позволяет отличить «старый
  * список ещё на экране» от «новый чат отрисовался» без чтения DOM.
  */
-function aiCmMessagesFingerprint(messages: AiCmFingerprintMessage[] | null | undefined): string {
+export function aiCmMessagesFingerprint(messages: AiCmFingerprintMessage[] | null | undefined): string {
   if (!messages || !messages.length) return '';
   var total = 0;
   for (var i = 0; i < messages.length; i++) {
@@ -52,7 +52,7 @@ interface AiCmQwenDomSettleInput {
  * может совпасть с уже новым списком — без предохранителя проход висел бы вечно
  * (бейдж «—»). maxHoldMs ограничивает удержание.
  */
-function resolveQwenDomSettle(input: AiCmQwenDomSettleInput): boolean {
+export function resolveQwenDomSettle(input: AiCmQwenDomSettleInput): boolean {
   if (!(input.site === 'qwen' && input.baseSeen !== true &&
     !!input.staleFingerprint && input.currentFingerprint === input.staleFingerprint)) {
     return false;
@@ -80,7 +80,7 @@ interface AiCmBadgePolicy {
 }
 
 /** Решение ветки отрисовки бейджа: рисовать или держать и почему. */
-function resolveBadgePolicy(input: AiCmBadgePolicyInput): AiCmBadgePolicy {
+export function resolveBadgePolicy(input: AiCmBadgePolicyInput): AiCmBadgePolicy {
   var badgeSuppressActive = input.badgeSuppressed === true && input.baseSeen !== true && input.adapterBaseSeen !== true;
   if (badgeSuppressActive) return { draw: false, reason: 'spa-suppress' };
   if (input.loaderFreeze === true) return { draw: false, reason: 'loader-freeze' };
@@ -102,7 +102,7 @@ interface AiCmThresholdPolicy {
 }
 
 /** Решение sendThresholdPct: отправлять ли pct в SW. */
-function resolveThresholdPolicy(input: AiCmThresholdPolicyInput): AiCmThresholdPolicy {
+export function resolveThresholdPolicy(input: AiCmThresholdPolicyInput): AiCmThresholdPolicy {
   if (input.extensionValid !== true) return { send: false, reason: 'extension-invalid' };
   if (input.proactiveEnabled !== true) return { send: false, reason: 'proactive-off' };
   if (typeof input.percentage !== 'number' || !(input.percentage >= 0)) return { send: false, reason: 'invalid-pct' };
@@ -120,26 +120,10 @@ interface AiCmAutoExportSchedulePolicy {
 }
 
 /** Решение aiCmScheduleAutoExport: ставить ли debounce-тик. */
-function resolveAutoExportSchedulePolicy(input: AiCmAutoExportScheduleInput): AiCmAutoExportSchedulePolicy {
+export function resolveAutoExportSchedulePolicy(input: AiCmAutoExportScheduleInput): AiCmAutoExportSchedulePolicy {
   if (input.enabled !== true) return { schedule: false, reason: 'disabled' };
   if (typeof input.percentage !== 'number' || !isFinite(input.percentage) || input.percentage < 0) {
     return { schedule: false, reason: 'invalid-pct' };
   }
   return { schedule: true, reason: '' };
 }
-
-// Глобальный мост для content.ts/content-autoexport.ts и срез-песочниц.
-(function () {
-  var Api: any = {};
-  Api.resolveBadgePolicy = resolveBadgePolicy;
-  Api.resolveThresholdPolicy = resolveThresholdPolicy;
-  Api.resolveAutoExportSchedulePolicy = resolveAutoExportSchedulePolicy;
-  Api.aiCmMessagesFingerprint = aiCmMessagesFingerprint;
-  Api.resolveQwenDomSettle = resolveQwenDomSettle;
-  if (typeof window !== 'undefined') {
-    (window as any).AiCmContentThresholdPolicy = Api;
-  }
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports = Api;
-  }
-})();

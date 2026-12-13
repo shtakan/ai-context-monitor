@@ -4,6 +4,8 @@ import { aiCmIsFirefox } from '../utils/platform.ts';
 import { canonicalBody, canonicalBodyText } from '../utils/canonical-body.ts';
 import { handleAiCmDiag, applyDebugLogs } from './content-diag.ts';
 import { resolveSnapshotPolicy } from './content-snapshot-policy.ts';
+import { aiCmMessagesFingerprint, resolveBadgePolicy, resolveQwenDomSettle } from './content-threshold-policy.ts';
+import { resolveAutoExportSchedulePolicy, resolveThresholdPolicy } from './content-threshold-policy.ts';
 // P2-3: имена cross-world событий — из каталога, не литералами.
 import { AI_CM_EVENTS } from '../utils/events.ts';
 import type { AiCmQwenProviderUsageDetail } from '../utils/events.ts';
