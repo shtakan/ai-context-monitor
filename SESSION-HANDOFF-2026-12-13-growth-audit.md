@@ -9,8 +9,8 @@ AMO-карточка подготовлена в `docs/amo-listing.md`, демо
 (категории, теги, privacy, EN/RU). HN Show HN временно заблокирован для
 новых аккаунтов; r/ChatGPT требует comment karma > 0; r/SideProject-пост
 удалён фильтрами Reddit (не модераторами). Следующие каналы — Product Hunt /
-Habr / VC.ru / dev.to; Reddit — позже, после истории аккаунта. Дальше —
-10 интервью.
+Habr / VC.ru / dev.to; Reddit — позже, после истории аккаунта. Черновик
+статьи для Хабра — `docs/habr-article.md`. Дальше — 10 интервью.
 
 ## 1. Снимок состояния
 

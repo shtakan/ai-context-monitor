@@ -26,6 +26,7 @@
 | `audits/2026-12-13-growth-strategy.md` | Growth-аудит: позиционирование, каналы, монетизация, roadmap |
 | `amo-listing.md` | Готовый текст карточки AMO (EN/RU), категории, теги, reviewer notes |
 | `launch-kit.md` | Черновики Show HN, Reddit, Product Hunt, Habr, VC.ru и расписание запуска |
+| `habr-article.md` | Полный черновик статьи для Хабра: архитектура, тесты, desktop, уроки |
 | `../site/README.md` | Лендинг на GitHub Pages: структура, деплой, ассеты |
 | `DISTRIBUTION.md` | Статус каналов: AMO, CWS, Edge, Opera, Yandex, desktop |
 
