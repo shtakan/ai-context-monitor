@@ -1,5 +1,66 @@
 # Changelog
 
+## [2.5.1] - 2026-12-13
+
+Патч после аудита 2.5.0: устойчивость storage, контракт cross-world события,
+lifecycle виджета, размер бандлов и release-гейты. Новых пользовательских
+возможностей нет.
+
+### Changed
+
+- **Список архивов больше не читает всё хранилище.** `aiCmArchiveIndex`
+  поддерживается при импорте/удалении; `get(null)` остаётся только для
+  однократной миграции на браузерах без `getKeys`.
+- **Общие retry/stream-хелперы.** `createRetryBackoff` и `consumeStream`
+  вынесены в `utils/intercept-common.ts`; Claude и Perplexity используют их
+  с прежними таймингами, логами и обработкой ошибок.
+- **Вес бандлов.** Proactive-политика вынесена из Gemini-модуля в
+  `utils/proactive.ts`; публикация MAIN-парсеров — в `*-publish.ts`;
+  `content-threshold-policy.ts` переведён на ESM. `background.js`
+  62 224 → **37 138**, `content.js` 410 045 → **399 177**.
+- **Options budget** поднят до 78 000 B (страница настроек не на стартовом
+  пути; archive index + storage-ошибки).
+
+### Fixed
+
+- **Storage:** все 22 записи `storage.local.set` проверяют
+  `chrome.runtime.lastError`; импорт архива больше не показывает «готово»
+  при quota-отказе.
+- **BYOK-кэш:** TTL 1 час и удаление при смене чата — полный текст прошлой
+  переписки не остаётся в `storage.local`.
+- **`ai-cm-full-history`:** обязательный конверт (`text`/`count`/`messages`)
+  проверяется всегда; битый снимок игнорируется с одним предупреждением.
+- **AI Studio:** file-queue мост привязан к `site`; пустая очередь Gemini
+  больше не отвечает `drained:true` за AI Studio.
+- **Виджет:** `themeObserver` и `matchMedia`-listener снимаются при
+  пересоздании/удалении; повторного observer на detached-контейнере нет.
+- **Desktop Pake:** в DeepSeek-бандл возвращён `core/pdf-bytes.js`
+  (`window.AiCmPdf`), PDF-текст вложений снова извлекается.
+- **`bump-version`:** обновляются только корневые версии `package-lock.json`;
+  транзитивные пакеты с совпадавшей версией больше не портятся.
+- **Prune истории** выполняется не чаще раза в минуту, а не полным
+  `get(null)` на каждый publish.
+
+### Tests
+
+- Jest: **350 suites / 5 248 passed / 7 skipped**.
+- Coverage: **88,6 % statements / 77,32 % branches / 94,03 % functions**;
+  полы добавлены для `content-threshold-policy`, `content-snapshot-policy`,
+  `platforms/reconcile`, `platforms/runtime`, `qwen/pagination`,
+  `qwen/dualrun`, `aistudio/dualrun`, `metrics-dualrun`.
+- Coverage-полы проверяются на каждом PR/push; strict-core tsconfig;
+  GSA-тесты больше не оставляют реальных интервалов.
+
+### Tooling
+
+- Release workflow: тесты, `gen:check`, `lint:arch`, `lint:baseline`, `tsc`,
+  проверка tag↔version, timeout/concurrency.
+- CI: `cache: npm`, timeout/concurrency, syntax-check `.mjs`, Dependabot
+  покрывает actions и игнорирует semver-major.
+- `babel-jest` объявлен явно, неиспользуемый `@types/chrome` удалён,
+  комментарий pdfjs обновлён, добавлен `.nvmrc` (22).
+
+
 ## [2.5.0] - 2026-12-12
 
 Релиз-волна: пользовательские изменения формата TXT, каталога моделей и

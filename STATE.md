@@ -1,8 +1,7 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-12 (release 2.5.0 опубликован, AMO и desktop-релизы закрыты;
-Wave 2 завершена, Wave 3 в работе).
+Обновлено 2026-12-13 (release 2.5.1 — подготовка).
 
 > **2026-12-10: история переписана** (`git filter-repo`, удалён `docs/videos/*.mp4`).
 > SHA коммитов/тегов в старых записях ниже — из прежней истории и недействительны.
@@ -18,7 +17,10 @@ Wave 2 завершена, Wave 3 в работе).
 - branch: `main` (release/updater docs; см. `git log`); release 2.4.6 =
   `d1bc5a9`; release 2.4.5 = `551734f`; release 2.4.4 = `bde4d1f`;
   previous 2.4.3 = merge `5771c28` (post-rewrite SHA)
-- version: **`2.5.0`** (`manifest.json`, `package.json`, `package-lock.json`)
+- version: **`2.5.1`** (`manifest.json`, `package.json`, `package-lock.json`)
+- **release 2.5.1 — подготовка** (2026-12-13): база `3f23829`; patch после
+  аудита 2.5.0 (storage, envelope, widget, archive index, бандлы, release
+  gates). Tag/публикация — после гейтов.
 - release **2.5.0** published 2026-12-12: tag `v2.5.0` → **`3e1505c`**;
   GitHub Release + 4 assets from workflow: Chrome ZIP 3 446 406 B /
   `adb2fba7…8304`, Firefox 3 446 491 B / `72156cce…4fab`, source 3 717 958 B /

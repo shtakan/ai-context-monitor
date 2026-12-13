@@ -8,9 +8,9 @@
 **Исторические срезы состояния 2026-09 … 2026-12 — в
 [архиве](docs/history/PROJECT_HANDOFF-2026-12.md).**
 
-- Версия: 2.5.0
-- **Тесты: 347 suites / 5199 passed / 7 skipped / 0 failed**
-- **Исторический максимум: 347 suites / 5199 passed / 7 skipped / 0 failed**
+- Версия: 2.5.1
+- **Тесты: 350 suites / 5248 passed / 7 skipped / 0 failed**
+- **Исторический максимум: 350 suites / 5248 passed / 7 skipped / 0 failed**
 
 ## Архив 2026-12
 

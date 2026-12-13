@@ -218,7 +218,7 @@ describe('O-37 O36.2-D: extractMessages отбрасывает узлы-конт
     // Живой дефект: user-сообщения 147 и 417 знаков целиком содержали две другие
     // короткие реплики и по относительным порогам проходили как «стена» — файл терял
     // реальные ходы. Абсолютный пол длины (4 КБ) защищает такие реплики.
-    const a = 'Cargo.toml:20: tauri-plugin-window-state = "2.5.0"';
+    const a = 'Cargo.toml:20: tauri-plugin-window-state = "2.5.1"';
     const b = 'Cargo.toml:21: tray-icon = { version = "0.25" }';
     const quoted = a + '\n' + b;
     const list = [
