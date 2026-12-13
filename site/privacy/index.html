@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — AI Context Monitor</title>
+  <meta name="description" content="AI Context Monitor privacy policy: local-only processing, no telemetry, no developer servers, no account.">
+  <meta name="theme-color" content="#0b0d13">
+  <link rel="canonical" href="https://shtakan.github.io/ai-context-monitor/privacy/">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="AI Context Monitor home">
+        <img src="../assets/icon.svg" alt="" width="30" height="30">
+        AI Context Monitor
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="../#features">Features</a>
+        <a href="../#privacy">Privacy</a>
+        <a href="../#faq">FAQ</a>
+        <a href="https://github.com/shtakan/ai-context-monitor" rel="noopener">GitHub</a>
+      </nav>
+      <a class="header-cta" href="../#install">Install</a>
+    </div>
+  </header>
+
+  <main class="wrap doc">
+    <h1>Privacy Policy — AI Context Monitor</h1>
+    <p class="meta">Last revised: 2026-10-29 (rev. 6). Public copy for the store listing; the same commitments apply to the extension package.</p>
+
+    <h2>1. Summary</h2>
+    <p>AI Context Monitor is a browser extension that shows in real time how full the context window of AI models is (ChatGPT, Gemini, DeepSeek, Claude, Perplexity, Google Search AI, Google AI Studio and Qwen).</p>
+    <p>The extension processes data <strong>locally only</strong>, on your device. It has no servers of its own: nothing is sent to the developer, shared with third parties, or used for analytics. All computations — token counting, history, export — run in the browser. Only one thing leaves the device: settings in <code>chrome.storage.sync</code>, synced by the browser itself (Firefox Sync or Chrome Sync) across your own devices, and only if sync is enabled in your browser account.</p>
+
+    <h2>2. What data is processed</h2>
+    <ul>
+      <li><strong>AI model conversation texts</strong> — stored locally and used for chat history, the context counter, and auto-export.</li>
+      <li><strong>Chat metadata</strong> (identifiers, timestamps, model names) — stored locally with the conversation.</li>
+      <li><strong>Extension settings</strong> (notification thresholds, export formats, context limits) — stored locally and in browser sync.</li>
+      <li><strong>Google AI Studio BYOK key</strong> (optional; Chrome and Edge builds only — the Firefox build has no BYOK and never calls the Google API). The key is kept only in browser session memory and is never written to disk: after a browser restart it must be entered again. It is used only for requests to the Gemini API at your initiative.</li>
+      <li><strong>Imported archives</strong> (Gemini Takeout JSON, ChatGPT / Perplexity / Claude exports) — stored locally and linked to a specific conversation; every imported conversation can be deleted in the settings page.</li>
+    </ul>
+
+    <h2>3. What is NOT collected</h2>
+    <ul>
+      <li>No telemetry, analytics or crash reports.</li>
+      <li>No reading of your cookies: cookies that already exist on AI service sites are used only by those sites themselves.</li>
+      <li>No requests to developer servers — the extension has no such servers.</li>
+      <li>No sharing of data with third parties.</li>
+    </ul>
+
+    <h2>4. Data storage</h2>
+    <ul>
+      <li>Chat history and imported archives are stored only on your device. Settings are additionally kept in browser sync, managed by your browser — the developer takes no part in that sync.</li>
+      <li>History stores at most 50 conversations; entries older than 30 days are deleted automatically. Archive import accepts at most 20 files with a total size of up to 8 MB and up to 5,000 messages per chat.</li>
+      <li>Every imported conversation has a <strong>Delete</strong> button in the archive list; it removes both the archive data and the history source record.</li>
+      <li>To delete the BYOK key, clear the key field or click <strong>Remove key</strong> on the settings page.</li>
+      <li>To delete all data, remove the extension — the browser clears its storage. In Firefox, settings picked up by Firefox Sync may remain in the Mozilla account; remove them in the browser's sync settings.</li>
+    </ul>
+
+    <h2>5. External requests</h2>
+    <p>Outbound requests come in two kinds: optional Gemini API calls at your initiative (Chrome and Edge only) and repeat requests to the same AI service sites where a chat is open — they are needed to read further history and attachments.</p>
+    <ul>
+      <li><strong>Gemini API</strong> — Chrome and Edge builds only, if you enabled a BYOK key and requested exact token counting; in the Firefox build the host is removed from the manifest and the handler is disabled, so counting always uses the local heuristic.</li>
+      <li><strong>AI service sites</strong> — the extension reads the open pages and intercepts their network traffic locally to show the context counter. For history, pagination and attachments it re-requests the same sites as you would, with the same cookies and endpoints as ordinary chat use. Those requests carry nothing beyond what the site already receives from you and go to no other hosts.</li>
+    </ul>
+
+    <h2>6. Extension permissions</h2>
+    <ul>
+      <li><code>storage</code> — storing settings and history.</li>
+      <li><code>notifications</code> — optional proactive notifications when approaching the context limit.</li>
+      <li><code>scripting</code> — registering MAIN-world interceptors on AI sites.</li>
+      <li><strong>10 host permissions</strong> — the AI sites for which the counter works: chatgpt.com, gemini.google.com, chat.deepseek.com, aistudio.google.com, www.google.com/search*, claude.ai, perplexity.ai, www.perplexity.ai, chat.qwen.ai, generativelanguage.googleapis.com.</li>
+    </ul>
+
+    <h2>7. Children</h2>
+    <p>The extension is not intended for children under 13 (per COPPA). Children's data is not knowingly collected or processed.</p>
+
+    <h2>8. Policy changes</h2>
+    <p>This page is updated together with extension releases. The last revision date is shown at the top of the document.</p>
+
+    <h2>9. Contact</h2>
+    <p>For data processing questions, open an issue at <a href="https://github.com/shtakan/ai-context-monitor/issues" rel="noopener">github.com/shtakan/ai-context-monitor/issues</a>.</p>
+
+    <p class="meta">Revision history: rev. 1 — first public policy; rev. 2 — aligned with the settings UI; rev. 3 — BYOK key moved to session memory; rev. 4 — English localization; rev. 5 — aligned with release 1.19.0; rev. 6 — clarified external requests, DeepSeek attachments, Firefox BYOK removal and data deletion.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div><strong>AI Context Monitor</strong> · local-only context monitor and exporter.</div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="https://github.com/shtakan/ai-context-monitor" rel="noopener">GitHub</a>
+        <a href="https://addons.mozilla.org/firefox/addon/ai-context-monitor/" rel="noopener">Mozilla Add-ons</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

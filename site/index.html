@@ -1,0 +1,304 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Context Monitor — Never lose a long AI chat</title>
+  <meta name="description" content="Local-only browser extension that warns before the AI context window fills up and automatically saves the full conversation across ChatGPT, Claude, Gemini, DeepSeek and four more platforms.">
+  <meta name="theme-color" content="#0b0d13">
+  <link rel="canonical" href="https://shtakan.github.io/ai-context-monitor/">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AI Context Monitor — Never lose a long AI chat">
+  <meta property="og:description" content="Know when the context window is filling up. Auto-save the full conversation before it overflows. Local-only, 8 platforms, open source.">
+  <meta property="og:url" content="https://shtakan.github.io/ai-context-monitor/">
+  <meta property="og:image" content="https://shtakan.github.io/ai-context-monitor/assets/screenshots/chatgpt-red.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AI Context Monitor — Never lose a long AI chat">
+  <meta name="twitter:description" content="Local-only context monitor and auto-exporter for ChatGPT, Claude, Gemini, DeepSeek and four more platforms.">
+  <meta name="twitter:image" content="https://shtakan.github.io/ai-context-monitor/assets/screenshots/chatgpt-red.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AI Context Monitor",
+    "applicationCategory": "BrowserApplication",
+    "operatingSystem": "Chrome, Edge, Firefox, Windows",
+    "description": "Local-only browser extension that shows AI context window usage and automatically saves long conversations before they overflow.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "license": "https://github.com/shtakan/ai-context-monitor/blob/main/LICENSE",
+    "url": "https://shtakan.github.io/ai-context-monitor/",
+    "downloadUrl": "https://addons.mozilla.org/firefox/addon/ai-context-monitor/"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="AI Context Monitor home">
+        <img src="assets/icon.svg" alt="" width="30" height="30">
+        AI Context Monitor
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#screens">Screenshots</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/shtakan/ai-context-monitor" rel="noopener">GitHub</a>
+      </nav>
+      <a class="header-cta" href="#install">Install</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero">
+      <div>
+        <p class="eyebrow">Local-only browser extension</p>
+        <h1>Never lose a <span>long AI chat.</span></h1>
+        <p class="lede">AI Context Monitor warns you before the context window fills up and automatically saves the full conversation — across ChatGPT, Claude, Gemini, DeepSeek and four more platforms.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://addons.mozilla.org/firefox/addon/ai-context-monitor/" rel="noopener">Add to Firefox</a>
+          <a class="btn btn-secondary" href="https://github.com/shtakan/deepseek-monitor-desktop/releases" rel="noopener">Download for Windows</a>
+          <a class="btn btn-ghost" href="https://github.com/shtakan/ai-context-monitor/releases" rel="noopener">Chrome / Edge ZIP</a>
+        </div>
+        <p class="trust"><strong>No account.</strong> No telemetry. Open source. Your chats stay in your browser.</p>
+      </div>
+
+      <div class="hero-visual">
+        <a class="browser" href="assets/demo.mp4" aria-label="Watch the 23-second AI Context Monitor demo">
+          <div class="browser-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="url">chat.deepseek.com</span>
+          </div>
+          <span class="video-poster">
+            <img src="assets/screenshots/google-search-popup.png" alt="AI Context Monitor badge and settings popup" width="1280" height="720">
+            <span class="play">▶ Watch demo</span>
+          </span>
+        </a>
+        <div class="badge-card" aria-hidden="true">
+          <span class="ring"></span>
+          <span><strong>27.3% context</strong><small>128K window · live</small></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap platforms" aria-label="Supported platforms">
+      <p>Works with</p>
+      <div class="platform-list">
+        <span>ChatGPT</span><span>Claude</span><span>Gemini</span><span>DeepSeek</span>
+        <span>Perplexity</span><span>Google Search AI</span><span>Google AI Studio</span><span>Qwen</span>
+      </div>
+    </section>
+
+    <section class="wrap section" id="features">
+      <div class="section-head">
+        <p class="eyebrow">Why it exists</p>
+        <h2>Long chats do not fail loudly.</h2>
+        <p>They quietly lose the beginning. The model forgets a detail, the answer drifts, and by the time you notice, the useful part is gone. AI Context Monitor makes the limit visible and gives you a save button that works before you need it.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="icon" aria-hidden="true">◔</div>
+          <h3>See the fill level</h3>
+          <p>A live badge shows percent, tokens and the model limit in the corner of the page. No digging through menus.</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true">↓</div>
+          <h3>Save before overflow</h3>
+          <p>At your threshold, the full history is downloaded once as TXT or Markdown — after the complete conversation has loaded.</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true">◎</div>
+          <h3>Stay local</h3>
+          <p>No account, no backend, no analytics. Parsing, counting and export run in your browser.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap section" id="how">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2>Three steps, no setup rabbit hole.</h2>
+        <p>Install the extension, open a supported chat, and keep working. The badge appears on its own; auto-export is optional.</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <h3>Install</h3>
+          <p>Add it to Firefox in one click, or use the Windows desktop app. Chrome and Edge install from the ZIP.</p>
+        </article>
+        <article class="step">
+          <h3>Chat as usual</h3>
+          <p>The badge reads the page and shows how full the context is. Set the model or limit manually if detection is wrong.</p>
+        </article>
+        <article class="step">
+          <h3>Save when it matters</h3>
+          <p>Enable auto-export at 50–99%. The full conversation is saved once per chat, only after history has loaded.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap section" id="screens">
+      <div class="section-head">
+        <p class="eyebrow">Screenshots</p>
+        <h2>Real UI, real platforms.</h2>
+        <p>Five captures from the current build. The same screenshots ship inside the extension package.</p>
+      </div>
+      <div class="screens">
+        <figure class="screen">
+          <img src="assets/screenshots/chatgpt-red.png" alt="ChatGPT chat with the context badge in the red zone" width="1600" height="900">
+          <figcaption>ChatGPT — red zone, over 80% of the context window.</figcaption>
+        </figure>
+        <figure class="screen">
+          <img src="assets/screenshots/claude.png" alt="Claude chat with the context indicator" width="1600" height="900">
+          <figcaption>Claude — context indicator for Sonnet, Opus and Haiku.</figcaption>
+        </figure>
+        <figure class="screen">
+          <img src="assets/screenshots/gemini-yellow.png" alt="Gemini chat with a yellow context badge" width="1600" height="900">
+          <figcaption>Gemini — yellow zone, over 50% of the context window.</figcaption>
+        </figure>
+        <figure class="screen">
+          <img src="assets/screenshots/google-search-popup.png" alt="Google Search AI popup with extension settings" width="1600" height="900">
+          <figcaption>Google Search AI — badge and settings popup.</figcaption>
+        </figure>
+        <figure class="screen">
+          <img src="assets/screenshots/perplexity.png" alt="Perplexity thread with context badge" width="1600" height="900">
+          <figcaption>Perplexity — thread and answer-stream interception.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section" id="privacy">
+      <div class="privacy">
+        <div>
+          <p class="eyebrow">Privacy</p>
+          <h2>Your chats never leave your machine.</h2>
+          <p>AI Context Monitor is built local-first. There is no developer server to send data to, no analytics SDK, and no account to create.</p>
+          <a class="btn btn-secondary" href="privacy/">Read the privacy policy</a>
+        </div>
+        <ul>
+          <li>No telemetry, analytics or crash reports.</li>
+          <li>No reading of your cookies; the AI sites use their own.</li>
+          <li>Only the chat sites you have open, plus optional Gemini API calls with your own key.</li>
+          <li>History and settings stay in browser storage; you can delete them at any time.</li>
+          <li>Open source under the MIT license.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap section" id="compare">
+      <div class="section-head">
+        <p class="eyebrow">How it compares</p>
+        <h2>Built for long conversations, not just token math.</h2>
+        <p>Most tools do one thing: count tokens, export a chat, or organize prompts. AI Context Monitor combines the warning and the save across eight platforms.</p>
+      </div>
+      <div class="compare-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>AI Context Monitor</th>
+              <th>Token counters</th>
+              <th>Chat exporters</th>
+              <th>AI toolboxes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Platforms</td><td>8</td><td>1–2</td><td>1–3</td><td>2–4</td></tr>
+            <tr><td>Local-only</td><td class="yes">Yes</td><td>Varies</td><td>Varies</td><td>Often cloud</td></tr>
+            <tr><td>Auto-save at threshold</td><td class="yes">Yes</td><td class="no">No</td><td>Manual</td><td>Manual</td></tr>
+            <tr><td>Full-history loader</td><td class="yes">Yes</td><td class="no">No</td><td>Varies</td><td>Varies</td></tr>
+            <tr><td>Open source</td><td class="yes">Yes</td><td>Varies</td><td>Varies</td><td class="no">No</td></tr>
+            <tr><td>Price</td><td>Free</td><td>Free / paid</td><td>Freemium</td><td>Freemium</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Comparison is based on public store listings and product pages as of December 2026. Features and pricing can change.</p>
+    </section>
+
+    <section class="wrap section" id="install">
+      <div class="section-head">
+        <p class="eyebrow">Install</p>
+        <h2>Pick the path that fits your browser.</h2>
+        <p>Firefox is one click. Windows has a desktop app with the extension bundled. Chrome and Edge use a manual ZIP because the stores are unavailable to the author.</p>
+      </div>
+      <div class="install-grid">
+        <article class="install-card">
+          <h3>Firefox</h3>
+          <p>One-click install from Mozilla Add-ons, with automatic updates.</p>
+          <a class="btn btn-primary" href="https://addons.mozilla.org/firefox/addon/ai-context-monitor/" rel="noopener">Add to Firefox</a>
+          <small>Firefox 140+ · Manifest V3</small>
+        </article>
+        <article class="install-card">
+          <h3>Windows desktop</h3>
+          <p>DeepSeek-Monitor or Google-AI-Monitor with the extension built in and auto-updates.</p>
+          <a class="btn btn-secondary" href="https://github.com/shtakan/deepseek-monitor-desktop/releases" rel="noopener">Download MSI</a>
+          <small>Windows 10/11 · WebView2 · minisign updates</small>
+        </article>
+        <article class="install-card">
+          <h3>Chrome / Edge</h3>
+          <p>Download the ZIP, unpack it, enable Developer mode and load it unpacked.</p>
+          <a class="btn btn-secondary" href="https://github.com/shtakan/ai-context-monitor/releases" rel="noopener">Download ZIP</a>
+          <small>Manual updates · stores unavailable to the author</small>
+        </article>
+      </div>
+      <p class="note">Chrome Web Store and Edge Add-ons are unavailable to the author (payment / country block). The desktop app is the easiest one-click path for Windows users. See the <a href="https://github.com/shtakan/ai-context-monitor/blob/main/docs/DISTRIBUTION.md" rel="noopener">distribution notes</a>.</p>
+    </section>
+
+    <section class="wrap section" id="faq">
+      <div class="section-head">
+        <p class="eyebrow">FAQ</p>
+        <h2>Questions people ask before installing.</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Does it send my chats anywhere?</summary>
+          <p>No. Parsing, counting and export run in your browser. There is no developer backend, no analytics and no account.</p>
+        </details>
+        <details>
+          <summary>Which AI platforms are supported?</summary>
+          <p>ChatGPT, Claude, Gemini, DeepSeek, Perplexity, Google Search AI, Google AI Studio and Qwen. Each platform is handled by its own adapter.</p>
+        </details>
+        <details>
+          <summary>What happens when the context is full?</summary>
+          <p>The badge turns red. If auto-export is enabled, the full conversation is saved once at your threshold, after the complete history has loaded.</p>
+        </details>
+        <details>
+          <summary>Why is there no Chrome Web Store listing?</summary>
+          <p>The author cannot register or pay from the current location. Firefox and the Windows desktop app are the one-click paths; Chrome and Edge install from the ZIP.</p>
+        </details>
+        <details>
+          <summary>Is it free?</summary>
+          <p>Yes. The extension is MIT-licensed and open source. There is no paid tier today.</p>
+        </details>
+        <details>
+          <summary>Why does it need permissions?</summary>
+          <p><code>storage</code> keeps settings and history; <code>scripting</code> registers the page interceptors; <code>notifications</code> shows threshold warnings. Host permissions are limited to the supported AI sites.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>AI Context Monitor</strong> · local-only context monitor and exporter.
+        <p class="note">Not affiliated with Google, OpenAI, Anthropic, DeepSeek, Perplexity or any other company mentioned. All product names and trademarks belong to their owners.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/shtakan/ai-context-monitor" rel="noopener">GitHub</a>
+        <a href="https://addons.mozilla.org/firefox/addon/ai-context-monitor/" rel="noopener">Mozilla Add-ons</a>
+        <a href="privacy/">Privacy</a>
+        <a href="https://github.com/shtakan/ai-context-monitor/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>
+        <a href="https://github.com/shtakan/ai-context-monitor/blob/main/LICENSE" rel="noopener">MIT License</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
+
