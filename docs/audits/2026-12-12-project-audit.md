@@ -52,6 +52,7 @@
 | Индекс архивов вместо `get(null)` | ✅ | `6a8f580` |
 | Coverage-полы для core | ✅ | `43a335c` |
 | Dependabot: игнор мажоров | ✅ | `43a335c` |
+| Остаточные ограничения | ✅ options budget 78k; +2 coverage-пола; worker-warning non-actionable | `TBD` |
 
 Детали — `docs/decisions/2026-12-12-wave4-leftovers.md`.
 

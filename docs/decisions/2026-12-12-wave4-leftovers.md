@@ -89,3 +89,31 @@ options      75 659 / 76 000 (headroom 341)
 
 Каждый пакет — отдельный коммит: вернуть inline retry/read-loop, убрать
 индекс и вернуть `getKeys/get(null)`, убрать floors/ignore.
+
+## 8. Пост-фикс остаточных ограничений (2026-12-13)
+
+- **Options budget:** 76 000 → **78 000**. Причина: archive index +
+  storage error reporting съели старый запас (оставалось 341 B); страница
+  настроек не на стартовом пути. Content/SW бюджеты не менялись.
+  Текущий `options.js` — 75 659 / 78 000 (headroom 2 341).
+- **`content-threshold-policy.ts` переведён на ESM** и импортируется из
+  `content.ts`; из manifest удалён. Это дало −238 B content и позволило
+  тестам импортировать реальный модуль.
+- **Stage-тесты `threshold-policy` и `snapshot-policy` переведены с
+  source-eval на прямой `require` TS-модуля** — V8 coverage теперь
+  атрибутируется файлам.
+- **Coverage-полы добавлены:**
+  - `content-threshold-policy.ts` — измерено 100 / 94,91 / 100 / 100,
+    полы 95/90/95/95;
+  - `content-snapshot-policy.ts` — измерено 98,9 / 90,9 / 100 / 98,9,
+    полы 95/87/95/95.
+- **Worker-warning:** `--detectOpenHandles` по всему сюиту чист (350
+  suites, 186 с, ни одного handle). Предупреждение в параллельном прогоне —
+  teardown воркеров Jest, а не утечка продукта; код не менялся,
+  ограничение снято как non-actionable.
+- **`content-model.ts` / `content-observer.ts`** остаются без coverage-полов:
+  source-eval harness и stateful-DI no-go; это осознанно.
+
+Итоговые метрики: **350 suites / 5 248 passed / 7 skipped**, coverage
+**88,6 % statements / 77,32 % branches / 94,03 % functions**, content
+399 177 / 412 000, options 75 659 / 78 000.
