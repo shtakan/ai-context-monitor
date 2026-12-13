@@ -50,6 +50,10 @@
   непубличная. Следующие каналы — Product Hunt / Habr / VC.ru / dev.to;
   Reddit — позже, после истории аккаунта. Без alt-аккаунтов и накрутки.
   Для Хабра подготовлен полный черновик `docs/habr-article.md`.
+- **Дистрибуция на паузе** по решению владельца (2026-12-13): публичные
+  запуски даются тяжело; ничего не публиковать без прямой команды.
+  Handoff для следующей сессии —
+  `SESSION-HANDOFF-2026-12-13-hub-spike.md`.
 - **Desktop hub spike (2026-12-13):** `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
   — одно Tauri-окно, вкладки ChatGPT/Claude/Gemini/DeepSeek, общий badge.
   Проверены ChatGPT/Claude/DeepSeek; на Gemini bar перекрыт cookie-модалкой
