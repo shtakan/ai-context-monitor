@@ -16,6 +16,11 @@
 
 ## Show HN
 
+> **Status 2026-12-13:** HN temporarily restricts Show HN for new accounts.
+> The submit attempt returned “Update re Show HNs”; no post was created.
+> Do not retry with a disguised title. Participate and build account history
+> first; use Reddit / Product Hunt now.
+
 **Title:**
 
 `Show HN: Local-only context monitor and auto-exporter for 8 AI chat platforms`
@@ -310,15 +315,19 @@ technical write-up. No payment or affiliate arrangement requested.
 
 | Day | Channel | Notes |
 |---|---|---|
-| Tue | Show HN | US morning; respond all day |
-| Tue | X/LinkedIn | Build-in-public thread |
-| Wed | r/ChatGPT + r/ClaudeAI | Tailor text; follow rules |
-| Wed | Product Hunt | Launch with GIF; first comment ready |
-| Thu | r/LocalLLaMA + r/firefox | Technical angle |
-| Thu | Habr | Engineering story |
-| Fri | VC.ru | Product story |
-| Fri | r/opensource | Contributor ask |
+| Day 1 | r/ChatGPT + r/ClaudeAI | Start here while HN is restricted; tailor text |
+| Day 1 | X/LinkedIn | Build-in-public thread |
+| Day 2 | Product Hunt | Launch with GIF; first comment ready |
+| Day 2 | r/LocalLLaMA + r/firefox | Technical angle |
+| Day 3 | Habr | Engineering story |
+| Day 3 | VC.ru | Product story |
+| Day 4 | r/opensource | Contributor ask |
 | Next week | Newsletters/creators | 5–10 personalized pitches |
+| Later | Show HN | Only after the account has real history; do not force |
+
+**Fallback order when a channel blocks:** Reddit → Product Hunt → Habr/VC.ru
+→ dev.to/LinkedIn/X → HN later. Never disguise a blocked Show HN as a regular
+link post.
 
 ## Rules
 

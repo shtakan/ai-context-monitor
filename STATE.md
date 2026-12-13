@@ -44,6 +44,9 @@
   `site/` опубликован на GitHub Pages (`Deploy site #1` success);
   демо `site/assets/demo.gif` / `.mp4`; Pages включён, workflow
   `.github/workflows/pages.yml`; черновики запуска — `docs/launch-kit.md`.
+- **Launch (2026-12-13):** HN временно ограничил Show HN для новых аккаунтов;
+  пост не создан, обход не использовался. Следующий канал — Reddit
+  (r/ChatGPT / r/ClaudeAI), затем Product Hunt / Habr / VC.ru.
 - **Desktop hub spike (2026-12-13):** `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
   — одно Tauri-окно, вкладки ChatGPT/Claude/Gemini/DeepSeek, общий badge.
   Проверены ChatGPT/Claude/DeepSeek; на Gemini bar перекрыт cookie-модалкой
