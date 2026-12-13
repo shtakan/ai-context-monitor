@@ -18,9 +18,22 @@
   `d1bc5a9`; release 2.4.5 = `551734f`; release 2.4.4 = `bde4d1f`;
   previous 2.4.3 = merge `5771c28` (post-rewrite SHA)
 - version: **`2.5.1`** (`manifest.json`, `package.json`, `package-lock.json`)
-- **release 2.5.1 — подготовка** (2026-12-13): база `3f23829`; patch после
-  аудита 2.5.0 (storage, envelope, widget, archive index, бандлы, release
-  gates). Tag/публикация — после гейтов.
+- release **2.5.1** published 2026-12-13: tag `v2.5.1` → **`0312d7e`**;
+  GitHub Release + 4 assets: Chrome 3 435 858 B / `febc0b51…b6de`,
+  Firefox 3 435 944 B / `5ee00215…107e`, source 3 727 381 B /
+  `da192330…bfae`; скачанные Firefox/source сверены с `SHA256SUMS.txt` — PASS.
+  CI: Release ZIP #65 **success**. AMO 2.5.1 — **ждёт загрузки владельцем**
+  (файлы в `C:\Temp\opencode\release-2.5.1\`).
+  Гейты: Jest **350/5248/7**, coverage 88,6/77,32/94,03, tsc 0, eslint 0,
+  arch **8/255/0**; content 399 177/412 000, background 37 138/63 000,
+  options 75 659/78 000.
+  Desktop: DeepSeek **1.3.14** `d727a34` (tag `v1.3.14`), Google **1.2.14**
+  `56aa38c` (tag `v1.2.14`) — extension 2.5.1, `desktop:check` OK
+  (72 files, 0 drift), cargo 8/8. MSI: DeepSeek 2 838 528 B /
+  `e0f215cc…`, Google 2 826 240 B / `ffa006f9…`; sha256 сверен с
+  `latest.json` и `SHA256SUMS.txt`, signature совпадает с `.sig` — PASS.
+  Rollout: 5 % (tag push) → 25 % (Rollout #2) → 100 % (Rollout #3),
+  `latest.json` 100 %, `disabled=false`.
 - release **2.5.0** published 2026-12-12: tag `v2.5.0` → **`3e1505c`**;
   GitHub Release + 4 assets from workflow: Chrome ZIP 3 446 406 B /
   `adb2fba7…8304`, Firefox 3 446 491 B / `72156cce…4fab`, source 3 717 958 B /
@@ -340,6 +353,16 @@
 - P2 Claude paste-queue (2026-12-02): `9a028da` — узкий single-blob fallback;
   точный size-match остаётся дормантным (blob size ≠ text); live-путь с inline не менялся
 - рабочее дерево чистое; push — шаг владельца, не делать без запроса
+
+## 2. Метрики (2026-12-13, release 2.5.1)
+
+- **350 suites / 5 248 passed / 7 skipped / 0 failed**; coverage
+  88,6 % statements / 77,32 % branches / 94,03 % functions; tsc 0
+  (default/strict/strict-core/unused); eslint 0; arch 8/**255**/0;
+  content **399 177** / 412 000, background **37 138** / 63 000,
+  options **75 659** / 78 000.
+- Desktop 1.3.14 / 1.2.14: `desktop:check` OK, cargo 8/8, MSI и подписи
+  сверены, rollout 100 %.
 
 ## 2. Метрики (2026-12-12/13, post-release Wave 4)
 
