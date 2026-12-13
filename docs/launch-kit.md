@@ -68,10 +68,12 @@ I am the author; no affiliate links, no signup, no analytics.
 
 > **Status 2026-12-13:** r/ChatGPT requires comment karma > 0. A new account
 > with 0 comment karma is blocked with “Вы пока не можете добавлять публикации
-> в это сообщество”. Do not retry immediately, do not use alt accounts or
-> vote rings. Either earn comment karma with genuine helpful comments, or start
-> in a launch-friendly community (r/SideProject, r/ClaudeAI, r/opensource,
-> r/firefox) and check each subreddit's rules first.
+> в это сообщество”. The r/SideProject post was then removed by **Reddit
+> site-wide filters** (“этот пост был удален фильтрами Reddit”), not by the
+> subreddit moderators; the link is correct but not public. Do not repost
+> immediately, do not use alt accounts or vote rings. Either build account
+> history with genuine comments, or use another channel (Product Hunt, Habr,
+> dev.to, VC.ru) and return to Reddit later.
 
 ### r/SideProject (new-account friendly first try)
 
@@ -362,9 +364,9 @@ technical write-up. No payment or affiliate arrangement requested.
 | Next week | Newsletters/creators | 5–10 personalized pitches |
 | Later | Show HN | Only after the account has real history; do not force |
 
-**Fallback order when a channel blocks:** Reddit → Product Hunt → Habr/VC.ru
-→ dev.to/LinkedIn/X → HN later. Never disguise a blocked Show HN as a regular
-link post.
+**Fallback order when a channel blocks:** Product Hunt → Habr/VC.ru →
+dev.to/LinkedIn/X → Reddit later → HN later. Never disguise a blocked Show HN
+as a regular link post, and never evade Reddit filters with alt accounts.
 
 ## Rules
 

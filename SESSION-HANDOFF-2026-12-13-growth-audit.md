@@ -7,9 +7,10 @@ AMO-карточка подготовлена в `docs/amo-listing.md`, демо
 запуска — `docs/launch-kit.md`. Desktop-hub spike: `~AI~\ai-context-hub`
 (4 вкладки + общий badge, коммит `1412044`). AMO-карточка обновлена
 (категории, теги, privacy, EN/RU). HN Show HN временно заблокирован для
-новых аккаунтов; r/ChatGPT требует comment karma > 0, у аккаунта 0.
-Следующий канал — r/SideProject / r/ClaudeAI; r/ChatGPT — после полезных
-комментариев. Дальше — Product Hunt / Habr / VC.ru и 10 интервью.
+новых аккаунтов; r/ChatGPT требует comment karma > 0; r/SideProject-пост
+удалён фильтрами Reddit (не модераторами). Следующие каналы — Product Hunt /
+Habr / VC.ru / dev.to; Reddit — позже, после истории аккаунта. Дальше —
+10 интервью.
 
 ## 1. Снимок состояния
 
