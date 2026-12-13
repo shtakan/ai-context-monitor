@@ -60,15 +60,19 @@
   SPA-состояние (**проверено**: введённый текст пережил переход), badge
   читается Rust-поллером каждые 800 мс, reload проверен, remote-страницы без
   Tauri IPC. Память: ленивый старт ~353 MB, четыре тестовых страницы
-  ~574 MB, жадный старт четырёх реальных сайтов ~1.33 GB. Коммит `90f3a1e`.
-  Входы выполнены вручную (Claude после Cloudflare, Gemini после Google/2FA);
+  ~574 MB, жадный старт четырёх реальных сайтов ~1.33 GB. Коммит `3b5762f`
+  (+ drag-drop в content webviews). Входы выполнены вручную (Claude после
+  Cloudflare, Gemini после Google/2FA);
   badge работает на Claude/DeepSeek, ChatGPT сбрасывается на SPA-переходах,
   Gemini показывает процент через fallback `AiCmState`. Осталось:
   extension-level виджет Gemini и ChatGPT adapter hidden nodes.
-- **Следующая задача после hub:** drag and drop не работает в
-  DeepSeek-Monitor 1.3.14 и Google-AI-Monitor 1.2.14, хотя в браузере
-  работает. Записано в `SESSION-HANDOFF-2026-12-13-hub-spike.md`; исправлять
-  после hub, релиз — только по команде владельца.
+- **Drag and drop (2026-12-14):** фикс `.disable_drag_drop_handler()`
+  подтверждён на тестовой release-сборке DeepSeek-Monitor — файл
+  прикрепился в чат. Ветки `exp/drag-drop-disable-handler`:
+  DeepSeek `809a7ab`, Google `1bf8ded` (`cargo check` OK, ручной тест
+  Google ещё нужен). Релизные `main`/`master` не тронуты, версии не
+  менялись. Тестовая сборка из `target\release` падает WebView2
+  `0x800700AA`; запуск из `%LOCALAPPDATA%\Programs` работает.
 - release **2.5.0** published 2026-12-12: tag `v2.5.0` → **`3e1505c`**;
   GitHub Release + 4 assets from workflow: Chrome ZIP 3 446 406 B /
   `adb2fba7…8304`, Firefox 3 446 491 B / `72156cce…4fab`, source 3 717 958 B /

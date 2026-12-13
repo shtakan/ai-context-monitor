@@ -1,10 +1,12 @@
 # Session handoff — hub spike and paused distribution (2026-12-13)
 
 Статус: **релиз 2.5.1 и desktop 1.3.14 / 1.2.14 завершены; growth P0
-сделан; дистрибуция поставлена на паузу по решению владельца. Hub spike
-переведён на child webviews и четыре сайта (ChatGPT, Claude, Gemini,
-DeepSeek) с ленивым созданием webview. Claude упирается в Cloudflare,
-Gemini — в Google-вход. Следующая задача — drag and drop в desktop.**
+сделан; дистрибуция на паузе по решению владельца. Hub переведён на child
+webviews и четыре сайта (ChatGPT, Claude, Gemini, DeepSeek) с ленивым
+созданием; входы выполнены вручную, badge-фиксы подтверждены.
+Drag-and-drop в desktop исправлен одной строкой и подтверждён на тестовой
+сборке DeepSeek. Следующее — доделать extension-level хвосты hub и решить
+судьбу релиза desktop.**
 Этот файл — источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
@@ -14,7 +16,7 @@ Gemini — в Google-вход. Следующая задача — drag and drop
 | `ai-context-monitor-clean` | `main` | `67e8ecf`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `90f3a1e` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `3b5762f` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -81,8 +83,9 @@ options      75 659 / 78 000
 ## 4. Hub spike: четыре сайта и ленивые webviews (сделано 2026-12-13)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, HEAD `90f3a1e` (child webviews — `c6f1097`, docs — `478a340`,
-Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`). Не опубликован.
+Локальный git, HEAD `3b5762f` (child webviews — `c6f1097`, docs — `478a340`,
+Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
+`3b5762f`). Не опубликован.
 
 ### Что сделано и проверено
 
@@ -110,6 +113,9 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`). Не опубл�
 - **Диагностика:** `AI_CM_HUB_DIAG=1` пишет метаданные (path, widget,
   `lastPct`, `baseSeen`, `baseComplete`, `suppressed`, `stale`, `msgs`) в
   `AI_CM_HUB_DIAG_FILE`; содержимое чатов не пишется.
+- **Drag-drop:** content webviews вызывают `.disable_drag_drop_handler()`;
+  тот же вызов подтверждён на тестовой сборке DeepSeek-Monitor (файл
+  прикрепился). В hub ручной drop-тест ещё не проводился.
 - Reload: `hub_reload` перезагружает активный webview, в том числе созданный
   лениво. **Проверено** на тестовой странице (обновилась метка `loaded: ...`).
 - Изменение размера окна 1000×700 — панель и контент пересчитываются.
@@ -169,41 +175,51 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`). Не опубл�
 5. Только после этого — MSI/updater/signing, если владелец решит делать
    продукт.
 
-## 5. Следующая задача после hub: drag and drop в desktop
+## 5. Drag and drop в desktop: фикс подтверждён (2026-12-14)
 
 Владелец заметил: в **DeepSeek-Monitor** и **Google-AI-Monitor** не работает
-drag and drop файлов/изображений в чат; в браузере на тех же сайтах
-работает. Это ближайшая задача после hub.
+drag and drop файлов/изображений в чат; в браузере работает.
+
+Фикс: добавить `.disable_drag_drop_handler()` в цепочку
+`WebviewWindowBuilder` после `.initialization_script(EXTENSION_BUNDLE)`.
+Документация Tauri 2.12.7:
+без этого Tauri заменяет обработчик WebView2 и HTML5 drop не доходит до
+страницы.
 
 Пути:
 
-- `C:\Users\oleg\Desktop\~AI~\ai-desktop-app` — DeepSeek-Monitor 1.3.14;
+- `C:\Users\oleg\Desktop\~AI~\ai-desktop-app` — DeepSeek-Monitor 1.3.14,
+  ветка `exp/drag-drop-disable-handler`, коммит `809a7ab`;
 - `C:\Users\oleg\Desktop\~AI~\google-ai-desktop-app` — Google-AI-Monitor
-  1.2.14.
+  1.2.14, ветка `exp/drag-drop-disable-handler`, коммит `1bf8ded`.
 
-Гипотеза (сильная, из документации Tauri 2.12.7):
+### Проверено
 
-- В обоих приложениях главное окно создаётся через `WebviewWindowBuilder`
-  в `src-tauri/src/lib.rs:65` и не вызывает
-  `disable_drag_drop_handler()`.
-- Документация Tauri: этот метод обязателен для HTML5 drag-and-drop на
-  Windows, потому что Tauri заменяет обработчик WebView2.
-- Кандидат фикса: добавить `.disable_drag_drop_handler()` в цепочку builder
-  (рядом с `.initialization_script` / `.on_new_window`) в обоих приложениях.
-- Это **не подтверждено** до сборки и ручного drop-теста.
+- **DeepSeek-Monitor:** release-сборка с одной строкой, запуск из
+  `%LOCALAPPDATA%\Programs\DeepSeek-Monitor-DragTest`; файл
+  `dragdrop-test.txt` **прикрепился** в поле чата (подтвердил владелец).
+- **Google-AI-Monitor:** та же строка, `cargo check` — OK; ручной
+  drop-тест ещё не проводился.
 
-План:
+### Важно для тестовых сборок
 
-1. Собрать dev-версию DeepSeek-Monitor с одной строкой; проверить drop
-   файла в чат: приходят ли `dragenter`/`dragover`/`drop`, появляется ли
-   вложение.
-2. Повторить на Google-AI-Monitor.
-3. Если не помогает — проверить `drag_and_drop(false)`, drag events в
-   contenteditable и обработчики расширения.
-4. Regression: загрузка файлов кнопкой, updater, login.
-5. Патч-релиз — только по прямой команде владельца; версии сейчас не менять.
+- Запуск `target\release\pake-deepseekmonitor.exe` падает на создании
+  WebView2 с `0x800700AA` («Требуемый ресурс занят»). Это не связано с
+  фиксом: минимальное приложение без плагинов падает так же.
+- Тот же бинарник, запущенный из `%LOCALAPPDATA%\Programs\...`, работает.
+  Похоже на локальную path/EDR-политику; для будущих тестов запускать
+  тестовую сборку из user-local Programs.
+- Установленное приложение из `C:\Program Files\DeepSeek-Monitor`
+  работает.
 
-Не менять релизные приложения без теста и отдельной команды на релиз.
+### Ограничения / перед релизом
+
+- Релизные `main`/`master` не тронуты; версии не менялись.
+- Перед релизом: ручной drop-тест Google-AI-Monitor, regression
+  (загрузка файлов кнопкой, updater, login), затем bump/tag/релиз — только
+  по прямой команде владельца.
+- Тестовые профили и копия установки удалены; релизные приложения не
+  изменялись.
 
 ## 6. Правила
 
