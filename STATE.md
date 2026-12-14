@@ -83,9 +83,14 @@
   автообновление — оба одинаково важны. Панель настроек сделана (`e3e8c47`)
   и перепроверена 2026-12-14 (`c055896`): stub-origin, без логинов,
   сохранение/рестарт, live-обновление, зоны badge и виджет — PASS;
-  `docs/VERIFY-SETTINGS-2026-12-14.md`. Health: `npm run health` /
-  `health:live`; refresh: `npm run refresh:bundle`.
-  Extension gates: 353 suites / 5264 passed / 7 skipped;
+  `docs/VERIFY-SETTINGS-2026-12-14.md`. Gemini floor repair (`64037ff`):
+  противоречивый пол (меньше ходов при вдвое большем тексте) заменяется базой,
+  оракул по нему полноту не подтверждает; ADR
+  `docs/decisions/2026-12-14-gemini-floor-repair.md`. Живой длинный чат всё
+  ещё даёт `5.0%` против веб-38.8%: база раздута (≈7.2K символов/ход) и
+  откатывается после `vf5`; следующий шаг — плотность/дубли, не stall-guard.
+  Health: `npm run health` / `health:live`; refresh: `npm run refresh:bundle`.
+  Extension gates: 354 suites / 5280 passed / 7 skipped;
   content 404 255 / 412 000 B; coverage не пересчитывался.
 - **Drag and drop (2026-12-14):** фикс `.disable_drag_drop_handler()`
   подтверждён на тестовой release-сборке DeepSeek-Monitor — файл

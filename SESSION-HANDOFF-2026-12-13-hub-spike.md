@@ -22,18 +22,20 @@ partial base**: первый SPA-вход давал 3.2 % вместо веб-3
 гарантированы. Drag-and-drop в desktop исправлен одной строкой и подтверждён
 на тестовой сборке DeepSeek. Панель настроек перепроверена 2026-12-14 на
 четырёх stub-origin без логинов (сохранение/рестарт, live-обновление, зоны
-badge, виджет) — PASS. Следующее — решение по updater и остатку Gemini
-full history; дистрибуция на паузе.**
+badge, виджет) — PASS. Floor-repair для Gemini сделан (`64037ff`), но живой
+прогон длинного чата показал другой блокер: раздутая база и откат после
+`vf5`/restore — **5.0 %** против веб-38.8 %. Следующее — валидация
+плотности/дублей базы и отката, затем updater; дистрибуция на паузе.**
 Этот файл — источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
 
 | Объект | Ветка | HEAD / тег | Версия |
 |---|---|---|---|
-| `ai-context-monitor-clean` | `main` | `7b138bc` (docs) + docs-коммит этой сессии, tag `v2.5.1` → `0312d7e` | **2.5.1** |
+| `ai-context-monitor-clean` | `main` | `64037ff` (floor repair) + docs-коммит этой сессии, tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `c055896` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `5e72fd6` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -50,7 +52,7 @@ full history; дистрибуция на паузе.**
 Гейты расширения:
 
 ```text
-Jest        353 suites / 5264 passed / 7 skipped
+Jest        354 suites / 5280 passed / 7 skipped
 coverage    не пересчитывался после widget/adapter/SPA/Gemini-фиксов
 tsc         default / strict / strict-core / unused — 0
 eslint      0
@@ -89,6 +91,13 @@ options      75 659 / 78 000
   the extension ignores a shrunken network snapshot for the same chat. Full
   101 messages / 31.6 % is not guaranteed on first entry. See
   `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\GEMINI-PARTIAL-BASE-2026-12-14.md`.
+- Gemini floor repair (2026-12-14): `floorContradictionVerdict` +
+  `writeRepairedFloor` заменяют пол, который описывает меньше ходов при
+  вдвое большем тексте, чем база; оракул не подтверждает полноту по такому
+  полу. ADR: `docs/decisions/2026-12-14-gemini-floor-repair.md`. Живой прогон
+  длинного чата показал другой блокер: база `60 / 431 586` (≈7.2K символов
+  на ход), затем откат до `20 / 13 424` с `baseComplete=true` — **5.0 %**
+  против веб-38.8 %. Вердикт не сработал (count базы равен count пола).
 
 ## 3. Дистрибуция — пауза
 
@@ -368,6 +377,26 @@ HEAD `c055896`.
   а не снятие stall-guard. exact/BYOK в браузере не проверен. Код timebox
   не оставлен; на момент timebox деревья были на `5527b7e` (hub) /
   `7b7394e` (main); текущие HEAD — см. §1.
+- **Floor repair (2026-12-14, main `64037ff`, hub `5e72fd6`):**
+  `floorContradictionVerdict` (противоречие — `baseCount` строго больше
+  `floorCount` и `baseLen` меньше половины `effectiveLen`) и отдельная точка
+  записи `writeRepairedFloor`; ingest заменяет запись текущей базой до
+  `resolveFloor`, оракул не подтверждает полноту по противоречивому полу
+  (`floor-confirm`, `loader-stable-stop`). Stall-guard, `saveFloor`/HWM и
+  self-heal не менялись. ADR
+  `docs/decisions/2026-12-14-gemini-floor-repair.md`; hub-бандл
+  синхронизирован с runtime расширения, hub-only флаг загрузчика сохранён.
+  Новые тесты — 16; Jest 354 / 5 280 / 7 skipped; `lint:strict`,
+  `lint:arch` — OK.
+- **Живой прогон floor repair (2026-12-14):** debug hub, копия login-профиля,
+  длинный чат `198…`, только метаданные. Пол `60 / 431 586`; пагинация дошла
+  до `60 / 431 586`, `early-stop reason=clean-end-unscrollable`,
+  `oracle=clean-end-stable`, затем состояние упало до `20 / 13 424` с
+  `baseComplete=true` — **5.0 %** против веб-38.8 %. Вердикт не сработал:
+  count базы равен count пола. Блокер этого чата — раздутая база (≈7.2K
+  символов на ход против ≈1.4K в вебе) и откат после `vf5`/restore, а не
+  противоречие count. Следующий шаг — валидация плотности/дублей базы и
+  расследование отката после `vf5`; stall-guard не ослаблять.
 
 ### Ограничения
 
@@ -394,11 +423,13 @@ HEAD `c055896`.
 
 1. ~~Панель настроек hub~~ — сделана 2026-12-14 и перепроверена
    (`c055896`, см. выше); блокеров нет.
-2. Gemini full history: timebox показал stale-пол `66 / 541 094` + stale
-   cursor; чистый пол `101 / 142 440` даёт `113 / 33.8 %`. Нужен
-   floor-repair/validation и сохранение чистого пола, а не снятие
-   stall-guard. Проверить exact/BYOK в браузере (вкл/выкл). После этого —
-   usability 3–8.
+2. Gemini full history: floor repair сделан (`64037ff` / `5e72fd6`), но живой
+   чат `198…` показал другой блокер — раздутая база `60 / 431 586`,
+   `clean-end` подтверждение, затем откат до `20 / 13 424` с
+   `baseComplete=true` (**5.0 %** против веб-38.8 %). Нужна валидация
+   плотности/дублей базы и расследование отката после `vf5`/restore;
+   `base-complete-stall`/stall-guard не ослаблять. После этого — usability
+   3–8.
 3. Автообновление — отдельное продуктовое решение: Tauri updater + подпись +
    канал релизов. Без команды владельца не начинать.
 4. Релиз/публикация — только по прямой команде.
@@ -468,6 +499,7 @@ drag and drop файлов/изображений в чат; в браузере
 - `docs/launch-kit.md` — черновики запусков и статус каналов.
 - `docs/amo-listing.md` — AMO-карточка.
 - `docs/habr-article.md` — черновик статьи для Хабра.
+- `docs/decisions/2026-12-14-gemini-floor-repair.md` — floor-repair ADR.
 - `site/README.md` — лендинг и деплой.
 - `C:\Users\oleg\Desktop\~AI~\ai-context-hub` — desktop-hub spike:
   `src-tauri/src/lib.rs` (child webviews, badge poller, settings store),
