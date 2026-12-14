@@ -31,7 +31,7 @@ full history; дистрибуция на паузе.**
 | `ai-context-monitor-clean` | `main` | `70b75b8` (post-release fix), tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `2dd5d3e` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `5527b7e` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -109,7 +109,7 @@ options      75 659 / 78 000
 ## 4. Hub spike: четыре сайта и ленивые webviews (2026-12-13/14)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, HEAD `2dd5d3e` (child webviews — `c6f1097`, docs — `478a340`,
+Локальный git, HEAD `5527b7e` (child webviews — `c6f1097`, docs — `478a340`,
 Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 `3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes — `b5c5cfc`,
 low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`,
@@ -117,7 +117,8 @@ self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
 `a024d67`, heuristic decision — `c5a4734`, ChatGPT full history —
 `0e43b62`, usability docs — `09123eb`, settings panel — `e3e8c47`,
 settings docs — `cf7f028`, Gemini partial fix — `47262e7`, Gemini docs —
-`89f8c38`, partial usability — `2dd5d3e`). Не опубликован.
+`89f8c38`, partial usability — `2dd5d3e`, Gemini timebox — `5527b7e`).
+Не опубликован.
 
 ### Что сделано и проверено
 
@@ -333,6 +334,15 @@ settings docs — `cf7f028`, Gemini partial fix — `47262e7`, Gemini docs —
   (лимит, пороги, виджет, тариф, персистентность) приостановлены до решения
   по точности badge. См.
   `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\USABILITY-SETTINGS-2026-12-14.md`.
+- **Timebox full history (2026-12-14):** `base-complete-stall` срабатывает
+  без проверки живого `pendingCursor`; если убрать только это условие —
+  90 `stall-retry` на том же stale-курсоре без роста. В localStorage лежит
+  раздутый пол `66 / 541 094`; чистый пол `101 / 142 440` даёт пагинацию
+  **113 / 153 142 / 43 277 токенов / 33.8 %** (веб 38.8 / 48 499). При 113
+  `baseComplete=false`, поэтому чистый пол не сохраняется. Первичная причина
+  — порча floor HWM + stale cursor; следующий фикс — repair/validation пола,
+  а не снятие stall-guard. exact/BYOK в браузере не проверен. Код timebox
+  не оставлен; деревья на `5527b7e` (hub) / `7b7394e` (main).
 
 ### Ограничения
 
@@ -358,10 +368,11 @@ settings docs — `cf7f028`, Gemini partial fix — `47262e7`, Gemini docs —
 ### Следующие шаги
 
 1. ~~Панель настроек hub~~ — сделана 2026-12-14 (см. выше).
-2. Gemini full history: остаток 12–15.7 % (`~`) против веб-38.8 %, полные
-   101 / 31.6 % не гарантированы; разобрать `base-complete-stall` /
-   `pendingCursor` и exact/BYOK отдельно. Шаги usability 3–8 можно продолжить
-   после решения по точности badge.
+2. Gemini full history: timebox показал stale-пол `66 / 541 094` + stale
+   cursor; чистый пол `101 / 142 440` даёт `113 / 33.8 %`. Нужен
+   floor-repair/validation и сохранение чистого пола, а не снятие
+   stall-guard. Проверить exact/BYOK в браузере (вкл/выкл). После этого —
+   usability 3–8.
 3. Автообновление — отдельное продуктовое решение: Tauri updater + подпись +
    канал релизов. Без команды владельца не начинать.
 4. Релиз/публикация — только по прямой команде.
