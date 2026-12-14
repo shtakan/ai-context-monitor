@@ -36,17 +36,21 @@ badge, виджет) — PASS. Floor-repair (`64037ff`) и parser-preserve (`779
 Gemini, модель, reload/рестарт, ключи на реальных ChatGPT/Claude/DeepSeek,
 секретов нет; функциональных дефектов настроек нет, исправлены подсказки
 формы и окно 640×860 (`scrollHeight` 922 → 860). Следующее — этап B
-(автообновление hub); дистрибуция на паузе.**
+(автообновление hub) — **выполнен 2026-12-14**: `tauri-plugin-updater`
+2.14.1, NSIS-инсталлятор, подпись временным ключом, локальный HTTP-канал и
+E2E-проверка (hub `19d277f`, `987e6d2`); ничего не опубликовано, в конфиге
+dev/test pubkey и HTTPS-заглушка `updates.example.invalid`; дистрибуция на
+паузе.**
 Этот файл — источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
 
 | Объект | Ветка | HEAD / тег | Версия |
 |---|---|---|---|
-| `ai-context-monitor-clean` | `main` | `87da5bf` + docs (handoff), tag `v2.5.1` → `0312d7e` | **2.5.1** |
+| `ai-context-monitor-clean` | `main` | `415a6e1` + docs (auto-update handoff), tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `d22e9af` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `987e6d2` (`19d277f` updater + docs) | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -102,6 +106,15 @@ options      75 659 / 78 000
   `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\SETTINGS-2026-12-14.md`,
   `docs/VERIFY-SETTINGS-2026-12-14.md`,
   `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\USABILITY-SETTINGS-2026-12-14.md`.
+- Hub auto-update, этап B (2026-12-14): `tauri-plugin-updater` 2.14.1 в
+  Rust, команды `hub_check_update` / `hub_download_install_update`,
+  NSIS + `createUpdaterArtifacts`, `requireSignedVersion`, dev/test pubkey
+  (приватный ключ удалён), HTTPS-заглушка, кнопка/статус в верхней панели,
+  `tools/make-latest-json.mjs`. Локальный E2E: check → download → подпись →
+  отказы при подмене → полная установка 0.1.1 в `C:\Temp` → перезапуск 0.1.1
+  → удаление. Коммиты hub `19d277f` (feature), `987e6d2` (docs). См.
+  `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\AUTO-UPDATE-2026-12-14.md`,
+  `docs/VERIFY-AUTO-UPDATE-2026-12-14.md`.
 - Gemini partial base (2026-12-14): first SPA entry showed 3.2 % on a long
   chat. Hub-only loader flag forces the visible-scroll fallback; the top bar
   marks a tiny base `…` and a partial base `~12–15.7 %`; the extension
@@ -151,7 +164,7 @@ options      75 659 / 78 000
 ## 4. Hub spike: четыре сайта и ленивые webviews (2026-12-13/14)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, HEAD `c055896` (child webviews — `c6f1097`, docs — `478a340`,
+Локальный git, HEAD `987e6d2` (child webviews — `c6f1097`, docs — `478a340`,
 Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 `3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes — `b5c5cfc`,
 low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`,
@@ -161,7 +174,8 @@ self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
 settings docs — `cf7f028`, Gemini partial fix — `47262e7`, Gemini docs —
 `89f8c38`, partial usability — `2dd5d3e`, Gemini timebox — `5527b7e`,
 settings verify — `c055896`, settings UX fix — `c1ebbfe`, usability 3–8
-docs — `d22e9af`).
+docs — `d22e9af`, auto-update feature — `19d277f`, auto-update docs —
+`987e6d2`).
 Не опубликован.
 
 ### Что сделано и проверено
@@ -497,8 +511,10 @@ docs — `d22e9af`).
   widget, ChatGPT hidden-node/SPA-init и Gemini base-parity фиксов);
   синхронизировать при следующем релизе, не сейчас.
 - `eval_with_callback` и `add_child` — `unstable` API Tauri.
-- Нет MSI/updater/code signing. E2E-автотестов нет; есть 6 Rust
-  unit-тестов настроек (`cargo test --lib`).
+- Updater (Tauri plugin 2.14.1, NSIS) реализован и проверен локально:
+  dev/test pubkey (приватный ключ удалён), HTTPS-заглушка канала,
+  публикации нет. MSI/Authenticode/code signing нет. E2E-автотестов нет;
+  `cargo test --lib` — 11 unit-тестов (настройки + updater).
 - `content.js` и Gemini runtime (`utils/gemini-*`, `core/gemini/*`) в hub
   собраны из main-репозитория; остальные файлы — из desktop bundle.
 - Hub инжектит все модули в один MAIN-мир, расширение разделяет MAIN/ISOLATED;
@@ -527,9 +543,10 @@ docs — `d22e9af`).
    ~~Usability 3–8~~ — пройдена 2026-12-14 на реальном Gemini
    (`c1ebbfe`/`d22e9af`); см.
    `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\USABILITY-SETTINGS-2026-12-14.md`.
-4. Автообновление — **команда владельца получена 2026-12-14**: реализовать
-   Tauri updater + подпись + канал релизов; см. §8. Публикация релизов —
-   по-прежнему только по прямой команде.
+4. ~~Автообновление hub~~ — **реализовано и проверено локально 2026-12-14**
+   (`19d277f`, `987e6d2`; см. §8.B). Осталось для production-канала:
+   production-ключ владельца, реальный HTTPS-URL, публикация — только по
+   прямой команде.
 5. Релиз/публикация — только по прямой команде.
 
 ## 5. Drag and drop в desktop: фикс подтверждён (2026-12-14)
@@ -603,13 +620,18 @@ drag and drop файлов/изображений в чат; в браузере
 - `docs/BADGE-FLOAT-2026-12-14.md` — floating badge / exact vs heuristic task.
 - `site/README.md` — лендинг и деплой.
 - `C:\Users\oleg\Desktop\~AI~\ai-context-hub` — desktop-hub spike:
-  `src-tauri/src/lib.rs` (child webviews, badge poller, settings store),
-  `src-tauri/capabilities/hub-bar.json` (bar),
+  `src-tauri/src/lib.rs` (child webviews, badge poller, settings store,
+  updater commands), `src-tauri/tauri.conf.json` (NSIS + updater, dev pubkey,
+  HTTPS-заглушка), `src-tauri/tauri.updater-test.conf.json` (локальный
+  overlay), `src-tauri/capabilities/hub-bar.json` (bar),
   `src-tauri/capabilities/hub-settings.json` (settings window),
-  `ui/index.html` (таб-бар), `ui/settings.html` (панель настроек),
-  `ui/models.js` (generated), `tools/build-hub-bundle.mjs`,
-  `tools/gen-models.mjs`, `docs/SETTINGS-2026-12-14.md`,
+  `ui/index.html` (таб-бар + кнопка/статус обновления), `ui/settings.html`
+  (панель настроек), `ui/models.js` (generated),
+  `tools/build-hub-bundle.mjs`, `tools/gen-models.mjs`,
+  `tools/make-latest-json.mjs`, `docs/SETTINGS-2026-12-14.md`,
   `docs/VERIFY-SETTINGS-2026-12-14.md`,
+  `docs/AUTO-UPDATE-2026-12-14.md`,
+  `docs/VERIFY-AUTO-UPDATE-2026-12-14.md`,
   `docs/settings-panel.png`, `docs/GEMINI-PARTIAL-BASE-2026-12-14.md`,
   `docs/USABILITY-SETTINGS-2026-12-14.md`.
 - `C:\Users\oleg\Desktop\~AI~\ai-desktop-app`,
@@ -644,26 +666,77 @@ drag and drop файлов/изображений в чат; в браузере
 копировать перед тестом, не коммитить). Открывать hub с `AI_CM_HUB_*`,
 CDP 9334. Без чтения текста чатов и без скриншотов аккаунта.
 
-### B. Автообновление hub
+### B. Автообновление hub — ВЫПОЛНЕНО (2026-12-14)
 
-Hub — Tauri 2 debug spike (`bundle.active=false`, `withGlobalTauri=true`,
-`src-tauri/Cargo.toml`). Нужно спроектировать и реализовать:
+Статус: реализовано и проверено локально, **ничего не опубликовано**.
+Коммиты hub: `19d277f` (feat: signed Tauri updates), `987e6d2` (docs).
+Версия hub осталась **0.1.0**; tag/релиз/bump/публикация не делались.
 
-- `tauri-plugin-updater` (Rust + JS/UI), capability для updater только
-  локальным окнам (bar/settings), команда проверки/установки обновления;
-- `plugins.updater` в `tauri.conf.json`: `pubkey` (публичный ключ, не секрет)
-  и `endpoints` (канал); приватный ключ — только в env/вне репозитория;
-- сборка updater-артефактов (`bundle.createUpdaterArtifacts`), installer
-  (NSIS/MSI) — сейчас его нет; проверить, что hub вообще собирается как
-  установщик;
-- канал: локальный тестовый сервер `latest.json` + подписанный артефакт для
-  проверки; публичный канал (GitHub Releases/лендинг) — только по команде;
-- UI: кнопка/индикатор «Проверить обновления», статус, установка после
-  подтверждения; не ломать запуск без сети;
-- тесты: unit на парсинг/сравнение версий и конфиг; живой тест локального
-  канала; документировать ограничения (подпись, платформа Windows-only).
-
-Безопасность: не генерировать/не коммитить production-ключ; для локального
-теста допустим временный ключ в `C:\Temp`, публичный ключ — в конфиг, приватный
-не в git. Если для канала нужны данные владельца (URL, ключ, аккаунт) —
-остановиться и запросить.
+- **Rust:** `tauri-plugin-updater = "=2.14.1"` (совместим с `tauri = "=2.12.7"`;
+  требует Rust ≥ 1.90 — `rust-version` в `Cargo.toml` поднят 1.85 → 1.90,
+  в системе 1.100), плагин зарегистрирован в `run()`. Команды
+  `hub_check_update` (таймаут 15 с) и `hub_download_install_update` (таймаут
+  загрузки 120 с, опциональный `dryRun` для диагностики) через `UpdaterExt`;
+  pending `Update` хранится в `UpdateState`; прогресс
+  `hub-update-progress` шлётся в `hubbar`; обе команды принимают только
+  `hubbar`/`hubsettings` (`ensure_local_update_caller`). Capability-файлы не
+  менялись, `updater:*` никому не выдан; remote-страница получает ACL-отказ
+  (`Command hub_check_update not allowed by ACL`).
+- **Конфиг:** основной `src-tauri/tauri.conf.json`: `bundle.active=true`,
+  `targets:["nsis"]`, `createUpdaterArtifacts:true`,
+  `windows.nsis.installMode:"currentUser"`, `plugins.updater` — dev/test
+  `pubkey`, HTTPS-заглушка
+  `https://updates.example.invalid/ai-context-hub/latest.json`,
+  `requireSignedVersion:true`; dangerous-флагов и `http://` нет. Отдельный
+  `src-tauri/tauri.updater-test.conf.json` (только через
+  `tauri build --config`): `http://127.0.0.1:8790/latest.json`,
+  `dangerousInsecureTransportProtocol:true`, тот же pubkey,
+  `windows.installMode:"passive"`,
+  `installerArgs:["/NS","/D=C:\\Temp\\hub-updater-install-test"]`.
+- **Ключи:** временный ключ без пароля сгенерирован в
+  `C:\Temp\ai-context-hub-updater-test` (`npx tauri signer generate --ci`),
+  приватный ключ не печатался/не коммитился и **удалён после теста**;
+  в конфиге остался только публичный dev/test pubkey. Перед релизом
+  владелец заменяет pubkey на production и указывает реальный HTTPS-канал;
+  `.gitignore` дополнен `*.key`, `*.key.pub`, `*.pem`. Старые сборки с
+  dev-pubkey не смогут обновиться до сборки с production-ключом — первый
+  релиз с новым ключом ставится вручную.
+- **UI:** в верхней панели кнопка `⤓` и chip `#update-status`; автопроверка
+  через 2.5 с после старта (молча при ошибке), ручная проверка, статусы
+  `Checking…` / `Update vX` / `Up to date` / `Update failed` (ошибка в
+  `title`) / `Downloading… N%` / `Installing…`; установка в два клика
+  (`Update vX` → `Install vX?`, отмена через 10 с), без блокирующего
+  `confirm()`. Окно настроек этапа A не менялось.
+- **Инструмент:** `tools/make-latest-json.mjs` собирает статический
+  `latest.json` (`windows-x86_64-nsis` + `windows-x86_64`), требует https
+  (http только 127.0.0.1/localhost с `--allow-local-http`).
+- **Проверено локально (CDP 9335, только временный профиль/заглушки):**
+  установщик 0.1.1 — 2 136 886 B + `.sig` 444 символа (trusted comment
+  `version:0.1.1`); baseline 0.1.0 из `C:\Temp\...\run` видит
+  `Update v0.1.1`; dry-run загрузка →
+  `{version:"0.1.1", bytes:2136886, signatureVerified:true}`; подмена 1 байта
+  → `The signature verification failed`; версия 0.1.2 с подписью 0.1.1 →
+  отказ signed-version; версия 0.1.0 → `available:false`; remote stub →
+  ACL-отказ; офлайн (сервер остановлен) — автопроверка молчит, ручная
+  `Update failed`, приложение работает (`pct=12%`); полная установка из UI в
+  `C:\Temp\hub-updater-install-test` (`/NS /D=...`, без ярлыков и Program
+  Files) → перезапуск процесса 0.1.1 (`ProductVersion 0.1.1`,
+  `hub_check_update` → `currentVersion:"0.1.1", available:false`, ручная
+  проверка `Up to date`), затем `uninstall.exe /S` очистил каталог и запись
+  Uninstall; тестовый ключ, профиль и временные каталоги удалены. Основной
+  конфиг без overlay также собрался в NSIS 0.1.0 (2 136 393 B) + `.sig`.
+- **Гейты:** `cargo fmt --check` OK; `cargo check` OK; `cargo test --lib` —
+  11 passed; `npm run check` OK; `npm run models:check` — 61;
+  `npm run health` — `failures=0, warnings=1` (только `profile login`);
+  inline JS `ui/index.html` — syntax OK; `tools/make-latest-json.mjs` —
+  syntax OK и отклоняет небезопасный `http://`.
+- **Ограничения:** Windows/NSIS-only; Authenticode/MSI/ARM64 нет; канал не
+  опубликован (endpoint-заглушка → ошибка проверки, офлайн-запуск не
+  ломается); автопроверка один раз при старте + вручную; E2E-автотестов в
+  репозитории нет (ручной CDP-протокол в docs). Для production-канала нужны
+  от владельца: hosting/URL (например, GitHub Releases), production keypair
+  (pubkey — в конфиг, private — в секреты/CI), решение по Authenticode и
+  прямая команда на публикацию.
+- **Документы hub:** `docs/AUTO-UPDATE-2026-12-14.md`,
+  `docs/VERIFY-AUTO-UPDATE-2026-12-14.md`; README обновлён (сборка NSIS +
+  updater, ключи, ограничения).
