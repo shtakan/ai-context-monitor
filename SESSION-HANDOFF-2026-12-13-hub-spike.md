@@ -110,8 +110,8 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
   `—` (reset) → `1.7%`. На новом чате `/` верхний badge показывает `—`,
   старый плавающий виджет скрывается.
 - **Gemini fallback:** если плавающего виджета нет, верхняя панель берёт
-  `AiCmState.lastPercentage`. **Проверено:** Gemini-чат показывает `0.4%`
-  в верхней панели при отсутствующем in-page виджете.
+  `AiCmState.lastPercentage`. Fallback остаётся страховкой; после фикса
+  Gemini-чат показывает `0.4%` и в верхней панели, и в in-page виджете.
 - **Gemini widget lifecycle (extension-level):** `createWidget` теперь
   создаёт Trusted Types policy для разметки (Gemini блокирует
   `DOMParser.parseFromString(string)`), а ensure-loop раз в 1.5 с
@@ -139,7 +139,8 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
   работает. CAPTCHA может повторяться при новой сессии; автоматизировать
   её нельзя.
 - **Gemini:** вход выполнен вручную через Google/2FA; верхний badge
-  работает через fallback. In-page виджет Gemini не создаётся.
+  работает, in-page виджет восстановлен и показывает `0.4%` на реальном
+  чате (Trusted Types + ensure-loop).
 - **DeepSeek:** badge работает; показывается предупреждение «Нестандартная
   среда использования», закрывается, форма пароля работает.
 - `npm run check` — OK; `cargo check` — OK; `cargo fmt` выполнен.
@@ -162,7 +163,8 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
   релизе, не сейчас.
 - `eval_with_callback` и `add_child` — `unstable` API Tauri.
 - Нет MSI/updater/code signing, нет автотестов.
-- Bundle расширения скопирован из `ai-desktop-app/ai-context-monitor`.
+- `content.js` в hub собран из main-репозитория расширения и скопирован
+  в `ai-context-monitor`; остальные файлы — из desktop bundle.
 - Локальная панель использует `core:event:default` (listen + emit); для
   продукта сузить до listen.
 - Память с четырьмя реальными залогиненными сайтами не замерена; 1.33 GB
@@ -177,6 +179,15 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 
 1. Замерить память с четырьмя реальными залогиненными сайтами; решить,
    нужно ли закрывать неактивные webview.
+   - Запуск: `AI_CM_HUB_PROFILE_DIR=C:\Temp\ai-context-hub-login-2026-12-13`,
+     `AI_CM_HUB_ACTIVE=chatgpt`, `cargo run` из `src-tauri`.
+   - Открыть все четыре вкладки и по одному реальному чату в каждой.
+   - Мерить: сумма `WorkingSet64` у `msedgewebview2.exe` — потомков
+     `ai-context-hub.exe`; отдельно `WorkingSet64` самого приложения.
+   - Сравнить с прежними 353 MB (ленивый старт), 574 MB (4 тестовые
+     страницы) и 1.33 GB (жадный старт 4 реальных сайтов).
+   - Если > ~1 GB — рассмотреть закрытие неактивных webview или явный
+     лимит открытых вкладок.
 3. Per-site health check и скрипт обновления bundle расширения.
 4. 5–10 тестовых пользователей: удобнее ли это вкладок браузера.
 5. Только после этого — MSI/updater/signing, если владелец решит делать
