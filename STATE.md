@@ -54,19 +54,23 @@
   запуски даются тяжело; ничего не публиковать без прямой команды.
   Handoff для следующей сессии —
   `SESSION-HANDOFF-2026-12-13-hub-spike.md`.
-- **Desktop hub spike (2026-12-13):** `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
+- **Desktop hub spike (2026-12-13/14):**
+  `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
   — base Window + локальная панель `hubbar` + child webviews ChatGPT/Claude/
   Gemini/DeepSeek с ленивым созданием. Переключение вкладок не теряет
-  SPA-состояние (**проверено**: введённый текст пережил переход), badge
-  читается Rust-поллером каждые 800 мс, reload проверен, remote-страницы без
-  Tauri IPC. Память: ленивый старт ~353 MB, четыре тестовых страницы
-  ~574 MB, жадный старт четырёх реальных сайтов ~1.33 GB. Коммит `b5c5cfc`
-  (+ drag-drop в content webviews, Gemini widget lifecycle, ChatGPT hidden
-  nodes). Входы выполнены вручную (Claude после Cloudflare, Gemini после
-  Google/2FA); badge работает на Claude/DeepSeek, ChatGPT сбрасывается на
-  SPA-переходах и не наследует скрытый чат на `/`, Gemini in-page виджет
-  показывает `0.4%`. Extension gates: 352 suites / 5260 passed / 7 skipped;
-  content 401 199 / 412 000 B; coverage не пересчитывался.
+  SPA-состояние (**проверено**: введённый текст пережил переход; пути и badge
+  после Low memory не изменились), badge читается Rust-поллером каждые
+  800 мс, reload проверен, remote-страницы без Tauri IPC. Память четырёх
+  реальных чатов: **~1.71 GB** working set / **~1.27 GB** private без Low;
+  с неактивными вкладками в **Low** — **~1.09 GB** / **~1.22 GB**. Low
+  снижает физическую память, но не commit. Коммит `4bb6fe8` (+ drag-drop,
+  Gemini widget lifecycle, ChatGPT hidden nodes, Low memory, ChatGPT SPA
+  init). Входы выполнены вручную (Claude после Cloudflare, Gemini после
+  Google/2FA); badge работает на Claude/DeepSeek/Gemini/ChatGPT, ChatGPT
+  сбрасывается на SPA-переходах, не наследует скрытый чат на `/` и
+  инициализирует открытый из recents чат (`0.9%`). Extension gates:
+  353 suites / 5264 passed / 7 skipped; content 401 374 / 412 000 B;
+  coverage не пересчитывался.
 - **Drag and drop (2026-12-14):** фикс `.disable_drag_drop_handler()`
   подтверждён на тестовой release-сборке DeepSeek-Monitor — файл
   прикрепился в чат. Ветки `exp/drag-drop-disable-handler`:

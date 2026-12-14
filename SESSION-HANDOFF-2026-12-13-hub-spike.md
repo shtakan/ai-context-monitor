@@ -5,19 +5,21 @@
 webviews и четыре сайта (ChatGPT, Claude, Gemini, DeepSeek) с ленивым
 созданием; входы выполнены вручную, badge-фиксы подтверждены. Gemini
 in-page виджет восстановлен (Trusted Types + ensure-loop), ChatGPT adapter
-игнорирует скрытые узлы прошлого чата. Drag-and-drop в desktop исправлен
-одной строкой и подтверждён на тестовой сборке DeepSeek. Следующее — замер
-памяти и решение судьбы релиза desktop.**
+игнорирует скрытые узлы прошлого чата. Память четырёх реальных чатов
+замерена; неактивные вкладки переведены на WebView2 **Low** memory target.
+Drag-and-drop в desktop исправлен одной строкой и подтверждён на тестовой
+сборке DeepSeek. Следующее — per-site health check и решение судьбы
+релиза desktop.**
 Этот файл — источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
 
 | Объект | Ветка | HEAD / тег | Версия |
 |---|---|---|---|
-| `ai-context-monitor-clean` | `main` | `67e8ecf`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
+| `ai-context-monitor-clean` | `main` | `3964bd8`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `b5c5cfc` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `4bb6fe8` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -34,12 +36,12 @@ in-page виджет восстановлен (Trusted Types + ensure-loop), Cha
 Гейты расширения:
 
 ```text
-Jest        352 suites / 5260 passed / 7 skipped
-coverage    не пересчитывался после widget/adapter фиксов
+Jest        353 suites / 5264 passed / 7 skipped
+coverage    не пересчитывался после widget/adapter/SPA-фиксов
 tsc         default / strict / strict-core / unused — 0
 eslint      0
 arch        8 / 255 / 0
-content     401 199 / 412 000
+content     401 374 / 412 000
 background   37 138 / 63 000
 options      75 659 / 78 000
 ```
@@ -81,13 +83,13 @@ options      75 659 / 78 000
 - Следующие каналы, если владелец вернётся: Product Hunt, Habr, VC.ru,
   dev.to; Reddit — позже, после истории аккаунта.
 
-## 4. Hub spike: четыре сайта и ленивые webviews (сделано 2026-12-13)
+## 4. Hub spike: четыре сайта и ленивые webviews (2026-12-13/14)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, HEAD `b5c5cfc` (child webviews — `c6f1097`, docs — `478a340`,
+Локальный git, HEAD `4bb6fe8` (child webviews — `c6f1097`, docs — `478a340`,
 Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
-`3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes — `b5c5cfc`).
-Не опубликован.
+`3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes — `b5c5cfc`,
+low memory + SPA init — `4bb6fe8`). Не опубликован.
 
 ### Что сделано и проверено
 
@@ -122,6 +124,15 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
   чата и легаси-слой на `/` больше не читаются. **Проверено:** пустой
   новый чат остаётся `—` (не наследует 1.7%/0.1%), реальный чат снова
   отдаёт процент. Коммит расширения `faf1c8a`.
+- **ChatGPT SPA init (extension-level):** после `ai-cm-conversation-changed`
+  observer повторяет проверку через 500/1500/3000 мс и сразу зовёт
+  `tryInit`, если ходы уже в DOM. **Проверено:** чат, открытый из recents
+  позже 7.5 с после загрузки `/`, инициализируется и показывает `0.9%`.
+  Коммит расширения `3964bd8`.
+- **Low memory для неактивных вкладок:** `hub_switch` прячет вкладку и
+  вызывает `ICoreWebView2_19::SetMemoryUsageTargetLevel(Low)`; активная
+  возвращается в `Normal`. SPA-состояние сохраняется. **Проверено:**
+  пути и badge Claude/Gemini/DeepSeek после возврата не изменились.
 - **Диагностика:** `AI_CM_HUB_DIAG=1` пишет метаданные (path, widget,
   `lastPct`, `baseSeen`, `baseComplete`, `suppressed`, `stale`, `msgs`) в
   `AI_CM_HUB_DIAG_FILE`; содержимое чатов не пишется.
@@ -146,29 +157,41 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 - `npm run check` — OK; `cargo check` — OK; `cargo fmt` выполнен.
 - Скриншот обновлён: `docs/spike-deepseek.png` (четыре вкладки, ChatGPT).
 
-### Замер памяти
+### Замер памяти (2026-12-14)
 
-- Ленивый старт (bar + один тестовый content webview) — **~353 MB**
-  WebView2 working set.
-- Все четыре тестовых страницы (5 webview) — **~574 MB**.
-- До ленивого создания четыре реальных сайта жадно давали **~1.33 GB**
-  (страницы входа/Cloudflare). Поэтому lazy-load обязателен.
-- Приложение ~28 MB, 100% scale.
+Методика: сумма `WorkingSet64` и `PrivateMemorySize64` у
+`msedgewebview2.exe` — потомков `ai-context-hub.exe`, плюс сам процесс.
+Профиль `C:\Temp\ai-context-hub-login-2026-12-13`, WebView2
+158.0.4370.61, все четыре сайта с реальными чатами.
+
+| Состояние | Working set | Private commit |
+|---|---|---|
+| Ленивый старт, ChatGPT `/` | **~947 MB** | — |
+| 4 реальных чата, без Low | **~1.71 GB** | **~1.27 GB** |
+| 4 реальных чата, неактивные `Low` | **~1.09 GB** | **~1.22 GB** |
+
+- Low снижает физическую память примерно на **600 MB** (35%), но почти не
+  освобождает commit: неактивные renderer'ы выгружаются в pagefile. Это
+  компромисс, а не бесплатная экономия.
+- Прежние 353/574 MB не воспроизвелись на текущей сборке/рантайме; по той же
+  формуле ленивый старт сейчас ~947 MB. Сравнивать эти числа напрямую нельзя.
+- Приложение ~34 MB. Без Low закрытие неактивных вкладок освободило бы
+  commit, но потеряло бы SPA-состояние; поэтому выбран Low.
 
 ### Ограничения
 
 - Claude CAPTCHA может повторяться; автоматизировать её нельзя.
 - Desktop-приложения содержат старую копию extension bundle (без Gemini
-  widget и ChatGPT hidden-node фиксов); синхронизировать при следующем
-  релизе, не сейчас.
+  widget, ChatGPT hidden-node и SPA-init фиксов); синхронизировать при
+  следующем релизе, не сейчас.
 - `eval_with_callback` и `add_child` — `unstable` API Tauri.
 - Нет MSI/updater/code signing, нет автотестов.
 - `content.js` в hub собран из main-репозитория расширения и скопирован
   в `ai-context-monitor`; остальные файлы — из desktop bundle.
 - Локальная панель использует `core:event:default` (listen + emit); для
   продукта сузить до listen.
-- Память с четырьмя реальными залогиненными сайтами не замерена; 1.33 GB
-  на жадном старте — предупреждение.
+- Low memory — Windows-only WebView2 API; на других платформах helper
+  ничего не делает. Commit четырёх реальных чатов остаётся ~1.2 GB.
 - **Приватность:** страницы входа Google/Claude могут показать личный
   аккаунт. Не сохранять и не публиковать такие скриншоты; не автоматизировать
   CAPTCHA/2FA. Тестовый профиль с логинами:
@@ -177,20 +200,9 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 
 ### Следующие шаги
 
-1. Замерить память с четырьмя реальными залогиненными сайтами; решить,
-   нужно ли закрывать неактивные webview.
-   - Запуск: `AI_CM_HUB_PROFILE_DIR=C:\Temp\ai-context-hub-login-2026-12-13`,
-     `AI_CM_HUB_ACTIVE=chatgpt`, `cargo run` из `src-tauri`.
-   - Открыть все четыре вкладки и по одному реальному чату в каждой.
-   - Мерить: сумма `WorkingSet64` у `msedgewebview2.exe` — потомков
-     `ai-context-hub.exe`; отдельно `WorkingSet64` самого приложения.
-   - Сравнить с прежними 353 MB (ленивый старт), 574 MB (4 тестовые
-     страницы) и 1.33 GB (жадный старт 4 реальных сайтов).
-   - Если > ~1 GB — рассмотреть закрытие неактивных webview или явный
-     лимит открытых вкладок.
-3. Per-site health check и скрипт обновления bundle расширения.
-4. 5–10 тестовых пользователей: удобнее ли это вкладок браузера.
-5. Только после этого — MSI/updater/signing, если владелец решит делать
+1. Per-site health check и скрипт обновления bundle расширения.
+2. 5–10 тестовых пользователей: удобнее ли это вкладок браузера.
+3. Только после этого — MSI/updater/signing, если владелец решит делать
    продукт.
 
 ## 5. Drag and drop в desktop: фикс подтверждён (2026-12-14)
