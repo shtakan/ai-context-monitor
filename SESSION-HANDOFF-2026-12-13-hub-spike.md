@@ -25,7 +25,7 @@ desktop.**
 | `ai-context-monitor-clean` | `main` | `2e724d6`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `c5a4734` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `0e43b62` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -97,7 +97,8 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 `3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes — `b5c5cfc`,
 low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`,
 self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
-`a024d67`, heuristic decision — `c5a4734`). Не опубликован.
+`a024d67`, heuristic decision — `c5a4734`, ChatGPT full history —
+`0e43b62`). Не опубликован.
 
 ### Что сделано и проверено
 
@@ -149,6 +150,12 @@ self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
   (98 токенов) и браузер `0.1%` (186 exact) вместо `0.4%`; после
   переключения остаётся `0.1%`. Коммиты `f409b57`, `bbd768a`.
   Остаточное расхождение сырых токенов — эвристика против BYOK exact count.
+- **ChatGPT full history (hub-level):** в `pake-bundle.hub.js` добавлен
+  MAIN-world `core/page-intercept.js` для `chatgpt.com`. **Проверено** на
+  длинном чате: 85 сообщений / 73 149 токенов / 221 238 символов, badge
+  `100.0%`, баннер «Контекстное окно заполнено» даёт
+  `saturated=chatgpt-context-full`; новый чат `/` остаётся `—`. До фикса hub
+  показывал `0.7%` по видимому DOM. Коммит hub `0e43b62`.
 - **Health check / refresh:** `npm run health`, `npm run health:live`,
   `npm run refresh:bundle` (`--check`, `--source`). Live-режим читает только
   метаданные badge/token/limit через CDP, без текста чатов. **Проверено:**
@@ -160,7 +167,9 @@ self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
   переключения совпадают, черновик ChatGPT пережил переход, reload — PASS.
   Gemini в браузере — тоже `0.1%`. **Исправлено после self-test:** Claude
   поднимает `isInitialized=true` на первой сетевой базе; ChatGPT показывает
-  widget `0.9%` на 2-й секунде, без 10-секундного badge-hold. По сырым
+  widget `0.9%` на 2-й секунде, без 10-секундного badge-hold. Длинный
+  ChatGPT-чат после page-intercept: `100.0%` / 73 149 токенов вместо `0.7%`.
+  По сырым
   токенам Gemini (98 эвристика vs 186 BYOK exact) принято **решение A**:
   hub остаётся на эвристике, API key не хранит; health:live показывает
   источник `heuristic`/`exact`. См.

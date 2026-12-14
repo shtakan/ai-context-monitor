@@ -63,14 +63,15 @@
   800 мс, reload проверен, remote-страницы без Tauri IPC. Память четырёх
   реальных чатов: **~1.71 GB** working set / **~1.27 GB** private без Low;
   с неактивными вкладками в **Low** — **~1.09 GB** / **~1.22 GB**. Low
-  снижает физическую память, но не commit. Коммит `c5a4734` (+ drag-drop,
+  снижает физическую память, но не commit. Коммит `0e43b62` (+ drag-drop,
   Gemini widget lifecycle, ChatGPT hidden nodes, Low memory, ChatGPT SPA
   init, Gemini base parity, health/refresh scripts, tester guide, self-test,
   Claude init, ChatGPT first badge). Входы выполнены вручную (Claude после
   Cloudflare, Gemini после Google/2FA); badge работает на
   Claude/DeepSeek/Gemini/ChatGPT, ChatGPT сбрасывается на SPA-переходах, не
-  наследует скрытый чат на `/` и показывает `0.9%` на 2-й секунде; Gemini на
-  проверочном чате — `0.1%` и в hub, и в браузере (было `0.4%` из-за
+  наследует скрытый чат на `/` и показывает `0.9%` на 2-й секунде; длинный
+  ChatGPT-чат после page-intercept — `100.0%` / 73 149 токенов вместо `0.7%`;
+  Gemini на проверочном чате — `0.1%` и в hub, и в браузере (было `0.4%` из-за
   раздутой сетевой базы). Self-test `docs/SELF-TEST-2026-12-14.md`: все
   четыре сайта, переключение, черновик и reload — PASS; Claude init и первый
   ChatGPT badge закрыты. По сырым токенам Gemini (98 эвристика vs 186 BYOK
