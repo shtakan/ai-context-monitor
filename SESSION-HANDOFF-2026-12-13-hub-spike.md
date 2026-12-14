@@ -26,7 +26,7 @@ self-test, субъективное удобство ещё не провере�
 | `ai-context-monitor-clean` | `main` | `2e724d6`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `0e43b62` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `09123eb` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -99,7 +99,7 @@ Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`,
 self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
 `a024d67`, heuristic decision — `c5a4734`, ChatGPT full history —
-`0e43b62`). Не опубликован.
+`0e43b62`, usability docs — `09123eb`). Не опубликован.
 
 ### Что сделано и проверено
 
