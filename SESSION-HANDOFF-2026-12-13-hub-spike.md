@@ -31,7 +31,7 @@ full history; дистрибуция на паузе.**
 | `ai-context-monitor-clean` | `main` | `70b75b8` (post-release fix), tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `89f8c38` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `2dd5d3e` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -109,7 +109,7 @@ options      75 659 / 78 000
 ## 4. Hub spike: четыре сайта и ленивые webviews (2026-12-13/14)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, HEAD `89f8c38` (child webviews — `c6f1097`, docs — `478a340`,
+Локальный git, HEAD `2dd5d3e` (child webviews — `c6f1097`, docs — `478a340`,
 Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 `3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes — `b5c5cfc`,
 low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`,
@@ -117,7 +117,7 @@ self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
 `a024d67`, heuristic decision — `c5a4734`, ChatGPT full history —
 `0e43b62`, usability docs — `09123eb`, settings panel — `e3e8c47`,
 settings docs — `cf7f028`, Gemini partial fix — `47262e7`, Gemini docs —
-`89f8c38`). Не опубликован.
+`89f8c38`, partial usability — `2dd5d3e`). Не опубликован.
 
 ### Что сделано и проверено
 
@@ -326,8 +326,13 @@ settings docs — `cf7f028`, Gemini partial fix — `47262e7`, Gemini docs —
   загрузчик может остановиться на 36–51 с `pendingCursor` /
   `base-complete-stall`. Разрыв 12–15.7 % против веб-38.8 % может быть
   большей базой веба и/или exact/BYOK; не закрыто. `~` показывается только
-  в верхней панели, in-page виджет — без маркера. Шаги usability 3–8
-  (лимит, пороги, виджет, тариф, персистентность) приостановлены.
+  в верхней панели, in-page виджет — без маркера.
+- **Повторная usability (частично):** шаг 1 пройден (⚙ замечена сразу, окно
+  помещается, поля понятны); шаг 2 — модель сохраняется, название в виджете
+  меняется, badge не меняется при одинаковом пределе 128K. Шаги 3–8
+  (лимит, пороги, виджет, тариф, персистентность) приостановлены до решения
+  по точности badge. См.
+  `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\USABILITY-SETTINGS-2026-12-14.md`.
 
 ### Ограничения
 
@@ -434,7 +439,8 @@ drag and drop файлов/изображений в чат; в браузере
   `ui/index.html` (таб-бар), `ui/settings.html` (панель настроек),
   `ui/models.js` (generated), `tools/build-hub-bundle.mjs`,
   `tools/gen-models.mjs`, `docs/SETTINGS-2026-12-14.md`,
-  `docs/settings-panel.png`, `docs/GEMINI-PARTIAL-BASE-2026-12-14.md`.
+  `docs/settings-panel.png`, `docs/GEMINI-PARTIAL-BASE-2026-12-14.md`,
+  `docs/USABILITY-SETTINGS-2026-12-14.md`.
 - `C:\Users\oleg\Desktop\~AI~\ai-desktop-app`,
   `C:\Users\oleg\Desktop\~AI~\google-ai-desktop-app` — релизные desktop-приложения;
   drag-and-drop фикс в отдельных ветках, см. §5.
