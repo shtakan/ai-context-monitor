@@ -93,16 +93,17 @@
   60 assistant), пол `120 / 123 068`, reload `data-complete`, откат после
   `vf5` не воспроизводится; ADR
   `docs/decisions/2026-12-14-gemini-hub-parser-preserve.md`. Браузерное
-  расширение на `198…` после последнего reload: `30.8%` / 39 455 против hub
-  `29.9%` / 38 254; финальный снимок 38 289 (+35 токенов), но restored tape
-  повторно дал базу 125 788 (+2 880) после `loader-done` — отдельный
-  tape re-merge. На `e292…` hub стабильно `37.9%`; браузер после фикса
-  badge-float — стабильно `37.9%` / 48 466. Причина плавания:
-  `badge-unfreeze` рисовал замороженный pre-freeze снимок 49 641 (38.8%)
-  вместо текущей базы 48 466 (37.9%); исправлено пересчётом
-  `processAndSend()` на разморозке. Проверка ключа:
-  `[byok] exactCount=false, key=(пусто)` — ключа и exact нет; гипотеза
-  exact/BYOK опровергнута. См. `docs/BADGE-FLOAT-2026-12-14.md`.
+  расширение на `198…`: `30.8%` / 39 460 против hub `29.9%` / 38 284. Два
+  tape-гарда добавлены (`skip reason=base-complete`,
+  `restored-overridden-by-net`), но остались 16 restored-only ходов
+  (9 283 символа) из ленты, которых не было в сетевых страницах; их длинный
+  текст даёт +2 880. Нужна инвалидация/перезапрос ленты при полной базе.
+  На `e292…` hub стабильно `37.9%`; браузер после фикса badge-float —
+  стабильно `37.9%` / 48 466. Причина плавания: `badge-unfreeze` рисовал
+  замороженный pre-freeze снимок 49 641 (38.8%) вместо текущей базы
+  48 466 (37.9%); исправлено пересчётом `processAndSend()` на разморозке.
+  Проверка ключа: `[byok] exactCount=false, key=(пусто)` — ключа и exact
+  нет; гипотеза exact/BYOK опровергнута. См. `docs/BADGE-FLOAT-2026-12-14.md`.
   Health: `npm run health` / `health:live`; refresh: `npm run refresh:bundle`.
   Extension gates: 356 suites / 5290 passed / 7 skipped;
   content 406 167 / 412 000 B; coverage не пересчитывался.

@@ -8,6 +8,7 @@
  */
 // P2-3: имена cross-world событий — из общего каталога.
 import { AI_CM_EVENTS } from '../utils/events.ts';
+import { shouldSkipTapeRestore } from '../utils/tape-restore-decision.ts';
 function aiCmProcessTapeRestore(): void {
   // v28: однократное восстановление сохранённой ленты Gemini при загрузке чата
   if (!restoredTapeLoaded) {
@@ -90,6 +91,15 @@ function aiCmProcessTapeRestore(): void {
               ' cacheConvId=' + convId + ' action=stale cachedMsgs=' + entry.turns.length +
               ' firstMsgHash=' + aiCmDiagHash6(entry.turns[0] && entry.turns[0].id, entry.turns[0] && entry.turns[0].text) +
               ' lastMsgHash=' + aiCmDiagHash6(entry.turns[entry.turns.length - 1] && entry.turns[entry.turns.length - 1].id, entry.turns[entry.turns.length - 1] && entry.turns[entry.turns.length - 1].text));
+            return;
+          }
+          // FLOAT-FIX (198): лента грузится асинхронно и может завершиться уже после
+          // полной сети. Применять её поверх baseComplete нельзя — иначе база
+          // возвращается к более длинной версии (122 908 → 125 788, +2 880) и бейдж
+          // уходит 29.9 → 30.8. Лента нужна только неполной/ещё не загруженной базе.
+          if (shouldSkipTapeRestore({ baseSeen: baseSeen, baseComplete: baseComplete })) {
+            debugLog('log', '[AI CM][tape-restore] skip reason=base-complete convId=' + convId +
+              ' cachedMsgs=' + entry.turns.length);
             return;
           }
           // v30.4: восстановление из кэша/ленты для текущего convId — снимаем супрессию:
