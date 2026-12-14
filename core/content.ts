@@ -459,7 +459,15 @@ window.addEventListener(AI_CM_EVENTS.conversationChanged, function () {
   aiCmQwenSpaReshoot();
   // Новый/SPA-чат: если контур ещё не инициализирован, поднимаем observer, который
   // дождётся первого хода и вызовет tryInit (иначе бейдж не появится до F5).
-  if (typeof aiCmEnsureInitObserver === 'function') aiCmEnsureInitObserver();
+  // Событие смены разговора приходит раньше DOM нового чата: первый вызов видит
+  // isOnDialogPage=false и выходит. Короткая лесенка повторяет проверку, когда
+  // ходы уже появились; isInitialized гасит лишние вызовы.
+  if (typeof aiCmEnsureInitObserver === 'function') {
+    aiCmEnsureInitObserver();
+    [500, 1500, 3000].forEach(function (delay) {
+      setTimeout(function () { aiCmEnsureInitObserver(); }, delay);
+    });
+  }
 });
 
 // BUG-25 (follow-up): после SPA-сброса поднимаем журнал live-tail уже для
@@ -1503,6 +1511,14 @@ function aiCmEnsureInitObserver(): void {
   if (typeof startObserving !== 'function') return;
   try {
     if (typeof currentAdapter.isOnDialogPage === 'function' && !currentAdapter.isOnDialogPage()) return;
+    // Ходы уже в DOM (SPA-переход случился раньше события): observer сам по себе
+    // ждёт следующей мутации и на «тихом» чате не инициализирует контур. Пробуем
+    // сразу, а observer остаётся страховкой для чата, который ещё дорисовывается.
+    if (typeof tryInit === 'function') {
+      tryInit().catch(function (eTryInitEnsure) {
+        if (typeof swallowSoft === 'function') swallowSoft(eTryInitEnsure, 'content:ensure-init-tryinit');
+      });
+    }
     startObserving();
   } catch (eEnsureObs) {
     if (typeof swallowSoft === 'function') swallowSoft(eEnsureObs, 'content:ensure-init-observer');
