@@ -648,6 +648,31 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
     }
     return;
   }
+  var preferredConv = (window as unknown as { __aiCmGeminiDomPreferredConv?: string })
+    .__aiCmGeminiDomPreferredConv || '';
+  if (currentAdapter && currentAdapter.siteName === 'gemini' && preferredConv) {
+    var preferredCid = String(detail.convId ||
+      ((typeof getCurrentConvId === 'function') ? (getCurrentConvId() || '') : '') || '');
+    if (preferredCid && preferredCid === preferredConv) {
+      try {
+        var preferredDom = currentAdapter.snapshotMessages();
+        var preferredNetLen = (typeof detail.text === 'string') ? detail.text.length : 0;
+        var preferredDomLen = preferredDom.reduce(function (n, m) {
+          return n + String((m && m.content) || '').length;
+        }, 0);
+        var preferredSame = Array.isArray(detail.messages) &&
+          detail.messages.length === preferredDom.length;
+        if (preferredSame && preferredNetLen > 0 && preferredDomLen > 0 &&
+            preferredNetLen > preferredDomLen * 1.5) {
+          return;
+        }
+        (window as unknown as { __aiCmGeminiDomPreferredConv?: string })
+          .__aiCmGeminiDomPreferredConv = '';
+      } catch (ePreferred) {
+        swallowSoft(ePreferred, 'content:gemini-dom-preferred');
+      }
+    }
+  }
   // Gemini: сетевой снимок иногда приходит без ролей user (все ходы assistant).
   // Это заведомо битая база — подменяем её DOM-адаптером до расчёта токенов,
   // иначе бейдж считает только «ответы» и завышает процент в разы.
@@ -661,7 +686,14 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
       var domHasUser = domBaseMsgs.some(function (m) {
         return !!m && (m.role === 'user' || m.role === 'human');
       });
-      if (netBaseMsgs.length > 0 && !netHasUser && domHasUser) {
+      var netTextLen = (typeof detail.text === 'string') ? detail.text.length : 0;
+      var domTextLen = domBaseMsgs.reduce(function (n, m) {
+        return n + String((m && m.content) || '').length;
+      }, 0);
+      var sameCount = netBaseMsgs.length === domBaseMsgs.length;
+      var inflated = sameCount && netTextLen > 0 && domTextLen > 0 &&
+        netTextLen > domTextLen * 1.5;
+      if (netBaseMsgs.length > 0 && (!netHasUser || inflated) && domHasUser) {
         var netMsgs = Array.isArray(detail.messages) ? detail.messages.length : 0;
         var netChars = (typeof detail.text === 'string') ? detail.text.length : 0;
         var domText = domBaseMsgs.map(function (m) { return m.content; }).join('\n\n');
@@ -673,6 +705,9 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
         detail.messageTexts = domBaseMsgs.map(function (m) { return m.content; });
         detail.messageIds = [];
         detail.effectiveLen = domText.length;
+        (window as unknown as { __aiCmGeminiDomPreferredConv?: string })
+          .__aiCmGeminiDomPreferredConv = String(detail.convId ||
+          ((typeof getCurrentConvId === 'function') ? (getCurrentConvId() || '') : '') || '');
         if (typeof aiCmDiagLine === 'function') {
           aiCmDiagLine('gemini-base-dom-fallback', {
             netMsgs: netMsgs, netChars: netChars,
@@ -688,11 +723,8 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
   // после первого кадра. Валидная сетевая база (с user-ходом) отменяет повторы.
   if (currentAdapter && currentAdapter.siteName === 'gemini') {
     var netBaseCheck = Array.isArray(detail.messages) ? detail.messages : [];
-    var netHasUserCheck = netBaseCheck.some(function (m) {
-      return !!m && (m.role === 'user' || m.role === 'human');
-    });
-    if (netBaseCheck.length > 0 && !netHasUserCheck) {
-      [600, 1800].forEach(function (delay) {
+    if (netBaseCheck.length > 0) {
+      [600, 1800, 4000, 8000].forEach(function (delay) {
         setTimeout(function () {
           try {
             if (!currentAdapter || currentAdapter.siteName !== 'gemini') return;
@@ -700,12 +732,18 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
             var currentHasUser = currentMessages.some(function (m) {
               return !!m && (m.role === 'user' || m.role === 'human');
             });
-            if (currentHasUser) return;
             var domMessages = currentAdapter.snapshotMessages();
             var domHasUser = domMessages.some(function (m) {
               return !!m && (m.role === 'user' || m.role === 'human');
             });
             if (!domHasUser) return;
+            var currentLen = (typeof baseText === 'string') ? baseText.length : 0;
+            var domLen = domMessages.reduce(function (n, m) {
+              return n + String((m && m.content) || '').length;
+            }, 0);
+            var sameCount = currentMessages.length === domMessages.length;
+            var inflated = sameCount && currentLen > 0 && domLen > 0 && currentLen > domLen * 1.5;
+            if (currentHasUser && !inflated) return;
             var domText = domMessages.map(function (m) { return m.content; }).join('\n\n');
             baseText = domText;
             baseCount = domMessages.length;
@@ -714,6 +752,23 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
             lastDetailMessages = domMessages.map(function (m) {
               return { role: (m.role === 'user') ? 'user' : 'assistant', text: m.content };
             });
+            aiCmBasePrepared = domMessages.map(function (m, i) {
+              return {
+                role: (m.role === 'user') ? 'user' : 'assistant',
+                text: m.content,
+                id: String(i)
+              };
+            });
+            lastTailSig = '';
+            lastHybridTailSig = '';
+            lastBaseSig = '';
+            lastEmitSig = '';
+            lastDrawSig = '';
+            lastMetricSig = '';
+            netEffectiveLen = domText.length;
+            (window as unknown as { __aiCmGeminiDomPreferredConv?: string })
+              .__aiCmGeminiDomPreferredConv = (typeof getCurrentConvId === 'function')
+              ? (getCurrentConvId() || '') : '';
             baseSeen = (true);
             baseComplete = true;
             processAndSend();
