@@ -1294,6 +1294,14 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
     }
   } catch (eO22L2) { }
   processAndSend();
+  // Claude: DOM-адаптер намеренно пуст (единственный источник — сеть), поэтому
+  // tryInit никогда не находит узлы и isInitialized навсегда остаётся false.
+  // Успешная сетевая база сама поднимает контур; без этого часть SPA/settings
+  // путей, гейтованная isInitialized, не срабатывает.
+  if (currentAdapter && currentAdapter.siteName === 'claude' &&
+      !isInitialized && baseSeen && baseCount > 0) {
+    isInitialized = true;
+  }
   // P1: база принята и pct пересчитан — единственная точка проверки автоэкспорта для
   // сетевого пути (дебаунс гасит серию эмитов во время догрузки/скролла).
   if (typeof aiCmScheduleAutoExport === 'function') aiCmScheduleAutoExport(lastPercentage);
@@ -1839,6 +1847,7 @@ function aiCmBadgeHoldActive(): boolean {
     if (aiCmBadgeHoldSpent) return false;
     if (!currentAdapter || currentAdapter.siteName !== 'chatgpt') return false;
     if (baseSeen) { aiCmBadgeHoldRelease('released-baseSeen', false); return false; } // первая запись базы
+
     if (!aiCmBadgeHoldUntil) {
       // O-1: взвод на старте документа; пустой convId щит НЕ выключает
       var armReason = getCurrentConvId() ? 'armed' : 'armed-empty-convid';

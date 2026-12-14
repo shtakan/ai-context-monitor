@@ -181,8 +181,9 @@ describe('O-35 B2-терминал: D-пины (SPA-пересъём базы б
     expect(term).not.toContain('startObserving');
     expect(term).not.toContain('isInitialized = true');
     expect(term).not.toContain('setTimeout');
-    // единственный писатель isInitialized остаётся tryInit (content.js:1065)
-    expect((CONTENT.match(/isInitialized = true;/g) || []).length).toBe(1);
+    // Два писателя: tryInit (DOM-путь) и Claude после первой сетевой базы —
+    // у Claude DOM-адаптер намеренно пуст, поэтому tryInit не срабатывает.
+    expect((CONTENT.match(/isInitialized = true;/g) || []).length).toBe(2);
     // 3) база уходит в aiCmHistory ТОЛЬКО ниже гарда — новый путь гарда её пропускает
     const draw = fnDecl(CONTENT, 'processAndSend');
     const commit = fnDecl(CONTENT, 'aiCmProcessCommitAndPublish');

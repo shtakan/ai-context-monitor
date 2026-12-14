@@ -72,6 +72,8 @@ interface AiCmBadgePolicyInput {
   badgeHold: boolean;
   byokHeuristicHold: boolean;
   hasWidgetData: boolean;
+  /** Текущий процент уже посчитан для этого чата (ChatGPT DOM-путь). */
+  livePct?: boolean;
 }
 
 interface AiCmBadgePolicy {
@@ -81,10 +83,12 @@ interface AiCmBadgePolicy {
 
 /** Решение ветки отрисовки бейджа: рисовать или держать и почему. */
 export function resolveBadgePolicy(input: AiCmBadgePolicyInput): AiCmBadgePolicy {
-  var badgeSuppressActive = input.badgeSuppressed === true && input.baseSeen !== true && input.adapterBaseSeen !== true;
+  var livePct = input.livePct === true;
+  var badgeSuppressActive = input.badgeSuppressed === true && input.baseSeen !== true &&
+    input.adapterBaseSeen !== true && !livePct;
   if (badgeSuppressActive) return { draw: false, reason: 'spa-suppress' };
   if (input.loaderFreeze === true) return { draw: false, reason: 'loader-freeze' };
-  if (input.badgeHold === true) return { draw: false, reason: 'badge-hold' };
+  if (input.badgeHold === true && !livePct) return { draw: false, reason: 'badge-hold' };
   if (input.byokHeuristicHold === true) return { draw: false, reason: 'byok-hold' };
   if (input.hasWidgetData !== true) return { draw: false, reason: 'no-data' };
   return { draw: true, reason: 'draw' };

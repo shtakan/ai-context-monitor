@@ -1408,7 +1408,9 @@ function aiCmDrawBadgeStage(input: AiCmBadgeStageInput): AiCmBadgeStageResult {
     loaderFreeze: aiCmLoaderFreeze === true,
     badgeHold: aiCmBadgeHoldActive() === true,
     byokHeuristicHold: input.byokHeuristicHold === true,
-    hasWidgetData: !!badgeData
+    hasWidgetData: !!badgeData,
+    livePct: svc === 'chatgpt' && !!badgeSnap && !!badgeData &&
+      typeof lastPercentage === 'number' && lastPercentage >= 0
   });
   if (badgePolicy.reason === 'spa-suppress') {
     // v1.8.1: после RESET до первого badge-recv НЕ эмитим дефолтную модель с нулями
