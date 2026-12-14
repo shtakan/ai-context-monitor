@@ -521,14 +521,31 @@ window.addEventListener(AI_CM_EVENTS.qwenProviderUsage, function (ev: CustomEven
     try {
       aiCmLoaderFreeze = !!(ev.detail && ev.detail.on);
       // v30.9: на разморозке рисуем значение сразу — новый badge-update может не прийти.
-      // S2.2 (ADR-001): источник — снимок через чистый маппер, не lastWidgetData: при null-снимке
-      // числа нет, виджет остаётся как был (плейсхолдер «—» рисует core/widget.ts).
-      var unfreezeData = aiCmWidgetDataFromSnapshot(aiCmReadContextSnapshot(
-        (typeof aiCmCanonicalConvId === 'function') ? aiCmCanonicalConvId() : ''));
-      if (!aiCmLoaderFreeze && unfreezeData) {
-        const d = unfreezeData;
-        updateWidget(d.percentage, d.tokenEstimate, d.effectiveLimit, d.contextLimit, d.displayLimit, d.modelName, d.attachBreak);
-        debugLog('log', '[content-trace] badge-unfreeze: виджет обновлён pct=' + d.percentage);
+      // FLOAT-FIX (e292): нельзя брать замороженный снимок: пока лоадер скрыт, база
+      // успевает схлопнуться (164 648 → 161 771, 38.8 % → 37.9 %), а commit держит
+      // прежний снимок. Пересчёт по текущей базе даёт стабильное итоговое число;
+      // старый путь рисовал pre-freeze 49 641 и давал скачок 38.8 → 37.9 → 38.8.
+      if (!aiCmLoaderFreeze) {
+        var recomputed = false;
+        try {
+          if (typeof processAndSend === 'function') {
+            processAndSend();
+            recomputed = true;
+            debugLog('log', '[content-trace] badge-unfreeze: recompute from settled base');
+          }
+        } catch (eUnfreezePs) {
+          swallowSoft(eUnfreezePs, 'content:loader-freeze-recompute');
+          recomputed = false;
+        }
+        if (!recomputed) {
+          var unfreezeData = aiCmWidgetDataFromSnapshot(aiCmReadContextSnapshot(
+            (typeof aiCmCanonicalConvId === 'function') ? aiCmCanonicalConvId() : ''));
+          if (unfreezeData) {
+            const d = unfreezeData;
+            updateWidget(d.percentage, d.tokenEstimate, d.effectiveLimit, d.contextLimit, d.displayLimit, d.modelName, d.attachBreak);
+            debugLog('log', '[content-trace] badge-unfreeze: snapshot fallback pct=' + d.percentage);
+          }
+        }
       }
     } catch (e) { swallowSoft(e, 'content:loader-freeze'); }
   });

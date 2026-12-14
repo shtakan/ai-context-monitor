@@ -93,17 +93,17 @@
   60 assistant), пол `120 / 123 068`, reload `data-complete`, откат после
   `vf5` не воспроизводится; ADR
   `docs/decisions/2026-12-14-gemini-hub-parser-preserve.md`. Браузерное
-  расширение на `198…`: `29.9%` / 38 280 токенов, модель 3.6 Flash, предел
-  Авто 128K — hub совпадает. На `e292…` hub стабильно `37.9%` / 48 558;
-  браузер плавает `38.9 → 37.9 → 38.8%` (49 733 → 48 547 → 49 698).
-  Проверка ключа: `[byok] exactCount=false, key=(пусто)` — ключа и exact нет,
-  гипотеза exact/BYOK опровергнута. Логи: `[ctx-snap] tokens=48514`
-  (attach 2064) против `badge-update tokens=49698`, разница 1184 — вклад
-  вложений/рассинхрон снимка и прохода бейджа. Задача:
-  `docs/BADGE-FLOAT-2026-12-14.md`; до фикса hub сравнивать с 37.9%.
+  расширение на `198…` после последнего reload: `30.8%` / 39 433 против hub
+  `29.9%` / 122 908 — остаточная attachment/metric-разница. На `e292…` hub
+  стабильно `37.9%`; браузер после фикса badge-float — стабильно
+  `37.9%` / 48 466. Причина плавания: `badge-unfreeze` рисовал замороженный
+  pre-freeze снимок 49 641 (38.8%) вместо текущей базы 48 466 (37.9%);
+  исправлено пересчётом `processAndSend()` на разморозке. Проверка ключа:
+  `[byok] exactCount=false, key=(пусто)` — ключа и exact нет; гипотеза
+  exact/BYOK опровергнута. См. `docs/BADGE-FLOAT-2026-12-14.md`.
   Health: `npm run health` / `health:live`; refresh: `npm run refresh:bundle`.
-  Extension gates: 355 suites / 5287 passed / 7 skipped;
-  content 405 048 / 412 000 B; coverage не пересчитывался.
+  Extension gates: 356 suites / 5290 passed / 7 skipped;
+  content 406 167 / 412 000 B; coverage не пересчитывался.
 - **Drag and drop (2026-12-14):** фикс `.disable_drag_drop_handler()`
   подтверждён на тестовой release-сборке DeepSeek-Monitor — файл
   прикрепился в чат. Ветки `exp/drag-drop-disable-handler`:

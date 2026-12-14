@@ -216,8 +216,12 @@ describe('v2.6 (R1) D5/D6: снимок метрики фиксируется О
     ['[content-trace] badge-suppress', '[content-trace] badge-freeze', '[content-trace] byok-hold']
       .forEach(function (marker) { expect(stage).toContain(marker); });
     expect(stage).toContain("} else if (badgePolicy.reason === 'badge-hold') {");
-    // и на разморозке лоадера слушатель по-прежнему рисует накопленное значение
-    expect(CONTENT).toContain('if (!aiCmLoaderFreeze && unfreezeData) {');
+    // и на разморозке лоадера слушатель пересчитывает по текущей базе, а не
+    // рисует замороженный снимок (FLOAT-FIX e292: 38.8 → 37.9 → 38.8)
+    expect(CONTENT).toContain('badge-unfreeze: recompute from settled base');
+    expect(CONTENT).toContain('processAndSend();');
+    expect(CONTENT).toContain('if (!recomputed) {');
+    expect(CONTENT).not.toContain('if (!aiCmLoaderFreeze && unfreezeData) {');
     expect(CONTENT).toContain('updateWidget(d.percentage, d.tokenEstimate, d.effectiveLimit, d.contextLimit, d.displayLimit, d.modelName, d.attachBreak);');
   });
 

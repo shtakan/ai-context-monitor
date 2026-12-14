@@ -120,12 +120,35 @@ function aiCmTokenSnapshot(baseText: string, baseCount: number, attach?: number,
   // Qwen 2.4.1 (directAttach): документы в text НЕ входят (там только метка), их токены
   // приходят отдельным attachTokens и добавляются целиком.
   var attachAdd = 0;
+  var baseTokens = tokens;
   if (directAttach === true) {
     if (typeof attach === 'number' && attach > 0) tokens += attach;
   } else {
     attachAdd = aiCmAttachPendingTokens(text, attach, attachBreak);
     if (attachAdd > 0) tokens += attachAdd;
   }
+  // Диагностика (только под aiCmDebug): разложение метрики на базу и вклад
+  // вложений. Нужна, чтобы поймать расхождение [ctx-snap]/badge-update
+  // (живой случай e292: 48 514 против 49 698 при пуле 2 064).
+  try {
+    if (typeof aiCmDiagLine === 'function' && typeof aiCmDiagOn === 'function' && aiCmDiagOn()) {
+      var ab = (attachBreak && typeof attachBreak === 'object') ? attachBreak : {};
+      aiCmDiagLine('token-breakdown', {
+        svc: svc,
+        textLen: text.length,
+        msgs: msgs,
+        baseTokens: baseTokens,
+        attachPool: (typeof attach === 'number' && attach > 0) ? attach : 0,
+        attachAdd: attachAdd,
+        imgCount: (typeof ab.imgCount === 'number') ? ab.imgCount : 0,
+        docCount: (typeof ab.docCount === 'number') ? ab.docCount : 0,
+        finalTokens: tokens,
+        effectiveLen: (typeof netEffectiveLen === 'number') ? netEffectiveLen : 0,
+        baseComplete: (typeof baseComplete !== 'undefined' && baseComplete === true) ? 1 : 0,
+        directAttach: directAttach === true
+      });
+    }
+  } catch (eTokenBreakdown) { swallowSoft(eTokenBreakdown, 'content:token-breakdown'); }
   // v2.0.32: счётчик шапки AI Studio считает промпт целиком (вложения в нём уже есть) —
   // вычитаем ровно ту же добавку, иначе метрика складывала бы их дважды.
   if (svc === 'aistudio' && typeof aiCmAistudioNativePromptTokens === 'function' && aiCmAistudioNativePromptTokens() > 0 && attachAdd > 0) {

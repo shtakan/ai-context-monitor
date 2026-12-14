@@ -272,6 +272,23 @@ function computeTailFromDom(): AiCmTail {
 function aiCmTailMetricBase(fallback: string): string {
   return (typeof aiCmMetricBaseText === 'function') ? aiCmMetricBaseText(fallback) : fallback;
 }
+// Диагностика (только под aiCmDebug): какая ветка сформировала effective-текст.
+// Нужна для плавания бейджа e292 (base/tail/overlay 2 877 символов).
+function aiCmTailDiag(branch: string, base: string, tailText: string, tailCount: number, bounded: boolean): void {
+  try {
+    if (typeof aiCmDiagLine !== 'function' || typeof aiCmDiagOn !== 'function' || !aiCmDiagOn()) return;
+    aiCmDiagLine('effective-text', {
+      branch: branch,
+      baseLen: String(base == null ? '' : base).length,
+      tailLen: String(tailText == null ? '' : tailText).length,
+      tailCount: (typeof tailCount === 'number' && tailCount > 0) ? tailCount : 0,
+      bounded: bounded === true,
+      convId: (typeof getCurrentConvId === 'function') ? (getCurrentConvId() || '') : ''
+    });
+  } catch (eTailDiag) {
+    if (typeof swallowSoft === 'function') swallowSoft(eTailDiag, 'hybrid-tail:tail-diag');
+  }
+}
 // ФИКС РЕГРЕССИИ «бейдж Gemini замирает после обмена репликами».
 //   `baseComplete` (state.js: baseComplete ← detail.historyComplete ← historyFullByQuiet) — это
 // вердикт о ПОЛНОТЕ ЗАГРУЖЕННОЙ ИСТОРИИ (тихая пагинация + oracle на момент загрузки), а НЕ о
@@ -596,7 +613,10 @@ function getEffectiveText(): string {
     }
     // источник базы = сеть, он стабилен → монотонный максимум безвреден (прежнее значение).
     lastBounded = baseComplete ? true : tail.bounded;
-    if (tail.bounded && tail.text) return aiCmTailMetricBase(baseText) + '\n' + tail.text;
+    if (tail.bounded && tail.text) {
+      if (typeof aiCmTailDiag === 'function') aiCmTailDiag('tail', baseText, tail.text, tail.count, true);
+      return aiCmTailMetricBase(baseText) + '\n' + tail.text;
+    }
     // DOM неполон (или хвоста нет), но последний assistant может быть продолжением
     // сетевого: стрим/canvas финализировался позже снимка. Это тот же ход — заменяем
     // текст, счётчик сообщений не меняется.
@@ -607,6 +627,7 @@ function getEffectiveText(): string {
     var sfx = (typeof aiCmDomNewSuffix === 'function') ? aiCmDomNewSuffix(basePrepared) : null;
     if (sfx) {
       aiCmDiagDomSuffix(sfx);
+      if (typeof aiCmTailDiag === 'function') aiCmTailDiag('sfx', baseText, sfx.text, sfx.messages.length, true);
       return aiCmTailMetricBase(baseText) + '\n' + sfx.text;
     }
     // Иначе последний assistant может быть продолжением сетевого: стрим/canvas
@@ -616,9 +637,11 @@ function getEffectiveText(): string {
       var baseEff = aiCmTailMetricBase(baseText);
       var before = ov.before;
       if (baseEff.length >= before.length && baseEff.slice(baseEff.length - before.length) === before) {
+        if (typeof aiCmTailDiag === 'function') aiCmTailDiag('overlay', baseText, ov.text, 0, true);
         return baseEff.slice(0, baseEff.length - before.length) + ov.text;
       }
     }
+    if (typeof aiCmTailDiag === 'function') aiCmTailDiag('none', baseText, '', 0, false);
     return aiCmTailMetricBase(baseText); // хвоста нет — метрики по канонической базе
   }
   return '';
