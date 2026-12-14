@@ -113,9 +113,24 @@ export interface SelfHealFloorVerdict {
   reachedStart?: boolean;
 }
 
+/** Состояние базы для проверки пола на противоречие. */
+export interface FloorContradictionState {
+  /** Сообщений в текущей базе. */
+  baseCount?: number;
+  /** Длина текста текущей базы. */
+  baseLen?: number;
+}
+
+/** Вердикт противоречия пола и текущей базы. */
+export interface FloorContradictionVerdict {
+  /** true — пол описывает больше ходов при вдвое меньшем тексте. */
+  contradicted: boolean;
+  /** Причина решения. */
+  reason: string;
+}
+
 /** Вход решения о полной пересборке карты ходов. */
-export interface FullRebuildOpts {
-  /** Пейлоад пришёл из виртуального F5. */
+export interface FullRebuildOpts {  /** Пейлоад пришёл из виртуального F5. */
   fromVirtualF5?: boolean;
   /** Предыдущая сборка была полной. */
   wasFull?: boolean;
@@ -722,6 +737,28 @@ export function shouldSaveFloor(baseComplete: boolean, reachedStart: boolean): b
   return !!(baseComplete && reachedStart);
 }
 
+// ---- v1.16.6 (FLOOR-REPAIR): противоречивый пол ----
+// Пол — HWM прошлой полной сборки. После смены парсера или санации дублей он может
+// описывать БОЛЬШЕ ходов при БОЛЬШЕМ тексте, чем вся текущая база (живой случай:
+// 66 / 541 094 против 113 / 153 142). Такой пол нельзя использовать ни как защиту
+// от просадки (он поднимает бейдж на частичных базах), ни как доказательство
+// полноты (count 66 тривиально покрыт усечённой базой). Контракт: baseCount СТРОГО
+// больше floorCount, а длина базы меньше половины пола. Равный count при меньшем
+// тексте — штатное самоунижение (selfHealFloorVerdict), его не трогаем.
+export function floorContradictionVerdict(floor: ParsedFloorRecord | FloorRecord | null | undefined, state: FloorContradictionState | null | undefined): FloorContradictionVerdict {
+  var f = floor || null;
+  var s = state || {};
+  var floorCount = (f && typeof f.count === 'number' && f.count > 0) ? f.count : 0;
+  var floorLen = (f && typeof f.effectiveLen === 'number' && f.effectiveLen > 0) ? f.effectiveLen : 0;
+  var baseCount = (typeof s.baseCount === 'number' && s.baseCount > 0) ? s.baseCount : 0;
+  var baseLen = (typeof s.baseLen === 'number' && s.baseLen > 0) ? s.baseLen : 0;
+  if (!floorCount || !floorLen) return { contradicted: false, reason: 'no-floor' };
+  if (!baseCount || !baseLen) return { contradicted: false, reason: 'no-base' };
+  if (baseCount <= floorCount) return { contradicted: false, reason: 'base-not-larger' };
+  if (baseLen * 2 >= floorLen) return { contradicted: false, reason: 'len-consistent' };
+  return { contradicted: true, reason: 'more-turns-less-text' };
+}
+
 // ---- v1.16.5 (T1-fix#5): САМОУНИЖЕНИЕ УСТАРЕВШЕГО ПОЛА (clean-end self-heal) ----
 // HWM НЕ ТРОНУТ: saveFloor по-прежнему двигает пол только ВВЕРХ, archiveFloorRecord —
 // только ВВЕРХ. Понижение — ОТДЕЛЬНЫЙ механизм с собственным доказательством
@@ -778,18 +815,29 @@ export function selfHealFloorVerdict(opts: SelfHealFloorOpts | null): SelfHealFl
 // selfHealFloorVerdict (или из уже доказанной clean-end ветки лоадера, где повтор
 // зафиксирован collapse-ретраем) — то есть понижение всегда опирается на доказанный
 // чистый конец истории. saveFloor этим путём НЕ подменяется и не меняется.
-export function writeSelfHealedFloor(convId: string, parserVersion: string | null | undefined, count: number, effectiveLen: number, source: string | null | undefined, storage: FloorStorage | null | undefined): FloorRecord | null {
+function writeFloorRecord(convId: string, parserVersion: string | null | undefined, count: number, effectiveLen: number, source: string | null | undefined, storage: FloorStorage | null | undefined): FloorRecord | null {
   if (!storage || !convId) return null;
   if (typeof count !== 'number' || !(count > 0)) return null;
   var len = (typeof effectiveLen === 'number' && effectiveLen > 0) ? effectiveLen : 0;
   var rec = {
     count: count, effectiveLen: len, ts: Date.now(), version: parserVersion,
-    source: source || 'clean-end-self-heal'
+    source: source || 'floor-record'
   };
   try {
     storage.setItem(floorStorageKey(convId, parserVersion), JSON.stringify(rec));
     return rec;
   } catch (e) { return null; }
+}
+
+export function writeSelfHealedFloor(convId: string, parserVersion: string | null | undefined, count: number, effectiveLen: number, source: string | null | undefined, storage: FloorStorage | null | undefined): FloorRecord | null {
+  return writeFloorRecord(convId, parserVersion, count, effectiveLen, source || 'clean-end-self-heal', storage);
+}
+
+// v1.16.6 (FLOOR-REPAIR): замена ПРОТИВОРЕЧИВОГО пола текущей базой. Отдельная
+// точка записи, чтобы понижение длины и рост count по одному вердикту не смешивались
+// с HWM saveFloor и с self-heal. Вызывается только при floorContradictionVerdict.
+export function writeRepairedFloor(convId: string, parserVersion: string | null | undefined, count: number, effectiveLen: number, source: string | null | undefined, storage: FloorStorage | null | undefined): FloorRecord | null {
+  return writeFloorRecord(convId, parserVersion, count, effectiveLen, source || 'floor-contradiction-rebuild', storage);
 }
 
 // ---- O-51: монотонный union — снапшот-ПОДМНОЖЕСТВО не имеет права стирать базу ----
@@ -2385,8 +2433,10 @@ var api = {
   resolveFloor: resolveFloor,
   diagnoseFloorAbsence: diagnoseFloorAbsence,
   shouldSaveFloor: shouldSaveFloor,
+  floorContradictionVerdict: floorContradictionVerdict,
   selfHealFloorVerdict: selfHealFloorVerdict,
   writeSelfHealedFloor: writeSelfHealedFloor,
+  writeRepairedFloor: writeRepairedFloor,
   shouldFullRebuild: shouldFullRebuild,
   isSubsetIds: isSubsetIds,
   shouldDisjointReset: shouldDisjointReset,

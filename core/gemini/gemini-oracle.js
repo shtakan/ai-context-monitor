@@ -97,6 +97,26 @@
       var floorFc = null;
       try { floorFc = loadFloor(convIdFc); } catch (eFcL) { swallowSoft(eFcL, 'gemini:stableFloorConfirm-floor-read'); }
       if (!floorFc || !(floorFc.count > 0)) return;
+      // v1.16.6 (FLOOR-REPAIR): противоречивый пол (база выросла по count, но текст
+      // меньше половины пола) не доказывает полноту — иначе 66-ходовая усечённая база
+      // подтверждается тривиально. Пол будет заменён из ingest по тому же вердикту.
+      var __fcvFc = null;
+      var __fcvLen = (typeof lastBaseTextLen === 'undefined') ? 0 : lastBaseTextLen;
+      var __gilFc = (typeof window !== 'undefined') ? window.GeminiInterceptLogic : null;
+      try {
+        if (__gilFc && typeof __gilFc.floorContradictionVerdict === 'function') {
+          __fcvFc = __gilFc.floorContradictionVerdict(floorFc, {
+            baseCount: lastBaseCount,
+            baseLen: __fcvLen
+          });
+        }
+      } catch (eFcvFc) { __fcvFc = null; }
+      if (__fcvFc && __fcvFc.contradicted === true) {
+        debugLog('log', '[AI CM][completeness] oracle=incomplete reason=floor-contradicted(floor-confirm) convId=' + convIdFc +
+          ' msgs=' + lastBaseCount + ' floor=' + floorFc.count +
+          ' floorLen=' + floorFc.effectiveLen + ' baseLen=' + __fcvLen);
+        return;
+      }
       if (lastBaseCount < floorFc.count) return;
       // T1-fix#2 (v1.16.2): пол этого чата поднят АРХИВОМ (его count), поэтому «база не
       // ниже пола» доказывает ровно вклад архива, а не догруженную живую историю.
@@ -169,6 +189,27 @@
             var sf78 = null;
             try { sf78 = loadFloor(convId); } catch (eSf78) { swallowSoft(eSf78, 'gemini:stableCheck74-floor-read'); }
             var floorCount78 = (sf78 && sf78.count) || 0;
+            // v1.16.6 (FLOOR-REPAIR): противоречивый пол не участвует в доказательстве
+            // полноты. count=0 отключает cleanEnd78 (он требует floor>0) и below-floor —
+            // остаётся только физический top, который сам является доказательством.
+            var __fcv74 = null;
+            var __fcvBaseLen74 = (typeof lastBaseTextLen === 'undefined') ? 0 : lastBaseTextLen;
+            var __gil74 = (typeof window !== 'undefined') ? window.GeminiInterceptLogic : null;
+            try {
+              if (__gil74 && typeof __gil74.floorContradictionVerdict === 'function') {
+                __fcv74 = __gil74.floorContradictionVerdict(sf78, {
+                  baseCount: lastBaseCount,
+                  baseLen: __fcvBaseLen74
+                });
+              }
+            } catch (eFcv74) { __fcv74 = null; }
+            if (__fcv74 && __fcv74.contradicted === true) {
+              debugLog('log', '[AI CM][completeness] floor-contradicted(loader-stable-stop) convId=' + convId +
+                ' msgs=' + lastBaseCount + ' floor=' + floorCount78 +
+                ' floorLen=' + ((sf78 && sf78.effectiveLen) || 0) + ' baseLen=' + __fcvBaseLen74 +
+                ' (пол не участвует в подтверждении полноты)');
+              floorCount78 = 0;
+            }
             // v1.15 (BUG «холодное открытие без полной истории»): сеть ЧИСТО завершила
             // пагинацию (quietEndedClean: без ошибки-страницы и без живого курсора), но
             // скролл-лоадер не дошёл до done reason=top (маленький/схлопнутый скроллер,

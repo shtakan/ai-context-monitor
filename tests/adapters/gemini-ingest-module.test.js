@@ -174,9 +174,11 @@ describe('Phase 3 шаг 12: R-D пины кластера ingest (core/gemini/g
     // (529/593/652). Пересчитаны по факту: сама проводка форвардеров не менялась.
     // Сетевой снимок нового чата: алиас isBatchexecuteRpc добавил +2/+6/+7 строк
     // в rpc/sse/главный блок — якоря 531/599/659, handleOuter 577, emit 658.
-    expect(linesOf(CORE, 'ingest: aiCmIngestFwd,')).toEqual([531, 599, 659]);
-    expect(linesOf(CORE, 'handleOuter: aiCmHandleOuterFwd,')).toEqual([577]);
-    expect(linesOf(CORE, 'emitBaseSnapshot: aiCmEmitBaseSnapshotFwd,')).toEqual([658]);
+    // v1.16.6 (FLOOR-REPAIR): обёртка repairFloor (9 строк) в ядре — +9 ко всем
+    // трём блокам: 540/608/668, handleOuter 586, emit 667. Проводка не менялась.
+    expect(linesOf(CORE, 'ingest: aiCmIngestFwd,')).toEqual([540, 608, 668]);
+    expect(linesOf(CORE, 'handleOuter: aiCmHandleOuterFwd,')).toEqual([586]);
+    expect(linesOf(CORE, 'emitBaseSnapshot: aiCmEmitBaseSnapshotFwd,')).toEqual([667]);
 
     // алиасы ядра заполняются из модуля сразу после __bind — форвардер обязан быть
     // подставлен ДО того, как ранние блоки начнут звать ingest (иначе null-вызов)

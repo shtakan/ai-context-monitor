@@ -695,6 +695,35 @@
 
     // v29: диагностика полноты базы ДО применения пола
     var savedFloor = fid ? loadFloor(fid) : null;
+    // v1.16.6 (FLOOR-REPAIR): пол мог быть испорчен прошлой сборкой (count меньше,
+    // effectiveLen больше всей текущей базы). Такой пол нельзя ни применять, ни
+    // подтверждать им полноту: заменяем его текущей базой ДО resolveFloor/эмиссии.
+    // Условие — строгий рост count и текст меньше половины пола (floorContradictionVerdict).
+    if (fid && savedFloor && typeof window !== 'undefined' && window.GeminiInterceptLogic &&
+        typeof window.GeminiInterceptLogic.floorContradictionVerdict === 'function') {
+      var floorCv = null;
+      try {
+        floorCv = window.GeminiInterceptLogic.floorContradictionVerdict(savedFloor, {
+          baseCount: ids.length,
+          baseLen: text.length
+        });
+      } catch (eFcv) { floorCv = null; }
+      if (floorCv && floorCv.contradicted === true) {
+        var repairedFloor = null;
+        try {
+          if (typeof repairFloor === 'function') repairedFloor = repairFloor(fid, ids.length, text.length);
+        } catch (eRep) { repairedFloor = null; }
+        if (repairedFloor) {
+          debugLog('log', '[gemini-intercept] floor repaired (contradiction) convId=' + fid +
+            ' floorWas=' + savedFloor.count + '/' + savedFloor.effectiveLen +
+            ' floorNow=' + ids.length + '/' + text.length + ' reason=' + floorCv.reason);
+          savedFloor = repairedFloor;
+        } else {
+          debugLog('log', '[gemini-intercept] floor repair skipped (write failed) convId=' + fid +
+            ' reason=' + floorCv.reason);
+        }
+      }
+    }
     // v2.0 (Gemini files): пока очередь вложений не пуста, база не финализируется,
     // иначе экспорт зафиксирует ход без [FILE:]/[IMAGE:]-секций.
     var filesPending = 0;

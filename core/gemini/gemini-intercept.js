@@ -209,6 +209,15 @@
     return window.GeminiInterceptLogic.writeSelfHealedFloor(
       convId, parserVersion, count, effectiveLen, source, localStorage);
   }
+  // v1.16.6 (FLOOR-REPAIR): замена ПРОТИВОРЕЧИВОГО пола текущей базой. Вызывается
+  // только по вердикту floorContradictionVerdict из ingest/оракула. Отдельная обёртка,
+  // чтобы не смешивать с понижением self-heal и HWM saveFloor.
+  function repairFloor(convId, count, effectiveLen) {
+    if (typeof window === 'undefined' || !window.GeminiInterceptLogic) return null;
+    if (typeof window.GeminiInterceptLogic.writeRepairedFloor !== 'function') return null;
+    return window.GeminiInterceptLogic.writeRepairedFloor(
+      convId, parserVersion, count, effectiveLen, 'floor-contradiction-rebuild', localStorage);
+  }
 
   // ================= v17: отслеживание смены чата в SPA =================
   function getConvId() {
@@ -832,6 +841,7 @@
       sanitizeMessagesForEmit: sanitizeMessagesForEmit,
       loadFloor: loadFloor,
       saveFloor: saveFloor,
+      repairFloor: repairFloor,
       baseSize: baseSize,
       aiCmDiagHash6: aiCmDiagHash6,
       noteBaseCountChange: noteBaseCountChange,
