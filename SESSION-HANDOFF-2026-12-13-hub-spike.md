@@ -14,9 +14,11 @@ ChatGPT badge исправлены. Health check, refresh-bundle и тестер
 self-test, субъективное удобство ещё не проверено. По токенам Gemini
 принято решение A: hub остаётся на эвристике, API key не хранит. Usability-
 тест (один тестер) выиграл hub, но для ежедневного использования нужны
-панель настроек и автообновление. Drag-and-drop в desktop исправлен одной
-строкой и подтверждён на тестовой сборке DeepSeek. Следующее — решить, делать
-ли панель настроек и updater.**
+панель настроек и автообновление. **Панель настроек hub сделана 2026-12-14:**
+модель по сайтам, лимит, зоны badge, показ виджета, тариф Gemini; локальный
+`settings.json`, без API-ключей. Drag-and-drop в desktop исправлен одной
+строкой и подтверждён на тестовой сборке DeepSeek. Следующее — решение по
+updater; дистрибуция на паузе.**
 Этот файл — источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
@@ -26,7 +28,7 @@ self-test, субъективное удобство ещё не провере�
 | `ai-context-monitor-clean` | `main` | `2e724d6`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `09123eb` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `cf7f028` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -69,6 +71,11 @@ options      75 659 / 78 000
   - AMO-карточка: `docs/amo-listing.md`;
   - launch kit: `docs/launch-kit.md`;
   - черновик статьи для Хабра: `docs/habr-article.md`.
+- Hub settings panel (2026-12-14): отдельное окно `hubsettings`, четыре
+  селекта модели по сайтам, лимит (% от окна), зоны badge warning/critical
+  (дефолт 50/80), показ in-page виджета, тариф Gemini. Хранение —
+  `settings.json` в профиле hub; без API-ключей и секретов. См.
+  `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\SETTINGS-2026-12-14.md`.
 
 ## 3. Дистрибуция — пауза
 
@@ -93,13 +100,14 @@ options      75 659 / 78 000
 ## 4. Hub spike: четыре сайта и ленивые webviews (2026-12-13/14)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, HEAD `c5a4734` (child webviews — `c6f1097`, docs — `478a340`,
+Локальный git, HEAD `cf7f028` (child webviews — `c6f1097`, docs — `478a340`,
 Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 `3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes — `b5c5cfc`,
 low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`,
 self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
 `a024d67`, heuristic decision — `c5a4734`, ChatGPT full history —
-`0e43b62`, usability docs — `09123eb`). Не опубликован.
+`0e43b62`, usability docs — `09123eb`, settings panel — `e3e8c47`,
+settings docs — `cf7f028`). Не опубликован.
 
 ### Что сделано и проверено
 
@@ -230,6 +238,50 @@ self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
 - Приложение ~34 MB. Без Low закрытие неактивных вкладок освободило бы
   commit, но потеряло бы SPA-состояние; поэтому выбран Low.
 
+### Панель настроек (2026-12-14)
+
+Коммиты hub `e3e8c47` (feature) и `cf7f028` (docs), HEAD `cf7f028`.
+
+- Кнопка ⚙ в верхней панели открывает отдельное локальное окно `hubsettings`
+  (`ui/settings.html`, 640×860). Новый capability
+  `src-tauri/capabilities/hub-settings.json` разрешён только этому webview;
+  remote-страницы по-прежнему без Tauri IPC.
+- Поля: модель (четыре селекта, по сайту; `Auto` по умолчанию), context limit
+  (1–100 % от окна, пусто = Авто), зоны badge warning/critical (дефолт
+  50/80), показ in-page виджета, тариф Gemini (`auto/free/ai-plus/ai-pro/ultra`).
+- Список моделей — снимок `utils/model-config.ts`, генерируется
+  `tools/gen-models.mjs` в `ui/models.js` (61 запись; ChatGPT 18, Claude 18,
+  Gemini 9, DeepSeek 5 после дедупликации/исключений). После изменений
+  каталога — `npm run models`; дрейф ловит `npm run models:check`.
+- Хранение — `settings.json` в профиле hub (`%APPDATA%\AI-Context-Hub` или
+  `AI_CM_HUB_PROFILE_DIR`), атомарная запись, `version: 1`. Только model id,
+  проценты, bool и plan; никаких API-ключей, cookies или текста чатов.
+- Применение — при `PageLoad::Finished` и сразу после Save: в каждый origin
+  пишутся `ai_cm_*` в localStorage, затем hub-only
+  `__aiCmHubNotifyStorage(changes, 'sync'|'local')`. `showWidget`,
+  `selectedModel`, `customLimit`, `ai_cm_safe_pct_*`, `aiCmGeminiPlan` идут
+  как `sync`; `aiCmProactiveThresholds` — как `local`.
+  `aiCmProactiveThresholds = [warning, medium, critical]`, `medium` —
+  производная середина. Верхний badge получает `warnPct`/`criticalPct` в
+  `hub-state` и красится по тем же границам, что кольцо виджета.
+- **Проверено:** `cargo test --lib` — 6 passed; `cargo fmt --check`,
+  `cargo check`, `npm run check`, `npm run models:check` — OK. Smoke на
+  четырёх локальных origin (127.0.0.1:8781–8784, CDP 9333): форма 19/19/10/6
+  опций, Save сохранил разные модели по сайтам, limit 90, зоны 55/85, widget
+  off, plan ai-plus; все четыре origin получили свои ключи, `settings.json`
+  совпал, `hub_get_state` вернул 55/85; верхний badge на подставном
+  `hub-state`: 50 % → ok, 60 % → warn, 90 % → danger. На реальной Gemini-
+  странице (копия login-профиля, без чтения текста чата) live `showWidget`
+  off/on убирает и пересоздаёт виджет; `AiCmWidget.aiCmRingBounds()` →
+  `[55,85]`, `zoneColor(50/70/90)` → зелёный/жёлтый/красный. Скриншот
+  `docs/settings-panel.png` — только настройки.
+- **Ограничения:** модель per-site — hub-only (в расширении `selectedModel`
+  один глобальный); hub — источник истины для лимита и зон, ручная правка
+  порога в in-page виджете перезапишется при следующей загрузке/Save;
+  `medium` в hub ни на что не влияет (нет уведомлений/автоэкспорта); на
+  медленной странице первый badge может кратко использовать дефолты до
+  `Finished`/`sync`; автообновления по-прежнему нет.
+
 ### Ограничения
 
 - Claude CAPTCHA может повторяться; автоматизировать её нельзя.
@@ -237,7 +289,8 @@ self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
   widget, ChatGPT hidden-node/SPA-init и Gemini base-parity фиксов);
   синхронизировать при следующем релизе, не сейчас.
 - `eval_with_callback` и `add_child` — `unstable` API Tauri.
-- Нет MSI/updater/code signing, нет автотестов.
+- Нет MSI/updater/code signing. E2E-автотестов нет; есть 6 Rust
+  unit-тестов настроек (`cargo test --lib`).
 - `content.js` в hub собран из main-репозитория расширения и скопирован
   в `ai-context-monitor`; остальные файлы — из desktop bundle.
 - Локальная панель использует `core:event:default` (listen + emit); для
@@ -252,8 +305,7 @@ self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
 
 ### Следующие шаги
 
-1. Решить и, если да, сделать панель настроек hub: модель, лимит/порог,
-   показ виджета, тариф Gemini; без API-ключей.
+1. ~~Панель настроек hub~~ — сделана 2026-12-14 (см. выше).
 2. Автообновление — отдельное продуктовое решение: Tauri updater + подпись +
    канал релизов. Без команды владельца не начинать.
 3. Релиз/публикация — только по прямой команде.
@@ -325,9 +377,13 @@ drag and drop файлов/изображений в чат; в браузере
 - `docs/habr-article.md` — черновик статьи для Хабра.
 - `site/README.md` — лендинг и деплой.
 - `C:\Users\oleg\Desktop\~AI~\ai-context-hub` — desktop-hub spike:
-  `src-tauri/src/lib.rs` (child webviews + badge poller),
-  `src-tauri/capabilities/hub-bar.json` (только локальная панель),
-  `ui/index.html` (таб-бар), `tools/build-hub-bundle.mjs`.
+  `src-tauri/src/lib.rs` (child webviews, badge poller, settings store),
+  `src-tauri/capabilities/hub-bar.json` (bar),
+  `src-tauri/capabilities/hub-settings.json` (settings window),
+  `ui/index.html` (таб-бар), `ui/settings.html` (панель настроек),
+  `ui/models.js` (generated), `tools/build-hub-bundle.mjs`,
+  `tools/gen-models.mjs`, `docs/SETTINGS-2026-12-14.md`,
+  `docs/settings-panel.png`.
 - `C:\Users\oleg\Desktop\~AI~\ai-desktop-app`,
-  `C:\Users\oleg\Desktop\~AI~\google-ai-desktop-app` — релизные desktop-приложения
-  (следующая задача — drag and drop).
+  `C:\Users\oleg\Desktop\~AI~\google-ai-desktop-app` — релизные desktop-приложения;
+  drag-and-drop фикс в отдельных ветках, см. §5.
