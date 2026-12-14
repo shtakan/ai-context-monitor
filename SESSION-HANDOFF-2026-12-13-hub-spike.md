@@ -8,22 +8,24 @@ in-page виджет восстановлен (Trusted Types + ensure-loop), Cha
 игнорирует скрытые узлы прошлого чата. Память четырёх реальных чатов
 замерена; неактивные вкладки переведены на WebView2 **Low** memory target.
 Расхождение Gemini badge с браузером (4×) исправлено: битая или раздутая
-сетевая база заменяется DOM-адаптером. Health check, refresh-bundle и
-тестер-гайд готовы; собственный E2E четырёх сайтов — PASS. Набор 5–10
-пользователей заменён self-test, субъективное удобство ещё не проверено.
-Drag-and-drop в desktop исправлен одной строкой и подтверждён на тестовой
-сборке DeepSeek. Следующее — один человеческий тест удобства и решение
-судьбы релиза desktop.**
+сетевая база заменяется DOM-адаптером. Claude `isInitialized` и первый
+ChatGPT badge исправлены. Health check, refresh-bundle и тестер-гайд готовы;
+собственный E2E четырёх сайтов — PASS. Набор 5–10 пользователей заменён
+self-test, субъективное удобство ещё не проверено. Остаток по токенам
+Gemini — BYOK exact count против эвристики (осознанно). Drag-and-drop в
+desktop исправлен одной строкой и подтверждён на тестовой сборке DeepSeek.
+Следующее — один человеческий тест удобства и решение судьбы релиза
+desktop.**
 Этот файл — источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
 
 | Объект | Ветка | HEAD / тег | Версия |
 |---|---|---|---|
-| `ai-context-monitor-clean` | `main` | `bbd768a`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
+| `ai-context-monitor-clean` | `main` | `2e724d6`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `139e3ae` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `a024d67` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -45,7 +47,7 @@ coverage    не пересчитывался после widget/adapter/SPA/Gemi
 tsc         default / strict / strict-core / unused — 0
 eslint      0
 arch        8 / 255 / 0
-content     403 983 / 412 000
+content     404 255 / 412 000
 background   37 138 / 63 000
 options      75 659 / 78 000
 ```
@@ -90,11 +92,12 @@ options      75 659 / 78 000
 ## 4. Hub spike: четыре сайта и ленивые webviews (2026-12-13/14)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, HEAD `139e3ae` (child webviews — `c6f1097`, docs — `478a340`,
+Локальный git, HEAD `a024d67` (child webviews — `c6f1097`, docs — `478a340`,
 Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 `3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes — `b5c5cfc`,
 low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`,
-self-test + Gemini DOM parity — `139e3ae`). Не опубликован.
+self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
+`a024d67`). Не опубликован.
 
 ### Что сделано и проверено
 
@@ -155,9 +158,11 @@ self-test + Gemini DOM parity — `139e3ae`). Не опубликован.
 - **Self-test (2026-12-14):** `docs/SELF-TEST-2026-12-14.md`. Hub E2E:
   ChatGPT `0.9%`, Claude `0.0%`, Gemini `0.1%`, DeepSeek `0.4%`; пути после
   переключения совпадают, черновик ChatGPT пережил переход, reload — PASS.
-  Gemini в браузере — тоже `0.1%`. WARN: Claude `isInitialized=false` при
-  рабочих badge/токенах; первый захват ChatGPT даёт `—` до переключения;
-  сырые токены Gemini 98 vs 186 exact. Субъективное удобство ещё не
+  Gemini в браузере — тоже `0.1%`. **Исправлено после self-test:** Claude
+  поднимает `isInitialized=true` на первой сетевой базе; ChatGPT показывает
+  widget `0.9%` на 2-й секунде, без 10-секундного badge-hold. Остаток:
+  сырые токены Gemini 98 (эвристика) vs 186 (BYOK exact) — осознанно, exact
+  parity требует локального API key. Субъективное удобство ещё не
   проверено — нужен один человек.
 - **Диагностика:** `AI_CM_HUB_DIAG=1` пишет метаданные (path, widget,
   `lastPct`, `baseSeen`, `baseComplete`, `suppressed`, `stale`, `msgs`) в
@@ -228,8 +233,8 @@ self-test + Gemini DOM parity — `139e3ae`). Не опубликован.
 
 1. Один человеческий тест субъективного удобства по
    `docs/TESTER-GUIDE.md` (личное приглашение, не публичный пост).
-2. Починить WARN из self-test: Claude `isInitialized=false`, первый
-   ChatGPT-рендер `—`, расхождение сырых токенов Gemini.
+2. Решить по item 3: оставить эвристику Gemini или добавить локальный BYOK
+   exact count (нужен Gemini API key; секрет хранить только локально).
 3. Только после этого — MSI/updater/signing, если владелец решит делать
    продукт.
 
