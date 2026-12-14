@@ -63,7 +63,7 @@
   800 мс, reload проверен, remote-страницы без Tauri IPC. Память четырёх
   реальных чатов: **~1.71 GB** working set / **~1.27 GB** private без Low;
   с неактивными вкладками в **Low** — **~1.09 GB** / **~1.22 GB**. Low
-  снижает физическую память, но не commit. Коммит `a024d67` (+ drag-drop,
+  снижает физическую память, но не commit. Коммит `c5a4734` (+ drag-drop,
   Gemini widget lifecycle, ChatGPT hidden nodes, Low memory, ChatGPT SPA
   init, Gemini base parity, health/refresh scripts, tester guide, self-test,
   Claude init, ChatGPT first badge). Входы выполнены вручную (Claude после
@@ -73,9 +73,10 @@
   проверочном чате — `0.1%` и в hub, и в браузере (было `0.4%` из-за
   раздутой сетевой базы). Self-test `docs/SELF-TEST-2026-12-14.md`: все
   четыре сайта, переключение, черновик и reload — PASS; Claude init и первый
-  ChatGPT badge закрыты. Остаток: сырые токены Gemini 98 (эвристика) vs 186
-  (BYOK exact) — осознанно. Health: `npm run health` / `health:live`;
-  refresh: `npm run refresh:bundle`.
+  ChatGPT badge закрыты. По сырым токенам Gemini (98 эвристика vs 186 BYOK
+  exact) принято решение A: hub остаётся на эвристике и не хранит API key;
+  `health:live` показывает источник `heuristic`/`exact`. Health:
+  `npm run health` / `health:live`; refresh: `npm run refresh:bundle`.
   Extension gates: 353 suites / 5264 passed / 7 skipped;
   content 404 255 / 412 000 B; coverage не пересчитывался.
 - **Drag and drop (2026-12-14):** фикс `.disable_drag_drop_handler()`
