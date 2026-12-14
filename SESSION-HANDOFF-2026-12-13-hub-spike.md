@@ -7,21 +7,23 @@ webviews и четыре сайта (ChatGPT, Claude, Gemini, DeepSeek) с ле�
 in-page виджет восстановлен (Trusted Types + ensure-loop), ChatGPT adapter
 игнорирует скрытые узлы прошлого чата. Память четырёх реальных чатов
 замерена; неактивные вкладки переведены на WebView2 **Low** memory target.
-Расхождение Gemini badge с браузером (4×) исправлено: битая сетевая база без
-user-ходов заменяется DOM-адаптером. Health check, refresh-bundle и
-тестер-гайд готовы. Drag-and-drop в desktop исправлен одной строкой и
-подтверждён на тестовой сборке DeepSeek. Следующее — набрать 5–10 тестеров
-(действие владельца) и решить судьбу релиза desktop.**
+Расхождение Gemini badge с браузером (4×) исправлено: битая или раздутая
+сетевая база заменяется DOM-адаптером. Health check, refresh-bundle и
+тестер-гайд готовы; собственный E2E четырёх сайтов — PASS. Набор 5–10
+пользователей заменён self-test, субъективное удобство ещё не проверено.
+Drag-and-drop в desktop исправлен одной строкой и подтверждён на тестовой
+сборке DeepSeek. Следующее — один человеческий тест удобства и решение
+судьбы релиза desktop.**
 Этот файл — источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
 
 | Объект | Ветка | HEAD / тег | Версия |
 |---|---|---|---|
-| `ai-context-monitor-clean` | `main` | `f409b57`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
+| `ai-context-monitor-clean` | `main` | `bbd768a`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `edf0e55` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `139e3ae` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -43,7 +45,7 @@ coverage    не пересчитывался после widget/adapter/SPA/Gemi
 tsc         default / strict / strict-core / unused — 0
 eslint      0
 arch        8 / 255 / 0
-content     403 036 / 412 000
+content     403 983 / 412 000
 background   37 138 / 63 000
 options      75 659 / 78 000
 ```
@@ -88,11 +90,11 @@ options      75 659 / 78 000
 ## 4. Hub spike: четыре сайта и ленивые webviews (2026-12-13/14)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, HEAD `edf0e55` (child webviews — `c6f1097`, docs — `478a340`,
+Локальный git, HEAD `139e3ae` (child webviews — `c6f1097`, docs — `478a340`,
 Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 `3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes — `b5c5cfc`,
-low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`).
-Не опубликован.
+low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`,
+self-test + Gemini DOM parity — `139e3ae`). Не опубликован.
 
 ### Что сделано и проверено
 
@@ -136,11 +138,13 @@ low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`).
   вызывает `ICoreWebView2_19::SetMemoryUsageTargetLevel(Low)`; активная
   возвращается в `Normal`. SPA-состояние сохраняется. **Проверено:**
   пути и badge Claude/Gemini/DeepSeek после возврата не изменились.
-- **Gemini base parity (extension-level):** если сетевой снимок не содержит
-  ни одного user-хода, content подменяет его DOM-адаптером; повтор через
-  600/1800 мс ловит случай, когда DOM ещё не отрисован. **Проверено на одном
-  чате:** hub `0.1%` (98 токенов) и браузерное расширение `0.1%` (186 точных
-  токенов) вместо прежних `0.4%`. Коммит расширения `f409b57`.
+- **Gemini base parity (extension-level):** content подменяет сетевую базу
+  DOM-адаптером, если (а) в ней нет ни одного user-хода или (б) число
+  сообщений совпадает с DOM, а текста больше в 1.5×. Повторы 600/1800/4000/
+  8000 мс ловят поздний DOM; флаг `__aiCmGeminiDomPreferredConv` не даёт
+  поздним сетевым эмитам перезаписать DOM-базу. **Проверено:** hub `0.1%`
+  (98 токенов) и браузер `0.1%` (186 exact) вместо `0.4%`; после
+  переключения остаётся `0.1%`. Коммиты `f409b57`, `bbd768a`.
   Остаточное расхождение сырых токенов — эвристика против BYOK exact count.
 - **Health check / refresh:** `npm run health`, `npm run health:live`,
   `npm run refresh:bundle` (`--check`, `--source`). Live-режим читает только
@@ -148,6 +152,13 @@ low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`).
   Gemini PASS `0.1%`, bundle/hash/profile/binary PASS.
 - **Тестер-гайд:** `docs/TESTER-GUIDE.md` — сценарий, таблица, приватность,
   текст личного приглашения. Публиковать приглашение нельзя без команды.
+- **Self-test (2026-12-14):** `docs/SELF-TEST-2026-12-14.md`. Hub E2E:
+  ChatGPT `0.9%`, Claude `0.0%`, Gemini `0.1%`, DeepSeek `0.4%`; пути после
+  переключения совпадают, черновик ChatGPT пережил переход, reload — PASS.
+  Gemini в браузере — тоже `0.1%`. WARN: Claude `isInitialized=false` при
+  рабочих badge/токенах; первый захват ChatGPT даёт `—` до переключения;
+  сырые токены Gemini 98 vs 186 exact. Субъективное удобство ещё не
+  проверено — нужен один человек.
 - **Диагностика:** `AI_CM_HUB_DIAG=1` пишет метаданные (path, widget,
   `lastPct`, `baseSeen`, `baseComplete`, `suppressed`, `stale`, `msgs`) в
   `AI_CM_HUB_DIAG_FILE`; содержимое чатов не пишется.
@@ -215,9 +226,10 @@ low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`).
 
 ### Следующие шаги
 
-1. Набрать 5–10 тестеров по `docs/TESTER-GUIDE.md` (личные приглашения, не
-   публичные посты). Собрать таблицы и `health:live`.
-2. По фидбеку починить шероховатости и решить, нужен ли продукт.
+1. Один человеческий тест субъективного удобства по
+   `docs/TESTER-GUIDE.md` (личное приглашение, не публичный пост).
+2. Починить WARN из self-test: Claude `isInitialized=false`, первый
+   ChatGPT-рендер `—`, расхождение сырых токенов Gemini.
 3. Только после этого — MSI/updater/signing, если владелец решит делать
    продукт.
 
