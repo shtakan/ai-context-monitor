@@ -648,6 +648,82 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
     }
     return;
   }
+  // Gemini: сетевой снимок иногда приходит без ролей user (все ходы assistant).
+  // Это заведомо битая база — подменяем её DOM-адаптером до расчёта токенов,
+  // иначе бейдж считает только «ответы» и завышает процент в разы.
+  if (currentAdapter && currentAdapter.siteName === 'gemini') {
+    try {
+      var domBaseMsgs = currentAdapter.snapshotMessages();
+      var netBaseMsgs = Array.isArray(detail.messages) ? detail.messages : [];
+      var netHasUser = netBaseMsgs.some(function (m) {
+        return !!m && (m.role === 'user' || m.role === 'human');
+      });
+      var domHasUser = domBaseMsgs.some(function (m) {
+        return !!m && (m.role === 'user' || m.role === 'human');
+      });
+      if (netBaseMsgs.length > 0 && !netHasUser && domHasUser) {
+        var netMsgs = Array.isArray(detail.messages) ? detail.messages.length : 0;
+        var netChars = (typeof detail.text === 'string') ? detail.text.length : 0;
+        var domText = domBaseMsgs.map(function (m) { return m.content; }).join('\n\n');
+        detail.text = domText;
+        detail.count = domBaseMsgs.length;
+        detail.messages = domBaseMsgs.map(function (m) {
+          return { role: (m.role === 'user') ? 'user' : 'assistant', text: m.content };
+        });
+        detail.messageTexts = domBaseMsgs.map(function (m) { return m.content; });
+        detail.messageIds = [];
+        detail.effectiveLen = domText.length;
+        if (typeof aiCmDiagLine === 'function') {
+          aiCmDiagLine('gemini-base-dom-fallback', {
+            netMsgs: netMsgs, netChars: netChars,
+            domMsgs: domBaseMsgs.length, domChars: domText.length
+          });
+        }
+      }
+    } catch (eGeminiBase) {
+      swallowSoft(eGeminiBase, 'content:gemini-base-dom-fallback');
+    }
+  }
+  // Тот же случай, но DOM ещё не отрисован в момент эмита: повторяем проверку
+  // после первого кадра. Валидная сетевая база (с user-ходом) отменяет повторы.
+  if (currentAdapter && currentAdapter.siteName === 'gemini') {
+    var netBaseCheck = Array.isArray(detail.messages) ? detail.messages : [];
+    var netHasUserCheck = netBaseCheck.some(function (m) {
+      return !!m && (m.role === 'user' || m.role === 'human');
+    });
+    if (netBaseCheck.length > 0 && !netHasUserCheck) {
+      [600, 1800].forEach(function (delay) {
+        setTimeout(function () {
+          try {
+            if (!currentAdapter || currentAdapter.siteName !== 'gemini') return;
+            var currentMessages = Array.isArray(lastDetailMessages) ? lastDetailMessages : [];
+            var currentHasUser = currentMessages.some(function (m) {
+              return !!m && (m.role === 'user' || m.role === 'human');
+            });
+            if (currentHasUser) return;
+            var domMessages = currentAdapter.snapshotMessages();
+            var domHasUser = domMessages.some(function (m) {
+              return !!m && (m.role === 'user' || m.role === 'human');
+            });
+            if (!domHasUser) return;
+            var domText = domMessages.map(function (m) { return m.content; }).join('\n\n');
+            baseText = domText;
+            baseCount = domMessages.length;
+            lastBaseTexts = domMessages.map(function (m) { return m.content; });
+            lastBaseIds = [];
+            lastDetailMessages = domMessages.map(function (m) {
+              return { role: (m.role === 'user') ? 'user' : 'assistant', text: m.content };
+            });
+            baseSeen = (true);
+            baseComplete = true;
+            processAndSend();
+          } catch (eGeminiBaseRetry) {
+            swallowSoft(eGeminiBaseRetry, 'content:gemini-base-retry');
+          }
+        }, delay);
+      });
+    }
+  }
   // v98 (диагностика, ТОЛЬКО измерение): независимый замер DOM на том же эмите — сумма
   // innerText реплик + textContent скрытых MCP-панелей. Нужен, чтобы сравнить сетевой текст
   // с живым DOM в СИМВОЛАХ. P1: сбор работает ТОЛЬКО под aiCmDebug (38 мс FF / 242 мс Chrome).

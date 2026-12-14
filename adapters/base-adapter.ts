@@ -105,6 +105,14 @@ class BaseAdapter implements Adapter {
   }
 
   /**
+   * Снимок сообщений для проверок, которым нужны роли и текст без обхода
+   * adapter-gate (Gemini: валидация сетевой базы). По умолчанию — extractMessages().
+   */
+  snapshotMessages(): Message[] {
+    return this.extractMessages();
+  }
+
+  /**
    * Собирает полный текст диалога для оценки токенов.
    */
   getFullDialogText(): string {

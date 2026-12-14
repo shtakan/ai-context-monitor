@@ -45,6 +45,12 @@ export interface Adapter {
   extractMessages(): ExtractedMessage[];
 
   /**
+   * Снимок сообщений для валидации сетевой базы (Gemini).
+   * Optional: адаптеры без отдельного снимка не обязаны его реализовывать.
+   */
+  snapshotMessages?(): ExtractedMessage[];
+
+  /**
    * Число сообщений в диалоге для путей, которым НЕ нужен текст.
    * База — extractMessages().length (полный обход). Наследники с дешёвым счётчиком
    * переопределяют (Qwen: countMessageNodes()); такое число — приближение СВЕРХУ:
