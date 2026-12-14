@@ -673,6 +673,45 @@ window.addEventListener(AI_CM_EVENTS.fullHistory, function (/** @type {CustomEve
       }
     }
   }
+  // Gemini: не даём маленькому сетевому снимку перезаписать уже собранную
+  // крупную базу того же чата (loader/DOM). Иначе после SPA-входа бейдж
+  // падает с 15% до 3%, хотя текст чата не уменьшился. Больший снимок
+  // принимается как обычно: полная история должна выигрывать.
+  if (currentAdapter && currentAdapter.siteName === 'gemini') {
+    try {
+      var shrinkMsgs = Array.isArray(detail.messages) ? detail.messages : [];
+      var shrinkIncomingLen = (typeof detail.text === 'string') ? detail.text.length : 0;
+      if (!shrinkIncomingLen) {
+        shrinkIncomingLen = shrinkMsgs.reduce(function (n, m) {
+          return n + String((m && m.text) || (m && m.content) || '').length;
+        }, 0);
+      }
+      var shrinkCurrentLen = (typeof baseText === 'string') ? baseText.length : 0;
+      var shrinkIncomingHasUser = shrinkMsgs.some(function (m) {
+        return !!m && (m.role === 'user' || m.role === 'human');
+      });
+      var shrinkCurrentConv = (typeof getCurrentConvId === 'function')
+        ? (getCurrentConvId() || '') : '';
+      var shrinkIncomingConv = String(detail.convId || shrinkCurrentConv || '');
+      var shrinkLastConv = (typeof lastEmitConvId !== 'undefined' && lastEmitConvId)
+        ? String(lastEmitConvId)
+        : ((typeof lastSnapConvId !== 'undefined' && lastSnapConvId) ? String(lastSnapConvId) : '');
+      var shrinkSameConv = !shrinkLastConv || shrinkLastConv === shrinkIncomingConv;
+      if (shrinkSameConv && shrinkIncomingHasUser &&
+          shrinkIncomingLen > 0 && shrinkCurrentLen > 0 &&
+          shrinkCurrentLen > shrinkIncomingLen * 1.5) {
+        if (typeof aiCmDiagLine === 'function') {
+          aiCmDiagLine('gemini-base-shrink-ignored', {
+            netMsgs: shrinkMsgs.length, netChars: shrinkIncomingLen,
+            curChars: shrinkCurrentLen
+          });
+        }
+        return;
+      }
+    } catch (eShrink) {
+      swallowSoft(eShrink, 'content:gemini-base-shrink');
+    }
+  }
   // Gemini: сетевой снимок иногда приходит без ролей user (все ходы assistant).
   // Это заведомо битая база — подменяем её DOM-адаптером до расчёта токенов,
   // иначе бейдж считает только «ответы» и завышает процент в разы.
