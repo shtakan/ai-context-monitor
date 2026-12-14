@@ -86,12 +86,17 @@
   `docs/VERIFY-SETTINGS-2026-12-14.md`. Gemini floor repair (`64037ff`):
   противоречивый пол (меньше ходов при вдвое большем тексте) заменяется базой,
   оракул по нему полноту не подтверждает; ADR
-  `docs/decisions/2026-12-14-gemini-floor-repair.md`. Живой длинный чат всё
-  ещё даёт `5.0%` против веб-38.8%: база раздута (≈7.2K символов/ход) и
-  откатывается после `vf5`; следующий шаг — плотность/дубли, не stall-guard.
+  `docs/decisions/2026-12-14-gemini-floor-repair.md`. Корень 5.0% найден и
+  исправлен (`7796417`): в single-world hub `content.js` затирал полный
+  MAIN-парсер, база была assistant-only; `pickGeminiParserApi` сохраняет
+  полный API. Живой длинный чат теперь `29.9%` (120 / 122 908, 60 user +
+  60 assistant), пол `120 / 123 068`, reload `data-complete`, откат после
+  `vf5` не воспроизводится; ADR
+  `docs/decisions/2026-12-14-gemini-hub-parser-preserve.md`. Остаток
+  29.9% против веб-38.8% — текст/токенизация/exact.
   Health: `npm run health` / `health:live`; refresh: `npm run refresh:bundle`.
-  Extension gates: 354 suites / 5280 passed / 7 skipped;
-  content 404 255 / 412 000 B; coverage не пересчитывался.
+  Extension gates: 355 suites / 5287 passed / 7 skipped;
+  content 405 048 / 412 000 B; coverage не пересчитывался.
 - **Drag and drop (2026-12-14):** фикс `.disable_drag_drop_handler()`
   подтверждён на тестовой release-сборке DeepSeek-Monitor — файл
   прикрепился в чат. Ветки `exp/drag-drop-disable-handler`:

@@ -22,20 +22,22 @@ partial base**: первый SPA-вход давал 3.2 % вместо веб-3
 гарантированы. Drag-and-drop в desktop исправлен одной строкой и подтверждён
 на тестовой сборке DeepSeek. Панель настроек перепроверена 2026-12-14 на
 четырёх stub-origin без логинов (сохранение/рестарт, live-обновление, зоны
-badge, виджет) — PASS. Floor-repair для Gemini сделан (`64037ff`), но живой
-прогон длинного чата показал другой блокер: раздутая база и откат после
-`vf5`/restore — **5.0 %** против веб-38.8 %. Следующее — валидация
-плотности/дублей базы и отката, затем updater; дистрибуция на паузе.**
+badge, виджет) — PASS. Floor-repair (`64037ff`) и parser-preserve (`7796417`)
+для Gemini сделаны: корень 5.0 % был в затёртом MAIN-парсере (assistant-only
+база `60 / 431 586`). После фикса длинный чат: **120 / 122 908**, 60 user +
+60 assistant, **29.9 %** против веб-38.8 %, пол `120 / 123 068`, reload —
+`data-complete`. Остаток — текст/токенизация/exact; затем updater;
+дистрибуция на паузе.**
 Этот файл — источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
 
 | Объект | Ветка | HEAD / тег | Версия |
 |---|---|---|---|
-| `ai-context-monitor-clean` | `main` | `64037ff` (floor repair) + docs-коммит этой сессии, tag `v2.5.1` → `0312d7e` | **2.5.1** |
+| `ai-context-monitor-clean` | `main` | `7796417` (parser preserve) + docs-коммит этой сессии, tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `5e72fd6` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `d776b68` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -52,7 +54,7 @@ badge, виджет) — PASS. Floor-repair для Gemini сделан (`64037ff
 Гейты расширения:
 
 ```text
-Jest        354 suites / 5280 passed / 7 skipped
+Jest        355 suites / 5287 passed / 7 skipped
 coverage    не пересчитывался после widget/adapter/SPA/Gemini-фиксов
 tsc         default / strict / strict-core / unused — 0
 eslint      0
@@ -94,10 +96,17 @@ options      75 659 / 78 000
 - Gemini floor repair (2026-12-14): `floorContradictionVerdict` +
   `writeRepairedFloor` заменяют пол, который описывает меньше ходов при
   вдвое большем тексте, чем база; оракул не подтверждает полноту по такому
-  полу. ADR: `docs/decisions/2026-12-14-gemini-floor-repair.md`. Живой прогон
-  длинного чата показал другой блокер: база `60 / 431 586` (≈7.2K символов
-  на ход), затем откат до `20 / 13 424` с `baseComplete=true` — **5.0 %**
-  против веб-38.8 %. Вердикт не сработал (count базы равен count пола).
+  полу. ADR: `docs/decisions/2026-12-14-gemini-floor-repair.md`. На живом
+  чате пол `60 / 431 586` был репарирован до `80 / 81 731`, затем `120 /
+  123 068`.
+- Gemini parser preserve (2026-12-14): корень 5.0 % — `content.js` в
+  single-world hub затирал полный `GeminiBatchexecuteParser` двухполевой
+  заглушкой, ingest падал в `collectContent` и строил assistant-only базу
+  `60 / 431 586`. `pickGeminiParserApi` сохраняет MAIN-парсер, stub остаётся
+  только для ISOLATED-мира расширения. ADR:
+  `docs/decisions/2026-12-14-gemini-hub-parser-preserve.md`. После фикса
+  длинный чат: **120 / 122 908**, 60 user + 60 assistant, **29.9 %**,
+  reload `data-complete`, откат после `vf5` не воспроизводится.
 
 ## 3. Дистрибуция — пауза
 
@@ -393,10 +402,23 @@ HEAD `c055896`.
   до `60 / 431 586`, `early-stop reason=clean-end-unscrollable`,
   `oracle=clean-end-stable`, затем состояние упало до `20 / 13 424` с
   `baseComplete=true` — **5.0 %** против веб-38.8 %. Вердикт не сработал:
-  count базы равен count пола. Блокер этого чата — раздутая база (≈7.2K
-  символов на ход против ≈1.4K в вебе) и откат после `vf5`/restore, а не
-  противоречие count. Следующий шаг — валидация плотности/дублей базы и
-  расследование отката после `vf5`; stall-guard не ослаблять.
+  count базы равен count пола.
+- **Parser preserve (2026-12-14, main `7796417`, hub `d776b68`):** корень
+  найден — `content.js` в single-world hub затирал полный
+  `GeminiBatchexecuteParser` двухполевой заглушкой; `splitTurnMessages`
+  исчезал, ingest уходил в `collectContent` и строил assistant-only базу
+  (60 assistant / 431 586, 0 user). Content подменял её DOM-базой 20 ходов,
+  но `baseComplete=true` от сети оставался — отсюда 5.0 % и откат после
+  `vf5`. `utils/gemini-parser-api.ts::pickGeminiParserApi` сохраняет полный
+  MAIN-парсер; stub создаётся только в ISOLATED-мире расширения. ADR
+  `docs/decisions/2026-12-14-gemini-hub-parser-preserve.md`; 7 новых тестов,
+  Jest 355 / 5 287 / 7 skipped, `content.js` 405 048 / 412 000 B.
+- **Живой прогон после parser preserve:** база **120 / 122 908**, роли
+  **60 user + 60 assistant**, badge **29.9 %** (панель `29.9%`/`ok`), пол
+  репарирован `60 / 431 586` → `80 / 81 731` → `120 / 123 068`. Reload —
+  `done reason=data-complete`, `pendingCursor=0`, те же 120/123K; откат
+  после `vf5` не воспроизводится. Остаток 29.9 % против веб-38.8 %: текст
+  123K против 142K и разная плотность токенов, exact/BYOK не проверен.
 
 ### Ограничения
 
@@ -407,8 +429,10 @@ HEAD `c055896`.
 - `eval_with_callback` и `add_child` — `unstable` API Tauri.
 - Нет MSI/updater/code signing. E2E-автотестов нет; есть 6 Rust
   unit-тестов настроек (`cargo test --lib`).
-- `content.js` в hub собран из main-репозитория расширения и скопирован
-  в `ai-context-monitor`; остальные файлы — из desktop bundle.
+- `content.js` и Gemini runtime (`utils/gemini-*`, `core/gemini/*`) в hub
+  собраны из main-репозитория; остальные файлы — из desktop bundle.
+- Hub инжектит все модули в один MAIN-мир, расширение разделяет MAIN/ISOLATED;
+  parser-preserve — следствие этого различия, в расширении поведение прежнее.
 - Локальная панель использует `core:event:default` (listen + emit); для
   продукта сузить до listen.
 - Low memory — Windows-only WebView2 API; на других платформах helper
@@ -423,13 +447,11 @@ HEAD `c055896`.
 
 1. ~~Панель настроек hub~~ — сделана 2026-12-14 и перепроверена
    (`c055896`, см. выше); блокеров нет.
-2. Gemini full history: floor repair сделан (`64037ff` / `5e72fd6`), но живой
-   чат `198…` показал другой блокер — раздутая база `60 / 431 586`,
-   `clean-end` подтверждение, затем откат до `20 / 13 424` с
-   `baseComplete=true` (**5.0 %** против веб-38.8 %). Нужна валидация
-   плотности/дублей базы и расследование отката после `vf5`/restore;
-   `base-complete-stall`/stall-guard не ослаблять. После этого — usability
-   3–8.
+2. Gemini full history: после parser preserve живой чат даёт **29.9 %**
+   (120 / 122 908, 60 user + 60 assistant), пол репарирован, reload
+   `data-complete`, откат после `vf5` не воспроизводится. Остаток — 29.9 %
+   против веб-38.8 %: текст 123K против 142K и плотность токенов; проверить
+   exact/BYOK в браузере (вкл/выкл). Затем usability 3–8.
 3. Автообновление — отдельное продуктовое решение: Tauri updater + подпись +
    канал релизов. Без команды владельца не начинать.
 4. Релиз/публикация — только по прямой команде.
@@ -500,6 +522,8 @@ drag and drop файлов/изображений в чат; в браузере
 - `docs/amo-listing.md` — AMO-карточка.
 - `docs/habr-article.md` — черновик статьи для Хабра.
 - `docs/decisions/2026-12-14-gemini-floor-repair.md` — floor-repair ADR.
+- `docs/decisions/2026-12-14-gemini-hub-parser-preserve.md` — parser-preserve
+  ADR (single-world hub).
 - `site/README.md` — лендинг и деплой.
 - `C:\Users\oleg\Desktop\~AI~\ai-context-hub` — desktop-hub spike:
   `src-tauri/src/lib.rs` (child webviews, badge poller, settings store),
