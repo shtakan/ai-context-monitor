@@ -30,18 +30,23 @@ badge, виджет) — PASS. Floor-repair (`64037ff`) и parser-preserve (`779
 `198…` — **29.9 % / 38 295** против hub 29.9 % / 38 254 (+41 токен); оба
 стабильны. Tape-инвалидация при `reachedStart` + restored-only ходах
 сработала, лента 198 пересобрана из сети. Badge float исправлен: разморозка
-лоадера пересчитывает по текущей базе. Следующее — usability 3–8 и updater;
-дистрибуция на паузе.**
+лоадера пересчитывает по текущей базе. **Usability 3–8 панели настроек
+пройдена на реальном Gemini 2026-12-14 (hub `c1ebbfe`, `d22e9af`):** лимит
+90/Auto, зоны 55/85 на badge и кольце, live-смена зон, виджет off/on, тариф
+Gemini, модель, reload/рестарт, ключи на реальных ChatGPT/Claude/DeepSeek,
+секретов нет; функциональных дефектов настроек нет, исправлены подсказки
+формы и окно 640×860 (`scrollHeight` 922 → 860). Следующее — этап B
+(автообновление hub); дистрибуция на паузе.**
 Этот файл — источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
 
 | Объект | Ветка | HEAD / тег | Версия |
 |---|---|---|---|
-| `ai-context-monitor-clean` | `main` | `7a93d7f` (tape invalidation) + docs, tag `v2.5.1` → `0312d7e` | **2.5.1** |
+| `ai-context-monitor-clean` | `main` | `87da5bf` + docs (handoff), tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `7ac13d0` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `d22e9af` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -85,12 +90,18 @@ options      75 659 / 78 000
   - launch kit: `docs/launch-kit.md`;
   - черновик статьи для Хабра: `docs/habr-article.md`.
 - Hub settings panel (2026-12-14): отдельное окно `hubsettings`, четыре
-  селекта модели по сайтам, лимит (% от окна), зоны badge warning/critical
+  селекта модели по сайтам, лимит (% от автоматического предела), зоны badge warning/critical
   (дефолт 50/80), показ in-page виджета, тариф Gemini. Хранение —
   `settings.json` в профиле hub; без API-ключей и секретов. Повторно
-  проверена 2026-12-14 на четырёх stub-origin (без логинов) — PASS. См.
+  проверена 2026-12-14 на четырёх stub-origin (без логинов) — PASS. Затем
+  usability 3–8 пройдена на реальном Gemini-чате 2026-12-14 (hub `c1ebbfe`,
+  `d22e9af`): лимит 90/Auto, зоны 55/85, live-смена зон, виджет off/on,
+  тариф Gemini (free/ai-plus/ai-pro/ultra/auto), модель, reload/рестарт,
+  ключи на реальных ChatGPT/Claude/DeepSeek, секретов нет; исправлены
+  подсказки формы и окно 640×860 (`scrollHeight` 922 → 860). См.
   `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\SETTINGS-2026-12-14.md`,
-  `docs/VERIFY-SETTINGS-2026-12-14.md`.
+  `docs/VERIFY-SETTINGS-2026-12-14.md`,
+  `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\USABILITY-SETTINGS-2026-12-14.md`.
 - Gemini partial base (2026-12-14): first SPA entry showed 3.2 % on a long
   chat. Hub-only loader flag forces the visible-scroll fallback; the top bar
   marks a tiny base `…` and a partial base `~12–15.7 %`; the extension
@@ -149,7 +160,8 @@ self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
 `0e43b62`, usability docs — `09123eb`, settings panel — `e3e8c47`,
 settings docs — `cf7f028`, Gemini partial fix — `47262e7`, Gemini docs —
 `89f8c38`, partial usability — `2dd5d3e`, Gemini timebox — `5527b7e`,
-settings verify — `c055896`).
+settings verify — `c055896`, settings UX fix — `c1ebbfe`, usability 3–8
+docs — `d22e9af`).
 Не опубликован.
 
 ### Что сделано и проверено
@@ -283,8 +295,9 @@ settings verify — `c055896`).
 
 ### Панель настроек (2026-12-14)
 
-Коммиты hub `e3e8c47` (feature), `cf7f028` (docs) и `c055896` (verify),
-HEAD `c055896`.
+Коммиты hub `e3e8c47` (feature), `cf7f028` (docs), `c055896` (verify),
+`c1ebbfe` (UX-подсказки + вписывание окна 640×860) и `d22e9af` (usability
+3–8 docs), HEAD `d22e9af`.
 
 - Кнопка ⚙ в верхней панели открывает отдельное локальное окно `hubsettings`
   (`ui/settings.html`, 640×860). Новый capability
@@ -333,6 +346,34 @@ HEAD `c055896`.
   app-команду. `cargo test --lib` — 6 passed; `npm run check`,
   `npm run models:check` — OK. См.
   `docs/VERIFY-SETTINGS-2026-12-14.md`.
+- **Usability 3–8 на реальном Gemini (2026-12-14, `c1ebbfe`/`d22e9af`):**
+  debug-hub на копии login-профиля, чат `e292…` (37.9 %, 48 532 токена,
+  лимит 128 000, окно 1 048 576), только метаданные, без текста чатов и
+  скриншотов аккаунта. Проверено: лимит 90 → 42.1 % (115 200) и Auto → 37.9 %
+  live; зоны 55/85 и свип лимитом 70/69/60/45/44/40 → 54.2 ok / 55.0 warn /
+  63.2 warn / 84.3 warn / 86.2 danger / 94.8 danger, цвета badge и кольца
+  совпадают; live-смена warning 56→55 при 55.0 % перекрашивает кольцо и
+  badge; `showWidget=false` убирает виджет, верхняя панель держит 55 % warn,
+  `true` пересоздаёт виджет с границами [55,85]; тариф Gemini: free 32 768 →
+  148.1 % danger, ai-plus 128 000 → 37.9 %, ai-pro/ultra 1 048 576 → 4.6 %,
+  auto → 37.9 % с `plan-unknown`/`account-limit-unknown`; free + лимит 90 →
+  displayLimit 29 491, 164.6 %; модель `gemini-3.6-flash` → tooltip
+  «Gemini 3.6 Flash», badge не меняется (тот же предел); `settings.json` —
+  7 полей без секретов; рестарт hub → форма и Gemini показывают 69/55/85/off/
+  ai-plus/gemini-3.6-flash, 55 % warn, лимит 88 320, виджет скрыт; reload с
+  затёртыми `localStorage`-ключами восстанавливает их из `settings.json`;
+  `settings.json`/localStorage без API-ключей и секретов; remote-страница
+  Gemini не может вызвать `hub_get_settings`/`hub_get_state`; реальные
+  ChatGPT (`/`), Claude (`/new`), DeepSeek (`/`) загрузились, получили свои
+  model id и `safe_pct_<site>`, после `Defaults`+Save обновились live;
+  `Close`/повторное ⚙/`Defaults`/валидация 101, 85/55, 55/56, пустой warn —
+  OK. Исправлено: подсказки (модель может не менять badge при равном лимите;
+  лимит — % от автоматического предела, а не окна модели; зоны красят и
+  верхний badge; тариф — реальные пределы), окно 640×860 без прокрутки
+  (`scrollHeight` 922 → 860), скриншот `docs/settings-panel.png` обновлён.
+  Ограничение: на ChatGPT/Claude/DeepSeek проверены загрузка, доставка
+  ключей и live-обновление на новых чатах; живые диалоги там не открывались.
+  Подробности: `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\USABILITY-SETTINGS-2026-12-14.md`.
 - **Шум генератора:** `npm run check` пишет bundle с LF, в репозитории файл
   хранится с CRLF — `git diff` пуст, но `git status` показывает файл
   изменённым; перед коммитом `git checkout -- ai-context-monitor/pake-bundle.hub.js`.
@@ -483,7 +524,9 @@ HEAD `c055896`.
 3. ~~Badge float в расширении~~ — исправлен 2026-12-14: `badge-unfreeze`
    пересчитывает по текущей базе, а не рисует замороженный снимок;
    `e292…` стабильно 37.9 % / 48 466. См. `docs/BADGE-FLOAT-2026-12-14.md`.
-   Следующее — usability 3–8 (лимит, пороги, виджет, тариф, персистентность).
+   ~~Usability 3–8~~ — пройдена 2026-12-14 на реальном Gemini
+   (`c1ebbfe`/`d22e9af`); см.
+   `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\USABILITY-SETTINGS-2026-12-14.md`.
 4. Автообновление — **команда владельца получена 2026-12-14**: реализовать
    Tauri updater + подпись + канал релизов; см. §8. Публикация релизов —
    по-прежнему только по прямой команде.
@@ -573,18 +616,22 @@ drag and drop файлов/изображений в чат; в браузере
   `C:\Users\oleg\Desktop\~AI~\google-ai-desktop-app` — релизные desktop-приложения;
   drag-and-drop фикс в отдельных ветках, см. §5.
 
-## 8. Следующая фаза: usability 3–8 и автообновление (2026-12-14)
+## 8. Следующая фаза: usability 3–8 (выполнено) и автообновление (2026-12-14)
 
 Команда владельца: реализовать обе задачи. Дистрибуция/публикация релизов
 по-прежнему только по прямой команде; секреты (ключи подписи updater) не
 коммитить.
 
-### A. Usability 3–8 панели настроек hub
+### A. Usability 3–8 панели настроек hub — ВЫПОЛНЕНО (2026-12-14)
 
-Панель реализована (`e3e8c47`), stub-origin проверка — PASS, реальный
-Gemini-чат теперь стабилен (e292 37.9 %, 198 29.9 %, hub совпадает).
-Осталось пройти/автоматизировать шаги 3–8 из
-`docs/USABILITY-SETTINGS-2026-12-14.md` и исправить найденное:
+Статус: шаги 3–8 пройдены на реальном Gemini-чате (копия login-профиля,
+только метаданные), функциональных дефектов настроек нет; исправлены
+подсказки формы и вписывание окна 640×860. Коммиты hub `c1ebbfe`
+(UI-фикс + скриншот) и `d22e9af` (docs/README). Отчёт:
+`C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\USABILITY-SETTINGS-2026-12-14.md`.
+Гейты hub: `npm run check`, `models:check`, `health`, `cargo test --lib`
+(6 passed), `cargo fmt --check`. Временный профиль удалён; расширение main
+не менялось. Ниже — исходный чек-лист этапа A:
 
 1. лимит (90 % / Авто) на реальном Gemini;
 2. зоны badge 55/85 — цвет верхнего badge и кольца;
