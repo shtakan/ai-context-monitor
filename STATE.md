@@ -92,8 +92,10 @@
   полный API. Живой длинный чат теперь `29.9%` (120 / 122 908, 60 user +
   60 assistant), пол `120 / 123 068`, reload `data-complete`, откат после
   `vf5` не воспроизводится; ADR
-  `docs/decisions/2026-12-14-gemini-hub-parser-preserve.md`. Остаток
-  29.9% против веб-38.8% — текст/токенизация/exact.
+  `docs/decisions/2026-12-14-gemini-hub-parser-preserve.md`. Браузерное
+  расширение на той же ветви: `29.9%` / 38 280 токенов, модель 3.6 Flash,
+  предел Авто 128K, источник live (сеть/DOM) — hub совпадает. Прежние 38.8%
+  были другое состояние/ветвь; exact/BYOK не используется.
   Health: `npm run health` / `health:live`; refresh: `npm run refresh:bundle`.
   Extension gates: 355 suites / 5287 passed / 7 skipped;
   content 405 048 / 412 000 B; coverage не пересчитывался.

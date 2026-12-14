@@ -17,17 +17,18 @@ self-test, субъективное удобство ещё не провере�
 панель настроек и автообновление. **Панель настроек hub сделана 2026-12-14:**
 модель по сайтам, лимит, зоны badge, показ виджета, тариф Gemini; локальный
 `settings.json`, без API-ключей. На проверке настроек найден **Gemini
-partial base**: первый SPA-вход давал 3.2 % вместо веб-38.8 %; теперь база
-догружается (12–15.7 %, маркер `~`), но полные 101 сообщение / 31.6 % не
-гарантированы. Drag-and-drop в desktop исправлен одной строкой и подтверждён
+partial base**: первый SPA-вход давал 3.2 %; после floor-repair/parser-preserve
+база 120 / 122 908 (29.9 %), исторические 101 сообщение / 31.6 % больше не
+предел. Drag-and-drop в desktop исправлен одной строкой и подтверждён
 на тестовой сборке DeepSeek. Панель настроек перепроверена 2026-12-14 на
 четырёх stub-origin без логинов (сохранение/рестарт, live-обновление, зоны
 badge, виджет) — PASS. Floor-repair (`64037ff`) и parser-preserve (`7796417`)
 для Gemini сделаны: корень 5.0 % был в затёртом MAIN-парсере (assistant-only
 база `60 / 431 586`). После фикса длинный чат: **120 / 122 908**, 60 user +
-60 assistant, **29.9 %** против веб-38.8 %, пол `120 / 123 068`, reload —
-`data-complete`. Остаток — текст/токенизация/exact; затем updater;
-дистрибуция на паузе.**
+60 assistant, **29.9 %**, пол `120 / 123 068`, reload — `data-complete`.
+Браузерное расширение на том же чате показывает те же **29.9 % / 38 280
+токенов**; 38.8 % было другое состояние/ветвь, exact/BYOK не используется.
+Следующее — usability 3–8 и updater; дистрибуция на паузе.**
 Этот файл — источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
@@ -87,11 +88,12 @@ options      75 659 / 78 000
   проверена 2026-12-14 на четырёх stub-origin (без логинов) — PASS. См.
   `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\SETTINGS-2026-12-14.md`,
   `docs/VERIFY-SETTINGS-2026-12-14.md`.
-- Gemini partial base (2026-12-14): first SPA entry showed 3.2 % vs web
-  38.8 % on a long chat. Hub-only loader flag forces the visible-scroll
-  fallback; the top bar marks a tiny base `…` and a partial base `~12–15.7 %`;
-  the extension ignores a shrunken network snapshot for the same chat. Full
-  101 messages / 31.6 % is not guaranteed on first entry. See
+- Gemini partial base (2026-12-14): first SPA entry showed 3.2 % on a long
+  chat. Hub-only loader flag forces the visible-scroll fallback; the top bar
+  marks a tiny base `…` and a partial base `~12–15.7 %`; the extension
+  ignores a shrunken network snapshot for the same chat. The 3.2 % root
+  cause was the clobbered MAIN parser (see parser preserve below); after the
+  fix the same chat is `120 / 122 908 / 29.9 %`, browser parity. See
   `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\GEMINI-PARTIAL-BASE-2026-12-14.md`.
 - Gemini floor repair (2026-12-14): `floorContradictionVerdict` +
   `writeRepairedFloor` заменяют пол, который описывает меньше ходов при
@@ -106,7 +108,11 @@ options      75 659 / 78 000
   только для ISOLATED-мира расширения. ADR:
   `docs/decisions/2026-12-14-gemini-hub-parser-preserve.md`. После фикса
   длинный чат: **120 / 122 908**, 60 user + 60 assistant, **29.9 %**,
-  reload `data-complete`, откат после `vf5` не воспроизводится.
+  reload `data-complete`, откат после `vf5` не воспроизводится. Браузерное
+  расширение на том же чате: **29.9 % / 38 280 токенов**, модель
+  `3.6 Flash`, предел `Авто 128K`, окно `1 048 576`, источник
+  `live (сеть/DOM)`, вложения ≈ 2 580; паритет, 38.8 % было другое
+  состояние/ветвь, exact/BYOK не используется.
 
 ## 3. Дистрибуция — пауза
 
@@ -417,8 +423,14 @@ HEAD `c055896`.
   **60 user + 60 assistant**, badge **29.9 %** (панель `29.9%`/`ok`), пол
   репарирован `60 / 431 586` → `80 / 81 731` → `120 / 123 068`. Reload —
   `done reason=data-complete`, `pendingCursor=0`, те же 120/123K; откат
-  после `vf5` не воспроизводится. Остаток 29.9 % против веб-38.8 %: текст
-  123K против 142K и разная плотность токенов, exact/BYOK не проверен.
+  после `vf5` не воспроизводится.
+- **Паритет с браузером (2026-12-14):** расширение в Chrome на том же чате
+  показывает **29.9 % / 38 280 токенов**, модель `Gemini 3.6 Flash`, предел
+  `Авто = 128 000`, окно `1 048 576`, источник `live (сеть/DOM)`, вложения
+  ≈ 2 580 (5 картинок). Hub — те же 29.9 % (38 280 / 128 000). Прежние
+  38.8 % / 48 499 — другое состояние: чат открыт как **ветвь**
+  (120 / 122 908 вместо 142 440), не exact/BYOK. Ключ не используется,
+  источник эвристический.
 
 ### Ограничения
 
@@ -447,11 +459,11 @@ HEAD `c055896`.
 
 1. ~~Панель настроек hub~~ — сделана 2026-12-14 и перепроверена
    (`c055896`, см. выше); блокеров нет.
-2. Gemini full history: после parser preserve живой чат даёт **29.9 %**
-   (120 / 122 908, 60 user + 60 assistant), пол репарирован, reload
-   `data-complete`, откат после `vf5` не воспроизводится. Остаток — 29.9 %
-   против веб-38.8 %: текст 123K против 142K и плотность токенов; проверить
-   exact/BYOK в браузере (вкл/выкл). Затем usability 3–8.
+2. Gemini full history: **закрыт** — parser preserve; браузер и hub дают
+   **29.9 % / 38 280 токенов** на одной ветви, пол репарирован, reload
+   `data-complete`, откат после `vf5` не воспроизводится. 38.8 % было другое
+   состояние/ветвь; exact/BYOK не требуется. Следующее — usability 3–8
+   (лимит, пороги, виджет, тариф, персистентность).
 3. Автообновление — отдельное продуктовое решение: Tauri updater + подпись +
    канал релизов. Без команды владельца не начинать.
 4. Релиз/публикация — только по прямой команде.
