@@ -186,3 +186,22 @@ function aiCmProcessTapeRestore(): void {
     }
   } catch (eD8b) { /* best-effort */ }
 }
+
+// FLOAT-FIX (198): MAIN-мир сообщает, что при reachedStart остались restored-only
+// ходы — лента этого чата устарела и должна быть пересобрана из сети.
+if (typeof window !== 'undefined') {
+  window.addEventListener(AI_CM_EVENTS.tapeInvalidate, function (ev: any) {
+    try {
+      var dTi = ev && ev.detail;
+      var cidTi = (dTi && (dTi.convId || dTi)) ? String(dTi.convId || dTi) : '';
+      if (!cidTi) return;
+      if (typeof GeminiTapeStore !== 'undefined' && GeminiTapeStore && typeof GeminiTapeStore.remove === 'function') {
+        GeminiTapeStore.remove(cidTi);
+        debugLog('log', '[AI CM][tape-restore] invalidated convId=' + cidTi + ' reason=restored-only' +
+          ' restoredOnly=' + ((dTi && typeof dTi.restoredOnly === 'number') ? dTi.restoredOnly : 0));
+      }
+    } catch (eTiInv) {
+      if (typeof swallowSoft === 'function') swallowSoft(eTiInv, 'content:tape-invalidate');
+    }
+  });
+}

@@ -1049,11 +1049,13 @@
       D.notifyLoaderState(convId, true); // v42: наружу «лоадер бежит по convId»
       loadFullHistoryInvisibly().then(function () {
         if (D.loaderRunningFor === convId) D.loaderRunningFor = null;
+        try { if (typeof D.checkTapeInvalidate === 'function') D.checkTapeInvalidate(convId); } catch (eCTl) { if (typeof swallowSoft === 'function') swallowSoft(eCTl, 'gemini:loader-tape-invalidate'); }
         D.notifyLoaderState(convId, false); // v42: наружу «лоадер остановлен» — триггер re-check экспорта
       }).catch(function (e) {
         // v43: reject внешнего промиса — финализируем флаг, чтобы не завис «бегущий» лоадер;
         // внутренние ошибки лоадер уже залогировал сам — тихо и без дублей.
         if (D.loaderRunningFor === convId) D.loaderRunningFor = null;
+        try { if (typeof D.checkTapeInvalidate === 'function') D.checkTapeInvalidate(convId); } catch (eCTl2) { if (typeof swallowSoft === 'function') swallowSoft(eCTl2, 'gemini:loader-tape-invalidate'); }
         D.notifyLoaderState(convId, false);
         try { debugLog('log', '[AI CM][Gemini][loader] promise rejected convId=' + convId + ' err=' + (e && e.message || e)); } catch (eL) { /* ignore */ }
       });

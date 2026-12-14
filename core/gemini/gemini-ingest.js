@@ -799,6 +799,35 @@
         ' (сохранённый=' + savedFloor.count + '), effectiveLen поднят до ' + effectiveLen +
         ' floorApplied=true baseComplete=' + baseComplete);
     }
+    // v1.16.7 (TAPE-INVALIDATE): лоадер дошёл до начала, но в turnsMap остались
+    // ходы только из ленты (их не было в сетевых страницах). Длинный tape-текст
+    // переживает union tape-save и даёт расхождение с каноном (198: +2 880).
+    // Удаляем ленту этого чата — следующая загрузка соберёт ходы из сети.
+    if (reachedStart === true && fid) {
+      var restoredOnlyTape = 0;
+      for (var tiTape in turnsMap) {
+        if (Object.prototype.hasOwnProperty.call(turnsMap, tiTape) && turnsMap[tiTape] && turnsMap[tiTape].pageMode === 'restored') restoredOnlyTape++;
+      }
+      var invTape = (reachedStart === true && restoredOnlyTape > 0);
+      try {
+        if (window.GeminiInterceptLogic && typeof window.GeminiInterceptLogic.shouldInvalidateTape === 'function') {
+          invTape = window.GeminiInterceptLogic.shouldInvalidateTape(reachedStart, restoredOnlyTape) === true;
+        }
+      } catch (eInvTape) { invTape = (reachedStart === true && restoredOnlyTape > 0); }
+      if (invTape) {
+        try {
+          window.__aiCmTapeInvalSent = window.__aiCmTapeInvalSent || {};
+          if (!window.__aiCmTapeInvalSent[fid]) {
+            window.__aiCmTapeInvalSent[fid] = true;
+            window.dispatchEvent(new CustomEvent('ai-cm-tape-invalidate', {
+              detail: { convId: fid, restoredOnly: restoredOnlyTape }
+            }));
+            debugLog('log', '[AI CM][ingest] tape-invalidate reason=restored-only count=' + restoredOnlyTape +
+              ' convId=' + fid);
+          }
+        } catch (eTiTape) { swallowSoft(eTiTape, 'gemini:tape-invalidate'); }
+      }
+    }
 
     try {
       window.dispatchEvent(new CustomEvent('ai-cm-full-history', {

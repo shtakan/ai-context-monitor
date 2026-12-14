@@ -759,6 +759,16 @@ export function floorContradictionVerdict(floor: ParsedFloorRecord | FloorRecord
   return { contradicted: true, reason: 'more-turns-less-text' };
 }
 
+// ---- v1.16.7 (TAPE-INVALIDATE): полная база, но остались restored-only ходы ----
+// Живой случай 198 (2026-12-14): 120 ходов = 104 сетевых + 16 restored-only;
+// длинный текст ленты (+2 880 символов) не пришёл в сетевых страницах и
+// переживает перезагрузки через union tape-save. При reachedStart=true лента
+// больше не нужна: удаляем её, следующая загрузка собирает ходы из сети.
+export function shouldInvalidateTape(reachedStart: boolean | null | undefined, restoredOnlyCount: number | null | undefined): boolean {
+  var n = (typeof restoredOnlyCount === 'number' && restoredOnlyCount > 0) ? restoredOnlyCount : 0;
+  return reachedStart === true && n > 0;
+}
+
 // ---- v1.16.5 (T1-fix#5): САМОУНИЖЕНИЕ УСТАРЕВШЕГО ПОЛА (clean-end self-heal) ----
 // HWM НЕ ТРОНУТ: saveFloor по-прежнему двигает пол только ВВЕРХ, archiveFloorRecord —
 // только ВВЕРХ. Понижение — ОТДЕЛЬНЫЙ механизм с собственным доказательством
@@ -2434,6 +2444,7 @@ var api = {
   diagnoseFloorAbsence: diagnoseFloorAbsence,
   shouldSaveFloor: shouldSaveFloor,
   floorContradictionVerdict: floorContradictionVerdict,
+  shouldInvalidateTape: shouldInvalidateTape,
   selfHealFloorVerdict: selfHealFloorVerdict,
   writeSelfHealedFloor: writeSelfHealedFloor,
   writeRepairedFloor: writeRepairedFloor,

@@ -218,6 +218,31 @@
     return window.GeminiInterceptLogic.writeRepairedFloor(
       convId, parserVersion, count, effectiveLen, 'floor-contradiction-rebuild', localStorage);
   }
+  // v1.16.7 (TAPE-INVALIDATE): при reachedStart, если в turnsMap остались
+  // restored-only ходы (их не было в сетевых страницах), удаляем ленту этого чата.
+  // Вызывается из emitBaseSnapshot и по завершении лоадера (loader-scroll).
+  function checkTapeInvalidate(convId) {
+    try {
+      if (reachedStart !== true) return 0;
+      var cid = convId || getConvId();
+      if (!cid) return 0;
+      var n = 0;
+      for (var tk in turnsMap) {
+        if (Object.prototype.hasOwnProperty.call(turnsMap, tk) && turnsMap[tk] && turnsMap[tk].pageMode === 'restored') n++;
+      }
+      if (n <= 0) return 0;
+      if (typeof window !== 'undefined' && window.GeminiInterceptLogic &&
+          typeof window.GeminiInterceptLogic.shouldInvalidateTape === 'function' &&
+          window.GeminiInterceptLogic.shouldInvalidateTape(reachedStart, n) !== true) return 0;
+      window.__aiCmTapeInvalSent = window.__aiCmTapeInvalSent || {};
+      if (!window.__aiCmTapeInvalSent[cid]) {
+        window.__aiCmTapeInvalSent[cid] = true;
+        window.dispatchEvent(new CustomEvent('ai-cm-tape-invalidate', { detail: { convId: cid, restoredOnly: n } }));
+        debugLog('log', '[AI CM][ingest] tape-invalidate reason=restored-only count=' + n + ' convId=' + cid);
+      }
+      return n;
+    } catch (eCTI) { swallowSoft(eCTI, 'gemini:check-tape-invalidate'); return 0; }
+  }
 
   // ================= v17: отслеживание смены чата в SPA =================
   function getConvId() {
@@ -757,6 +782,7 @@
       findScrollContainer: findScrollContainer,
       getConvId: getConvId,
       loadFloor: loadFloor,
+      checkTapeInvalidate: checkTapeInvalidate,
       notifyLoaderState: notifyLoaderState,
       paginateLoop: paginateLoop,
       runCompletenessProbe: runCompletenessProbe,

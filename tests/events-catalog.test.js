@@ -34,6 +34,7 @@ describe('P2-3: AI_CM_EVENTS — проводной контракт', function 
       // архив/экспорт
       cacheRefresh: 'ai-cm-cache-refresh',
       restoredHistory: 'ai-cm-restored-history',
+      tapeInvalidate: 'ai-cm-tape-invalidate',
       archiveRestore: 'ai-cm-archive-restore',
       autoExportFired: 'ai-cm-auto-export-fired',
 

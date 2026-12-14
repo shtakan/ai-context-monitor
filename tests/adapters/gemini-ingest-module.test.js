@@ -176,9 +176,11 @@ describe('Phase 3 шаг 12: R-D пины кластера ingest (core/gemini/g
     // в rpc/sse/главный блок — якоря 531/599/659, handleOuter 577, emit 658.
     // v1.16.6 (FLOOR-REPAIR): обёртка repairFloor (9 строк) в ядре — +9 ко всем
     // трём блокам: 540/608/668, handleOuter 586, emit 667. Проводка не менялась.
-    expect(linesOf(CORE, 'ingest: aiCmIngestFwd,')).toEqual([540, 608, 668]);
-    expect(linesOf(CORE, 'handleOuter: aiCmHandleOuterFwd,')).toEqual([586]);
-    expect(linesOf(CORE, 'emitBaseSnapshot: aiCmEmitBaseSnapshotFwd,')).toEqual([667]);
+    // v1.16.7 (TAPE-INVALIDATE): checkTapeInvalidate (25 строк) в ядре — +25:
+    // 565/633/693, handleOuter 611, emit 692. Проводка не менялась.
+    expect(linesOf(CORE, 'ingest: aiCmIngestFwd,')).toEqual([565, 633, 693]);
+    expect(linesOf(CORE, 'handleOuter: aiCmHandleOuterFwd,')).toEqual([611]);
+    expect(linesOf(CORE, 'emitBaseSnapshot: aiCmEmitBaseSnapshotFwd,')).toEqual([692]);
 
     // алиасы ядра заполняются из модуля сразу после __bind — форвардер обязан быть
     // подставлен ДО того, как ранние блоки начнут звать ingest (иначе null-вызов)

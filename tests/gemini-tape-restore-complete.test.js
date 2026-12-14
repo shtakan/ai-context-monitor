@@ -11,6 +11,7 @@
  */
 
 const { shouldSkipTapeRestore } = require('./helpers/load-esm.js').loadEsmModule('utils/tape-restore-decision.ts');
+const { shouldInvalidateTape } = require('./helpers/load-esm.js').loadEsmModule('utils/gemini-intercept-logic.ts');
 const { readModuleSource } = require('./helpers/read-module-source.js');
 
 describe('shouldSkipTapeRestore: чистое решение', () => {
@@ -31,6 +32,21 @@ describe('shouldSkipTapeRestore: чистое решение', () => {
   });
 });
 
+describe('shouldInvalidateTape: инвалидация ленты при restored-only ходах', () => {
+  test('reachedStart + restored-only > 0 → удалить ленту', () => {
+    expect(shouldInvalidateTape(true, 16)).toBe(true);
+    expect(shouldInvalidateTape(true, 1)).toBe(true);
+  });
+
+  test('не reachedStart или нет restored-only → не трогать', () => {
+    expect(shouldInvalidateTape(false, 16)).toBe(false);
+    expect(shouldInvalidateTape(true, 0)).toBe(false);
+    expect(shouldInvalidateTape(null, 5)).toBe(false);
+    expect(shouldInvalidateTape(true, null)).toBe(false);
+    expect(shouldInvalidateTape(undefined, undefined)).toBe(false);
+  });
+});
+
 describe('проводка гардов', () => {
   test('content-tape-restore пропускает restore при полной базе', () => {
     const src = readModuleSource('core/content-tape-restore.ts');
@@ -44,5 +60,27 @@ describe('проводка гардов', () => {
     expect(src).toContain('preferNetRestored = (reachedStart === true && recRest.pageMode === \'restored\')');
     expect(src).toContain('restored-overridden-by-net');
     expect(src).toContain('keepFilesRm');
+  });
+
+  test('ingest инвалидирует ленту при reachedStart + restored-only', () => {
+    const src = readModuleSource('core/gemini/gemini-ingest.js');
+    expect(src).toContain('shouldInvalidateTape(reachedStart, restoredOnlyTape)');
+    expect(src).toContain('ai-cm-tape-invalidate');
+    expect(src).toContain('tape-invalidate reason=restored-only');
+  });
+
+  test('content-tape-restore слушает инвалидацию и удаляет ленту', () => {
+    const src = readModuleSource('core/content-tape-restore.ts');
+    expect(src).toContain('AI_CM_EVENTS.tapeInvalidate');
+    expect(src).toContain('GeminiTapeStore.remove(cidTi)');
+    expect(src).toContain('invalidated convId=');
+  });
+
+  test('лоадер вызывает checkTapeInvalidate по завершении', () => {
+    const loader = readModuleSource('core/gemini/gemini-loader-scroll.js');
+    expect(loader).toContain('D.checkTapeInvalidate(convId)');
+    const core = readModuleSource('core/gemini/gemini-intercept.js');
+    expect(core).toContain('function checkTapeInvalidate(convId)');
+    expect(core).toContain('checkTapeInvalidate: checkTapeInvalidate,');
   });
 });

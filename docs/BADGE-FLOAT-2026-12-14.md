@@ -78,31 +78,31 @@ restored tape, и `mergeRestoredTurns`/shrink-guard оставил более д
 применение устаревшей ленты поверх **полной** сетевой базы. Hub такой ленты
 не имеет, поэтому 29.9.
 
-### Попытка фикса и что осталось (2026-12-14)
+### Инвалидация ленты (2026-12-14)
 
-Добавлены два гарда:
+Добавлено:
 - `content-tape-restore`: skip при `baseSeen && baseComplete`;
 - `gemini-ingest`: при `reachedStart` сетевой текст перезаписывает
-  restored-ход (`restored-overridden-by-net`), файлы ленты сохраняются.
+  restored-ход (`restored-overridden-by-net`);
+- `GeminiInterceptLogic.shouldInvalidateTape(reachedStart, restoredOnly)` +
+  `checkTapeInvalidate(convId)` в ядре: при `reachedStart=true` и оставшихся
+  `pageMode='restored'` ходах диспатчит `ai-cm-tape-invalidate`;
+- вызов `checkTapeInvalidate` из `emitBaseSnapshot` и по завершении лоадера
+  (`gemini-loader-scroll`: `.then`/`.catch` до `notifyLoaderState(false)`);
+- `content-tape-restore` слушает событие и вызывает
+  `GeminiTapeStore.remove(convId)` (`invalidated convId=… reason=restored-only`).
 
-Живой прогон после reload: `restored-overridden-by-net` сработал для 104
-ходов (длины совпали), но бейдж остался **30.8 % / 39 460**. Разбор
-`AiCmGeminiState.turnsMap`: 120 ходов = **84 pag + 20 passive + 16 restored**;
-16 restored-only ходов (9 283 символа) не пришли в загруженных сетевых
-страницах и остались из ленты. Именно их более длинные версии дают +2 880
-символов против hub; `GeminiTapeStore.save` объединяет ленту по id и хранит
-более длинный старый текст, поэтому излишек переживает перезагрузки.
-Финальный снимок при этом 38 284 (29.9), но resync/shrink-length guard
-удерживает 39 460.
+Живой прогон после reload: `198…` — **29.9 % / 38 295** (hub 29.9 % /
+38 254, +41 токен); `e292…` — **37.9 % / 48 524** (hub 37.9 %), оба стабильны
+на повторных замерах. Лента 198 (16 restored-only ходов) удалена, следующая
+загрузка собрала ходы из сети.
 
-**Следующий шаг:** при полной базе, если остались restored-only ходы,
-инвалидировать ленту этого чата (или перезапросить эти id у сети), чтобы
-следующая загрузка собрала 120 ходов из сети, как hub. Альтернатива для
-проверки — очистить `chrome.storage.local` расширения (лента 198) и
-перезагрузить чат.
+Тесты: `gemini-tape-restore-complete` (7), `events-catalog` обновлён,
+`gemini-ingest-module` line-pins; полный Jest — **357 suites / 5 300 passed /
+7 skipped**; `lint:strict`, `lint:arch` (8/257/0) — OK; `content.js`
+406 866 / 412 000 B.
 
 ## Остаток
 
 - Точный приоритет exact над эвристикой (BYOK) — отдельное улучшение, к этому
   плаванию не относится.
-- Tape re-merge на 198 — отдельный фикс, см. выше.

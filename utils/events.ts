@@ -48,6 +48,8 @@ export const AI_CM_EVENTS = {
   cacheRefresh: 'ai-cm-cache-refresh',
   /** Восстановленная история разговора. */
   restoredHistory: 'ai-cm-restored-history',
+  /** Инвалидировать restored-ленту чата (полная база содержит restored-only ходы). */
+  tapeInvalidate: 'ai-cm-tape-invalidate',
   /** Восстановление архивного тира. */
   archiveRestore: 'ai-cm-archive-restore',
   /** Автоэкспорт сработал (detail — JSON). */
