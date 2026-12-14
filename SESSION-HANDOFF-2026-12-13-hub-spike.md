@@ -16,19 +16,22 @@ self-test, субъективное удобство ещё не провере�
 тест (один тестер) выиграл hub, но для ежедневного использования нужны
 панель настроек и автообновление. **Панель настроек hub сделана 2026-12-14:**
 модель по сайтам, лимит, зоны badge, показ виджета, тариф Gemini; локальный
-`settings.json`, без API-ключей. Drag-and-drop в desktop исправлен одной
-строкой и подтверждён на тестовой сборке DeepSeek. Следующее — решение по
-updater; дистрибуция на паузе.**
+`settings.json`, без API-ключей. На проверке настроек найден **Gemini
+partial base**: первый SPA-вход давал 3.2 % вместо веб-38.8 %; теперь база
+догружается (12–15.7 %, маркер `~`), но полные 101 сообщение / 31.6 % не
+гарантированы. Drag-and-drop в desktop исправлен одной строкой и подтверждён
+на тестовой сборке DeepSeek. Следующее — решение по updater и остатку Gemini
+full history; дистрибуция на паузе.**
 Этот файл — источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
 
 | Объект | Ветка | HEAD / тег | Версия |
 |---|---|---|---|
-| `ai-context-monitor-clean` | `main` | `2e724d6`, tag `v2.5.1` → `0312d7e` | **2.5.1** |
+| `ai-context-monitor-clean` | `main` | `70b75b8` (post-release fix), tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `cf7f028` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `47262e7` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -76,6 +79,12 @@ options      75 659 / 78 000
   (дефолт 50/80), показ in-page виджета, тариф Gemini. Хранение —
   `settings.json` в профиле hub; без API-ключей и секретов. См.
   `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\SETTINGS-2026-12-14.md`.
+- Gemini partial base (2026-12-14): first SPA entry showed 3.2 % vs web
+  38.8 % on a long chat. Hub-only loader flag forces the visible-scroll
+  fallback; the top bar marks a tiny base `…` and a partial base `~12–15.7 %`;
+  the extension ignores a shrunken network snapshot for the same chat. Full
+  101 messages / 31.6 % is not guaranteed on first entry. See
+  `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\GEMINI-PARTIAL-BASE-2026-12-14.md`.
 
 ## 3. Дистрибуция — пауза
 
@@ -100,14 +109,14 @@ options      75 659 / 78 000
 ## 4. Hub spike: четыре сайта и ленивые webviews (2026-12-13/14)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, HEAD `cf7f028` (child webviews — `c6f1097`, docs — `478a340`,
+Локальный git, HEAD `47262e7` (child webviews — `c6f1097`, docs — `478a340`,
 Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 `3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes — `b5c5cfc`,
 low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`,
 self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
 `a024d67`, heuristic decision — `c5a4734`, ChatGPT full history —
 `0e43b62`, usability docs — `09123eb`, settings panel — `e3e8c47`,
-settings docs — `cf7f028`). Не опубликован.
+settings docs — `cf7f028`, Gemini partial fix — `47262e7`). Не опубликован.
 
 ### Что сделано и проверено
 
@@ -282,6 +291,42 @@ settings docs — `cf7f028`). Не опубликован.
   медленной странице первый badge может кратко использовать дефолты до
   `Finished`/`sync`; автообновления по-прежнему нет.
 
+### Gemini partial base (2026-12-14)
+
+Коммиты: main `70b75b8` (extension guard), hub `47262e7` (hub fix/docs).
+
+- **Находка:** длинный Gemini-чат в вебе — **38.8 % / 48 499 токенов**; hub
+  при первом входе из сайдбара — **3.2 % / 4 140 токенов** (20 сообщений /
+  6 154 символа). Reload иногда показывает промежуточную **10 / 50 059**,
+  затем снова 20 / 6 154; полное холодное состояние — **101 / 142 440 /
+  31.6 %**.
+- **Причина:** лог загрузчика `visible-scroll-skipped reason=not-hidden` ×30 →
+  `done reason=not-hidden-wait-cap msgs=66 pendingCursor=1`; порог скрытия
+  `LOADER_HIDE_MIN_H=8000` не достигается на чате ~6 832 px, видимый scroll
+  пропускается. Затем меньшая сетевая база перезаписывает базу загрузчика.
+- **Исправлено:**
+  - hub-only флаг `window.__aiCmHubAllowVisibleScroll` из `hub/spa-watch.js`:
+    загрузчик после 3 ожиданий поднимает overlay и использует штатный
+    `fallback-real-scroll`;
+  - верхняя панель: Gemini < 10 000 токенов → `…`, 10 000–30 000 → `~12.0 %`
+    / `~15.7 %`; при `loaded=false` тоже `…`;
+  - extension guard `core/content.ts`: для того же Gemini-чата входящий
+    снимок, который меньше текущей базы более чем в 1.5×, игнорируется;
+    больший снимок принимается.
+  - Автоматический reload-триггер тестировался и **убран**: он ухудшал
+    результат (15.7 % → 12.0 %); reload остаётся ручным.
+- **Проверено:** first entry теперь `…` → `~12.0 %` (36 / 48 671 / 15 397)
+  или `~15.7 %` (51 / 66 396 / 20 082) вместо 3.2 %; загрузчик показывает
+  fallback-real-scroll; полное 101 / 31.6 % воспроизводилось.
+  `cargo test --lib` — 6 passed; `npm run check`/`models:check`/`health` OK;
+  extension Jest — 353 suites / 5 264 passed / 7 skipped.
+- **Остаётся:** 101 сообщение / 31.6 % не гарантированы при первом входе;
+  загрузчик может остановиться на 36–51 с `pendingCursor` /
+  `base-complete-stall`. Разрыв 12–15.7 % против веб-38.8 % может быть
+  большей базой веба и/или exact/BYOK; не закрыто. `~` показывается только
+  в верхней панели, in-page виджет — без маркера. Шаги usability 3–8
+  (лимит, пороги, виджет, тариф, персистентность) приостановлены.
+
 ### Ограничения
 
 - Claude CAPTCHA может повторяться; автоматизировать её нельзя.
@@ -306,9 +351,13 @@ settings docs — `cf7f028`). Не опубликован.
 ### Следующие шаги
 
 1. ~~Панель настроек hub~~ — сделана 2026-12-14 (см. выше).
-2. Автообновление — отдельное продуктовое решение: Tauri updater + подпись +
+2. Gemini full history: остаток 12–15.7 % (`~`) против веб-38.8 %, полные
+   101 / 31.6 % не гарантированы; разобрать `base-complete-stall` /
+   `pendingCursor` и exact/BYOK отдельно. Шаги usability 3–8 можно продолжить
+   после решения по точности badge.
+3. Автообновление — отдельное продуктовое решение: Tauri updater + подпись +
    канал релизов. Без команды владельца не начинать.
-3. Релиз/публикация — только по прямой команде.
+4. Релиз/публикация — только по прямой команде.
 
 ## 5. Drag and drop в desktop: фикс подтверждён (2026-12-14)
 
@@ -383,7 +432,7 @@ drag and drop файлов/изображений в чат; в браузере
   `ui/index.html` (таб-бар), `ui/settings.html` (панель настроек),
   `ui/models.js` (generated), `tools/build-hub-bundle.mjs`,
   `tools/gen-models.mjs`, `docs/SETTINGS-2026-12-14.md`,
-  `docs/settings-panel.png`.
+  `docs/settings-panel.png`, `docs/GEMINI-PARTIAL-BASE-2026-12-14.md`.
 - `C:\Users\oleg\Desktop\~AI~\ai-desktop-app`,
   `C:\Users\oleg\Desktop\~AI~\google-ai-desktop-app` — релизные desktop-приложения;
   drag-and-drop фикс в отдельных ветках, см. §5.
