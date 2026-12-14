@@ -20,7 +20,9 @@ self-test, субъективное удобство ещё не провере�
 partial base**: первый SPA-вход давал 3.2 % вместо веб-38.8 %; теперь база
 догружается (12–15.7 %, маркер `~`), но полные 101 сообщение / 31.6 % не
 гарантированы. Drag-and-drop в desktop исправлен одной строкой и подтверждён
-на тестовой сборке DeepSeek. Следующее — решение по updater и остатку Gemini
+на тестовой сборке DeepSeek. Панель настроек перепроверена 2026-12-14 на
+четырёх stub-origin без логинов (сохранение/рестарт, live-обновление, зоны
+badge, виджет) — PASS. Следующее — решение по updater и остатку Gemini
 full history; дистрибуция на паузе.**
 Этот файл — источник истины для новой сессии после компактизации.
 
@@ -28,10 +30,10 @@ full history; дистрибуция на паузе.**
 
 | Объект | Ветка | HEAD / тег | Версия |
 |---|---|---|---|
-| `ai-context-monitor-clean` | `main` | `70b75b8` (post-release fix), tag `v2.5.1` → `0312d7e` | **2.5.1** |
+| `ai-context-monitor-clean` | `main` | `7b138bc` (docs) + docs-коммит этой сессии, tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `5527b7e` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `c055896` | **0.1.0** |
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -77,8 +79,10 @@ options      75 659 / 78 000
 - Hub settings panel (2026-12-14): отдельное окно `hubsettings`, четыре
   селекта модели по сайтам, лимит (% от окна), зоны badge warning/critical
   (дефолт 50/80), показ in-page виджета, тариф Gemini. Хранение —
-  `settings.json` в профиле hub; без API-ключей и секретов. См.
-  `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\SETTINGS-2026-12-14.md`.
+  `settings.json` в профиле hub; без API-ключей и секретов. Повторно
+  проверена 2026-12-14 на четырёх stub-origin (без логинов) — PASS. См.
+  `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\SETTINGS-2026-12-14.md`,
+  `docs/VERIFY-SETTINGS-2026-12-14.md`.
 - Gemini partial base (2026-12-14): first SPA entry showed 3.2 % vs web
   38.8 % on a long chat. Hub-only loader flag forces the visible-scroll
   fallback; the top bar marks a tiny base `…` and a partial base `~12–15.7 %`;
@@ -109,7 +113,7 @@ options      75 659 / 78 000
 ## 4. Hub spike: четыре сайта и ленивые webviews (2026-12-13/14)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, HEAD `5527b7e` (child webviews — `c6f1097`, docs — `478a340`,
+Локальный git, HEAD `c055896` (child webviews — `c6f1097`, docs — `478a340`,
 Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
 `3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes — `b5c5cfc`,
 low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`,
@@ -117,7 +121,8 @@ self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
 `a024d67`, heuristic decision — `c5a4734`, ChatGPT full history —
 `0e43b62`, usability docs — `09123eb`, settings panel — `e3e8c47`,
 settings docs — `cf7f028`, Gemini partial fix — `47262e7`, Gemini docs —
-`89f8c38`, partial usability — `2dd5d3e`, Gemini timebox — `5527b7e`).
+`89f8c38`, partial usability — `2dd5d3e`, Gemini timebox — `5527b7e`,
+settings verify — `c055896`).
 Не опубликован.
 
 ### Что сделано и проверено
@@ -251,12 +256,14 @@ settings docs — `cf7f028`, Gemini partial fix — `47262e7`, Gemini docs —
 
 ### Панель настроек (2026-12-14)
 
-Коммиты hub `e3e8c47` (feature) и `cf7f028` (docs), HEAD `cf7f028`.
+Коммиты hub `e3e8c47` (feature), `cf7f028` (docs) и `c055896` (verify),
+HEAD `c055896`.
 
 - Кнопка ⚙ в верхней панели открывает отдельное локальное окно `hubsettings`
   (`ui/settings.html`, 640×860). Новый capability
   `src-tauri/capabilities/hub-settings.json` разрешён только этому webview;
-  remote-страницы по-прежнему без Tauri IPC.
+  remote-страницам app-команды недоступны (объект `__TAURI__` присутствует,
+  но вызов `hub_get_state` отклоняется).
 - Поля: модель (четыре селекта, по сайту; `Auto` по умолчанию), context limit
   (1–100 % от окна, пусто = Авто), зоны badge warning/critical (дефолт
   50/80), показ in-page виджета, тариф Gemini (`auto/free/ai-plus/ai-pro/ultra`).
@@ -286,6 +293,23 @@ settings docs — `cf7f028`, Gemini partial fix — `47262e7`, Gemini docs —
   off/on убирает и пересоздаёт виджет; `AiCmWidget.aiCmRingBounds()` →
   `[55,85]`, `zoneColor(50/70/90)` → зелёный/жёлтый/красный. Скриншот
   `docs/settings-panel.png` — только настройки.
+- **Повторная проверка (2026-12-14, `c055896`):** debug-сборка, только
+  локальные заглушки `127.0.0.1:8781–8784`, окно открыто кликом по ⚙,
+  логины не использовались. Подтверждено: 19/19/10/6 опций; отказ при
+  limit 101 и зонах 85/55 или 55/56 без записи файла; `settings.json` 274 B,
+  ровно 7 полей, модели по сайтам, 90/55/85/off/`ai-plus`; `sync`/`local`
+  hook; виджет off/on; ленивый Claude получил свой model id; после reload
+  затёртые ключи восстановлены; зоны badge end-to-end 54→ok, 55/60→warn,
+  85/90→danger; live-обновление плана на двух открытых webview; после
+  рестарта окно и страница показывают сохранённые значения; `Close` и
+  `Defaults` ведут себя как заявлено; remote-страница не может вызвать
+  app-команду. `cargo test --lib` — 6 passed; `npm run check`,
+  `npm run models:check` — OK. См.
+  `docs/VERIFY-SETTINGS-2026-12-14.md`.
+- **Шум генератора:** `npm run check` пишет bundle с LF, в репозитории файл
+  хранится с CRLF — `git diff` пуст, но `git status` показывает файл
+  изменённым; перед коммитом `git checkout -- ai-context-monitor/pake-bundle.hub.js`.
+  `.gitattributes` без renormalize не помогает, поэтому не добавлен.
 - **Ограничения:** модель per-site — hub-only (в расширении `selectedModel`
   один глобальный); hub — источник истины для лимита и зон, ручная правка
   порога в in-page виджете перезапишется при следующей загрузке/Save;
@@ -342,7 +366,8 @@ settings docs — `cf7f028`, Gemini partial fix — `47262e7`, Gemini docs —
   `baseComplete=false`, поэтому чистый пол не сохраняется. Первичная причина
   — порча floor HWM + stale cursor; следующий фикс — repair/validation пола,
   а не снятие stall-guard. exact/BYOK в браузере не проверен. Код timebox
-  не оставлен; деревья на `5527b7e` (hub) / `7b7394e` (main).
+  не оставлен; на момент timebox деревья были на `5527b7e` (hub) /
+  `7b7394e` (main); текущие HEAD — см. §1.
 
 ### Ограничения
 
@@ -367,7 +392,8 @@ settings docs — `cf7f028`, Gemini partial fix — `47262e7`, Gemini docs —
 
 ### Следующие шаги
 
-1. ~~Панель настроек hub~~ — сделана 2026-12-14 (см. выше).
+1. ~~Панель настроек hub~~ — сделана 2026-12-14 и перепроверена
+   (`c055896`, см. выше); блокеров нет.
 2. Gemini full history: timebox показал stale-пол `66 / 541 094` + stale
    cursor; чистый пол `101 / 142 440` даёт `113 / 33.8 %`. Нужен
    floor-repair/validation и сохранение чистого пола, а не снятие
@@ -450,6 +476,7 @@ drag and drop файлов/изображений в чат; в браузере
   `ui/index.html` (таб-бар), `ui/settings.html` (панель настроек),
   `ui/models.js` (generated), `tools/build-hub-bundle.mjs`,
   `tools/gen-models.mjs`, `docs/SETTINGS-2026-12-14.md`,
+  `docs/VERIFY-SETTINGS-2026-12-14.md`,
   `docs/settings-panel.png`, `docs/GEMINI-PARTIAL-BASE-2026-12-14.md`,
   `docs/USABILITY-SETTINGS-2026-12-14.md`.
 - `C:\Users\oleg\Desktop\~AI~\ai-desktop-app`,
