@@ -29,6 +29,7 @@ import { aiCmStorageSet } from '../utils/storage.ts';
 // срезанные функции тестируются и без модуля (new Function без привязки).
 import { Tokenizer } from '../utils/tokenizer.ts';
 import { hasFullHistoryEnvelope } from '../utils/event-contracts.ts';
+import { pickGeminiParserApi } from '../utils/gemini-parser-api.ts';
 // ESM (Roadmap Ph2): utils/model-config.ts переведён на ES-модуль и втягивается этим
 // import'ом в общий бандл контент-скрипта (в manifest.content_scripts отдельного
 // classic-скрипта больше нет). Идентификатор ModelConfig намеренно тот же: его
@@ -72,11 +73,21 @@ import {
 } from '../utils/google-search-folwr-parser.ts';
 
 if (typeof window !== 'undefined') {
+  // Hub spike injects the Gemini modules and content.js into ONE world (MAIN), while
+  // the extension keeps them apart (MAIN parser / ISOLATED content). The full parser
+  // above already owns `window.GeminiBatchexecuteParser`; a blind stub assignment
+  // replaced it with two fields, so ingest fell back to collectContent and produced
+  // assistant-only bases (live: 60 assistant messages / 431K chars, no user turns).
+  // Keep the real API when it is present; create the stub only in an isolated world.
+  const existingGeminiParser = (window as unknown as {
+    GeminiBatchexecuteParser?: { splitTurnMessages?: unknown };
+  }).GeminiBatchexecuteParser;
+  const geminiParserStub = {
+    PARSER_VERSION: AI_CM_PARSER_VERSION,
+    sanitizeGeminiText: aiCmParserSanitizeGeminiText,
+  };
   Object.assign(window, {
-    GeminiBatchexecuteParser: {
-      PARSER_VERSION: AI_CM_PARSER_VERSION,
-      sanitizeGeminiText: aiCmParserSanitizeGeminiText,
-    },
+    GeminiBatchexecuteParser: pickGeminiParserApi(existingGeminiParser, geminiParserStub),
     GoogleFolwrUtils: {
       answerTextOf: aiCmGsaAnswerTextOf,
       answerDomNodes: aiCmGsaAnswerDomNodes,
