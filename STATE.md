@@ -76,8 +76,11 @@
   четыре сайта, переключение, черновик и reload — PASS; Claude init и первый
   ChatGPT badge закрыты. По сырым токенам Gemini (98 эвристика vs 186 BYOK
   exact) принято решение A: hub остаётся на эвристике и не хранит API key;
-  `health:live` показывает источник `heuristic`/`exact`. Health:
-  `npm run health` / `health:live`; refresh: `npm run refresh:bundle`.
+  `health:live` показывает источник `heuristic`/`exact`. Usability-тест
+  `docs/USABILITY-2026-12-14.md`: hub удобнее вкладок (единое окно,
+  эстетика), но для ежедневного использования нужны панель настроек и
+  автообновление — оба одинаково важны. Health: `npm run health` /
+  `health:live`; refresh: `npm run refresh:bundle`.
   Extension gates: 353 suites / 5264 passed / 7 skipped;
   content 404 255 / 412 000 B; coverage не пересчитывался.
 - **Drag and drop (2026-12-14):** фикс `.disable_drag_drop_handler()`
