@@ -20,11 +20,21 @@ Firefox. Этот файл — источник истины для новой �
   gen:check/catch:repin OK, build:prod OK; `content.js`
   **406 855 / 412 000** (было 406 866, −11 B). Детали —
   `docs/UI_AUDIT_QWEN_2026-09-28.md` («Статус на 2026-12-15»).
+- **UI-аудит #14 закрыт без кода** (2026-12-15): живой замер в Chrome 158
+  (`b34e2b84`) и Firefox 162 (`ad6999b7`) на странице с классическим
+  вертикальным скроллбаром — fixed-probe `right: 24px` (64×64) даёт
+  `rect.right = clientWidth − 24` (зазор до скроллбара 24 px; `innerWidth −
+  rect.right` = 24 + ширина скроллбара, 39/38 px). `position: fixed`
+  отсчитывается от layout viewport; `--acm-scrollbar-width` не нужен, код и
+  пины root-строки не менялись. Evidence:
+  `docs/VERIFY-UI-AUDIT-14-2026-12-15.md`, статус — в
+  `docs/UI_AUDIT_QWEN_2026-09-28.md`.
 - **Решения владельца:** Authenticode — **не реализуем** (владелец из РФ;
   ранее уже был отказ в ADR `desktop-free-mode-updater`); мониторинг AMO
   2.5.2 — без действий (отложено); growth на паузе. Остаток техдолга:
-  #14 (нужен живой замер), бюджет `content.js` (headroom 5 145 B),
-  7 skipped live-fixture тестов.
+  бюджет `content.js` (headroom 5 145 B), 7 skipped live-fixture тестов;
+  подтверждённых находок UI-аудита 2026-09-28 не осталось (вне рамок —
+  примечание про шесть `<label>` без `for` в `options/options.html`).
 - `main` = docs-коммит поверх `48797f2`; push и релизы — только по прямой
   команде.
 
