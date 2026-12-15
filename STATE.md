@@ -1,7 +1,7 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-15 (AMO 2.5.2 одобрена; hub v0.1.0 опубликован; production-канал автообновления проверен).
+Обновлено 2026-12-15 (AMO 2.5.2 одобрена; desktop 1.3.15/1.2.15 rollout 100; hub v0.1.0 опубликован; production-канал автообновления проверен).
 
 > **2026-12-10: история переписана** (`git filter-repo`, удалён `docs/videos/*.mp4`).
 > SHA коммитов/тегов в старых записях ниже — из прежней истории и недействительны.
@@ -35,6 +35,18 @@
   nodes и SPA-init; Claude/ChatGPT первый badge; фикс типов
   `GeminiTapeStore.remove` (блокер Lint #815), issue #22 npm audit
   (dev-lockfile: cross-spawn 7.1.2 и др.), PR #21 (@babel/parser 7.29.18).
+- Desktop **1.3.15 / 1.2.15** published 2026-12-15: DeepSeek `3c61c38`
+  (tag `v1.3.15`), Google `78cee79` (tag `v1.2.15`); drag-drop fix
+  (`809a7ab` / `1bf8ded`) влит в `main`/`master`, extension **2.5.2**
+  синхронизировано в оба приложения (`desktop:check` OK, 0 drift);
+  MSI DeepSeek 2 842 624 B / `eb79977b…a725cdd`, Google 2 826 240 B /
+  `e2e6ae4e…6543bee`; `.sig`, trusted comment (`version:1.3.15`/`1.2.15`),
+  ProductVersion и SHA-256 сверены с production pubkey — PASS. Rollout:
+  5 % (Release #19) → 25 % (Rollout #4) → **100 %** (Rollout #5);
+  `latest.json` `rollout=100`, channel stable. **Оба приложения
+  обновились автообновлением у владельца 2026-12-15** (cohort 95 Google
+  и 51 DeepSeek попадают только в волну 100 %). Google drag-drop
+  подтверждён вручную на тестовой 1.2.15 (PDF и изображение).
 - release **2.5.1** published 2026-12-13: tag `v2.5.1` → **`0312d7e`**;
   GitHub Release + 4 assets: Chrome 3 435 858 B / `febc0b51…b6de`,
   Firefox 3 435 944 B / `5ee00215…107e`, source 3 727 381 B /
@@ -69,8 +81,9 @@
   Для Хабра подготовлен полный черновик `docs/habr-article.md`.
 - **Дистрибуция на паузе** по решению владельца (2026-12-13): публичные
   запуски даются тяжело; ничего не публиковать без прямой команды.
-  Handoff для следующей сессии —
-  `SESSION-HANDOFF-2026-12-13-hub-spike.md`.
+  Handoff для следующей сессии — `SESSION-HANDOFF-2026-12-15.md`
+  (актуальный краткий; `SESSION-HANDOFF-2026-12-13-hub-spike.md` оставлен
+  как история).
 - **Desktop hub spike (2026-12-13/14):**
   `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
   — base Window + локальная панель `hubbar` + child webviews ChatGPT/Claude/
