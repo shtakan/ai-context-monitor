@@ -1,7 +1,7 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-15 (hub v0.1.0 опубликован; production-канал автообновления проверен).
+Обновлено 2026-12-15 (AMO 2.5.2 одобрена; hub v0.1.0 опубликован; production-канал автообновления проверен).
 
 > **2026-12-10: история переписана** (`git filter-repo`, удалён `docs/videos/*.mp4`).
 > SHA коммитов/тегов в старых записях ниже — из прежней истории и недействительны.
@@ -17,13 +17,30 @@
 - branch: `main` (release/updater docs; см. `git log`); release 2.4.6 =
   `d1bc5a9`; release 2.4.5 = `551734f`; release 2.4.4 = `bde4d1f`;
   previous 2.4.3 = merge `5771c28` (post-rewrite SHA)
-- version: **`2.5.1`** (`manifest.json`, `package.json`, `package-lock.json`)
+- version: **`2.5.2`** (`manifest.json`, `package.json`, `package-lock.json`)
+- release **2.5.2** published 2026-12-15: tag `v2.5.2` → **`923e0a7`**;
+  GitHub Release `v2.5.2` (Release ZIP #66 **success**) — 4 assets + 2 auto
+  source archives: Chrome `ai-context-monitor-v2.5.2.zip` 3 502 253 B /
+  `1107b8bf…927d8`, Firefox `ai-context-monitor-firefox-v2.5.2.zip`
+  3 502 339 B / `73a0a6cd…be3f0`, source `source-code-2.5.2.zip`
+  3 793 618 B / `2e88f429…5a40e`, `SHA256SUMS.txt` 288 B; скачанные ассеты
+  сверены с `SHA256SUMS.txt` — PASS; `manifest.version` = 2.5.2; Lint #818
+  (`923e0a7`) **success**. **AMO 2.5.2 — одобрена и опубликована**
+  2026-12-15 (0 ошибок, 5 предупреждений). Гейты: Jest **357/5300/7**,
+  coverage **88,59 / 77,34 / 93,75**, tsc 0, eslint 0, `check:permissions`,
+  `lint:arch`, `gen:check`, `check:size`, `catch:repin` — OK; content
+  406 866 / 412 000, background 37 138 / 63 000, options 75 659 / 78 000.
+  В релиз вошли: Gemini floor repair / parser preserve / DOM-base /
+  tape-инвалидация / badge-unfreeze / widget lifecycle; ChatGPT hidden
+  nodes и SPA-init; Claude/ChatGPT первый badge; фикс типов
+  `GeminiTapeStore.remove` (блокер Lint #815), issue #22 npm audit
+  (dev-lockfile: cross-spawn 7.1.2 и др.), PR #21 (@babel/parser 7.29.18).
 - release **2.5.1** published 2026-12-13: tag `v2.5.1` → **`0312d7e`**;
   GitHub Release + 4 assets: Chrome 3 435 858 B / `febc0b51…b6de`,
   Firefox 3 435 944 B / `5ee00215…107e`, source 3 727 381 B /
   `da192330…bfae`; скачанные Firefox/source сверены с `SHA256SUMS.txt` — PASS.
-  CI: Release ZIP #65 **success**. AMO 2.5.1 — **ждёт загрузки владельцем**
-  (файлы в `C:\Temp\opencode\release-2.5.1\`).
+  CI: Release ZIP #65 **success**. AMO 2.5.1 — **опубликована** 2026-12-13
+  (карточка обновлена; файлы в `C:\Temp\opencode\release-2.5.1\`).
   Гейты: Jest **350/5248/7**, coverage 88,6/77,32/94,03, tsc 0, eslint 0,
   arch **8/255/0**; content 399 177/412 000, background 37 138/63 000,
   options 75 659/78 000.
@@ -106,7 +123,8 @@
   См. `docs/BADGE-FLOAT-2026-12-14.md`.
   Health: `npm run health` / `health:live`; refresh: `npm run refresh:bundle`.
   Extension gates: 357 suites / 5300 passed / 7 skipped;
-  content 406 866 / 412 000 B; coverage не пересчитывался.
+  content 406 866 / 412 000 B; coverage 88,59 / 77,34 / 93,75 (пересчитан
+  2026-12-15).
   Автообновление hub (2026-12-14): `tauri-plugin-updater` 2.14.1, NSIS,
   подпись/подмена/установка/удаление проверены локально. **Production-канал
   (2026-12-15):** публичный репозиторий `https://github.com/shtakan/ai-context-hub`
@@ -118,9 +136,9 @@
   `latest.json` 1 359 B. Локальный E2E с production-ключом — PASS; живой
   endpoint: baseline 0.0.9 → auto-check `Update v0.1.0`, dry-run
   `{bytes:2136158, signatureVerified:true}`, сборка 0.1.0 → `available:false`.
-  Документы hub `4edaae4` (`docs/VERIFY-AUTO-UPDATE-2026-12-15.md`) ещё
-  описывают состояние до публикации — обновить отдельной командой. Handoff:
-  `SESSION-HANDOFF-2026-12-13-hub-spike.md` (§8.C).
+  Документы hub обновлены и запушены (`e8d51b6`, `docs: record published
+  v0.1.0 update channel`; см. `docs/VERIFY-AUTO-UPDATE-2026-12-15.md`).
+  Handoff: `SESSION-HANDOFF-2026-12-13-hub-spike.md` (§8.C).
 - **Drag and drop (2026-12-14):** фикс `.disable_drag_drop_handler()`
   подтверждён на тестовой release-сборке DeepSeek-Monitor — файл
   прикрепился в чат. Ветки `exp/drag-drop-disable-handler`:

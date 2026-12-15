@@ -1,7 +1,8 @@
 # Session handoff — hub spike and paused distribution (2026-12-13)
 
-Статус: **релиз 2.5.1 и desktop 1.3.14 / 1.2.14 завершены; growth P0
-сделан; дистрибуция на паузе по решению владельца. Hub переведён на child
+Статус: **релиз 2.5.2 опубликован и AMO 2.5.2 одобрена 2026-12-15; desktop
+1.3.14 / 1.2.14 — предыдущие релизы (ждут sync 2.5.2 и drag-drop); growth P0
+сделан; публичные запуски на паузе по решению владельца. Hub переведён на child
 webviews и четыре сайта (ChatGPT, Claude, Gemini, DeepSeek) с ленивым
 созданием; входы выполнены вручную, badge-фиксы подтверждены. Gemini
 in-page виджет восстановлен (Trusted Types + ensure-loop), ChatGPT adapter
@@ -48,11 +49,19 @@ GitHub Releases, релиз `v0.1.0` с установщиком и `latest.json
 
 | Объект | Ветка | HEAD / тег | Версия |
 |---|---|---|---|
-| `ai-context-monitor-clean` | `main` | `f699eed` + docs (hub channel 2026-12-15), tag `v2.5.1` → `0312d7e` | **2.5.1** |
+| `ai-context-monitor-clean` | `main` | `923e0a7` + docs (AMO 2.5.2), tag `v2.5.2` → `923e0a7` | **2.5.2** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `4edaae4`, tag `v0.1.0` → `4edaae4`, `origin` = `shtakan/ai-context-hub` | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `e8d51b6`, tag `v0.1.0` → `4edaae4`, `origin` = `shtakan/ai-context-hub` | **0.1.0** |
 
+- Extension GitHub Release `v2.5.2` (2026-12-15): tag `v2.5.2` → `923e0a7`,
+  Release ZIP #66 success, 4 ассета + 2 auto source archive; Chrome
+  `ai-context-monitor-v2.5.2.zip` 3 502 253 B / SHA-256 `1107b8bf…927d8`,
+  Firefox `ai-context-monitor-firefox-v2.5.2.zip` 3 502 339 B /
+  `73a0a6cd…be3f0`, source `source-code-2.5.2.zip` 3 793 618 B /
+  `2e88f429…5a40e`, `SHA256SUMS.txt` 288 B; сверено — PASS. AMO 2.5.2 —
+  **одобрена и опубликована** 2026-12-15 (0 ошибок, 5 предупреждений).
+  Lint #818 (`923e0a7`) — success. Подробности — §8.D.
 - Hub GitHub Release `v0.1.0` (2026-12-15): 2 ассета —
   `AI.Context.Hub_0.1.0_x64-setup.exe` 2 136 158 B / SHA-256
   `0A6EB1EE…0CB13D`, `latest.json` 1 359 B; endpoint канала
@@ -62,11 +71,12 @@ GitHub Releases, релиз `v0.1.0` с установщиком и `latest.json
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
   3 727 381 B / `da192330…bfae`; Release ZIP #65 success.
-- AMO 2.5.1 — **опубликована**, карточка обновлена: EN/RU Summary и
-  Description, категории `privacy-security` + `search-tools`, теги
+- AMO 2.5.1 — **опубликована** 2026-12-13, карточка обновлена: EN/RU Summary
+  и Description, категории `privacy-security` + `search-tools`, теги
   `chat, privacy, search, security`, privacy policy, homepage — лендинг,
-  лицензия MIT, 5 скриншотов с подписями. Публичная статистика: **6 DAU,
-  0 отзывов** — ожидаемо.
+  лицензия MIT, 5 скриншотов с подписями. Публичная статистика на 13.12:
+  **6 DAU, 0 отзывов** — ожидаемо. AMO 2.5.2 — **одобрена и опубликована**
+  15.12.2026 (0 ошибок, 5 предупреждений).
 - Desktop MSI: DeepSeek 1.3.14 / `e0f215cc…`, Google 1.2.14 /
   `ffa006f9…`; rollout **100 %**, `latest.json` disabled=false.
 - CI: Lint #786 (`288e53b`) — success; `Deploy site #1/#2` — success.
@@ -75,11 +85,11 @@ GitHub Releases, релиз `v0.1.0` с установщиком и `latest.json
 
 ```text
 Jest        357 suites / 5300 passed / 7 skipped
-coverage    не пересчитывался после widget/adapter/SPA/Gemini-фиксов
+coverage    88,59 % statements / 77,34 % branches / 93,75 % functions (2026-12-15)
 tsc         default / strict / strict-core / unused — 0
 eslint      0
 arch        8 / 255 / 0
-content     404 255 / 412 000
+content     406 866 / 412 000
 background   37 138 / 63 000
 options      75 659 / 78 000
 ```
@@ -564,9 +574,12 @@ production docs — `4edaae4`).
 4. ~~Автообновление hub~~ — **реализовано 2026-12-14 и production-канал
    опубликован 2026-12-15**: репозиторий `shtakan/ai-context-hub`, production
    ключ `09D0D3145E5E52B3`, GitHub Release `v0.1.0`, локальный и живой E2E —
-   PASS (hub `4edaae4`; см. §8.B–C). Осталось: решение по Authenticode и
-   обновление hub docs о факте публикации (сделать по прямой команде).
-5. Релиз/публикация — только по прямой команде.
+   PASS (hub `e8d51b6`; docs обновлены; см. §8.B–C). Осталось: решение по
+   Authenticode.
+5. ~~Релиз 2.5.2 / AMO 2.5.2~~ — **опубликовано и одобрено 2026-12-15**
+   (см. §8.D). Следующее: desktop-приложения — смержить drag-drop ветки,
+   синхронизировать extension 2.5.2, выпустить новые версии; затем
+   growth/дистрибуция — только по прямой команде.
 
 ## 5. Drag and drop в desktop: фикс подтверждён (2026-12-14)
 
@@ -801,6 +814,35 @@ CDP 9334. Без чтения текста чатов и без скриншот
   `{version:"0.1.0", bytes:2136158, signatureVerified:true}`; сборка 0.1.0 →
   `{currentVersion:"0.1.0", available:false}`. Временные каталоги/процессы
   удалены, `target/release/ai-context-hub.exe` пересобран как 0.1.0.
-- **Осталось:** обновить hub README/docs (сейчас там статус «не опубликовано»)
-  и решить по Authenticode; публикация обновлений — только по прямой команде
-  владельца.
+- **Docs:** hub README/`AUTO-UPDATE`/`VERIFY-AUTO-UPDATE-2026-12-15.md`
+  обновлены на факт публикации и запушены (`e8d51b6`).
+- **Осталось:** решить по Authenticode; публикация обновлений — только по
+  прямой команде владельца.
+
+### D. Релиз 2.5.2 и AMO (2026-12-15)
+
+- **Issue #22 (npm audit):** `npm audit fix` обновил dev-lockfile
+  (`cross-spawn` 7.0.6 → 7.1.2, `minimatch` 11.0.9 → 11.0.13,
+  `babel-plugin-istanbul` 8.0.0 → 8.0.2); high/critical = 0 (осталось 18
+  moderate в Jest-цепочке); коммит `60e1b7f`; Audit #4 success, issue #22
+  автоматически закрыт. PR #21 (`@babel/parser` 7.29.18) смержен
+  squash-коммитом `4f26a70`.
+- **Блокер Lint #815:** strict `tsc --noEmit` падал на
+  `GeminiTapeStore.remove` — метод добавлен в `types/core-globals.d.ts`
+  (`381c28e`), Lint #816 success.
+- **Bump/release:** `bump-version 2.5.2 --date 2026-12-15` + заполнен
+  CHANGELOG (Gemini floor repair/parser preserve/DOM-base/tape/badge-unfreeze/
+  widget lifecycle, ChatGPT hidden nodes/SPA-init, Claude/ChatGPT first badge,
+  tooling); коммит `923e0a7`, tag `v2.5.2`; GitHub Release `v2.5.2`
+  (Release ZIP #66 success); Lint #818 success. Coverage 88,59 / 77,34 /
+  93,75; Jest 357/5300/7.
+- **Ассеты:** Chrome `ai-context-monitor-v2.5.2.zip` 3 502 253 B /
+  `1107b8bf…927d8`; Firefox `ai-context-monitor-firefox-v2.5.2.zip`
+  3 502 339 B / `73a0a6cd…be3f0`; source `source-code-2.5.2.zip`
+  3 793 618 B / `2e88f429…5a40e`; `SHA256SUMS.txt` 288 B; скачано и
+  сверено — PASS; копии в `C:\Temp\opencode\release-2.5.2\`.
+- **AMO 2.5.2:** загружено владельцем с reviewer notes; **одобрена и
+  опубликована** 15.12.2026 (0 ошибок, 5 предупреждений; видима).
+- **BSK 0.7.0:** проверено 2026-12-15 — daemon 0.7.0/protocol 2.1, Chrome 158
+  + Firefox 162 (EXT 0.7.0, Firefox enhanced/BiDi yes), open/click/evaluate в
+  Firefox работают.

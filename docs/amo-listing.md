@@ -1,4 +1,4 @@
-# AMO listing copy — AI Context Monitor 2.5.1
+# AMO listing copy — AI Context Monitor 2.5.2
 
 Готовый текст для карточки Mozilla Add-ons. **Не публиковать без проверки
 владельца.** После публикации лендинга privacy URL должен указывать на
@@ -144,6 +144,16 @@ Use the five images from `docs/screenshots/` (the same files ship in the
 extension). If AMO requires a specific size, export 1280×720 versions; the
 originals are 4K.
 
+## What's new (2.5.2)
+
+```
+2.5.2 — patch release, no new permissions.
+
+• Gemini: long chats load and count more reliably; the badge no longer jumps after loading; the widget survives page updates.
+• ChatGPT: a new empty chat no longer inherits the previous chat's percentage; chats opened from history initialize correctly.
+• Claude and ChatGPT: the first badge appears without delay.
+```
+
 ## What's new (2.5.1)
 
 ```
@@ -199,15 +209,26 @@ AI Context Monitor обрабатывает все данные локально
 ## Reviewer notes
 
 ```
-AI Context Monitor 2.5.1 — reviewer notes
+AI Context Monitor 2.5.2 — reviewer notes
 
-What it does: a local-only helper for AI chat sites. It estimates the token
-size of the current conversation (badge on the page), warns when a threshold
-is reached, and exports the conversation as Markdown, TXT or JSON. There is no
-backend: parsing and counting run in content scripts, and no conversation data
-is sent to the developer.
+Patch release; no new features, no new permissions and no changes to data
+handling. manifest.json differs from 2.5.1 only in "version"; Firefox
+permissions, host_permissions and data_collection_permissions = "none" are
+unchanged.
 
-Source code: source-code-2.5.1.zip is the exact commit used for this build.
+What changed:
+- Gemini: fixed incomplete history/base on long chats (contradictory floor
+  records, DOM base fallback, stale tape invalidation), badge recomputation on
+  loader unfreeze, and widget re-creation after Gemini replaces document.body
+  (Trusted Types + ensure-loop).
+- ChatGPT: ignore hidden previous-conversation nodes; retry initialization
+  after SPA route changes.
+- Claude/ChatGPT: first badge initializes without delay.
+- Tooling only: updated dev lockfile and @babel/parser; no runtime
+  dependencies changed.
+
+Source code: source-code-2.5.2.zip is the exact commit for this build
+(tag v2.5.2: https://github.com/shtakan/ai-context-monitor/tree/v2.5.2).
 Build instructions are in BUILD_INSTRUCTIONS.md ("For AMO reviewers").
 
 Reproduce the submitted package:
@@ -221,30 +242,22 @@ the build only generates local bundles in .build/ and dist/. esbuild is used
 for bundling/minification (no obfuscation, no eval). The submitted ZIP is
 built from dist-firefox/; dist/ is the Chromium variant.
 
-Permissions:
-- storage — user settings and the last known token counts.
-- scripting — registers the MAIN-world interceptors that read the sites' own
-  API responses on the pages listed in host_permissions.
-- notifications — threshold warning.
-- host_permissions — exactly the supported AI sites (ChatGPT, Gemini,
-  DeepSeek, AI Studio, Google Search AI, Claude, Perplexity, Qwen).
-  No <all_urls> and no optional hosts.
-The Firefox manifest omits the Chromium-only "offscreen" permission and the
-generativelanguage.googleapis.com host; background.scripts is used for the
-Firefox build. data_collection_permissions is set to "none".
+Permissions (unchanged): storage — user settings and token counts;
+scripting — registers the MAIN-world interceptors that read the sites' own
+API responses on the pages listed in host_permissions; notifications —
+threshold warning; host_permissions — exactly the supported AI sites
+(ChatGPT, Gemini, DeepSeek, AI Studio, Google Search AI, Claude, Perplexity,
+Qwen); no <all_urls> and no optional hosts. The Firefox manifest omits the
+Chromium-only "offscreen" permission and the generativelanguage.googleapis.com
+host; background.scripts is used for the Firefox build.
+data_collection_permissions = "none".
 
-Data handling: no telemetry, no analytics, no remote configuration. The
-extension only observes responses of the sites the user has open and renders
-the widget/export locally.
+Data handling (unchanged): no telemetry, no analytics, no remote
+configuration, no developer backend. Parsing, counting and export run locally;
+the extension only observes responses of the sites the user has open.
 
-Changes in 2.5.1: a maintenance release without new features or permissions.
-It hardens storage writes against quota errors, validates the conversation
-snapshot event envelope, fixes attachment queue isolation on AI Studio,
-tears down widget observers on re-creation, and adds an archive index so the
-settings page no longer scans the whole storage. Export formats, model
-catalog and permissions are unchanged from 2.5.0.
-
-Optional checks: npx jest; npm run test:coverage; npx tsc --noEmit.
+Optional checks: npx jest (357 suites / 5300 passed / 7 skipped);
+npm run test:coverage; npx tsc --noEmit.
 ```
 
 ## Listing checklist
@@ -258,6 +271,6 @@ Optional checks: npx jest; npm run test:coverage; npx tsc --noEmit.
 - [ ] Remove reviewer notes from the privacy policy field; they belong in version notes, not the policy.
 - [ ] Add support URL (GitHub Issues).
 - [ ] Add homepage URL (landing page).
-- [ ] Verify version 2.5.1 is the current public version.
+- [ ] Verify version 2.5.2 is the current public version.
 - [ ] Ask 10–20 real users for honest reviews after the launch; do not seed fake reviews.
 - [ ] Re-check the listing after 48 hours for rendering and broken links.
