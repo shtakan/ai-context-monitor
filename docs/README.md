@@ -1,14 +1,14 @@
 # Документация проекта
 
-**Состояние:** 2026-12-12, ветка `main`, версия **2.5.1**
-(TXT-роли, каталог моделей P1–P3, live-фиксы платформ, clean-core Phase 6).
+**Состояние:** 2026-12-15, ветка `main`, версия **2.5.2**
+(Gemini history/badge, ChatGPT/Claude init, widget lifecycle).
 
 ## Точка входа
 
 - `../PROJECT_HANDOFF.md` — актуальный handoff: состояние, метрики, коммиты,
   открытые вопросы.
 - `../STATE.md` — короткий проверяемый срез репозитория.
-- `../CHANGELOG.md` — `[2.5.1]` и предыдущие релизы.
+- `../CHANGELOG.md` — `[2.5.2]` и предыдущие релизы.
 
 ## Браузерные задачи
 
@@ -44,7 +44,7 @@
 
 ## Релизные инструменты
 
-- `npm run release:bump -- 2.5.1 --date 2026-12-12` — версии manifest/package/lock,
+- `npm run release:bump -- 2.5.2 --date 2026-12-15` — версии manifest/package/lock,
   README/BUILD/docs, версионные литералы тестов, CHANGELOG-скелет и обязательный
   `catch:repin`.
 - `npm run catch:repin` — проверка `catch-whitelist` по AST-ключам

@@ -1,5 +1,55 @@
 # Changelog
 
+## [2.5.2] - 2026-12-15
+
+Патч-релиз: полнота истории и badge на Gemini, инициализация ChatGPT/Claude
+и lifecycle виджета Gemini. Разрешения и формат хранения не менялись.
+
+### Fixed
+
+- **Gemini: противоречивый пол истории.** `floorContradictionVerdict` и
+  `writeRepairedFloor` заменяют запись пола, которая описывает меньше ходов
+  при вдвое большем тексте, чем текущая база; оракул больше не подтверждает
+  полноту по такому полу (`floor-confirm`, `loader-stable-stop`).
+- **Gemini: сохранение MAIN-парсера в single-world окружении.**
+  `pickGeminiParserApi` сохраняет полный `GeminiBatchexecuteParser` (в hub),
+  двухполевая заглушка остаётся только для ISOLATED-мира расширения; ingest
+  больше не строит assistant-only базу.
+- **Gemini: приоритет DOM-базы при неполной или раздутой сети.** Если в
+  сетевой базе нет ни одного user-хода или число сообщений совпадает с DOM,
+  а текста больше в 1.5×, content использует DOM-адаптер; поздние сетевые
+  снимки не перезаписывают DOM-базу. Меньший сетевой снимок для того же чата
+  игнорируется, если он меньше текущей базы более чем в 1.5×.
+- **Gemini: устаревшая tape-лента.** Восстановленная лента не принимается
+  поверх полной базы (`skip reason=base-complete`,
+  `restored-overridden-by-net`); при `reachedStart` с restored-only ходами
+  лента инвалидируется (`shouldInvalidateTape`/`checkTapeInvalidate`), и
+  следующая загрузка собирает историю из сети.
+- **Gemini: плавание badge на разморозке.** `badge-unfreeze` пересчитывает
+  `processAndSend()` по текущей базе вместо замороженного pre-freeze снимка
+  (устранено 38.9 % → 37.9 % → 38.8 % на длинном чате).
+- **Gemini: lifecycle виджета.** `createWidget` создаёт Trusted Types policy
+  для разметки, ensure-loop раз в 1.5 с пересоздаёт виджет после замены
+  `document.body` и уважает `showWidget=false`.
+- **ChatGPT: скрытые узлы прошлого чата.** DOM-адаптер игнорирует
+  скрытые/`aria-hidden` узлы прошлого диалога и легаси-слой на `/`; новый
+  пустой чат остаётся `—`, а не наследует процент.
+- **ChatGPT: инициализация после SPA-перехода.** После
+  `ai-cm-conversation-changed` observer повторяет проверку через 500/1500/3000
+  мс и инициализирует чат, открытый из истории позже загрузки `/`.
+- **Claude и ChatGPT: первый badge.** Claude поднимает `isInitialized=true`
+  на первой сетевой базе; ChatGPT показывает первый badge без
+  10-секундной задержки.
+
+### Tooling
+
+- В `types/core-globals.d.ts` объявлен `GeminiTapeStore.remove`; исправлен
+  strict `tsc --noEmit` для инвалидации tape.
+- Dev-lockfile обновлён по `npm audit` (`cross-spawn` 7.1.2, `minimatch`
+  11.0.13, `babel-plugin-istanbul` 8.0.2); `@babel/parser` 7.29.18.
+- **Тесты:** Jest **357 suites / 5300 passed / 7 skipped**; coverage
+  **88,59 % statements / 77,34 % branches / 93,75 % functions**.
+
 ## [2.5.1] - 2026-12-13
 
 Патч после аудита 2.5.0: устойчивость storage, контракт cross-world события,

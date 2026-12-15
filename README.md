@@ -8,7 +8,7 @@ AI Context Monitor предупреждает, когда контекстное
 
 **Установить:** [Firefox](https://addons.mozilla.org/firefox/addon/ai-context-monitor/) · [Windows desktop](https://github.com/shtakan/deepseek-monitor-desktop/releases) · [Chrome / Edge ZIP](https://github.com/shtakan/ai-context-monitor/releases) · [Сайт](https://shtakan.github.io/ai-context-monitor/)
 
-> **Версия 2.5.1.** Патч после аудита 2.5.0: устойчивость storage, строгий конверт истории, lifecycle виджета, индекс архивов, общие retry/stream-хелперы. Разрешения не менялись. Подробности — [CHANGELOG.md](CHANGELOG.md).
+> **Версия 2.5.2.** Патч: полнота истории и badge на Gemini, инициализация ChatGPT/Claude, lifecycle виджета Gemini. Разрешения не менялись. Подробности — [CHANGELOG.md](CHANGELOG.md).
 
 ## Возможности
 
@@ -29,7 +29,7 @@ AI Context Monitor предупреждает, когда контекстное
 
 Chrome Web Store и Edge Add-ons недоступны автору (оплата / страновой блок). Chromium-сборка ставится вручную:
 
-1. Скачайте `ai-context-monitor-v2.5.1.zip` со [страницы релиза](https://github.com/shtakan/ai-context-monitor/releases/tag/v2.5.1).
+1. Скачайте `ai-context-monitor-v2.5.2.zip` со [страницы релиза](https://github.com/shtakan/ai-context-monitor/releases/tag/v2.5.2).
 2. Распакуйте архив в любую папку.
 3. Откройте `chrome://extensions` или `edge://extensions`.
 4. Включите **Режим разработчика**.

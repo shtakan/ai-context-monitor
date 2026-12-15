@@ -1,5 +1,5 @@
 /**
- * P2-2 (2.5.1): golden-поведение processPostBody/findPastedInValue/applyFoundPasted.
+ * P2-2 (2.5.2): golden-поведение processPostBody/findPastedInValue/applyFoundPasted.
  *
  * Тест behavior-only: он НЕ читает исходники и не режет функции по скобкам.
  * Загружается реальный `core/claude/intercept.ts` (esbuild-трансформ Jest), затем

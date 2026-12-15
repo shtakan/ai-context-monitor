@@ -8,7 +8,7 @@ AI Context Monitor warns you before the context window fills up and automaticall
 
 **Install:** [Firefox](https://addons.mozilla.org/firefox/addon/ai-context-monitor/) · [Windows desktop](https://github.com/shtakan/deepseek-monitor-desktop/releases) · [Chrome / Edge ZIP](https://github.com/shtakan/ai-context-monitor/releases) · [Website](https://shtakan.github.io/ai-context-monitor/)
 
-> **Version 2.5.1.** Maintenance release: storage hardening, strict history envelope, widget lifecycle, archive index, shared retry/stream helpers. No new permissions. See [CHANGELOG.md](CHANGELOG.md).
+> **Version 2.5.2.** Patch release: Gemini history/badge completeness, ChatGPT/Claude initialization and Gemini widget lifecycle. No new permissions. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 
@@ -29,7 +29,7 @@ AI Context Monitor warns you before the context window fills up and automaticall
 
 Chrome Web Store and Edge Add-ons are unavailable to the author (payment / country block). The Chromium build installs manually:
 
-1. Download `ai-context-monitor-v2.5.1.zip` from the [release page](https://github.com/shtakan/ai-context-monitor/releases/tag/v2.5.1).
+1. Download `ai-context-monitor-v2.5.2.zip` from the [release page](https://github.com/shtakan/ai-context-monitor/releases/tag/v2.5.2).
 2. Unpack it into any folder.
 3. Open `chrome://extensions` or `edge://extensions`.
 4. Enable **Developer mode**.
