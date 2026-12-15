@@ -346,3 +346,46 @@ describe('инварианты доступности: цвета, раскла�
     expect(manifest.version).toBe('2.5.2');
   });
 });
+
+/* =====================================================================================
+ * 2026-12-15: замечание Issues-панели Chrome «No label associated with a form field».
+ * Все <label> в options.html должны иметь непустой for на существующий id;
+ * заголовки групп/секций — div.label (id/class/data-i18n сохранены, вид прежний).
+ * ===================================================================================== */
+describe('label-гигиена options.html: нет висячих label без for', () => {
+  test('каждый <label> в options.html имеет for на существующий элемент', () => {
+    const labels = Array.prototype.slice.call(doc.querySelectorAll('label'));
+    expect(labels.length).toBeGreaterThan(0);
+    const dangling = labels
+      .filter(function (l) {
+        const target = String(l.getAttribute('for') || '').trim();
+        return target.length === 0 || doc.getElementById(target) === null;
+      })
+      .map(function (l) { return l.outerHTML.slice(0, 120); });
+    expect(dangling).toEqual([]);
+  });
+
+  test('#custom-limit связан с подписью «Лимит контекста:» через label[for]', () => {
+    const forLimit = Array.prototype.slice.call(doc.querySelectorAll('label[for="custom-limit"]'));
+    expect(forLimit).toHaveLength(1);
+    expect(forLimit[0].getAttribute('data-i18n')).toBe('options_limit_label');
+    expect(forLimit[0].classList.contains('label')).toBe(true);
+    expect(doc.getElementById('custom-limit').tagName.toLowerCase()).toBe('input');
+  });
+
+  test('пять заголовков групп/секций — div.label (id и data-i18n сохранены)', () => {
+    ['proactive-legend', 'auto-export-legend'].forEach(function (id) {
+      const el = doc.getElementById(id);
+      expect(el).not.toBeNull();
+      expect(el.tagName.toLowerCase()).toBe('div');
+      expect(el.classList.contains('label')).toBe(true);
+    });
+    ['options_byok_label', 'options_export_legend', 'options_archive_legend'].forEach(function (key) {
+      const el = doc.querySelector('[data-i18n="' + key + '"]');
+      expect(el).not.toBeNull();
+      expect(el.tagName.toLowerCase()).toBe('div');
+      expect(el.classList.contains('label')).toBe(true);
+      expect(el.textContent.trim().length).toBeGreaterThan(0);
+    });
+  });
+});

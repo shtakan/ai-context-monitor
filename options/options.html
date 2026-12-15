@@ -83,7 +83,7 @@
     </div>
 
     <div class="section">
-      <label class="label" data-i18n="options_limit_label">Лимит контекста:</label>
+      <label class="label" for="custom-limit" data-i18n="options_limit_label">Лимит контекста:</label>
       <div class="input-row">
         <!-- v1.20 (M-1): поле без видимой текстовой подписи получает имя доступности -->
         <input type="number" id="custom-limit" aria-label="Пользовательский лимит токенов" data-i18n-aria-label="options_limit_aria" placeholder="Авто" data-i18n-placeholder="options_limit_placeholder" min="1" max="100" step="1">
@@ -100,7 +100,7 @@
          настройки (логи, автоэкспорт, API-ключ, экспорт, архивы) свёрнуты в Advanced ниже. -->
     <!-- v1.20 (M-1): смысловая группа «Проактивные пороги» -->
     <div class="section" id="proactive-section" role="group" aria-labelledby="proactive-legend">
-      <label class="label" id="proactive-legend" data-i18n="options_proactive_legend">Проактивные пороги</label>
+      <div class="label" id="proactive-legend" data-i18n="options_proactive_legend">Проактивные пороги</div>
       <div class="checkbox-row">
         <input type="checkbox" id="aiCmProactive" checked>
         <label for="aiCmProactive" data-i18n="options_proactive_badge">Бейдж и уведомления о порогах</label>
@@ -164,7 +164,7 @@
            Выбран role="group" + aria-labelledby (вместо fieldset/legend): имя группы
            даёт существующая видимая подпись .label, а раскладка .section не меняется. -->
       <div class="section" id="auto-export-section" role="group" aria-labelledby="auto-export-legend">
-        <label class="label" id="auto-export-legend" data-i18n="options_autoexport_legend">Автоэкспорт чатов (все поддерживаемые платформы)</label>
+        <div class="label" id="auto-export-legend" data-i18n="options_autoexport_legend">Автоэкспорт чатов (все поддерживаемые платформы)</div>
         <div class="checkbox-row">
           <input type="checkbox" id="aiCmAutoExport">
           <label for="aiCmAutoExport" data-i18n="options_autoexport_enable">Автоэкспорт при пороге</label>
@@ -182,7 +182,7 @@
       </div>
 
       <div class="section">
-        <label class="label" data-i18n="options_byok_label">Gemini API — точный подсчёт токенов</label>
+        <div class="label" data-i18n="options_byok_label">Gemini API — точный подсчёт токенов</div>
         <!-- Major-подбатч 1 (аудит #12): у поля ключа появилась видимая подпись label[for] -->
         <label class="label" for="api-key" data-i18n="options_byok_key_label">API-ключ Google AI Studio</label>
         <div class="api-key-row">
@@ -207,7 +207,7 @@
       </div>
 
       <div class="section">
-        <label class="label" data-i18n="options_export_legend">Экспорт истории</label>
+        <div class="label" data-i18n="options_export_legend">Экспорт истории</div>
         <!-- Minor-B (#20): сетка 2×2, короткие визуальные подписи MD/JSON/PDF/TXT, доступное имя у каждой кнопки.
              Локализованные строки действий («Сохранить .md», «Сохранить .txt (эталон)») переехали в title
              через data-i18n-title: они остаются переводимыми и не дублируют короткую подпись. -->
@@ -239,7 +239,7 @@
       </div>
 
       <div class="section" id="archive-section">
-        <label class="label" data-i18n="options_archive_legend">Архивы (первый ярус истории)</label>
+        <div class="label" data-i18n="options_archive_legend">Архивы (первый ярус истории)</div>
         <div class="input-row">
           <input type="file" id="archive-file" accept=".json,application/json" multiple aria-label="Выбрать файлы архивов" data-i18n-aria-label="options_archive_file_aria">
         </div>
