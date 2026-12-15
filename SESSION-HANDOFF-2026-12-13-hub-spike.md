@@ -36,21 +36,28 @@ badge, виджет) — PASS. Floor-repair (`64037ff`) и parser-preserve (`779
 Gemini, модель, reload/рестарт, ключи на реальных ChatGPT/Claude/DeepSeek,
 секретов нет; функциональных дефектов настроек нет, исправлены подсказки
 формы и окно 640×860 (`scrollHeight` 922 → 860). Следующее — этап B
-(автообновление hub) — **выполнен 2026-12-14**: `tauri-plugin-updater`
-2.14.1, NSIS-инсталлятор, подпись временным ключом, локальный HTTP-канал и
-E2E-проверка (hub `19d277f`, `987e6d2`); ничего не опубликовано, в конфиге
-dev/test pubkey и HTTPS-заглушка `updates.example.invalid`; дистрибуция на
-паузе.**
+(автообновление hub) — **выполнен 2026-12-14**, а 2026-12-15 production-канал
+подготовлен и опубликован: публичный репозиторий `shtakan/ai-context-hub`,
+production-ключ `09D0D3145E5E52B3` (private вне репо/секретов), endpoint
+GitHub Releases, релиз `v0.1.0` с установщиком и `latest.json`, локальный и
+живой E2E — PASS (hub `4edaae4`, tag `v0.1.0`). Публичные запуски
+расширения/desktop по-прежнему на паузе.**
 Этот файл — источник истины для новой сессии после компактизации.
 
 ## 1. Снимок состояния
 
 | Объект | Ветка | HEAD / тег | Версия |
 |---|---|---|---|
-| `ai-context-monitor-clean` | `main` | `415a6e1` + docs (auto-update handoff), tag `v2.5.1` → `0312d7e` | **2.5.1** |
+| `ai-context-monitor-clean` | `main` | `f699eed` + docs (hub channel 2026-12-15), tag `v2.5.1` → `0312d7e` | **2.5.1** |
 | DeepSeek-Monitor | `main` | `d727a34`, tag `v1.3.14` | **1.3.14** |
 | Google-AI-Monitor | `master` | `56aa38c`, tag `v1.2.14` | **1.2.14** |
-| `ai-context-hub` (spike) | `main` | `987e6d2` (`19d277f` updater + docs) | **0.1.0** |
+| `ai-context-hub` (spike) | `main` | `4edaae4`, tag `v0.1.0` → `4edaae4`, `origin` = `shtakan/ai-context-hub` | **0.1.0** |
+
+- Hub GitHub Release `v0.1.0` (2026-12-15): 2 ассета —
+  `AI.Context.Hub_0.1.0_x64-setup.exe` 2 136 158 B / SHA-256
+  `0A6EB1EE…0CB13D`, `latest.json` 1 359 B; endpoint канала
+  `https://github.com/shtakan/ai-context-hub/releases/latest/download/latest.json`;
+  draft=false, prerelease=false.
 
 - GitHub Release `v2.5.1`: 4 ассета; Chrome 3 435 858 B /
   `febc0b51…b6de`, Firefox 3 435 944 B / `5ee00215…107e`, source
@@ -108,13 +115,20 @@ options      75 659 / 78 000
   `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\USABILITY-SETTINGS-2026-12-14.md`.
 - Hub auto-update, этап B (2026-12-14): `tauri-plugin-updater` 2.14.1 в
   Rust, команды `hub_check_update` / `hub_download_install_update`,
-  NSIS + `createUpdaterArtifacts`, `requireSignedVersion`, dev/test pubkey
-  (приватный ключ удалён), HTTPS-заглушка, кнопка/статус в верхней панели,
-  `tools/make-latest-json.mjs`. Локальный E2E: check → download → подпись →
-  отказы при подмене → полная установка 0.1.1 в `C:\Temp` → перезапуск 0.1.1
-  → удаление. Коммиты hub `19d277f` (feature), `987e6d2` (docs). См.
+  NSIS + `createUpdaterArtifacts`, `requireSignedVersion`, кнопка/статус в
+  верхней панели, `tools/make-latest-json.mjs`. Первый локальный E2E — с
+  dev/test-ключом (удалён); см. `docs/VERIFY-AUTO-UPDATE-2026-12-14.md`.
+- Hub production-канал (2026-12-15): публичный репозиторий
+  `https://github.com/shtakan/ai-context-hub`, production-ключ
+  `09D0D3145E5E52B3` (private и пароль вне репо; в git только pubkey),
+  endpoint GitHub Releases; коммиты `9000ed5` (pubkey), `d6a12a1` (endpoint),
+  `4edaae4` (docs), tag/релиз `v0.1.0`. Установщик 0.1.0 — 2 136 158 B,
+  `.sig` `version:0.1.0`, key id совпадает. Локальный E2E с production-ключом
+  (0.1.0 → 0.1.1, подмена версии/подписи, полная установка/удаление) — PASS;
+  живой endpoint: auto-check `Update v0.1.0` на 0.0.9, dry-run
+  `{bytes:2136158, signatureVerified:true}`, 0.1.0 → `available:false`. См.
   `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\AUTO-UPDATE-2026-12-14.md`,
-  `docs/VERIFY-AUTO-UPDATE-2026-12-14.md`.
+  `docs/VERIFY-AUTO-UPDATE-2026-12-15.md`.
 - Gemini partial base (2026-12-14): first SPA entry showed 3.2 % on a long
   chat. Hub-only loader flag forces the visible-scroll fallback; the top bar
   marks a tiny base `…` and a partial base `~12–15.7 %`; the extension
@@ -164,19 +178,22 @@ options      75 659 / 78 000
 ## 4. Hub spike: четыре сайта и ленивые webviews (2026-12-13/14)
 
 Путь: `C:\Users\oleg\Desktop\~AI~\ai-context-hub`
-Локальный git, HEAD `987e6d2` (child webviews — `c6f1097`, docs — `478a340`,
-Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`, drag-drop —
-`3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes — `b5c5cfc`,
-low memory + SPA init — `4bb6fe8`, health/refresh/tester guide — `edf0e55`,
-self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first badge —
-`a024d67`, heuristic decision — `c5a4734`, ChatGPT full history —
+GitHub: `https://github.com/shtakan/ai-context-hub` (публичный), `origin/main`
+= HEAD `4edaae4`, tag `v0.1.0` → `4edaae4` (child webviews — `c6f1097`, docs —
+`478a340`, Claude/Gemini + lazy — `035f935`, badge fixes — `90f3a1e`,
+drag-drop — `3b5762f`, Gemini widget — `07e131d`, ChatGPT hidden nodes —
+`b5c5cfc`, low memory + SPA init — `4bb6fe8`, health/refresh/tester guide —
+`edf0e55`, self-test + Gemini DOM parity — `139e3ae`, Claude/ChatGPT first
+badge — `a024d67`, heuristic decision — `c5a4734`, ChatGPT full history —
 `0e43b62`, usability docs — `09123eb`, settings panel — `e3e8c47`,
 settings docs — `cf7f028`, Gemini partial fix — `47262e7`, Gemini docs —
 `89f8c38`, partial usability — `2dd5d3e`, Gemini timebox — `5527b7e`,
 settings verify — `c055896`, settings UX fix — `c1ebbfe`, usability 3–8
 docs — `d22e9af`, auto-update feature — `19d277f`, auto-update docs —
-`987e6d2`).
-Не опубликован.
+`987e6d2`, production pubkey — `9000ed5`, GitHub endpoint — `d6a12a1`,
+production docs — `4edaae4`).
+Опубликован: GitHub Release `v0.1.0` (2026-12-15), публичный канал
+автообновления — `releases/latest/download/latest.json`.
 
 ### Что сделано и проверено
 
@@ -511,10 +528,11 @@ docs — `d22e9af`, auto-update feature — `19d277f`, auto-update docs —
   widget, ChatGPT hidden-node/SPA-init и Gemini base-parity фиксов);
   синхронизировать при следующем релизе, не сейчас.
 - `eval_with_callback` и `add_child` — `unstable` API Tauri.
-- Updater (Tauri plugin 2.14.1, NSIS) реализован и проверен локально:
-  dev/test pubkey (приватный ключ удалён), HTTPS-заглушка канала,
-  публикации нет. MSI/Authenticode/code signing нет. E2E-автотестов нет;
-  `cargo test --lib` — 11 unit-тестов (настройки + updater).
+- Updater (Tauri plugin 2.14.1, NSIS): production pubkey `09D0D3145E5E52B3`
+  и GitHub Releases endpoint настроены; GitHub Release `v0.1.0` опубликован
+  2026-12-15, живой E2E — PASS. Приватный ключ и пароль — вне репозитория.
+  MSI/Authenticode/code signing нет. E2E-автотестов нет; `cargo test --lib` —
+  11 unit-тестов (настройки + updater).
 - `content.js` и Gemini runtime (`utils/gemini-*`, `core/gemini/*`) в hub
   собраны из main-репозитория; остальные файлы — из desktop bundle.
 - Hub инжектит все модули в один MAIN-мир, расширение разделяет MAIN/ISOLATED;
@@ -543,10 +561,11 @@ docs — `d22e9af`, auto-update feature — `19d277f`, auto-update docs —
    ~~Usability 3–8~~ — пройдена 2026-12-14 на реальном Gemini
    (`c1ebbfe`/`d22e9af`); см.
    `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\USABILITY-SETTINGS-2026-12-14.md`.
-4. ~~Автообновление hub~~ — **реализовано и проверено локально 2026-12-14**
-   (`19d277f`, `987e6d2`; см. §8.B). Осталось для production-канала:
-   production-ключ владельца, реальный HTTPS-URL, публикация — только по
-   прямой команде.
+4. ~~Автообновление hub~~ — **реализовано 2026-12-14 и production-канал
+   опубликован 2026-12-15**: репозиторий `shtakan/ai-context-hub`, production
+   ключ `09D0D3145E5E52B3`, GitHub Release `v0.1.0`, локальный и живой E2E —
+   PASS (hub `4edaae4`; см. §8.B–C). Осталось: решение по Authenticode и
+   обновление hub docs о факте публикации (сделать по прямой команде).
 5. Релиз/публикация — только по прямой команде.
 
 ## 5. Drag and drop в desktop: фикс подтверждён (2026-12-14)
@@ -621,8 +640,9 @@ drag and drop файлов/изображений в чат; в браузере
 - `site/README.md` — лендинг и деплой.
 - `C:\Users\oleg\Desktop\~AI~\ai-context-hub` — desktop-hub spike:
   `src-tauri/src/lib.rs` (child webviews, badge poller, settings store,
-  updater commands), `src-tauri/tauri.conf.json` (NSIS + updater, dev pubkey,
-  HTTPS-заглушка), `src-tauri/tauri.updater-test.conf.json` (локальный
+  updater commands), `src-tauri/tauri.conf.json` (NSIS + updater, production
+  pubkey `09D0D3145E5E52B3`, GitHub Releases endpoint),
+  `src-tauri/tauri.updater-test.conf.json` (локальный
   overlay), `src-tauri/capabilities/hub-bar.json` (bar),
   `src-tauri/capabilities/hub-settings.json` (settings window),
   `ui/index.html` (таб-бар + кнопка/статус обновления), `ui/settings.html`
@@ -632,6 +652,7 @@ drag and drop файлов/изображений в чат; в браузере
   `docs/VERIFY-SETTINGS-2026-12-14.md`,
   `docs/AUTO-UPDATE-2026-12-14.md`,
   `docs/VERIFY-AUTO-UPDATE-2026-12-14.md`,
+  `docs/VERIFY-AUTO-UPDATE-2026-12-15.md`,
   `docs/settings-panel.png`, `docs/GEMINI-PARTIAL-BASE-2026-12-14.md`,
   `docs/USABILITY-SETTINGS-2026-12-14.md`.
 - `C:\Users\oleg\Desktop\~AI~\ai-desktop-app`,
@@ -666,11 +687,12 @@ drag and drop файлов/изображений в чат; в браузере
 копировать перед тестом, не коммитить). Открывать hub с `AI_CM_HUB_*`,
 CDP 9334. Без чтения текста чатов и без скриншотов аккаунта.
 
-### B. Автообновление hub — ВЫПОЛНЕНО (2026-12-14)
+### B. Автообновление hub — ВЫПОЛНЕНО (2026-12-14), production-канал — 2026-12-15
 
-Статус: реализовано и проверено локально, **ничего не опубликовано**.
-Коммиты hub: `19d277f` (feat: signed Tauri updates), `987e6d2` (docs).
-Версия hub осталась **0.1.0**; tag/релиз/bump/публикация не делались.
+Статус: реализовано и проверено локально 2026-12-14; production-канал
+подготовлен, опубликован и проверен 2026-12-15 (см. §8.C). Коммиты hub:
+`19d277f` (feat: signed Tauri updates), `987e6d2` (docs). Версия hub осталась
+**0.1.0**; tag/релиз `v0.1.0` опубликован 2026-12-15.
 
 - **Rust:** `tauri-plugin-updater = "=2.14.1"` (совместим с `tauri = "=2.12.7"`;
   требует Rust ≥ 1.90 — `rust-version` в `Cargo.toml` поднят 1.85 → 1.90,
@@ -684,23 +706,21 @@ CDP 9334. Без чтения текста чатов и без скриншот
   (`Command hub_check_update not allowed by ACL`).
 - **Конфиг:** основной `src-tauri/tauri.conf.json`: `bundle.active=true`,
   `targets:["nsis"]`, `createUpdaterArtifacts:true`,
-  `windows.nsis.installMode:"currentUser"`, `plugins.updater` — dev/test
-  `pubkey`, HTTPS-заглушка
-  `https://updates.example.invalid/ai-context-hub/latest.json`,
-  `requireSignedVersion:true`; dangerous-флагов и `http://` нет. Отдельный
-  `src-tauri/tauri.updater-test.conf.json` (только через
+  `windows.nsis.installMode:"currentUser"`, `plugins.updater` — production
+  `pubkey` (`09D0D3145E5E52B3`), endpoint
+  `https://github.com/shtakan/ai-context-hub/releases/latest/download/latest.json`,
+  `requireSignedVersion:true`; dangerous-флагов и `http://` нет (до 2026-12-15
+  в конфиге были dev/test pubkey и заглушка `updates.example.invalid`).
+  Отдельный `src-tauri/tauri.updater-test.conf.json` (только через
   `tauri build --config`): `http://127.0.0.1:8790/latest.json`,
-  `dangerousInsecureTransportProtocol:true`, тот же pubkey,
+  `dangerousInsecureTransportProtocol:true`, тот же production pubkey,
   `windows.installMode:"passive"`,
   `installerArgs:["/NS","/D=C:\\Temp\\hub-updater-install-test"]`.
-- **Ключи:** временный ключ без пароля сгенерирован в
-  `C:\Temp\ai-context-hub-updater-test` (`npx tauri signer generate --ci`),
-  приватный ключ не печатался/не коммитился и **удалён после теста**;
-  в конфиге остался только публичный dev/test pubkey. Перед релизом
-  владелец заменяет pubkey на production и указывает реальный HTTPS-канал;
-  `.gitignore` дополнен `*.key`, `*.key.pub`, `*.pem`. Старые сборки с
-  dev-pubkey не смогут обновиться до сборки с production-ключом — первый
-  релиз с новым ключом ставится вручную.
+- **Ключи:** временный dev/test-ключ без пароля (2026-12-14) удалён после
+  теста; с 2026-12-15 используется production-ключ владельца
+  (`09D0D3145E5E52B3`, пароль, private вне репозитория), см. §8.C.
+  `.gitignore` дополнен `*.key`, `*.key.pub`, `*.pem`. Публичных сборок с
+  dev-ключом не было; первый production-релиз ставится вручную.
 - **UI:** в верхней панели кнопка `⤓` и chip `#update-status`; автопроверка
   через 2.5 с после старта (молча при ошибке), ручная проверка, статусы
   `Checking…` / `Update vX` / `Up to date` / `Update failed` (ошибка в
@@ -730,13 +750,57 @@ CDP 9334. Без чтения текста чатов и без скриншот
   `npm run health` — `failures=0, warnings=1` (только `profile login`);
   inline JS `ui/index.html` — syntax OK; `tools/make-latest-json.mjs` —
   syntax OK и отклоняет небезопасный `http://`.
-- **Ограничения:** Windows/NSIS-only; Authenticode/MSI/ARM64 нет; канал не
-  опубликован (endpoint-заглушка → ошибка проверки, офлайн-запуск не
-  ломается); автопроверка один раз при старте + вручную; E2E-автотестов в
-  репозитории нет (ручной CDP-протокол в docs). Для production-канала нужны
-  от владельца: hosting/URL (например, GitHub Releases), production keypair
-  (pubkey — в конфиг, private — в секреты/CI), решение по Authenticode и
-  прямая команда на публикацию.
+- **Ограничения:** Windows/NSIS-only; Authenticode/MSI/ARM64 нет; автопроверка
+  один раз при старте + вручную; E2E-автотестов в репозитории нет (ручной
+  CDP-протокол в docs). Production-канал использует GitHub Releases
+  (`shtakan/ai-context-hub`), версия `0.1.0`; первый релиз ставится вручную
+  (публичных сборок с dev-ключом не было); формат ассета GitHub нормализовал
+  имя установщика в `AI.Context.Hub_0.1.0_x64-setup.exe`.
 - **Документы hub:** `docs/AUTO-UPDATE-2026-12-14.md`,
-  `docs/VERIFY-AUTO-UPDATE-2026-12-14.md`; README обновлён (сборка NSIS +
-  updater, ключи, ограничения).
+  `docs/VERIFY-AUTO-UPDATE-2026-12-14.md`,
+  `docs/VERIFY-AUTO-UPDATE-2026-12-15.md`; README обновлён (сборка NSIS +
+  updater, ключи, ограничения). В README/`AUTO-UPDATE` на момент публикации
+  ещё написано «канал не опубликован» — обновить документацию hub после
+  публикации (отдельной прямой командой).
+
+### C. Production-канал автообновления hub — ВЫПОЛНЕНО (2026-12-15)
+
+По прямой команде владельца (вариант A): создан публичный репозиторий
+`https://github.com/shtakan/ai-context-hub` (через `bsk`, GitHub UI; `gh` CLI
+на машине нет), production-keypair создан владельцем вне репозитория с
+паролем (key id `09D0D3145E5E52B3`; private key и пароль — только в
+защищённом хранилище владельца, не печатались и не коммитились; бэкап сделан
+владельцем). Pubkey в `tauri.conf.json` и `tauri.updater-test.conf.json`
+(коммит `9000ed5`), endpoint
+`https://github.com/shtakan/ai-context-hub/releases/latest/download/latest.json`
+(коммит `d6a12a1`), docs `4edaae4`.
+
+- **Локальный E2E с production-ключом (2026-12-15):** установщик 0.1.1
+  (`2 136 933 B`, `.sig` `version:0.1.1`, key id совпадает) + baseline 0.1.0
+  с test overlay; auto-check `Update v0.1.1`; dry-run
+  `{bytes:2136933, signatureVerified:true}`; подмена версии отклонена
+  (`signed for version 0.1.1 … announced 0.1.2`), подмена байта подписи
+  отклонена (`The signature verification failed`); полная установка в
+  `C:\Temp\hub-updater-install-test` → перезапуск 0.1.1 → `available:false` →
+  `uninstall.exe /S`. Временные файлы удалены. См.
+  `C:\Users\oleg\Desktop\~AI~\ai-context-hub\docs\VERIFY-AUTO-UPDATE-2026-12-15.md`.
+- **Публикация `v0.1.0` (2026-12-15):** production-сборка основного конфига
+  владельцем (пароль введён интерактивно): `AI Context Hub_0.1.0_x64-setup.exe`
+  2 136 158 B, SHA-256
+  `0A6EB1EE646DD4336F1210AB8243101F597521BA7528AB52188C1FAA1F0CB13D`,
+  `.sig` 444 B с `version:0.1.0`; тег `v0.1.0` → `4edaae4` (annotated),
+  GitHub Release `v0.1.0` (draft=false, prerelease=false) с ассетами
+  `AI.Context.Hub_0.1.0_x64-setup.exe` (GitHub нормализовал пробелы в точки;
+  2 136 158 B) и `latest.json` 1 359 B (URL ассета с точками).
+- **Живая проверка endpoint (2026-12-15):** `releases/latest/download/latest.json`
+  → 200, version `0.1.0`, URL ассета доступен, скачанный установщик совпал по
+  SHA-256 с локальным (`0A6EB1EE…0CB13D`); временный baseline 0.0.9 (main
+  config + временный overlay версии, без установки): auto-check
+  `Update v0.1.0`, `hub_check_update` → `{currentVersion:"0.0.9",
+  available:true, version:"0.1.0"}`, dry-run
+  `{version:"0.1.0", bytes:2136158, signatureVerified:true}`; сборка 0.1.0 →
+  `{currentVersion:"0.1.0", available:false}`. Временные каталоги/процессы
+  удалены, `target/release/ai-context-hub.exe` пересобран как 0.1.0.
+- **Осталось:** обновить hub README/docs (сейчас там статус «не опубликовано»)
+  и решить по Authenticode; публикация обновлений — только по прямой команде
+  владельца.

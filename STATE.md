@@ -1,7 +1,7 @@
 # STATE — ai-context-monitor
 
 Правило: только проверяемые значения. Неизвестно → `?`.
-Обновлено 2026-12-13 (release 2.5.1 опубликован; growth-аудит проведён).
+Обновлено 2026-12-15 (hub v0.1.0 опубликован; production-канал автообновления проверен).
 
 > **2026-12-10: история переписана** (`git filter-repo`, удалён `docs/videos/*.mp4`).
 > SHA коммитов/тегов в старых записях ниже — из прежней истории и недействительны.
@@ -107,6 +107,20 @@
   Health: `npm run health` / `health:live`; refresh: `npm run refresh:bundle`.
   Extension gates: 357 suites / 5300 passed / 7 skipped;
   content 406 866 / 412 000 B; coverage не пересчитывался.
+  Автообновление hub (2026-12-14): `tauri-plugin-updater` 2.14.1, NSIS,
+  подпись/подмена/установка/удаление проверены локально. **Production-канал
+  (2026-12-15):** публичный репозиторий `https://github.com/shtakan/ai-context-hub`
+  (hub HEAD `4edaae4`, tag `v0.1.0` → `4edaae4`), production pubkey
+  `09D0D3145E5E52B3` (private и пароль вне репозитория), endpoint
+  `https://github.com/shtakan/ai-context-hub/releases/latest/download/latest.json`,
+  GitHub Release `v0.1.0` (draft=false, prerelease=false):
+  `AI.Context.Hub_0.1.0_x64-setup.exe` 2 136 158 B / SHA-256 `0A6EB1EE…0CB13D`,
+  `latest.json` 1 359 B. Локальный E2E с production-ключом — PASS; живой
+  endpoint: baseline 0.0.9 → auto-check `Update v0.1.0`, dry-run
+  `{bytes:2136158, signatureVerified:true}`, сборка 0.1.0 → `available:false`.
+  Документы hub `4edaae4` (`docs/VERIFY-AUTO-UPDATE-2026-12-15.md`) ещё
+  описывают состояние до публикации — обновить отдельной командой. Handoff:
+  `SESSION-HANDOFF-2026-12-13-hub-spike.md` (§8.C).
 - **Drag and drop (2026-12-14):** фикс `.disable_drag_drop_handler()`
   подтверждён на тестовой release-сборке DeepSeek-Monitor — файл
   прикрепился в чат. Ветки `exp/drag-drop-disable-handler`:
