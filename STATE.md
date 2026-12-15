@@ -26,7 +26,14 @@
   placeholder заменён синтетическим тестом вложенной формы DriveResource,
   Perplexity REST (3) переведены на синтетическую
   `tests/fixtures/perplexity-thread-rest.json`; локальный полный Jest —
-  **357 suites / 5307 passed / 0 skipped**. Size-аудит `content.js` проведён
+  **357 suites / 5307 passed / 0 skipped**. Qwen native-chain (268/134/134 +
+  10 off-chain, `tests/native-chain-stage6.test.js`) и BUG-25 tail-pending
+  (56 узлов, `done=false`, `tests/qwen-bug25-tail-pending.test.js`) переведены
+  на синтетические payload'ы без приватной фикстуры вне репо. Инвентаризация
+  чистого checkout без gitignored-артефактов: **39 skipped**, все намеренно
+  local-only evidence-сьюты (`contract-chatgpt` 10, `contract-google-search` 9,
+  `contract-qwen` 7, `contract-deepseek` 6, `contract-gemini-net` 6,
+  `qwen-adapter` P5 1); см. `docs/TESTS.md`. Size-аудит `content.js` проведён
   (`docs/audits/2026-12-15-content-size-audit.md`): 406 855 B, headroom 5 145 B
   при прежнем лимите 412 000; **решение владельца — бюджет явно поднят
   412 000 → 420 000 B (+8 000)** отдельным коммитом `be0bdab` с обоснованием

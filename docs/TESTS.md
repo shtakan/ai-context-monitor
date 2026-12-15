@@ -83,7 +83,9 @@ Sanitized, committed fixtures (`tests/fixtures/`):
 | `aistudio/*.json` | AI Studio 2.1.4 snapshots (back/settled/fast/retest-merge/export-s1/export-s3) + `expected.json` — эталон канона 2.2 (ходы, first/last hash, `bodyHash`); `aistudio/metric4.log`, `metric5.log` — метрические последовательности |
 | `dom/<platform>/<case>.json` | Синтетический DOM-корпус Qwen/Gemini (collector-формат) + `<case>.golden.json` для offline replay; правила — `dom/README.md` |
 
-**Live personal samples pattern:** larger "live" captures from real personal accounts are gitignored (`google-folwr-sample.txt`, `gemini-network-sample.txt`, `chatgpt-conversation-sample.json`, `gemini-head-sample.txt`). On 2026-12-15 the privacy-gated ChatGPT/Gemini live suites and the Perplexity REST fixture were retired in favour of committed synthetic fixtures and active tests; optional contract suites still skip when their gitignored local artifacts are absent, so CI stays green without private data.
+**Live personal samples pattern:** larger "live" captures from real personal accounts are gitignored (`google-folwr-sample.txt`, `gemini-network-sample.txt`, `chatgpt-conversation-sample.json`, `gemini-head-sample.txt`). On 2026-12-15 the privacy-gated ChatGPT/Gemini live suites and the Perplexity REST fixture were retired in favour of committed synthetic fixtures and active tests; optional contract suites still skip when their gitignored local artifacts are absent, so CI stays green without private data. Qwen native-chain (268/134/134 + 10 off-chain) and BUG-25 tail-pending (56 nodes, `done=false`) suites are now synthetic and deterministic in CI.
+
+**CI skipped inventory (2026-12-15, clean checkout without gitignored artifacts):** 39 skipped tests remain, all intentional local-only evidence suites: `contract-chatgpt` 10, `contract-google-search` 9, `contract-qwen` 7, `contract-deepseek` 6, `contract-gemini-net` 6 (real DOM/live-payload artifacts under gitignored `tools/`) and `qwen-adapter` P5 snapshot pin 1 (`tools/qwen-dom-snapshot-26.09.26.json`). Local runs with the artifacts present execute them: 357 suites / 5307 passed / 0 skipped.
 
 ## Smoke matrix
 

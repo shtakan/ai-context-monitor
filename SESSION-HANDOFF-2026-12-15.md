@@ -47,8 +47,14 @@ Firefox. Этот файл — источник истины для новой �
   `tests/fixtures/perplexity-thread-rest.json` (2 хода, без blocks, ответы в
   FINAL `entry.text`). Полный Jest локально: **357 suites / 5307 passed /
   0 skipped / 0 failed**; tsc/eslint 0, arch 8/257/0, gen:check/catch:repin OK.
-  (Опциональные contract-сьюты с локальными gitignored-артефактами и Qwen
-  фикстурой вне репо по-прежнему skip-if-absent в CI.)
+- **Qwen-фикстура закрыта** (2026-12-15): `tests/native-chain-stage6.test.js`
+  и `tests/qwen-bug25-tail-pending.test.js` больше не зависят от приватных
+  экспортов вне репо — детерминированная синтетика (134 user + 134 assistant +
+  10 off-chain = 278 узлов; 56 узлов с `done=false` хвостом). В чистом
+  checkout без gitignored-артефактов остаётся **39 намеренно local-only
+  skipped** (contract-chatgpt 10, contract-google-search 9, contract-qwen 7,
+  contract-deepseek 6, contract-gemini-net 6, qwen-adapter P5 1) — инвентарь
+  в `docs/TESTS.md`.
 - **Size-аудит `content.js` проведён** (2026-12-15,
   `docs/audits/2026-12-15-content-size-audit.md`): 406 855 B при прежнем
   бюджете 412 000 B (headroom 5 145 B, ~1,25 %); прод-бандл = 31 классическая
