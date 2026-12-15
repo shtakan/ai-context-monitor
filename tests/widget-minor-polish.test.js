@@ -130,9 +130,9 @@ describe('D#18 — аффорданс скролла у панели (scrollbar-
     expect(panel).toContain('max-height: calc(100vh - 108px)');
   });
 
-  test('R#18: padding: 10px и border-radius: 10px в правиле панели не изменены', () => {
-    expect(panel).toContain('padding: 10px');
-    expect(panel).toContain('border-radius: 10px');
+  test('R#18: padding/radius панели — на шкале #16 (значения 10px/10px сохранены)', () => {
+    expect(panel).toContain('padding: var(--w-space-l)');
+    expect(panel).toContain('border-radius: var(--w-radius-l)');
   });
 
   test('R#18: fade-маски/sticky-footer не реализованы — pointer-events в widget.js отсутствует', () => {

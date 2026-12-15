@@ -44,9 +44,11 @@ function occurrences(src, needle) {
 
 const TOOLTIP_SEL = '.ai-widget-tooltip';
 const PANEL_SEL = '.ai-widget-panel';
+const ROOT_SEL = '#ai-context-widget';
 
 const tooltip = ruleBody(WIDGET_SRC, TOOLTIP_SEL);
 const panel = ruleBody(WIDGET_SRC, PANEL_SEL);
+const root = ruleBody(WIDGET_SRC, ROOT_SEL);
 
 /** Значение CSS-свойства из тела правила; null, если свойства нет. */
 function cssValue(body, prop) {
@@ -54,9 +56,16 @@ function cssValue(body, prop) {
   return m ? m[1].trim() : null;
 }
 
-/** Числовые слагаемые значения сокращённой записи padding. */
-function paddingPx(value) {
-  return String(value).split(/\s+/).filter(Boolean).map((p) => parseFloat(p)).filter((n) => !isNaN(n));
+/** Числовые слагаемые сокращённой записи padding; var(--w-*) резолвится из шкалы #16 в корне. */
+function paddingPx(value, rootBody) {
+  return String(value).split(/\s+/).filter(Boolean).map((part) => {
+    const m = part.match(/^var\((--w-[a-z-]+)\)$/);
+    if (m) {
+      const decl = new RegExp('(?:^|;)\\s*' + m[1] + '\\s*:\\s*([^;]+)').exec(rootBody);
+      return decl ? parseFloat(decl[1]) : NaN;
+    }
+    return parseFloat(part);
+  }).filter((n) => !isNaN(n));
 }
 
 describe('Регресс #26 — правило тултипа больше не схлопывается по ширине (D-пины)', () => {
@@ -89,7 +98,7 @@ describe('Регресс #26 — правило тултипа больше не
   });
 
   test('D#7: padding по горизонтали ненулевой — ограничение max-width реально делит место с текстом', () => {
-    const parts = paddingPx(cssValue(tooltip, 'padding'));
+    const parts = paddingPx(cssValue(tooltip, 'padding'), root);
     expect(parts.length).toBeGreaterThan(0);
     const horizontal = parts.length === 1 ? parts[0] : parts[1];
     expect(horizontal).toBeGreaterThan(0);

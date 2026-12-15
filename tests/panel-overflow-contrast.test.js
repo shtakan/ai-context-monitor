@@ -74,14 +74,14 @@ describe('UI-аудит #9 — панель виджета не выходит �
     expect(panel).toContain('right: 0');
     expect(panel).toContain('background: var(--w-tooltip-bg)');
     expect(panel).toContain('color: var(--w-tooltip-text)');
-    expect(panel).toContain('padding: 10px');
-    expect(panel).toContain('border-radius: 10px');
-    expect(panel).toContain('font-size: 12px');
+    expect(panel).toContain('padding: var(--w-space-l)');
+    expect(panel).toContain('border-radius: var(--w-radius-l)');
+    expect(panel).toContain('font-size: var(--w-type-m)');
     expect(panel).toContain('line-height: 1.4');
     expect(panel).toContain('z-index: 1000000');
     expect(panel).toContain('white-space: normal');
     expect(panel).toContain('flex-direction: column');
-    expect(panel).toContain('gap: 6px');
+    expect(panel).toContain('gap: var(--w-space-s)');
   });
 
   test('R#9: вертикальный flip не реализован — позиция панели по-прежнему CSS-only', () => {

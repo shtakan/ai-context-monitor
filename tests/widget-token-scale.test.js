@@ -3,15 +3,14 @@
  * и скругления заданы литералами в разных правилах: шкала не выведена в токены,
  * поэтому правка размера шрифта/радиуса требует синхронной правки нескольких мест.
  *
- * Шаги 1–2 закрывают #16 частично: в правиле `#ai-context-widget` объявлена шкала
+ * Шаги 1–3 закрывают #16: в правиле `#ai-context-widget` объявлена шкала
  * `--w-radius-s/m/l` (6/8/10 px), `--w-space-xs/s/m/l/xl` (4/6/8/10/12 px) и
- * `--w-type-s/m/l` (11/12/13 px); непинованные правила переведены на неё:
+ * `--w-type-s/m/l` (11/12/13 px); все три поверхности переведены на неё:
  * `.ai-widget-text` (13), `.ai-cm-input` (padding/radius/13), `.ai-cm-btn`
- * (radius/padding/12), `.ai-cm-row` (gap 6). Панельные `padding: 10px` /
- * `border-radius: 10px` / `gap: 6px` и тултиповые `padding: 8px 12px` /
- * `border-radius: 8px` оставлены литералами: они закреплены существующими пинами
- * (tests/panel-overflow-contrast.test.js, tests/tooltip-persist-reflow.test.js,
- * tests/widget-minor-polish.test.js) — токенизация сломала бы чужой пин.
+ * (radius/padding/12), `.ai-cm-row` (gap 6), `.ai-widget-panel` (padding 10 /
+ * radius 10 / gap 6 / 12) и `.ai-widget-tooltip` (padding 8 12 / radius 8 / 12).
+ * Пины панели и тултипа обновлены синхронно (tests/panel-overflow-contrast.test.js,
+ * tests/tooltip-persist-reflow.test.js, tests/widget-minor-polish.test.js).
  *
  * Восемь токенов темы (`--w-font`, `--w-bg-track`, `--w-bg-fill`, `--w-text`,
  * `--w-tooltip-bg`, `--w-tooltip-text`, `--w-shadow`, `--w-border`) пишутся через
@@ -115,23 +114,26 @@ describe('#16 шкала токенов типографики и скругле
     expect(body).toContain('gap: var(--w-space-s);');
   });
 
-  test('R: панель сохраняет литералы пинов (padding 10px, radius 10px, gap 6px)', () => {
+  test('D: .ai-widget-panel использует --w-space-l / --w-radius-l / --w-space-s / --w-type-m', () => {
     const body = ruleBody(WIDGET_SRC, '.ai-widget-panel');
-    expect(body).toContain('padding: 10px;');
-    expect(body).toContain('border-radius: 10px;');
-    expect(body).toContain('gap: 6px;');
-    // токены шкалы в панель не просочились
-    expect(body).not.toContain('--w-radius');
-    expect(body).not.toContain('--w-space');
+    expect(body).toContain('padding: var(--w-space-l);');
+    expect(body).toContain('border-radius: var(--w-radius-l);');
+    expect(body).toContain('gap: var(--w-space-s);');
+    expect(body).toContain('font-size: var(--w-type-m);');
+    expect(body).not.toContain('padding: 10px');
+    expect(body).not.toContain('border-radius: 10px');
+    expect(body).not.toContain('gap: 6px');
+    expect(body).not.toContain('font-size: 12px');
   });
 
-  test('R: тултип сохраняет литералы пинов (padding 8px 12px, radius 8px, текст 12px)', () => {
+  test('D: .ai-widget-tooltip использует --w-space-m/--w-space-xl / --w-radius-m / --w-type-m', () => {
     const body = ruleBody(WIDGET_SRC, '.ai-widget-tooltip');
-    expect(body).toContain('padding: 8px 12px;');
-    expect(body).toContain('border-radius: 8px;');
-    expect(body).toContain('font-size: 12px;');
-    expect(body).not.toContain('--w-radius');
-    expect(body).not.toContain('--w-space');
+    expect(body).toContain('padding: var(--w-space-m) var(--w-space-xl);');
+    expect(body).toContain('border-radius: var(--w-radius-m);');
+    expect(body).toContain('font-size: var(--w-type-m);');
+    expect(body).not.toContain('padding: 8px 12px');
+    expect(body).not.toContain('border-radius: 8px');
+    expect(body).not.toContain('font-size: 12px');
   });
 
   test('R: pointer-events в core/widget.ts по-прежнему отсутствует (#9)', () => {

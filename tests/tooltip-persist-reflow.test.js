@@ -140,9 +140,9 @@ describe('R-пины подбатча: правило тултипа не осл
     expect(tooltip).toContain('right: 0');
     expect(tooltip).toContain('background: var(--w-tooltip-bg)');
     expect(tooltip).toContain('color: var(--w-tooltip-text)');
-    expect(tooltip).toContain('padding: 8px 12px');
-    expect(tooltip).toContain('border-radius: 8px');
-    expect(tooltip).toContain('font-size: 12px');
+    expect(tooltip).toContain('padding: var(--w-space-m) var(--w-space-xl)');
+    expect(tooltip).toContain('border-radius: var(--w-radius-m)');
+    expect(tooltip).toContain('font-size: var(--w-type-m)');
     expect(tooltip).toContain('line-height: 1.4');
     expect(tooltip).toContain('box-shadow: var(--w-shadow)');
     expect(tooltip).toContain('border: var(--w-border)');
