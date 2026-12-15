@@ -32,11 +32,15 @@ Firefox. Этот файл — источник истины для новой �
 - **Решения владельца:** Authenticode — **не реализуем** (владелец из РФ;
   ранее уже был отказ в ADR `desktop-free-mode-updater`); мониторинг AMO
   2.5.2 — без действий (отложено); growth на паузе. Остаток техдолга:
-  бюджет `content.js` (headroom 5 145 B), 7 skipped live-fixture тестов;
-  подтверждённых находок UI-аудита 2026-09-28 не осталось (вне рамок —
-  примечание про шесть `<label>` без `for` в `options/options.html`).
-- `main` = docs-коммит поверх `48797f2`; push и релизы — только по прямой
-  команде.
+  бюджет `content.js` (headroom 5 145 B), 7 skipped live-fixture тестов.
+- **Label cleanup в `options/options.html` закрыт** (2026-12-15): замечание
+  Chrome Issues «No label associated with a form field» — `label` лимита
+  получил `for="custom-limit"`, пять заголовков групп/секций переведены на
+  `div.label` (класс/`id`/`data-i18n` сохранены). Пин: `tests/a11y-options.test.js`
+  (+3 теста; Jest 357/5303/7, tsc/eslint 0, arch 8/257/0, build:prod OK,
+  размеры бандлов без изменений).
+- Push и релизы — только по прямой команде; после этой сессии код-коммит и
+  docs-коммит по label cleanup добавляются в `main` локально.
 
 ## 1. Снимок состояния
 

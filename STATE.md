@@ -18,6 +18,9 @@
   `48797f2`; Jest 357/5300/7, content 406 855/412 000). UI-аудит #14 закрыт
   без кода (живой замер Chrome 158 / Firefox 162: fixed `right: 24px` даёт
   зазор 24 px до скроллбара; `docs/VERIFY-UI-AUDIT-14-2026-12-15.md`).
+  Замечание Chrome про шесть `<label>` без `for` в `options/options.html`
+  закрыто (`label` лимита → `for="custom-limit"`, 5 заголовков → `div.label`,
+  пин в `tests/a11y-options.test.js`; Jest 357/5303/7).
   Решения владельца:
   Authenticode не реализуем (из РФ); мониторинг AMO — без действий; growth
   на паузе. Дополнение — в `SESSION-HANDOFF-2026-12-15.md`.
