@@ -27,9 +27,13 @@
   Perplexity REST (3) переведены на синтетическую
   `tests/fixtures/perplexity-thread-rest.json`; локальный полный Jest —
   **357 suites / 5307 passed / 0 skipped**. Size-аудит `content.js` проведён
-  (`docs/audits/2026-12-15-content-size-audit.md`): 406 855 / 412 000 B,
-  headroom 5 145 B; решение — бюджет оставить, код не менять, триггер
-  пересмотра — фича > ~5 КБ или headroom < ~1 КБ.
+  (`docs/audits/2026-12-15-content-size-audit.md`): 406 855 B, headroom 5 145 B
+  при прежнем лимите 412 000; **решение владельца — бюджет явно поднят
+  412 000 → 420 000 B (+8 000)** отдельным коммитом `be0bdab` с обоснованием
+  в `tools/check-bundle-size.mjs` (`check:size`: headroom 13 145 B; background
+  37 138 / 63 000, options 75 659 / 78 000). Триггер пересмотра — headroom
+  < ~1 КБ или фича больше остатка запаса (тогда lazy-split GSA или новый
+  пересмотр бюджета).
   Решения владельца:
   Authenticode не реализуем (из РФ); мониторинг AMO — без действий; growth
   на паузе. Дополнение — в `SESSION-HANDOFF-2026-12-15.md`.
