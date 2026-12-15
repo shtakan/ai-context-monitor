@@ -21,6 +21,15 @@
   Замечание Chrome про шесть `<label>` без `for` в `options/options.html`
   закрыто (`label` лимита → `for="custom-limit"`, 5 заголовков → `div.label`,
   пин в `tests/a11y-options.test.js`; Jest 357/5303/7).
+  Privacy-gated skipped-тесты закрыты: убраны дублирующие live-блоки
+  ChatGPT (1) и Gemini (2, покрыты `gemini-head-sample.min.txt`), AI Studio
+  placeholder заменён синтетическим тестом вложенной формы DriveResource,
+  Perplexity REST (3) переведены на синтетическую
+  `tests/fixtures/perplexity-thread-rest.json`; локальный полный Jest —
+  **357 suites / 5307 passed / 0 skipped**. Size-аудит `content.js` проведён
+  (`docs/audits/2026-12-15-content-size-audit.md`): 406 855 / 412 000 B,
+  headroom 5 145 B; решение — бюджет оставить, код не менять, триггер
+  пересмотра — фича > ~5 КБ или headroom < ~1 КБ.
   Решения владельца:
   Authenticode не реализуем (из РФ); мониторинг AMO — без действий; growth
   на паузе. Дополнение — в `SESSION-HANDOFF-2026-12-15.md`.

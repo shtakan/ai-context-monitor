@@ -31,16 +31,33 @@ Firefox. Этот файл — источник истины для новой �
   `docs/UI_AUDIT_QWEN_2026-09-28.md`.
 - **Решения владельца:** Authenticode — **не реализуем** (владелец из РФ;
   ранее уже был отказ в ADR `desktop-free-mode-updater`); мониторинг AMO
-  2.5.2 — без действий (отложено); growth на паузе. Остаток техдолга:
-  бюджет `content.js` (headroom 5 145 B), 7 skipped live-fixture тестов.
+  2.5.2 — без действий (отложено); growth на паузе.
 - **Label cleanup в `options/options.html` закрыт** (2026-12-15): замечание
   Chrome Issues «No label associated with a form field» — `label` лимита
   получил `for="custom-limit"`, пять заголовков групп/секций переведены на
   `div.label` (класс/`id`/`data-i18n` сохранены). Пин: `tests/a11y-options.test.js`
   (+3 теста; Jest 357/5303/7, tsc/eslint 0, arch 8/257/0, build:prod OK,
   размеры бандлов без изменений).
-- Push и релизы — только по прямой команде; после этой сессии код-коммит и
-  docs-коммит по label cleanup добавляются в `main` локально.
+- **Skipped live-fixture тесты закрыты** (2026-12-15): убраны дублирующие
+  privacy-gated live-блоки ChatGPT (1 skipped, покрыт активными тестами
+  `makeLiveSnapshot` 91 узла + санация PUA/entity) и Gemini (2 skipped,
+  покрыты синтетическим `gemini-head-sample.min.txt`); AI Studio placeholder
+  заменён активным синтетическим тестом вложенной формы ResolveDriveResource
+  (6 реплик); Perplexity REST (3 skipped) переведены на синтетическую
+  `tests/fixtures/perplexity-thread-rest.json` (2 хода, без blocks, ответы в
+  FINAL `entry.text`). Полный Jest локально: **357 suites / 5307 passed /
+  0 skipped / 0 failed**; tsc/eslint 0, arch 8/257/0, gen:check/catch:repin OK.
+  (Опциональные contract-сьюты с локальными gitignored-артефактами и Qwen
+  фикстурой вне репо по-прежнему skip-if-absent в CI.)
+- **Size-аудит `content.js` проведён** (2026-12-15,
+  `docs/audits/2026-12-15-content-size-audit.md`): 406 855 / 412 000 B,
+  headroom 5 145 B (~1,25 %); прод-бандл = 31 классическая секция + 35 ESM-
+  модулей (131 868 B), крупнейшие кластеры — экспорт ~91 КБ, платформенный
+  слой ~85–90 КБ, `content.ts` ~78 КБ, `widget.ts` ~41 КБ; литералы 115 301 B
+  (28,3 %). Решение: бюджет оставить, код не менять; триггер пересмотра —
+  следующая фича > ~5 КБ или headroom < ~1 КБ (тогда выбор: явное поднятие
+  бюджета в PR или 1-пилотный lazy-split GSA ≈ 26,7 КБ).
+- Push и релизы — только по прямой команде.
 
 ## 1. Снимок состояния
 
