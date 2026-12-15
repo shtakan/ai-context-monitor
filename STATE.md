@@ -13,6 +13,11 @@
 
 ## 1. Репозиторий
 
+- **2026-12-15 (после релиза 2.5.2):** UI-аудит #16 закрыт (шаг 3 —
+  панель и тултип на шкале токенов, пины обновлены синхронно; коммит
+  `48797f2`; Jest 357/5300/7, content 406 855/412 000). Решения владельца:
+  Authenticode не реализуем (из РФ); мониторинг AMO — без действий; growth
+  на паузе. Дополнение — в `SESSION-HANDOFF-2026-12-15.md`.
 - workspace: `ai-context-monitor-clean`
 - branch: `main` (release/updater docs; см. `git log`); release 2.4.6 =
   `d1bc5a9`; release 2.4.5 = `551734f`; release 2.4.4 = `bde4d1f`;
