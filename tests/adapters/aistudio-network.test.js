@@ -952,12 +952,15 @@ describe('core/aistudio/intercept.js: диаг формы пустого раз�
     expect(off.logs).toEqual([]);
   });
 
-  // ПИН НА БУДУЩЕЕ: живую форму ResolveDriveResource снимаем вторым захватом.
-  // Пока в репозитории только форма UpdatePrompt (data[13][0]); кейс фиксирует
-  // ожидание и включается, когда в фикстуру попадёт настоящий ответ DriveResource.
-  test.skip('ЖИВОЙ ResolveDriveResource: data[13][0] = 6 реплик (нужен второй захват)', () => {
+  // Синтетика без приватных данных: форма ResolveDriveResource, где история
+  // лежит не в data[13][0], а глубже вложенным массивом сообщений 6 реплик.
+  test('ResolveDriveResource: вложенный массив сообщений → 6 реплик', () => {
+    const root = JSON.parse(HISTORY_BODY);
+    const msgs = root[13][0];
+    root[13] = [[null, null, 'Europe/Moscow'], [null, msgs]];
+    const body = JSON.stringify(root);
     const h = makeSandbox().api.__handlers;
-    expect(h.parseHistory(HISTORY_BODY, DRIVE_URL)).toHaveLength(6);
+    expect(h.parseHistory(body, DRIVE_URL)).toHaveLength(6);
   });
 });
 

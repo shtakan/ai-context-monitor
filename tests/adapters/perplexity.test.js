@@ -94,37 +94,37 @@ describe('Perplexity thread parser', () => {
     });
   });
 
-  describe('parsePerplexityThread — REST /rest/thread/{slug} (без blocks, ответ в entry.text)', () => {
+  describe('parsePerplexityThread — синтетический REST /rest/thread/{slug} (без blocks, ответ в entry.text)', () => {
+    // Синтетическая фикстура (без приватных данных): 2 хода, ответы только в
+    // FINAL-шаге entry.text; реальный приватный захват изъят из репозитория (H26).
     const restFixturePath = path.join(__dirname, '..', 'fixtures', 'perplexity-thread-rest.json');
-    // фикстура изъята из репозитория по приватности (H26) — REST-тесты пропускаются, если файла нет
-    const hasRestFixture = fs.existsSync(restFixturePath);
-    if (!hasRestFixture) {
-      console.info('perplexity-thread-rest.json: фикстура отсутствует — пропуск');
-    }
-    const restIt = hasRestFixture ? it : it.skip;
-    const restFixture = hasRestFixture ? JSON.parse(fs.readFileSync(restFixturePath, 'utf8')) : null;
+    const restFixture = JSON.parse(fs.readFileSync(restFixturePath, 'utf8'));
 
-    restIt('count=4 (2 user + 2 assistant), роли чередуются user/assistant', () => {
+    it('count=4 (2 user + 2 assistant), роли чередуются user/assistant', () => {
       const result = parsePerplexityThread(restFixture);
       expect(result.count).toBe(4);
       expect(result.messages).toHaveLength(4);
       expect(result.messages.map((m) => m.role)).toEqual(['user', 'assistant', 'user', 'assistant']);
     });
 
-    restIt('текст ассистента извлекается из FINAL-шага entry.text (content.answer → поле answer)', () => {
+    it('текст ассистента извлекается из FINAL-шага entry.text (content.answer → поле answer)', () => {
       const result = parsePerplexityThread(restFixture);
-      expect(result.messages[0].text).toBe('Тест. Напиши ответ в 10 полных строк длиной.');
-      expect(result.messages[1].text).toContain('Это тестовое сообщение, состоящее ровно из десяти полных строк');
-      expect(result.messages[2].text).toBe('Тест. Напиши ответ в 30 полных строк длиной.');
-      expect(result.messages[3].text).toContain('Это тестовое сообщение, состоящее ровно из тридцати полных строк');
+      expect(result.messages[0].text).toBe('Синтетический вопрос один?');
+      expect(result.messages[1].text).toBe('Синтетический ответ один.');
+      expect(result.messages[2].text).toBe('Синтетический вопрос два?');
+      expect(result.messages[3].text).toBe('Синтетический ответ два.');
     });
 
-    restIt('textLen включает тексты ответов: 89 (user) + 4375 (assistant) + 2 разделителя = 4466', () => {
+    it('textLen включает тексты ответов: user + assistant + 3 разделителя', () => {
       const result = parsePerplexityThread(restFixture);
-      expect(result.text.length).toBe(4466);
-      // ассистентские тексты действительно попали в общий текст
-      expect(result.text).toContain('Это тестовое сообщение, состоящее ровно из десяти полных строк');
-      expect(result.text).toContain('Это тестовое сообщение, состоящее ровно из тридцати полных строк');
+      const expected = [
+        'Синтетический вопрос один?',
+        'Синтетический ответ один.',
+        'Синтетический вопрос два?',
+        'Синтетический ответ два.'
+      ].join('\n');
+      expect(result.text).toBe(expected);
+      expect(result.text.length).toBe(expected.length);
     });
 
     it('blocks-приоритет: при наличии blocks fallback из entry.text не дублирует сообщение', () => {

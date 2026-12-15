@@ -1,0 +1,18 @@
+{
+  "entries ": [
+    {
+      "query_str ": "Синтетический вопрос один?",
+      "display_model ": "turbo",
+      "user_selected_model ": "turbo",
+      "thread_url_slug ": "synthetic-rest-slug",
+      "text ": "[{\"step_type\":\"FINAL\",\"content\":{\"answer\":\"{\\\"answer\\\":\\\"Синтетический ответ один.\\\"}\"}}]"
+    },
+    {
+      "query_str ": "Синтетический вопрос два?",
+      "display_model ": "turbo",
+      "user_selected_model ": "turbo",
+      "thread_url_slug ": "synthetic-rest-slug",
+      "text ": "[{\"step_type\":\"FINAL\",\"content\":{\"answer\":\"{\\\"answer\\\":\\\"Синтетический ответ два.\\\"}\"}}]"
+    }
+  ]
+}

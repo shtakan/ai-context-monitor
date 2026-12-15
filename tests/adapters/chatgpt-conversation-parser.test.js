@@ -173,33 +173,3 @@ describe('ChatGPT санация маркеров', () => {
         expect(sanitizeChatGPTText(src)).not.toContain('entity');
     });
 });
-
-const fs_live = require('fs');
-const path_live = require('path');
-const hasLiveFixture = fs_live.existsSync(path_live.join(__dirname, '..', '..', 'chatgpt-conversation-sample.json'));
-
-(hasLiveFixture ? describe : describe.skip)('ChatGPT живой образец (chatgpt-conversation-sample.json)', () => {
-    it('голова = "Привет.", маркеров/PUA в текстах нет', () => {
-        const fs = require('fs');
-        const path = require('path');
-        const samplePath = path.join(__dirname, '..', '..', 'chatgpt-conversation-sample.json');
-        expect(fs.existsSync(samplePath)).toBe(true);
-        const sample = JSON.parse(fs.readFileSync(samplePath, 'utf8'));
-
-        const ordered = orderChatGPTMapping(sample.mapping);
-        // после system-корня (ordered[0]) должна идти истинная голова «Привет.»
-        expect(ordered[1]).toBe('98c6995a-b4da-4d18-99dd-49a7b23c86f6');
-
-        const result = parseChatGPTConversation(sample);
-        expect(result.messages[0].role).toBe('user');
-        expect(result.messages[0].content).toBe('Привет.');
-
-        const allText = result.messages.map(m => m.content).join('\n');
-        expect(allText).not.toMatch(/\[entity\]/);
-        expect(allText).not.toMatch(/\[cite:/);
-        expect(allText).not.toMatch(/[\uE000-\uF8FF]/);
-        // Санация entity сохраняет видимый текст («Google Chrome или Microsoft Edge»),
-        // а не вырезает его вместе с токеном.
-        expect(allText).toContain('Google Chrome или Microsoft Edge');
-    });
-});
