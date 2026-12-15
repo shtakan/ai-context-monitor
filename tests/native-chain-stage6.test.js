@@ -2,10 +2,10 @@
 /**
  * Stage 6: nativeExport(adapter) — чистый сборщик активной цепочки.
  *
- * Qwen — первый адаптер и эталон: нативный JSON
- * `chat-export-1795690751361.json` (268 сообщений, 134 user + 134 assistant,
- * currentId + parentId). Fixture приватная и лежит вне репозитория, поэтому
- * тест skip-if-absent; в CI без неё остаются синтетические инварианты.
+ * Qwen — первый адаптер и эталон: синтетический payload в форме нативного JSON
+ * Qwen (chat-export: 134 user + 134 assistant + 10 off-chain assistant = 278
+ * узлов, currentId + parentId). Приватный живой экспорт остаётся вне
+ * репозитория; тесты детерминированы в CI без внешних файлов.
  */
 
 const fs = require('fs');
@@ -25,11 +25,73 @@ new Function('window', 'self', 'console', loadAsClassic('core/deepseek/deepseek-
 );
 const DEEPSEEK_PARSE = DEEPSEEK_SCOPE.window.AiCmDeepseekParse;
 DEEPSEEK_PARSE.__bind({});
-const QWEN_FIXTURE = path.join(
-  __dirname, '..', '..',
-  'acceptance', 'BIG-2026-11', '2.3', 'live', '2026-11-25',
-  '08-qwen', 'exports', 'chat-export-1795690751361.json'
-);
+
+const QWEN_SYNTH_TURNS = 134;
+const QWEN_SYNTH_OFFCHAIN = 10;
+const QWEN_SYNTH_CHAT_ID = 'synthetic-qwen-chat-134';
+const QWEN_SYNTH_LAST_ID = 'assistant-' + QWEN_SYNTH_TURNS;
+
+/**
+ * Синтетический Qwen payload в форме нативного экспорта: 134 хода в активной
+ * цепочке (user → assistant) и 10 off-chain assistant-веток (278 узлов всего).
+ * Текст — из content_list (`phase: 'answer'`); у двух ходов есть thinking_summary.
+ */
+function syntheticQwenPayload() {
+  const messages = {};
+  let parentId = null;
+  for (let i = 1; i <= QWEN_SYNTH_TURNS; i++) {
+    const userId = 'user-' + i;
+    const assistantId = 'assistant-' + i;
+    const userText = i === 1 ? 'Добрый день! Синтетический вопрос 1.' : 'Синтетический вопрос ' + i;
+    const answerText = i === QWEN_SYNTH_TURNS
+      ? 'Коммит принят: синтетический ответ 134.'
+      : 'Синтетический ответ ' + i;
+    messages[userId] = {
+      id: userId,
+      parentId: parentId,
+      role: 'user',
+      content: '',
+      content_list: [{ phase: 'answer', content: userText }],
+      done: true
+    };
+    messages[assistantId] = {
+      id: assistantId,
+      parentId: userId,
+      role: 'assistant',
+      content: '',
+      content_list: [
+        ...(i === 1 || i === QWEN_SYNTH_TURNS
+          ? [{ phase: 'thinking_summary', content: 'Синтетическое рассуждение ' + i }]
+          : []),
+        { phase: 'answer', content: answerText }
+      ],
+      done: true
+    };
+    parentId = assistantId;
+  }
+  for (let j = 1; j <= QWEN_SYNTH_OFFCHAIN; j++) {
+    const id = 'offchain-assistant-' + j;
+    messages[id] = {
+      id: id,
+      parentId: 'assistant-' + j,
+      role: 'assistant',
+      content: '',
+      content_list: [{ phase: 'answer', content: 'Отброшенная ветка ' + j }],
+      done: true
+    };
+  }
+  return [{
+    id: QWEN_SYNTH_CHAT_ID,
+    chat: {
+      history: {
+        messages: messages,
+        currentId: QWEN_SYNTH_LAST_ID,
+        currentResponseIds: [],
+        pagination: null
+      }
+    }
+  }];
+}
 
 function qwenText(node) {
   if (typeof node.content === 'string' && node.content.trim()) return node.content;
@@ -57,9 +119,8 @@ function qwenReasoning(node) {
   return parts.join('\n\n');
 }
 
-function qwenNative(file) {
-  const root = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const history = root[0].chat.history;
+function qwenNative(payload) {
+  const history = payload[0].chat.history;
   const nodes = [];
   for (const id of Object.keys(history.messages)) {
     const node = history.messages[id];
@@ -86,92 +147,87 @@ function rolesOf(messages) {
   return out;
 }
 
-describe('Stage 6 native-chain: Qwen reference 268/134/134', () => {
-  const hasFixture = fs.existsSync(QWEN_FIXTURE);
-  if (!hasFixture) {
-    test.skip('приватная Qwen fixture отсутствует — пропуск', () => {});
-  } else {
-    test('активная цепочка: 268 сообщений, strict 134/134, off-chain 10 отброшено', () => {
-      const input = qwenNative(QWEN_FIXTURE);
-      const result = N.buildNativeChain(input);
+describe('Stage 6 native-chain: Qwen synthetic reference 268/134/134', () => {
+  test('активная цепочка: 268 сообщений, strict 134/134, off-chain 10 отброшено', () => {
+    const input = qwenNative(syntheticQwenPayload());
+    const result = N.buildNativeChain(input);
 
-      expect(result.messages).toHaveLength(268);
-      expect(rolesOf(result.messages)).toEqual({ user: 134, assistant: 134, other: 0 });
-      expect(result.partial).toBe(false);
-      expect(result.partialReason).toBeUndefined();
-      expect(result.truncated).toBe(false);
-      expect(result.chainLength).toBe(268);
-      expect(result.dropped).toBe(10);
-      expect(result.currentId).toBe(input.currentId);
-      expect(result.missingUserPairs).toBe(0);
+    expect(result.messages).toHaveLength(268);
+    expect(rolesOf(result.messages)).toEqual({ user: 134, assistant: 134, other: 0 });
+    expect(result.partial).toBe(false);
+    expect(result.partialReason).toBeUndefined();
+    expect(result.truncated).toBe(false);
+    expect(result.chainLength).toBe(268);
+    expect(result.dropped).toBe(10);
+    expect(result.currentId).toBe(input.currentId);
+    expect(result.missingUserPairs).toBe(0);
 
-      for (let i = 1; i < result.messages.length; i++) {
-        expect([result.messages[i - 1].role, result.messages[i].role])
-          .not.toEqual(['assistant', 'assistant']);
-      }
+    for (let i = 1; i < result.messages.length; i++) {
+      expect([result.messages[i - 1].role, result.messages[i].role])
+        .not.toEqual(['assistant', 'assistant']);
+    }
+  });
+
+  test('порядок oldest→newest и текст последнего хода — из content_list', () => {
+    const input = qwenNative(syntheticQwenPayload());
+    const result = N.buildNativeChain(input);
+    const first = result.messages[0];
+    const last = result.messages[result.messages.length - 1];
+
+    expect(first.role).toBe('user');
+    expect(first.text).toContain('Добрый день');
+    expect(last.role).toBe('assistant');
+    expect(last.text).toContain('Коммит принят');
+    // Пустой текст допустим только у хода с вложениями; такие узлы не теряются,
+    // их секции накладываются адаптером на следующем шаге Stage 6.
+    const empty = result.messages.filter(function (m) { return !m.text; });
+    expect(empty.length).toBeLessThanOrEqual(10);
+  });
+
+  test('интеграция: exportSnapshot отдаёт native, buildNativeChain выбирает ветку', () => {
+    const payload = syntheticQwenPayload();
+    const chatId = payload[0].id;
+    window.history.replaceState({}, '', '/c/' + chatId);
+    delete window.__aiCmQwenInterceptInstalled;
+    new Function(QWEN_CLASSIC)();
+
+    const bridge = window.__aiCmQwenBridge;
+    expect(bridge && typeof bridge.applyHistory).toBe('function');
+    bridge.applyHistory(payload, {
+      chatId: chatId,
+      full: true,
+      url: 'https://chat.qwen.ai/api/v2/chats/' + chatId
     });
 
-    test('порядок oldest→newest и текст последнего хода — из content_list', () => {
-      const input = qwenNative(QWEN_FIXTURE);
-      const result = N.buildNativeChain(input);
-      const first = result.messages[0];
-      const last = result.messages[result.messages.length - 1];
+    const snap = bridge.exportSnapshot();
+    expect(snap.chatId).toBe(chatId);
+    expect(snap.messages).toHaveLength(268);
+    expect(snap.native).toBeTruthy();
+    expect(snap.native.nodes).toHaveLength(278);
+    expect(snap.native.currentId).toBe(QWEN_SYNTH_LAST_ID);
+    expect(snap.native.linear).toBe(false);
 
-      expect(first.role).toBe('user');
-      expect(first.text).toContain('Добрый день');
-      expect(last.role).toBe('assistant');
-      expect(last.text).toContain('Коммит принят');
-      // Пустой текст допустим только у хода с вложениями; такие узлы не теряются,
-      // их секции накладываются адаптером на следующем шаге Stage 6.
-      const empty = result.messages.filter(function (m) { return !m.text; });
-      expect(empty.length).toBeLessThanOrEqual(10);
+    const built = N.buildNativeChain(snap.native);
+    expect(built.messages).toHaveLength(268);
+    expect(rolesOf(built.messages)).toEqual({ user: 134, assistant: 134, other: 0 });
+    expect(built.partial).toBe(false);
+    expect(built.partialReason).toBeUndefined();
+    expect(built.dropped).toBe(10);
+    expect(built.truncated).toBe(false);
+    expect(built.messages[built.messages.length - 1].text).toContain('Коммит принят');
+
+    // Свежесть: новый живой ход после полной истории отменяет native — иначе файл
+    // потерял бы последнюю пару, которой ещё нет в нативном документе.
+    bridge.turns().push({
+      key: 'live-after-full', order: 9999, model: '', userKey: 'live-user',
+      answer: 'LIVE TURN', reasoning: '', text: 'LIVE TURN', filesOnly: false
     });
+    expect(bridge.exportSnapshot().native).toBe(null);
+    bridge.turns().pop();
 
-    test('интеграция: exportSnapshot отдаёт native, buildNativeChain выбирает ветку', () => {
-      const payload = JSON.parse(fs.readFileSync(QWEN_FIXTURE, 'utf8'));
-      const chatId = payload[0].id;
-      window.history.replaceState({}, '', '/c/' + chatId);
-      delete window.__aiCmQwenInterceptInstalled;
-      new Function(QWEN_CLASSIC)();
-
-      const bridge = window.__aiCmQwenBridge;
-      expect(bridge && typeof bridge.applyHistory).toBe('function');
-      bridge.applyHistory(payload, {
-        chatId: chatId,
-        full: true,
-        url: 'https://chat.qwen.ai/api/v2/chats/' + chatId
-      });
-
-      const snap = bridge.exportSnapshot();
-      expect(snap.chatId).toBe(chatId);
-      expect(snap.messages).toHaveLength(268);
-      expect(snap.native).toBeTruthy();
-      expect(snap.native.nodes).toHaveLength(278);
-      expect(snap.native.currentId).toBe('18ff9889-f18f-4e03-9ab1-e8c19c408583');
-      expect(snap.native.linear).toBe(false);
-
-      const built = N.buildNativeChain(snap.native);
-      expect(built.messages).toHaveLength(268);
-      expect(rolesOf(built.messages)).toEqual({ user: 134, assistant: 134, other: 0 });
-      expect(built.partial).toBe(false);
-      expect(built.partialReason).toBeUndefined();
-      expect(built.dropped).toBe(10);
-      expect(built.truncated).toBe(false);
-      expect(built.messages[built.messages.length - 1].text).toContain('Коммит принят');
-
-      // Свежесть: новый живой ход после полной истории отменяет native — иначе файл
-      // потерял бы последнюю пару, которой ещё нет в нативном документе.
-      bridge.turns().push({
-        key: 'live-after-full', order: 9999, model: '', userKey: 'live-user',
-        answer: 'LIVE TURN', reasoning: '', text: 'LIVE TURN', filesOnly: false
-      });
-      expect(bridge.exportSnapshot().native).toBe(null);
-      bridge.turns().pop();
-
-      delete window.__aiCmQwenBridge;
-      delete window.__aiCmQwenInterceptInstalled;
-    });
-  }
+    delete window.__aiCmQwenBridge;
+    delete window.__aiCmQwenInterceptInstalled;
+  });
 });
 
 function fnDecl(src, name) {

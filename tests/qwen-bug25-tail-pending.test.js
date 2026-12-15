@@ -19,9 +19,6 @@
  */
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
-
 const Builders = require('./helpers/load-esm.js').loadEsmGlobal('utils/export-text-builders.ts', 'AiCmExportBuilders');
 const { derivePartial, PARTIAL_REASONS } = require('../utils/export/completeness.ts');
 const { makeProbe } = require('./helpers/process-and-send-probe.js');
@@ -30,11 +27,6 @@ const { loadAsClassic } = require('./helpers/load-esm.js');
 const QWEN_CLASSIC = loadAsClassic('core/qwen/intercept.ts');
 const DEBUG_SRC = loadAsClassic('utils/debug.ts');
 const QWEN_FILES_SRC = loadAsClassic('core/qwen/files.ts');
-const NATIVE_FIXTURE = path.join(
-  __dirname, '..', '..',
-  'acceptance', 'BIG-2026-11', '2.4', 'mini', 'firefox', 'qwen',
-  'chat-export-1795778412430.json'
-);
 
 const CHAT_ID = 'ab45dc99-cbab-435e-b0d3-f0440f6422df';
 const URL_PAGE = 'https://chat.qwen.ai/api/v2/chats/' + CHAT_ID + '?direction=up&limit=10';
@@ -286,16 +278,38 @@ describe('BUG-25: done=false хвост истории не теряется м�
     expect(B.exportSnapshot().tailPending).toBe(false);
   });
 
-  const hasNative = fs.existsSync(NATIVE_FIXTURE);
-  (hasNative ? test : test.skip)('реальный Qwen export 16:20: 56 сообщений, хвост done=false сохранён', async () => {
-    const root = JSON.parse(fs.readFileSync(NATIVE_FIXTURE, 'utf8'));
-    const history = root[0].chat.history;
-    const payload = {
-      data: {
-        chat_id: CHAT_ID,
-        chat: { history: { messages: history.messages, currentId: history.currentId } }
+  test('синтетический Qwen export 16:20: 56 сообщений, хвост done=false сохранён', async () => {
+    // Синтетика без приватных данных: 27 завершённых пар + user и pending
+    // assistant (done=false, пустой content_list) = 56 узлов, как в живом экспорте.
+    const nodes = [];
+    for (let i = 1; i <= 28; i++) {
+      const userText = 'Синтетический вопрос ' + i;
+      nodes.push({
+        id: 'user-bug25-' + i,
+        role: 'user',
+        content_list: [{ phase: 'answer', status: 'finished', content: userText }],
+        content: userText
+      });
+      if (i < 28) {
+        const answerText = 'Синтетический ответ ' + i;
+        nodes.push({
+          id: 'assistant-bug25-' + i,
+          role: 'assistant',
+          content_list: [{ phase: 'answer', status: 'finished', content: answerText }],
+          content: answerText,
+          done: true
+        });
+      } else {
+        nodes.push({
+          id: 'assistant-bug25-' + i,
+          role: 'assistant',
+          content_list: null,
+          content: '',
+          done: false
+        });
       }
-    };
+    }
+    const payload = historyPayloadFull(nodes);
     await apply(payload, { url: URL_FULL, full: true });
     const B = window.__aiCmQwenBridge;
     const snap = B.exportSnapshot();
