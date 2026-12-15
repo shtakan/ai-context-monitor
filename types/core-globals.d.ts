@@ -266,6 +266,7 @@ declare function tryInit(): void;
 declare var GeminiTapeStore: {
   load(convId: string): Promise<any>;
   save(convId: string, turns: any[], meta?: Record<string, unknown>): void;
+  remove(convId: string): Promise<void>;
   cleanup(): void;
   _touchIndex?(convId: string): Promise<void>;
 };
