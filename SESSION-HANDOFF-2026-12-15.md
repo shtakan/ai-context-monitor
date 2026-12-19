@@ -3,8 +3,9 @@
 Статус: **все высокоприоритетные задачи закрыты.** Расширение 2.5.2
 опубликовано и одобрено AMO; desktop-приложения 1.3.15 / 1.2.15 выпущены,
 rollout 100 %, оба обновились автообновлением у владельца; production-канал
-hub `v0.1.0` опубликован и проверен живьём; BSK 0.7.0 проверен с Chrome и
-Firefox. Этот файл — источник истины для новой сессии; старый
+hub `v0.1.1` опубликован и проверен живьём (2026-12-19; ранее v0.1.0 —
+2026-12-15); BSK проверен с Chrome и Firefox. Этот файл — источник истины
+для новой сессии; старый
 `SESSION-HANDOFF-2026-12-13-hub-spike.md` — история.
 
 ## Дополнение 2026-12-15 (сессия после передачи)
@@ -67,6 +68,17 @@ Firefox. Этот файл — источник истины для новой �
   37 138 / 63 000, options 75 659 / 78 000. Триггер пересмотра остаётся:
   headroom < ~1 КБ или фича больше остатка запаса (тогда lazy-split GSA
   ≈ 26,7 КБ или новый явный пересмотр бюджета).
+- **Hub v0.1.1 опубликован и проверен (2026-12-19):** новая иконка приложения
+  и установщика (`src-tauri/icons/icon-source.png` + `npx tauri icon`,
+  `b47e446`, `5c5ccf8`, `c7355f5`, `installerIcon`/`uninstallerIcon`); bump
+  0.1.0 → 0.1.1 (`621c60d`); подписанная сборка выполнена владельцем с
+  production-ключом: `AI Context Hub_0.1.1_x64-setup.exe` 2 180 434 B /
+  SHA-256 `5FA50A…8C4E`, `.sig` 444 B, key id `09D0D3145E5E52B3`,
+  `version:0.1.1`, основная и global подписи valid. GitHub Release `v0.1.1`
+  (tag → `621c60d`, latest) с exe и `latest.json` 1 423 B; живой endpoint
+  HTTP 200, version 0.1.1, подпись и SHA-256 совпали; docs hub — `e488dd7`.
+  Живой E2E 0.1.0→0.1.1 не выполнялся. GitHub-описания `google-ai-monitor` и
+  `ai-context-hub` обновлены (EN+RU).
 - Push и релизы — только по прямой команде.
 
 ## 1. Снимок состояния
@@ -76,7 +88,7 @@ Firefox. Этот файл — источник истины для новой �
 | `ai-context-monitor-clean` | `main` | `737d26a` + docs (этот handoff), tag `v2.5.2` → `923e0a7` | **2.5.2** |
 | DeepSeek-Monitor (`ai-desktop-app`) | `main` | `3c61c38`, tag `v1.3.15` → `3c61c38` | **1.3.15** (ext 2.5.2) |
 | Google-AI-Monitor (`google-ai-desktop-app`) | `master` | `78cee79`, tag `v1.2.15` → `78cee79` | **1.2.15** (ext 2.5.2) |
-| `ai-context-hub` | `main` | `e8d51b6`, tag `v0.1.0` → `4edaae4`, `origin` = `shtakan/ai-context-hub` | **0.1.0** |
+| `ai-context-hub` | `main` | `e488dd7` (docs поверх `621c60d`), tag `v0.1.1` → `621c60d`, `origin` = `shtakan/ai-context-hub` | **0.1.1** |
 
 Все репозитории чистые после docs-коммита и синхронизированы с `origin`.
 
